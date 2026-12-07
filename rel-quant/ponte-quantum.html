@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dalla Fisica Classica alla Fisica Quantistica — Laboratorio Interattivo</title>
+    <!-- Caricamento di Tailwind CSS per la struttura responsive e il design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Stili essenziali per slider, scrollbar e canvas senza sbavature */
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        /* Scrollbar sobria per il pannello laterale */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Dalla Fisica Classica alla Fisica Quantistica
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Esplora i quattro esperimenti chiave che hanno rivoluzionato la nostra comprensione della natura
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (visibili su mobile in alto) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Esperimenti -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="blackbody" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Catastrofe Ultravioletta (Planck)
+                </button>
+                <button data-tab="photoelectric" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Effetto Fotoelettrico (Einstein)
+                </button>
+                <button data-tab="duality" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Dualismo Onda-Particella
+                </button>
+                <button data-tab="uncertainty" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Indeterminazione e Orbita Atomica
+                </button>
+            </nav>
+
+            <!-- Controlli globali Desktop -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo (7/8 colonne) + Pannello Controlli e Spiegazioni (5/4 colonne) -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7/8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Catastrofe Ultravioletta (Planck)</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[60%] text-right">
+                        Regola la temperatura T o trascina sul grafico per esplorare lo spettro
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[360px] sm:h-[450px] lg:h-[530px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300 tabular-nums">
+                    <!-- Popolato dinamicamente da JS per ciascun modulo -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (5/4 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente per il modulo attivo -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa succede" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa succede?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico chiaro -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Collegamento alla realtà -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * DALLA FISICA CLASSICA ALLA FISICA QUANTISTICA — LABORATORIO INTERATTIVO
+     * Applicazione educativa interattiva a file singolo.
+     * Gestisce 4 simulazioni fisiche su Canvas HTML5 con supporto mouse e touch.
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. STATO GLOBALE E RIFERIMENTI DOM
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'blackbody', // 'blackbody' | 'photoelectric' | 'duality' | 'uncertainty'
+            paused: false,
+            width: 800,
+            height: 500,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            pointer: {
+                isDown: false,
+                startX: 0,
+                startY: 0,
+                currX: 0,
+                currY: 0
+            }
+        };
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO MODULI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            blackbody: {
+                title: '1. Catastrofe Ultravioletta (Planck) — La Nascita dei Quanti',
+                hint: 'Regola la temperatura T o trascina sul grafico per ispezionare lo spettro',
+                heading: 'Cosa succede? Perché la luce viene emessa a pacchetti e non in modo continuo',
+                body: `
+                    <p>Ogni oggetto caldo emette radiazione elettromagnetica (dal calore infrarosso fino alla luce visibile e ultravioletta). Per la <strong>fisica classica</strong> (legge di Rayleigh-Jeans) l'energia poteva essere scambiata in quantità continue qualsiasi, come acqua che scorre da un rubinetto aperto: questa ipotesi portava però all'assurdo di prevedere una quantità <strong>infinita di energia nell'ultravioletto</strong> (la celebre <em>catastrofe ultravioletta</em>).</p>
+                    <p>Nel 1900 <strong>Max Planck</strong> risolse il mistero ipotizzando che gli atomi scambino energia solo in pacchetti discreti e indivisibili chiamati <strong>quanti</strong>, proporzionali alla frequenza: <strong>E = h · f</strong> (come pagare con monete invece che con sabbia continua). Ad alte frequenze serve troppa energia per creare anche un solo quanto, così l'emissione scende a zero in perfetto accordo con gli esperimenti.</p>
+                `,
+                didYouKnow: 'La meccanica quantistica nacque ufficialmente il 14 dicembre 1900, quando Max Planck presentò la sua formula alla Società Fisica di Berlino. In una lettera successiva confessò di aver introdotto i pacchetti discreti di energia come "un atto di disperazione" pur di far tornare i conti con i dati sperimentali.'
+            },
+            photoelectric: {
+                title: '2. Effetto Fotoelettrico (Einstein) — I Fotoni come Granuli di Luce',
+                hint: 'Regola frequenza e intensità della luce e confronta i diversi metalli',
+                heading: 'Cosa succede? Perché conta il colore della luce e non solo la sua luminosità',
+                body: `
+                    <p>Quando un fascio di luce colpisce una lastra metallica nel vuoto, può strappare elettroni dalla superficie. La <strong>fisica classica</strong> prevedeva che aumentando l'<strong>intensità luminosa</strong> (cioè l'ampiezza dell'onda) si potesse sempre estrarre elettroni da qualunque metallo, semplicemente aspettando che accumulassero abbastanza energia.</p>
+                    <p>Nel 1905 <strong>Albert Einstein</strong> dimostrò invece che la luce è composta da singoli granuli di energia chiamati <strong>fotoni</strong> (<strong>E = h · f</strong>). Ogni fotone cede tutta la sua energia a un singolo elettrone: se <strong>h · f</strong> è inferiore al <em>lavoro di estrazione W</em> (il gradino energetico che trattiene l'elettrone nel metallo), anche mille fotoni deboli non liberano nulla. Superata la soglia, invece, gli elettroni escono istantaneamente con energia cinetica <strong>K_max = h · f − W</strong>.</p>
+                `,
+                didYouKnow: 'Albert Einstein vinse il Premio Nobel per la Fisica nel 1921 proprio per la spiegazione dell\'effetto fotoelettrico (e non per la teoria della relatività). Oggi questo stesso principio permette ai pannelli fotovoltaici di generare elettricità dal Sole e ai sensori delle fotocamere digitali di catturare le immagini.'
+            },
+            duality: {
+                title: '3. Dualismo Onda-Particella — L\'Esperimento della Doppia Fenditura',
+                hint: 'Cambia sorgente e attiva o disattiva il rivelatore alle fenditure',
+                heading: 'Cosa succede? Come un singolo elettrone interferisce con se stesso',
+                body: `
+                    <p>Nel mondo macroscopico gli oggetti sono nettamente distinti: una <strong>pallina</strong> segue una traiettoria precisa e passa da una sola fenditura, mentre un'<strong>onda sull'acqua</strong> attraversa entrambe le fenditure creando sullo schermo bande chiare e scure chiamate <em>frange di interferenza</em>.</p>
+                    <p>Quando inviamo <strong>elettroni o fotoni uno alla volta</strong> verso la doppia fenditura senza osservarli durante il tragitto, ciascuno lascia un singolo puntino sullo schermo come una particella, ma dopo centinaia di arrivi emerge la <strong>figura di interferenza delle onde</strong>: ogni particella viaggia come un'onda di probabilità attraverso entrambe le fenditure. Se però accendiamo un <strong>rivelatore alle fenditure</strong> per scoprire da dove passa, l'onda collassa e sullo schermo tornano due bande classiche.</p>
+                `,
+                didYouKnow: 'Nel 1927 Clinton Davisson e Lester Germer (e indipendentemente George Paget Thomson) dimostrarono sperimentalmente che un fascio di elettroni produce figure di diffrazione identiche a quelle dei raggi X. Oggi i microscopi elettronici sfruttano proprio la natura ondulatoria degli elettroni per osservare dettagli migliaia di volte più piccoli rispetto ai microscopi ottici.'
+            },
+            uncertainty: {
+                title: '4. Indeterminazione e Orbita Atomica — Perché gli Atomi Non Collassano',
+                hint: 'Comprimi Δx o confronta il collasso classico con la stabilità quantistica',
+                heading: 'Cosa succede? Il principio di Heisenberg che salva la materia dal collasso',
+                body: `
+                    <p>Nel modello planetario classico di <strong>Rutherford</strong> l'elettrone orbita attorno al nucleo come un pianeta attorno al Sole. Secondo le leggi classiche dell'elettromagnetismo, però, una carica che gira in tondo accelera e perde continuamente energia emettendo luce: l'elettrone dovrebbe precipitare a spirale sul nucleo in meno di un miliardesimo di secondo.</p>
+                    <p>Il <strong>Principio di Indeterminazione di Werner Heisenberg</strong> (1927) stabilisce che posizione e quantità di moto non possono essere definite entrambe con precisione infinita (<strong>Δx · Δp ≥ ħ / 2</strong>). Se l'elettrone cadesse nel nucleo, la sua incertezza di posizione <strong>Δx</strong> diventerebbe minuscola facendo esplodere l'incertezza sull'impulso <strong>Δp</strong> e la sua energia cinetica: questa pressione quantistica mantiene l'elettrone in una nuvola stabile attorno al nucleo.</p>
+                `,
+                didYouKnow: 'Lo stesso principio di indeterminazione impedisce all\'elio liquido di solidificare a pressione atmosferica nemmeno vicino allo zero assoluto (−273,15 °C): se gli atomi di elio restassero fermi in un reticolo cristallino fisso, la loro posizione sarebbe troppo precisa, generando un\'agitazione quantistica minima chiamata "energia di punto zero" che li mantiene liquidi.'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO MODULI DI SIMULAZIONE
+        // =========================================================================
+
+        // --- Modulo 1: Catastrofe Ultravioletta (Planck vs Rayleigh-Jeans) ---
+        const simBlackbody = {
+            temperature: 5800,     // K (2000 .. 8000 K)
+            quantumPackets: true,  // true = legge di Planck (E = hf), false = classica Rayleigh-Jeans
+            showClassical: true,   // mostra confronto con curva classica divergente
+            probeLambdaNm: 500,    // lunghezza d'onda cursore ispezione (nm)
+            phase: 0,
+            init() {
+                this.temperature = 5800;
+                this.quantumPackets = true;
+                this.showClassical = true;
+                this.probeLambdaNm = 500;
+            },
+            // Intensità spettrale normalizzata per visualizzazione didattica chiara (lambda in nm, T in K)
+            getPlanckIntensity(lambdaNm, T) {
+                // Costante hc/k_B = 1.4388e7 nm*K
+                const x = 14388000 / (lambdaNm * T);
+                if (x > 65) return 0;
+                const lMicron = lambdaNm / 1000;
+                const raw = (1 / Math.pow(lMicron, 5)) / (Math.exp(x) - 1);
+                // Scala rispetto al picco a 5800 K (~500 nm)
+                const refX = 14388000 / (500 * 5800);
+                const refRaw = (1 / Math.pow(0.5, 5)) / (Math.exp(refX) - 1);
+                return raw / refRaw;
+            },
+            getClassicalIntensity(lambdaNm, T) {
+                // Legge di Rayleigh-Jeans: B_cl(lambda, T) ~ T / lambda^4
+                const lMicron = lambdaNm / 1000;
+                const raw = (T / 5800) / Math.pow(lMicron, 4);
+                // Normalizzata per coincidere con Planck alle grandi lunghezze d'onda (infrarosso)
+                return raw * 0.062;
+            },
+            getWienPeakNm() {
+                return Math.round(2897772 / this.temperature);
+            },
+            getPhotonEnergyAtProbeEv() {
+                return 1239.84 / this.probeLambdaNm;
+            },
+            update(dt) {
+                this.phase += dt * 3.0;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                const gLeft = w * 0.12;
+                const gRight = w * 0.92;
+                const gTop = h * 0.16;
+                const gBot = h * 0.76;
+                const gW = gRight - gLeft;
+                const gH = gBot - gTop;
+
+                // Scala orizzontale: da 100 nm (Ultravioletto) a 2200 nm (Infrarosso)
+                const minL = 100;
+                const maxL = 2200;
+                const lToX = (lam) => gLeft + ((lam - minL) / (maxL - minL)) * gW;
+
+                // Scala verticale normalizzata (0 .. 1.8)
+                const maxYVal = 1.8;
+                const valToY = (val) => gBot - Math.min(1.04, val / maxYVal) * gH;
+
+                // 1. Banda dello spettro visibile (380 nm - 750 nm) sullo sfondo
+                const visLeft = lToX(380);
+                const visRight = lToX(750);
+                const visGrad = ctx.createLinearGradient(visLeft, 0, visRight, 0);
+                visGrad.addColorStop(0.00, 'rgba(139, 92, 246, 0.24)'); // Violetto
+                visGrad.addColorStop(0.22, 'rgba(56, 189, 248, 0.24)'); // Blu/Ciano
+                visGrad.addColorStop(0.50, 'rgba(52, 211, 153, 0.24)'); // Verde
+                visGrad.addColorStop(0.72, 'rgba(251, 191, 36, 0.24)'); // Giallo
+                visGrad.addColorStop(1.00, 'rgba(251, 113, 133, 0.24)'); // Rosso
+                ctx.fillStyle = visGrad;
+                ctx.fillRect(visLeft, gTop, visRight - visLeft, gH);
+
+                // Etichette delle regioni spettrali UV / Visibile / IR
+                ctx.textAlign = 'center';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#c4b5fd';
+                ctx.fillText('ULTRAVIOLETTO (UV)', (gLeft + visLeft) * 0.5, gTop + 15);
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillText('VISIBILE', (visLeft + visRight) * 0.5, gTop + 15);
+                ctx.fillStyle = '#fda4af';
+                ctx.fillText('INFRAROSSO (IR)', (visRight + gRight) * 0.5, gTop + 15);
+
+                // Griglia orizzontale e verticale
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.42)';
+                ctx.lineWidth = 1;
+                [0.4, 0.8, 1.2, 1.6].forEach(v => {
+                    const y = valToY(v);
+                    ctx.beginPath();
+                    ctx.moveTo(gLeft, y);
+                    ctx.lineTo(gRight, y);
+                    ctx.stroke();
+                });
+
+                [200, 500, 1000, 1500, 2000].forEach(lam => {
+                    const x = lToX(lam);
+                    ctx.beginPath();
+                    ctx.moveTo(x, gTop);
+                    ctx.lineTo(x, gBot);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`${lam} nm`, x, gBot + 15);
+                });
+
+                // 2. Curva Classica di Rayleigh-Jeans (diverge verso l'ultravioletto!)
+                if (this.showClassical || !this.quantumPackets) {
+                    ctx.strokeStyle = '#fb7185';
+                    ctx.lineWidth = !this.quantumPackets ? 3.2 : 2.2;
+                    ctx.setLineDash(this.quantumPackets ? [5, 4] : []);
+                    ctx.beginPath();
+                    let started = false;
+                    for (let lam = minL; lam <= maxL; lam += 12) {
+                        const val = this.getClassicalIntensity(lam, this.temperature);
+                        const px = lToX(lam);
+                        const py = valToY(val);
+                        if (!started) {
+                            ctx.moveTo(px, py);
+                            started = true;
+                        } else {
+                            ctx.lineTo(px, py);
+                        }
+                    }
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // Etichetta di allarme divergenza UV
+                    ctx.fillStyle = '#fb7185';
+                    ctx.font = '600 10px Inter, sans-serif';
+                    ctx.textAlign = 'left';
+                    ctx.fillText('↑ Catastrofe UV (Energia → ∞)', lToX(230), gTop + 34);
+                }
+
+                // 3. Curva Quantistica di Max Planck (E = h*f)
+                if (this.quantumPackets) {
+                    // Area sottesa alla curva di Planck
+                    ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+                    ctx.beginPath();
+                    ctx.moveTo(lToX(minL), gBot);
+                    for (let lam = minL; lam <= maxL; lam += 10) {
+                        const val = this.getPlanckIntensity(lam, this.temperature);
+                        ctx.lineTo(lToX(lam), valToY(val));
+                    }
+                    ctx.lineTo(lToX(maxL), gBot);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Linea principale di Planck
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 3.2;
+                    ctx.beginPath();
+                    for (let lam = minL; lam <= maxL; lam += 10) {
+                        const val = this.getPlanckIntensity(lam, this.temperature);
+                        const px = lToX(lam);
+                        const py = valToY(val);
+                        if (lam === minL) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+
+                    // Punto del picco di Wien
+                    const peakLam = this.getWienPeakNm();
+                    if (peakLam >= minL && peakLam <= maxL) {
+                        const peakVal = this.getPlanckIntensity(peakLam, this.temperature);
+                        const px = lToX(peakLam);
+                        const py = valToY(peakVal);
+
+                        ctx.fillStyle = '#fbbf24';
+                        ctx.beginPath();
+                        ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.fillStyle = '#fbbf24';
+                        ctx.font = '600 10px "JetBrains Mono", monospace';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(`Picco Wien: ${peakLam} nm`, px, Math.max(gTop + 30, py - 10));
+                    }
+                }
+
+                // 4. Cursore interattivo di ispezione lunghezze d'onda + rappresentazione pacchetti E = hf
+                const probeX = lToX(this.probeLambdaNm);
+                ctx.strokeStyle = 'rgba(248, 250, 252, 0.65)';
+                ctx.lineWidth = 1.4;
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(probeX, gTop);
+                ctx.lineTo(probeX, gBot);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                const ePhoton = this.getPhotonEnergyAtProbeEv();
+                const packetR = Math.max(3.5, Math.min(11, ePhoton * 1.35));
+                const probeVal = this.quantumPackets
+                    ? this.getPlanckIntensity(this.probeLambdaNm, this.temperature)
+                    : this.getClassicalIntensity(this.probeLambdaNm, this.temperature);
+                const probeY = valToY(probeVal);
+
+                ctx.fillStyle = this.quantumPackets ? '#34d399' : '#fb7185';
+                ctx.beginPath();
+                ctx.arc(probeX, probeY, packetR, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#07090e';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                // Assi principali
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(gLeft, gTop);
+                ctx.lineTo(gLeft, gBot);
+                ctx.lineTo(gRight, gBot);
+                ctx.stroke();
+
+                // Titolo asse Y
+                ctx.save();
+                ctx.translate(gLeft - 24, gTop + gH * 0.5);
+                ctx.rotate(-Math.PI / 2);
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Intensità Radiazione Emessa', 0, 0);
+                ctx.restore();
+
+                // Legenda in alto
+                ctx.textAlign = 'left';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillRect(gLeft + 6, 16, 10, 10);
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillText('Curva Quantistica (Planck, E = h·f)', gLeft + 22, 25);
+
+                ctx.fillStyle = '#fb7185';
+                ctx.fillRect(gLeft + Math.min(265, gW * 0.48), 16, 10, 10);
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillText('Curva Classica (Rayleigh-Jeans)', gLeft + Math.min(281, gW * 0.48 + 16), 25);
+
+                // Riquadro riassuntivo inferiore
+                const cardW = Math.min(w - 36, 610);
+                const cardH = 42;
+                const cardX = (w - cardW) * 0.5;
+                const cardY = h - cardH - 10;
+
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = this.quantumPackets ? '#38bdf8' : '#fb7185';
+                ctx.lineWidth = 1.3;
+                ctx.beginPath();
+                ctx.roundRect(cardX, cardY, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText(
+                    this.quantumPackets
+                        ? `A λ = ${this.probeLambdaNm} nm ogni pacchetto vale E = h·f = ${ePhoton.toFixed(2)} eV (la dimensione del pallino mostra l'energia del quanto)`
+                        : 'Senza quanti discreti (fisica classica), le frequenze UV assorbono energia infinita in contraddizione con la realtà',
+                    w * 0.5,
+                    cardY + 25
+                );
+            }
+        };
+
+        // --- Modulo 2: Effetto Fotoelettrico (Einstein) ---
+        const simPhotoelectric = {
+            wavelengthNm: 450,     // 200 nm (UV) .. 750 nm (Rosso)
+            intensity: 65,         // 10 .. 100 %
+            metalIdx: 0,           // 0: Cesio (2.1 eV), 1: Sodio (2.3 eV), 2: Rame (4.7 eV)
+            metals: [
+                { name: 'Cesio (Cs)', workEv: 2.1, color: '#94a3b8' },
+                { name: 'Sodio (Na)', workEv: 2.3, color: '#cbd5e1' },
+                { name: 'Rame (Cu)', workEv: 4.7, color: '#d97706' }
+            ],
+            photons: [],
+            electrons: [],
+            spawnTimer: 0,
+            init() {
+                this.wavelengthNm = 450;
+                this.intensity = 65;
+                this.metalIdx = 0;
+                this.photons = [];
+                this.electrons = [];
+                this.spawnTimer = 0;
+            },
+            getPhotonEnergyEv() {
+                return 1239.84 / this.wavelengthNm;
+            },
+            getWorkFunctionEv() {
+                return this.metals[this.metalIdx].workEv;
+            },
+            getMaxKineticEv() {
+                return Math.max(0, this.getPhotonEnergyEv() - this.getWorkFunctionEv());
+            },
+            getBeamColor(alpha) {
+                const l = this.wavelengthNm;
+                if (l < 380) return `rgba(167, 139, 250, ${alpha})`; // UV violetto brillante
+                if (l < 450) return `rgba(99, 102, 241, ${alpha})`;  // Indaco/Blu
+                if (l < 495) return `rgba(56, 189, 248, ${alpha})`;  // Ciano/Azzurro
+                if (l < 570) return `rgba(52, 211, 153, ${alpha})`;  // Verde
+                if (l < 610) return `rgba(251, 191, 36, ${alpha})`;  // Giallo/Ambra
+                return `rgba(251, 113, 133, ${alpha})`;              // Rosso
+            },
+            update(dt) {
+                const w = appState.width;
+                const h = appState.height;
+                const cathodeX = w * 0.24;
+                const anodeX = w * 0.82;
+                const tubeTop = h * 0.24;
+                const tubeBot = h * 0.68;
+
+                // Generazione fotoni proporzionale all'intensità luminosa
+                const spawnRate = 2 + (this.intensity / 100) * 14; // fotoni/s
+                this.spawnTimer += dt * spawnRate;
+                while (this.spawnTimer >= 1) {
+                    this.spawnTimer -= 1;
+                    const targetY = tubeTop + 22 + Math.random() * (tubeBot - tubeTop - 44);
+                    this.photons.push({
+                        x: w * 0.06,
+                        y: targetY - 55,
+                        tx: cathodeX,
+                        ty: targetY,
+                        progress: 0
+                    });
+                }
+
+                // Aggiornamento fotoni in arrivo sulla lastra metallica
+                for (let i = this.photons.length - 1; i >= 0; i--) {
+                    const p = this.photons[i];
+                    p.progress += dt * 2.4;
+                    if (p.progress >= 1.0) {
+                        // Il fotone colpisce il metallo: se E_fotone > W estrae un elettrone!
+                        const kMax = this.getMaxKineticEv();
+                        if (kMax > 0) {
+                            const speed = 95 + Math.sqrt(kMax) * 135;
+                            const vy = (Math.random() - 0.5) * 32;
+                            this.electrons.push({
+                                x: cathodeX + 8,
+                                y: p.ty,
+                                vx: speed,
+                                vy
+                            });
+                        }
+                        this.photons.splice(i, 1);
+                    }
+                }
+
+                // Aggiornamento elettroni estratti in volo verso l'anodo
+                for (let i = this.electrons.length - 1; i >= 0; i--) {
+                    const el = this.electrons[i];
+                    el.x += el.vx * dt;
+                    el.y += el.vy * dt;
+                    if (el.x >= anodeX - 6 || el.y < tubeTop + 8 || el.y > tubeBot - 8) {
+                        this.electrons.splice(i, 1);
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const metal = this.metals[this.metalIdx];
+                const ePhot = this.getPhotonEnergyEv();
+                const wFunc = metal.workEv;
+                const kMax = this.getMaxKineticEv();
+                const emits = kMax > 0;
+
+                const cathodeX = w * 0.24;
+                const anodeX = w * 0.82;
+                const tubeTop = h * 0.24;
+                const tubeBot = h * 0.68;
+                const tubeH = tubeBot - tubeTop;
+
+                // 1. Tubo a vuoto in vetro
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.90)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(cathodeX - 18, tubeTop, (anodeX - cathodeX) + 36, tubeH, 24);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillText('Camera a Vuoto', (cathodeX + anodeX) * 0.5, tubeTop - 10);
+
+                // 2. Fascio luminoso continuo di sfondo + singoli granuli fotonici
+                const beamAlpha = 0.06 + (this.intensity / 100) * 0.16;
+                ctx.fillStyle = this.getBeamColor(beamAlpha);
+                ctx.beginPath();
+                ctx.moveTo(w * 0.04, tubeTop - 38);
+                ctx.lineTo(w * 0.12, tubeTop - 38);
+                ctx.lineTo(cathodeX, tubeBot - 16);
+                ctx.lineTo(cathodeX, tubeTop + 16);
+                ctx.closePath();
+                ctx.fill();
+
+                // Sorgente lampada
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = this.getBeamColor(0.9);
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(w * 0.03, tubeTop - 52, 74, 26, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.fillText(`λ = ${this.wavelengthNm} nm`, w * 0.03 + 37, tubeTop - 35);
+
+                // 3. Catodo (Lastra metallica) e Anodo (Collettore)
+                ctx.fillStyle = metal.color;
+                ctx.beginPath();
+                ctx.roundRect(cathodeX - 6, tubeTop + 14, 12, tubeH - 28, 4);
+                ctx.fill();
+
+                ctx.fillStyle = '#64748b';
+                ctx.beginPath();
+                ctx.roundRect(anodeX - 5, tubeTop + 14, 10, tubeH - 28, 4);
+                ctx.fill();
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 10px Inter, sans-serif';
+                ctx.fillText(`Catodo: ${metal.name}`, cathodeX, tubeBot + 16);
+                ctx.fillText(`W = ${wFunc.toFixed(1)} eV`, cathodeX, tubeBot + 29);
+                ctx.fillText('Anodo Collettore', anodeX, tubeBot + 16);
+
+                // 4. Circuito esterno con amperometro in basso
+                const wireY = tubeBot + 48;
+                ctx.strokeStyle = emits ? '#34d399' : '#475569';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(cathodeX, tubeBot - 14);
+                ctx.lineTo(cathodeX, wireY);
+                ctx.lineTo(anodeX, wireY);
+                ctx.lineTo(anodeX, tubeBot - 14);
+                ctx.stroke();
+
+                // Amperometro
+                const ampX = (cathodeX + anodeX) * 0.5;
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = emits ? '#34d399' : '#64748b';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(ampX, wireY, 16, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = emits ? '#34d399' : '#94a3b8';
+                ctx.font = '700 11px "JetBrains Mono", monospace';
+                ctx.fillText('A', ampX, wireY + 4);
+
+                // 5. Fotoni in volo
+                const solidBeamCol = this.getBeamColor(1.0);
+                this.photons.forEach(p => {
+                    const px = p.x + (p.tx - p.x) * p.progress;
+                    const py = p.y + (p.ty - p.y) * p.progress;
+                    ctx.fillStyle = solidBeamCol;
+                    ctx.beginPath();
+                    ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                // 6. Fotoelettroni estratti in volo
+                this.electrons.forEach(el => {
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.beginPath();
+                    ctx.arc(el.x, el.y, 4.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(el.x - 14, el.y);
+                    ctx.lineTo(el.x, el.y);
+                    ctx.stroke();
+                });
+
+                // Riquadro stato soglia fotoelettrica in alto a destra
+                const badgeW = Math.min(270, w * 0.44);
+                const badgeX = w - badgeW - 20;
+                const badgeY = 16;
+
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = emits ? '#34d399' : '#fb7185';
+                ctx.lineWidth = 1.3;
+                ctx.beginPath();
+                ctx.roundRect(badgeX, badgeY, badgeW, 46, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = emits ? '#6ee7b7' : '#fda4af';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText(
+                    emits ? 'SOGLIA SUPERATA: Elettroni Espulsi!' : 'SOTTO SOGLIA: Nessun Elettrone Estratto',
+                    badgeX + badgeW * 0.5,
+                    badgeY + 19
+                );
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillText(
+                    `E_fotone = ${ePhot.toFixed(2)} eV ${emits ? '>' : '<'} W = ${wFunc.toFixed(1)} eV`,
+                    badgeX + badgeW * 0.5,
+                    badgeY + 36
+                );
+            }
+        };
+
+        // --- Modulo 3: Dualismo Onda-Particella (Doppia Fenditura) ---
+        const simDuality = {
+            sourceType: 'quantum',  // 'classical' | 'wave' | 'quantum'
+            detectorOn: false,      // Rivelatore alle fenditure ("Osserva percorso")
+            particles: [],
+            hits: [],               // Punti accumulati sullo schermo finale (y normalizzato -1..1)
+            totalCount: 0,
+            spawnTimer: 0,
+            wavePhase: 0,
+            init() {
+                this.sourceType = 'quantum';
+                this.detectorOn = false;
+                this.clearScreen();
+            },
+            clearScreen() {
+                this.particles = [];
+                this.hits = [];
+                this.totalCount = 0;
+                this.spawnTimer = 0;
+            },
+            // Campiona la posizione di impatto sullo schermo secondo la distribuzione fisica
+            sampleImpactNormY() {
+                const useInterference = (this.sourceType === 'wave') || (this.sourceType === 'quantum' && !this.detectorOn);
+                if (!useInterference) {
+                    // Due bande classiche centrate dietro le fenditure (-0.28 e +0.28)
+                    const slitCenter = Math.random() < 0.5 ? -0.28 : 0.28;
+                    const gauss = ((Math.random() + Math.random() + Math.random()) / 3 - 0.5) * 0.42;
+                    return Math.max(-0.94, Math.min(0.94, slitCenter + gauss));
+                }
+                // Distribuzione di interferenza a doppia fenditura: I(y) ~ cos^2(k * y) * exp(-y^2 / sigma^2)
+                for (let attempt = 0; attempt < 40; attempt++) {
+                    const y = (Math.random() * 2 - 1) * 0.94;
+                    const envelope = Math.exp(-Math.pow(y / 0.58, 2));
+                    const fringes = Math.pow(Math.cos(y * 13.5), 2);
+                    const prob = envelope * fringes;
+                    if (Math.random() < prob) return y;
+                }
+                return 0;
+            },
+            update(dt) {
+                this.wavePhase += dt * 6.0;
+                if (this.sourceType === 'wave') {
+                    this.totalCount += Math.round(dt * 20);
+                    return;
+                }
+
+                const rate = this.sourceType === 'quantum' ? 9 : 14;
+                this.spawnTimer += dt * rate;
+                while (this.spawnTimer >= 1) {
+                    this.spawnTimer -= 1;
+                    const slitIdx = Math.random() < 0.5 ? -1 : 1;
+                    const targetNormY = this.sampleImpactNormY();
+                    this.particles.push({
+                        progress: 0,
+                        slitIdx,
+                        targetNormY
+                    });
+                }
+
+                for (let i = this.particles.length - 1; i >= 0; i--) {
+                    const p = this.particles[i];
+                    p.progress += dt * 1.15;
+                    if (p.progress >= 1.0) {
+                        this.hits.push({
+                            normY: p.targetNormY,
+                            jitterX: (Math.random() - 0.5) * 14
+                        });
+                        if (this.hits.length > 650) this.hits.shift();
+                        this.totalCount++;
+                        this.particles.splice(i, 1);
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                const srcX = w * 0.11;
+                const barrierX = w * 0.43;
+                const screenX = w * 0.78;
+                const cy = h * 0.48;
+                const halfSpan = h * 0.36;
+                const slitOffset = halfSpan * 0.28;
+                const slitGap = 16;
+
+                // Etichette superiori
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.fillText('Sorgente', srcX, 24);
+                ctx.fillText('Doppia Fenditura', barrierX, 24);
+                ctx.fillText('Schermo Rivelatore', screenX + 28, 24);
+
+                // 1. Cannone / Sorgente
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = this.sourceType === 'classical' ? '#fbbf24' : (this.sourceType === 'wave' ? '#38bdf8' : '#a78bfa');
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(srcX - 24, cy - 16, 48, 32, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                // 2. Barriera con due fenditure
+                ctx.fillStyle = '#33415c';
+                // Parte superiore
+                ctx.fillRect(barrierX - 4, cy - halfSpan, 8, halfSpan - slitOffset - slitGap * 0.5);
+                // Setto centrale tra le due fenditure
+                ctx.fillRect(barrierX - 4, cy - slitOffset + slitGap * 0.5, 8, (slitOffset * 2) - slitGap);
+                // Parte inferiore
+                ctx.fillRect(barrierX - 4, cy + slitOffset + slitGap * 0.5, 8, halfSpan - slitOffset - slitGap * 0.5);
+
+                // Rivelatore alle fenditure (se attivo)
+                if (this.detectorOn) {
+                    const pulse = 0.5 + 0.5 * Math.sin(this.wavePhase * 1.5);
+                    ctx.strokeStyle = `rgba(251, 113, 133, ${0.55 + pulse * 0.45})`;
+                    ctx.lineWidth = 2;
+                    [-slitOffset, slitOffset].forEach(off => {
+                        ctx.beginPath();
+                        ctx.arc(barrierX + 10, cy + off, 9, 0, Math.PI * 2);
+                        ctx.stroke();
+                    });
+                    ctx.fillStyle = '#fb7185';
+                    ctx.font = '600 10px "JetBrains Mono", monospace';
+                    ctx.fillText('Rivelatore ATTIVO', barrierX + 4, cy + halfSpan + 18);
+                }
+
+                // 3. Schermo di rilevazione + Istogramma laterale di intensità
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1.6;
+                ctx.fillRect(screenX - 8, cy - halfSpan, 16, halfSpan * 2);
+                ctx.strokeRect(screenX - 8, cy - halfSpan, 16, halfSpan * 2);
+
+                // Visualizzazione Onde d'acqua o Onda di Probabilità Quantistica
+                const showWaves = (this.sourceType === 'wave') || (this.sourceType === 'quantum' && !this.detectorOn);
+                if (showWaves) {
+                    const isPureWave = this.sourceType === 'wave';
+                    const alphaBase = isPureWave ? 0.36 : 0.16;
+
+                    // Onde piane/sferiche dalla sorgente alla barriera
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.rect(srcX + 24, cy - halfSpan, barrierX - srcX - 28, halfSpan * 2);
+                    ctx.clip();
+                    for (let r = (this.wavePhase * 14) % 24; r < (barrierX - srcX); r += 24) {
+                        ctx.strokeStyle = `rgba(56, 189, 248, ${alphaBase})`;
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath();
+                        ctx.arc(srcX + 24, cy, r, -0.7, 0.7);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+
+                    // Onde diffratte dalle due fenditure fino allo schermo
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.rect(barrierX + 4, cy - halfSpan, screenX - barrierX - 12, halfSpan * 2);
+                    ctx.clip();
+                    [-slitOffset, slitOffset].forEach(off => {
+                        for (let r = (this.wavePhase * 14) % 24; r < (screenX - barrierX); r += 24) {
+                            ctx.strokeStyle = isPureWave
+                                ? `rgba(56, 189, 248, ${alphaBase})`
+                                : `rgba(167, 139, 250, ${alphaBase})`;
+                            ctx.lineWidth = 1.5;
+                            ctx.beginPath();
+                            ctx.arc(barrierX + 4, cy + off, r, -1.1, 1.1);
+                            ctx.stroke();
+                        }
+                    });
+                    ctx.restore();
+                }
+
+                // Disegna le particelle singole in transito (Palline classiche o Elettroni singoli)
+                if (this.sourceType !== 'wave') {
+                    this.particles.forEach(p => {
+                        let px, py;
+                        const slitY = cy + p.slitIdx * slitOffset;
+                        const destY = cy + p.targetNormY * halfSpan;
+
+                        if (p.progress < 0.45) {
+                            const u = p.progress / 0.45;
+                            px = srcX + 24 + (barrierX - srcX - 24) * u;
+                            py = cy + (slitY - cy) * u;
+                        } else {
+                            const u = (p.progress - 0.45) / 0.55;
+                            px = barrierX + (screenX - 8 - barrierX) * u;
+                            py = slitY + (destY - slitY) * u;
+                        }
+
+                        ctx.fillStyle = this.sourceType === 'classical' ? '#fbbf24' : '#34d399';
+                        ctx.beginPath();
+                        ctx.arc(px, py, 3.8, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+
+                    // Punti impattati sullo schermo
+                    this.hits.forEach(hit => {
+                        const hy = cy + hit.normY * halfSpan;
+                        ctx.fillStyle = this.sourceType === 'classical' ? 'rgba(251, 191, 36, 0.85)' : 'rgba(52, 211, 153, 0.85)';
+                        ctx.beginPath();
+                        ctx.arc(screenX + hit.jitterX * 0.4, hy, 2.2, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+                }
+
+                // Profilo di intensità risultante a destra dello schermo
+                const profileLeft = screenX + 18;
+                const profileMaxW = w - profileLeft - 18;
+                const useInterference = (this.sourceType === 'wave') || (this.sourceType === 'quantum' && !this.detectorOn);
+
+                ctx.strokeStyle = useInterference ? '#38bdf8' : '#fbbf24';
+                ctx.fillStyle = useInterference ? 'rgba(56, 189, 248, 0.18)' : 'rgba(251, 191, 36, 0.18)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(profileLeft, cy - halfSpan);
+                for (let i = 0; i <= 120; i++) {
+                    const normY = -1 + (i / 120) * 2;
+                    let intens;
+                    if (!useInterference) {
+                        const g1 = Math.exp(-Math.pow((normY + 0.28) / 0.14, 2));
+                        const g2 = Math.exp(-Math.pow((normY - 0.28) / 0.14, 2));
+                        intens = Math.min(1, g1 + g2);
+                    } else {
+                        intens = Math.exp(-Math.pow(normY / 0.58, 2)) * Math.pow(Math.cos(normY * 13.5), 2);
+                    }
+                    const px = profileLeft + intens * profileMaxW * 0.88;
+                    const py = cy + normY * halfSpan;
+                    ctx.lineTo(px, py);
+                }
+                ctx.lineTo(profileLeft, cy + halfSpan);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Barra inferiore con diagnosi del fenomeno
+                const cardW = Math.min(w - 36, 610);
+                const cardH = 38;
+                const cardX = (w - cardW) * 0.5;
+                const cardY = h - cardH - 8;
+
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = useInterference ? '#38bdf8' : '#fbbf24';
+                ctx.lineWidth = 1.3;
+                ctx.beginPath();
+                ctx.roundRect(cardX, cardY, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText(
+                    useInterference
+                        ? 'INTERFERENZA ONDULATORIA: Frange alterne di massimo e minimo sullo schermo'
+                        : 'COMPORTAMENTO CORPUSCOLARE: Due bande distinte dietro le due fenditure',
+                    w * 0.5,
+                    cardY + 23
+                );
+            }
+        };
+
+        // --- Modulo 4: Indeterminazione di Heisenberg e Stabilità Atomica ---
+        const simUncertainty = {
+            mode: 'quantum',         // 'quantum' (Heisenberg stabile) | 'classical' (Collasso spirale Rutherford)
+            deltaXRatio: 0.55,       // 0.15 (Molto compresso -> Δp altissimo) .. 1.0 (Orbitale naturale)
+            collapseProgress: 0,     // 0 .. 1 animazione spirale classica
+            phase: 0,
+            cloudDots: [],
+            init() {
+                this.mode = 'quantum';
+                this.deltaXRatio = 0.55;
+                this.collapseProgress = 0;
+                this.cloudDots = [];
+                for (let i = 0; i < 95; i++) {
+                    this.cloudDots.push({
+                        rNorm: Math.pow(Math.random(), 0.65),
+                        angle: Math.random() * Math.PI * 2,
+                        speed: 0.7 + Math.random() * 0.8
+                    });
+                }
+            },
+            triggerClassicalCollapse() {
+                this.mode = 'classical';
+                this.collapseProgress = 0;
+            },
+            activateQuantumStability() {
+                this.mode = 'quantum';
+                this.collapseProgress = 0;
+            },
+            getHeisenbergValues() {
+                // Unità atomiche didattiche (raggi di Bohr a_0 e unità ħ/a_0)
+                const dx = Number((0.20 + this.deltaXRatio * 1.40).toFixed(2)); // in a_0
+                const dp = Number((0.50 / dx).toFixed(2));                     // Δp >= ħ / (2 Δx)
+                const product = (dx * dp).toFixed(2);
+                const kineticEv = (13.6 / (dx * dx)).toFixed(1);
+                return { dx, dp, product, kineticEv };
+            },
+            update(dt) {
+                const vals = this.getHeisenbergValues();
+                this.phase += dt * (2.5 + vals.dp * 2.2);
+
+                if (this.mode === 'classical') {
+                    this.collapseProgress = Math.min(1.0, this.collapseProgress + dt * 0.42);
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const vals = this.getHeisenbergValues();
+
+                const cx = w * 0.50;
+                const cy = h * 0.44;
+                const maxOrbitR = Math.min(w * 0.34, h * 0.31);
+
+                // Titolo modalità
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(
+                    this.mode === 'quantum'
+                        ? 'Atomo Quantistico: Nuvola di Probabilità e Principio di Heisenberg (Δx · Δp ≥ ħ/2)'
+                        : 'Atomo Planetario Classico (Rutherford): Collasso Radiativo a Spirale',
+                    cx,
+                    26
+                );
+
+                if (this.mode === 'classical') {
+                    // --- MODALITÀ CLASSICA: SPIRALE DI COLLASSO + EMISSIONE ONDE ELETTROMAGNETICHE ---
+                    const t = this.collapseProgress;
+                    const curR = maxOrbitR * 0.88 * Math.pow(1 - t, 1.35);
+                    const theta = t * Math.PI * 11;
+
+                    // Traiettoria a spirale percorso dall'elettrone
+                    ctx.strokeStyle = 'rgba(251, 113, 133, 0.45)';
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    const steps = 160;
+                    for (let i = 0; i <= steps; i++) {
+                        const u = (i / steps) * t;
+                        const sr = maxOrbitR * 0.88 * Math.pow(1 - u, 1.35);
+                        const sa = u * Math.PI * 11;
+                        const sx = cx + Math.cos(sa) * sr;
+                        const sy = cy + Math.sin(sa) * sr;
+                        if (i === 0) ctx.moveTo(sx, sy);
+                        else ctx.lineTo(sx, sy);
+                    }
+                    ctx.stroke();
+
+                    // Onde elettromagnetiche irradiate verso l'esterno mentre l'elettrone perde energia
+                    if (t < 0.98) {
+                        for (let k = 0; k < 3; k++) {
+                            const waveR = 24 + ((this.phase * 18 + k * 42) % (maxOrbitR * 1.15));
+                            const alpha = Math.max(0, 0.45 * (1 - waveR / (maxOrbitR * 1.15)));
+                            ctx.strokeStyle = `rgba(251, 191, 36, ${alpha})`;
+                            ctx.lineWidth = 1.5;
+                            ctx.beginPath();
+                            ctx.arc(cx, cy, waveR, 0, Math.PI * 2);
+                            ctx.stroke();
+                        }
+                    }
+
+                    // Elettrone classico in caduta
+                    const ex = cx + Math.cos(theta) * curR;
+                    const ey = cy + Math.sin(theta) * curR;
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.beginPath();
+                    ctx.arc(ex, ey, 6.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    if (t >= 0.98) {
+                        ctx.fillStyle = '#fb7185';
+                        ctx.font = '700 12px Inter, sans-serif';
+                        ctx.fillText('COLLASSO AVVENUTO IN ~10⁻¹¹ SECONDI!', cx, cy + maxOrbitR + 24);
+                    } else {
+                        ctx.fillStyle = '#fbbf24';
+                        ctx.font = '11px "JetBrains Mono", monospace';
+                        ctx.fillText('Emissione continua di radiazione → Perdita di energia...', cx, cy + maxOrbitR + 24);
+                    }
+
+                } else {
+                    // --- MODALITÀ QUANTISTICA: NUVOLA PROBABILISTICA Δx E AGITAZIONE Δp ---
+                    const cloudR = Math.max(26, maxOrbitR * (0.22 + this.deltaXRatio * 0.72));
+
+                    // Alone sfumato dell'orbitale atomico 1s
+                    const orbGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, cloudR);
+                    orbGrad.addColorStop(0, 'rgba(56, 189, 248, 0.34)');
+                    orbGrad.addColorStop(0.65, 'rgba(167, 139, 250, 0.14)');
+                    orbGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+                    ctx.fillStyle = orbGrad;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, cloudR, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Cerchio tratteggiato di confinamento Δx
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.setLineDash([4, 4]);
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, cloudR, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // Punti della densità di probabilità |ψ|² in rapida fluttuazione quantistica
+                    const jitterScale = Math.min(8, vals.dp * 2.4);
+                    this.cloudDots.forEach((dot, idx) => {
+                        const r = dot.rNorm * cloudR * 0.92;
+                        const a = dot.angle + this.phase * 0.18 * dot.speed;
+                        const jx = Math.cos(this.phase * 2.1 + idx) * jitterScale;
+                        const jy = Math.sin(this.phase * 1.9 + idx) * jitterScale;
+                        const px = cx + Math.cos(a) * r + jx;
+                        const py = cy + Math.sin(a) * r + jy;
+
+                        ctx.fillStyle = idx % 3 === 0 ? '#a78bfa' : '#38bdf8';
+                        ctx.beginPath();
+                        ctx.arc(px, py, 2.3, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+
+                    // Indicatore visivo del rinculo quantistico Δp (frecce radiali verso l'esterno)
+                    const arrowLen = Math.min(44, 10 + vals.dp * 12);
+                    ctx.strokeStyle = '#34d399';
+                    ctx.lineWidth = 2;
+                    [0, Math.PI * 0.5, Math.PI, Math.PI * 1.5].forEach(ang => {
+                        const x1 = cx + Math.cos(ang) * (cloudR + 4);
+                        const y1 = cy + Math.sin(ang) * (cloudR + 4);
+                        const x2 = cx + Math.cos(ang) * (cloudR + 4 + arrowLen);
+                        const y2 = cy + Math.sin(ang) * (cloudR + 4 + arrowLen);
+                        ctx.beginPath();
+                        ctx.moveTo(x1, y1);
+                        ctx.lineTo(x2, y2);
+                        ctx.stroke();
+                    });
+
+                    ctx.fillStyle = '#34d399';
+                    ctx.font = '600 10px "JetBrains Mono", monospace';
+                    ctx.fillText(`Pressione quantistica Δp = ${vals.dp} ħ/a₀ (E_cin ≈ ${vals.kineticEv} eV)`, cx, cy + maxOrbitR + 24);
+                }
+
+                // Nucleo atomico centrale (sempre presente)
+                ctx.fillStyle = '#fb7185';
+                ctx.beginPath();
+                ctx.arc(cx, cy, 9, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#07090e';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                // Barra inferiore con equazione di Heisenberg
+                const cardW = Math.min(w - 36, 610);
+                const cardH = 42;
+                const cardX = (w - cardW) * 0.5;
+                const cardY = h - cardH - 10;
+
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = this.mode === 'quantum' ? '#34d399' : '#fb7185';
+                ctx.lineWidth = 1.3;
+                ctx.beginPath();
+                ctx.roundRect(cardX, cardY, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText(
+                    this.mode === 'quantum'
+                        ? `Comprimendo Δx = ${vals.dx} a₀, l'incertezza sull'impulso sale a Δp = ${vals.dp} ħ/a₀ impedendo il collasso`
+                        : 'Senza il limite di Heisenberg (ħ → 0), nessun atomo nell\'universo sarebbe stabile',
+                    w * 0.5,
+                    cardY + 25
+                );
+            }
+        };
+
+        // =========================================================================
+        // 4. GESTIONE INTERFACCIA E CONTROLLI DINAMICI PER SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'blackbody') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="bb-temp-slider" class="font-medium text-slate-300">Temperatura del Corpo Nero (T)</label>
+                            <span id="bb-temp-val" class="font-mono text-accent-amber">${simBlackbody.temperature} K</span>
+                        </div>
+                        <input id="bb-temp-slider" type="range" min="2000" max="8000" step="100" value="${simBlackbody.temperature}" class="w-full">
+                        <div class="grid grid-cols-3 gap-1.5 mt-2">
+                            <button data-temp="2800" class="bb-preset px-2 py-1.5 rounded text-[11px] font-medium bg-space-800 hover:bg-space-700 text-slate-300 border border-space-600 transition">
+                                Lampada (2800 K)
+                            </button>
+                            <button data-temp="5800" class="bb-preset px-2 py-1.5 rounded text-[11px] font-medium bg-space-800 hover:bg-space-700 text-slate-300 border border-space-600 transition">
+                                Sole (5800 K)
+                            </button>
+                            <button data-temp="7500" class="bb-preset px-2 py-1.5 rounded text-[11px] font-medium bg-space-800 hover:bg-space-700 text-slate-300 border border-space-600 transition">
+                                Stella Calda (7500 K)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 pt-1">
+                        <button id="btn-bb-packets" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-medium border transition ${simBlackbody.quantumPackets ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                            ${simBlackbody.quantumPackets ? 'Pacchetti discreti (E = hf): ATTIVI' : 'Pacchetti discreti (E = hf): DISATTIVI'}
+                        </button>
+                        <button id="btn-bb-classical" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-medium border transition ${simBlackbody.showClassical ? 'bg-rose-500/20 border-accent-rose text-rose-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                            ${simBlackbody.showClassical ? 'Mostra curva classica (Rayleigh-Jeans): ON' : 'Mostra curva classica (Rayleigh-Jeans): OFF'}
+                        </button>
+                    </div>
+                `;
+
+                const slider = document.getElementById('bb-temp-slider');
+                slider.addEventListener('input', (e) => {
+                    simBlackbody.temperature = Number(e.target.value);
+                    document.getElementById('bb-temp-val').textContent = `${simBlackbody.temperature} K`;
+                });
+                document.querySelectorAll('.bb-preset').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simBlackbody.temperature = Number(btn.dataset.temp);
+                        renderControlsForTab('blackbody');
+                    });
+                });
+                document.getElementById('btn-bb-packets').addEventListener('click', () => {
+                    simBlackbody.quantumPackets = !simBlackbody.quantumPackets;
+                    renderControlsForTab('blackbody');
+                });
+                document.getElementById('btn-bb-classical').addEventListener('click', () => {
+                    simBlackbody.showClassical = !simBlackbody.showClassical;
+                    renderControlsForTab('blackbody');
+                });
+            }
+
+            if (tab === 'photoelectric') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="pe-wave-slider" class="font-medium text-slate-300">Lunghezza d'Onda / Frequenza Luce</label>
+                            <span id="pe-wave-val" class="font-mono text-accent-cyan">${simPhotoelectric.wavelengthNm} nm (${simPhotoelectric.getPhotonEnergyEv().toFixed(2)} eV)</span>
+                        </div>
+                        <input id="pe-wave-slider" type="range" min="200" max="750" step="10" value="${simPhotoelectric.wavelengthNm}" class="w-full">
+                        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                            <span>200 nm (UV Alta Freq.)</span>
+                            <span>450 nm (Blu)</span>
+                            <span>750 nm (Rosso)</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="pe-int-slider" class="font-medium text-slate-300">Intensità Luminosa (N° Fotoni/s)</label>
+                            <span id="pe-int-val" class="font-mono text-accent-amber">${simPhotoelectric.intensity}%</span>
+                        </div>
+                        <input id="pe-int-slider" type="range" min="10" max="100" step="5" value="${simPhotoelectric.intensity}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Metallo del Catodo (Lavoro di Estrazione W)</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            ${simPhotoelectric.metals.map((m, idx) => `
+                                <button data-midx="${idx}" class="pe-metal-btn px-2 py-2 rounded-lg text-xs font-medium border transition ${simPhotoelectric.metalIdx === idx ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                    ${m.name.split(' ')[0]} (${m.workEv} eV)
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('pe-wave-slider').addEventListener('input', (e) => {
+                    simPhotoelectric.wavelengthNm = Number(e.target.value);
+                    document.getElementById('pe-wave-val').textContent = `${simPhotoelectric.wavelengthNm} nm (${simPhotoelectric.getPhotonEnergyEv().toFixed(2)} eV)`;
+                });
+                document.getElementById('pe-int-slider').addEventListener('input', (e) => {
+                    simPhotoelectric.intensity = Number(e.target.value);
+                    document.getElementById('pe-int-val').textContent = `${simPhotoelectric.intensity}%`;
+                });
+                document.querySelectorAll('.pe-metal-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simPhotoelectric.metalIdx = Number(btn.dataset.midx);
+                        simPhotoelectric.electrons = [];
+                        renderControlsForTab('photoelectric');
+                    });
+                });
+            }
+
+            if (tab === 'duality') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Sorgente dell'Esperimento</label>
+                        <div class="space-y-1.5">
+                            <button data-src="classical" class="dual-src-btn w-full text-left px-3 py-2 rounded-lg text-xs font-medium border transition ${simDuality.sourceType === 'classical' ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Palline classiche (Traiettorie corpuscolari)
+                            </button>
+                            <button data-src="wave" class="dual-src-btn w-full text-left px-3 py-2 rounded-lg text-xs font-medium border transition ${simDuality.sourceType === 'wave' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Onde d'acqua (Interferenza continua)
+                            </button>
+                            <button data-src="quantum" class="dual-src-btn w-full text-left px-3 py-2 rounded-lg text-xs font-medium border transition ${simDuality.sourceType === 'quantum' ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Elettroni / Fotoni singoli (Quanti individuali)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 pt-1">
+                        <button id="btn-dual-det" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-medium border transition ${simDuality.detectorOn ? 'bg-rose-500/20 border-accent-rose text-rose-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-200'}">
+                            ${simDuality.detectorOn ? 'Rivelatore alle fenditure (Osserva percorso): ON' : 'Rivelatore alle fenditure (Osserva percorso): OFF'}
+                        </button>
+                        <button id="btn-dual-clear" class="w-full px-3.5 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                            Pulisci schermo
+                        </button>
+                    </div>
+                `;
+
+                document.querySelectorAll('.dual-src-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simDuality.sourceType = btn.dataset.src;
+                        simDuality.clearScreen();
+                        renderControlsForTab('duality');
+                    });
+                });
+                document.getElementById('btn-dual-det').addEventListener('click', () => {
+                    simDuality.detectorOn = !simDuality.detectorOn;
+                    simDuality.clearScreen();
+                    renderControlsForTab('duality');
+                });
+                document.getElementById('btn-dual-clear').addEventListener('click', () => {
+                    simDuality.clearScreen();
+                });
+            }
+
+            if (tab === 'uncertainty') {
+                const vals = simUncertainty.getHeisenbergValues();
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="unc-dx-slider" class="font-medium text-slate-300">Comprimi la posizione (Δx)</label>
+                            <span id="unc-dx-val" class="font-mono text-accent-cyan">Δx = ${vals.dx} a₀</span>
+                        </div>
+                        <input id="unc-dx-slider" type="range" min="0.15" max="1.0" step="0.05" value="${simUncertainty.deltaXRatio}" class="w-full" ${simUncertainty.mode === 'classical' ? 'disabled' : ''}>
+                        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                            <span>Molto confinato (Δp alto)</span>
+                            <span>Orbitale naturale</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                        <button id="btn-unc-classic" class="px-3 py-2.5 rounded-lg text-xs font-medium border transition ${simUncertainty.mode === 'classical' ? 'bg-rose-500/20 border-accent-rose text-rose-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-200'}">
+                            Collasso classico (Rutherford)
+                        </button>
+                        <button id="btn-unc-quantum" class="px-3 py-2.5 rounded-lg text-xs font-medium border transition ${simUncertainty.mode === 'quantum' ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-200'}">
+                            Stabilità quantistica (Heisenberg)
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('unc-dx-slider').addEventListener('input', (e) => {
+                    simUncertainty.deltaXRatio = Number(e.target.value);
+                    const updated = simUncertainty.getHeisenbergValues();
+                    document.getElementById('unc-dx-val').textContent = `Δx = ${updated.dx} a₀`;
+                });
+                document.getElementById('btn-unc-classic').addEventListener('click', () => {
+                    simUncertainty.triggerClassicalCollapse();
+                    renderControlsForTab('uncertainty');
+                });
+                document.getElementById('btn-unc-quantum').addEventListener('click', () => {
+                    simUncertainty.activateQuantumStability();
+                    renderControlsForTab('uncertainty');
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+            if (tab === 'blackbody') {
+                const peak = simBlackbody.getWienPeakNm();
+                const eMin = simBlackbody.getPhotonEnergyAtProbeEv().toFixed(2);
+                ui.telemetryBar.innerHTML = `
+                    <span>T: <strong class="text-amber-300">${simBlackbody.temperature} K</strong></span>
+                    <span>Picco Wien: <strong class="text-sky-300">${peak} nm</strong></span>
+                    <span>Quanto sonda: <strong class="text-emerald-300">${eMin} eV</strong></span>
+                    <span>Previsione classica: <strong class="text-rose-400">Diverge (∞)</strong></span>
+                `;
+            } else if (tab === 'photoelectric') {
+                const ePhot = simPhotoelectric.getPhotonEnergyEv();
+                const wFunc = simPhotoelectric.getWorkFunctionEv();
+                const kMax = simPhotoelectric.getMaxKineticEv();
+                const current = kMax > 0 ? `${Math.round(simPhotoelectric.intensity * 0.85)} µA` : '0,0 µA';
+                ui.telemetryBar.innerHTML = `
+                    <span>E = hf: <strong class="text-sky-300">${ePhot.toFixed(2)} eV</strong></span>
+                    <span>W: <strong class="text-amber-300">${wFunc.toFixed(1)} eV</strong></span>
+                    <span>K_max: <strong class="text-emerald-300">${kMax.toFixed(2)} eV</strong></span>
+                    <span>Corrente: <strong class="${kMax > 0 ? 'text-emerald-300' : 'text-rose-400'}">${current}</strong></span>
+                `;
+            } else if (tab === 'duality') {
+                const srcNames = { classical: 'Palline classiche', wave: 'Onde d\'acqua', quantum: 'Elettroni singoli' };
+                const useInterf = (simDuality.sourceType === 'wave') || (simDuality.sourceType === 'quantum' && !simDuality.detectorOn);
+                ui.telemetryBar.innerHTML = `
+                    <span>Sorgente: <strong class="text-sky-300">${srcNames[simDuality.sourceType]}</strong></span>
+                    <span>Emessi: <strong class="text-amber-300">${simDuality.totalCount}</strong></span>
+                    <span>Rivelatore: <strong class="${simDuality.detectorOn ? 'text-rose-400' : 'text-slate-300'}">${simDuality.detectorOn ? 'ON' : 'OFF'}</strong></span>
+                    <span>Figura: <strong class="text-emerald-300">${useInterf ? 'Interferenza quantistica' : 'Bande classiche'}</strong></span>
+                `;
+            } else if (tab === 'uncertainty') {
+                const vals = simUncertainty.getHeisenbergValues();
+                ui.telemetryBar.innerHTML = `
+                    <span>Δx: <strong class="text-sky-300">${vals.dx} a₀</strong></span>
+                    <span>Δp: <strong class="text-violet-300">${vals.dp} ħ/a₀</strong></span>
+                    <span>Δx · Δp: <strong class="text-amber-300">${vals.product} ħ (≥ 0,50 ħ)</strong></span>
+                    <span>Stato: <strong class="${simUncertainty.mode === 'quantum' ? 'text-emerald-300' : 'text-rose-400'}">${simUncertainty.mode === 'quantum' ? 'Stabile' : 'Collasso'}</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+            if (appState.activeTab === 'blackbody') simBlackbody.init();
+            if (appState.activeTab === 'photoelectric') simPhotoelectric.init();
+            if (appState.activeTab === 'duality') simDuality.init();
+            if (appState.activeTab === 'uncertainty') simUncertainty.init();
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. GESTIONE INTERAZIONI MOUSE / TOUCH SUL CANVAS
+        // =========================================================================
+        function getCanvasCoords(evt) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function updateBlackbodyProbeFromPointer(px) {
+            const gLeft = appState.width * 0.12;
+            const gRight = appState.width * 0.92;
+            const frac = Math.max(0, Math.min(1, (px - gLeft) / (gRight - gLeft)));
+            simBlackbody.probeLambdaNm = Math.round(100 + frac * 2100);
+        }
+
+        function onPointerDown(evt) {
+            const pos = getCanvasCoords(evt);
+            appState.pointer.isDown = true;
+            appState.pointer.startX = pos.x;
+            appState.pointer.startY = pos.y;
+            appState.pointer.currX = pos.x;
+            appState.pointer.currY = pos.y;
+
+            if (appState.activeTab === 'blackbody') {
+                updateBlackbodyProbeFromPointer(pos.x);
+            }
+        }
+
+        function onPointerMove(evt) {
+            if (!appState.pointer.isDown) return;
+            const pos = getCanvasCoords(evt);
+            appState.pointer.currX = pos.x;
+            appState.pointer.currY = pos.y;
+
+            if (appState.activeTab === 'blackbody') {
+                updateBlackbodyProbeFromPointer(pos.x);
+            }
+        }
+
+        function onPointerUp() {
+            appState.pointer.isDown = false;
+        }
+
+        canvas.addEventListener('mousedown', onPointerDown);
+        window.addEventListener('mousemove', onPointerMove);
+        window.addEventListener('mouseup', onPointerUp);
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.target === canvas) e.preventDefault();
+            onPointerDown(e);
+        }, { passive: false });
+        window.addEventListener('touchmove', (e) => {
+            if (appState.pointer.isDown) onPointerMove(e);
+        }, { passive: false });
+        window.addEventListener('touchend', onPointerUp);
+
+        // =========================================================================
+        // 6. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawStarfieldBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            ctx.fillStyle = 'rgba(226, 232, 240, 0.22)';
+            for (let i = 0; i < 45; i++) {
+                const sx = ((i * 197) % 1000) / 1000 * appState.width;
+                const sy = ((i * 313) % 1000) / 1000 * appState.height;
+                const sr = (i % 3 === 0) ? 1.3 : 0.8;
+                ctx.beginPath();
+                ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                if (appState.activeTab === 'blackbody') simBlackbody.update(dt);
+                if (appState.activeTab === 'photoelectric') simPhotoelectric.update(dt);
+                if (appState.activeTab === 'duality') simDuality.update(dt);
+                if (appState.activeTab === 'uncertainty') simUncertainty.update(dt);
+            }
+
+            drawStarfieldBackground();
+
+            if (appState.activeTab === 'blackbody') simBlackbody.draw();
+            if (appState.activeTab === 'photoelectric') simPhotoelectric.draw();
+            if (appState.activeTab === 'duality') simDuality.draw();
+            if (appState.activeTab === 'uncertainty') simUncertainty.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simBlackbody.init();
+            simPhotoelectric.init();
+            simDuality.init();
+            simUncertainty.init();
+            switchTab('blackbody');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio di Lavoro ed Energia</title>
+    <!-- Caricamento di Tailwind CSS per la struttura responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Laboratorio di Lavoro ed Energia
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Lavoro di una forza, energia cinetica, potenziale gravitazionale ed elastica, conservazione e potenza
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (Mobile) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Esperimenti -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="work_kinetic" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Lavoro ed Energia Cinetica
+                </button>
+                <button data-tab="potential" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Energia Potenziale
+                </button>
+                <button data-tab="conservation" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Conservazione Energia Meccanica
+                </button>
+                <button data-tab="power" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Potenza Meccanica
+                </button>
+            </nav>
+
+            <!-- Controlli globali (Desktop) -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Spiegazioni -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Lavoro ed Energia Cinetica</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[55%] text-right">
+                        Imposta forza F, angolo θ, spostamento d e avvia il trascinamento
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[390px] sm:h-[470px] lg:h-[540px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa sta succedendo?" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa sta succedendo?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Curiosità scientifica reale -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LABORATORIO DI LAVORO ED ENERGIA
+     * Applicazione educativa interattiva a file singolo in italiano.
+     * Calcoli fisici accurati in unità del Sistema Internazionale (J, N, W, m, kg, s).
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. COSTANTI FISICHE E FUNZIONI DI UTILITÀ
+        // =========================================================================
+        const G_EARTH = 9.81;   // m/s^2
+        const CV_TO_WATT = 735.5; // 1 Cavallo Vapore (CV metrico) = 735,49875 W
+
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'work_kinetic', // 'work_kinetic' | 'potential' | 'conservation' | 'power'
+            paused: false,
+            width: 800,
+            height: 530,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0
+        };
+
+        // Formattazione numerica italiana con virgola decimale
+        function fmtIt(num, decimals = 1) {
+            if (!Number.isFinite(num)) return '0';
+            return num.toFixed(decimals).replace('.', ',');
+        }
+
+        // Disegna un vettore con punta a freccia ed etichetta
+        function drawVector(x1, y1, x2, y2, color, label, labelOffset = { x: 0, y: -11 }, dashed = false) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            if (len < 3) return;
+
+            const angle = Math.atan2(dy, dx);
+            const headLen = Math.min(11, Math.max(7, len * 0.24));
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = dashed ? 2.4 : 2.2;
+            if (dashed) ctx.setLineDash([5, 4]);
+
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2 - Math.cos(angle) * (headLen * 0.65), y2 - Math.sin(angle) * (headLen * 0.65));
+            ctx.stroke();
+
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(
+                x2 - headLen * Math.cos(angle - Math.PI / 6),
+                y2 - headLen * Math.sin(angle - Math.PI / 6)
+            );
+            ctx.lineTo(
+                x2 - headLen * Math.cos(angle + Math.PI / 6),
+                y2 - headLen * Math.sin(angle + Math.PI / 6)
+            );
+            ctx.closePath();
+            ctx.fill();
+
+            if (label) {
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                const mx = (x1 + x2) / 2 + labelOffset.x;
+                const my = (y1 + y2) / 2 + labelOffset.y;
+                ctx.fillText(label, mx, my);
+            }
+            ctx.restore();
+        }
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO LABORATORI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            work_kinetic: {
+                title: '1. Lavoro ed Energia Cinetica',
+                hint: 'Imposta forza F, angolo θ, spostamento d e avvia il trascinamento',
+                heading: 'Cosa sta succedendo? Il prodotto scalare e il Teorema dell\'Energia Cinetica',
+                body: `
+                    <p>In fisica, una forza <strong>F</strong> compie <strong>lavoro meccanico W</strong> solo nella misura in cui agisce lungo la direzione dello spostamento <strong>Δs</strong>: <strong>W = F · Δs · cos(θ)</strong>. Solo la componente parallela <strong>F∥ = F · cos(θ)</strong> contribuisce a trasferire energia al blocco.</p>
+                    <p>Per il <strong>Teorema dell'Energia Cinetica</strong>, il lavoro totale compiuto su un corpo è uguale alla variazione della sua energia cinetica: <strong>W = ΔK = ½ m v_f² − ½ m v_i²</strong>. Se <strong>θ &lt; 90°</strong> il lavoro è <strong>motore</strong> (W &gt; 0, il corpo accelera); se <strong>θ = 90°</strong> il lavoro è <strong>nullo</strong>; se <strong>θ &gt; 90°</strong> il lavoro è <strong>resistente</strong> (W &lt; 0, il corpo frena).</p>
+                `,
+                didYouKnow: 'La forza di gravità terrestre compie un lavoro rigorosamente nullo sui satelliti che orbitano attorno alla Terra lungo traiettorie circolari: poiché il vettore forza è diretto verso il centro della Terra e lo spostamento istantaneo è sempre tangente all\'orbita, l\'angolo θ è costantemente pari a 90° e cos(90°) = 0!'
+            },
+            potential: {
+                title: '2. Energia Potenziale (Gravitazionale ed Elastica)',
+                hint: 'Scegli Gravitazionale o Elastica; trascina la massa sulla molla o sgancia il carico',
+                heading: 'Cosa sta succedendo? Energia immagazzinata nella posizione o nella deformazione',
+                body: `
+                    <p>Le forze conservative (gravità e forza elastica) permettono di immagazzinare <strong>energia potenziale</strong>, pronta a ritrasformarsi integralmente in movimento.</p>
+                    <p>Nel campo gravitazionale, sollevare una massa <strong>m</strong> ad altezza <strong>h</strong> accumula <strong>U_g = m · g · h</strong>: sganciando il carico, tutta questa energia si converte in energia cinetica <strong>K = ½ m v²</strong> all'impatto. Nella molla, comprimere o allungare di un tratto <strong>x</strong> accumula <strong>U_e = ½ k x²</strong>, pari all'<strong>area del triangolo</strong> sotto il grafico forza-spostamento <strong>F(x) = −k · x</strong>.</p>
+                `,
+                didYouKnow: 'Un arco moderno da competizione immagazzina circa 60-80 Joule di energia potenziale elastica nei flettenti quando viene teso. Al momento del rilascio, oltre l\'80% di questa energia viene trasferita alla freccia in meno di 20 millisecondi, lanciandola a oltre 240 km/h.'
+            },
+            conservation: {
+                title: '3. Conservazione dell\'Energia Meccanica',
+                hint: 'Varia h₀, il profilo della pista e l\'attrito μ_d per osservare il bilancio energetico',
+                heading: 'Cosa sta succedendo? Trasformazione continua tra quota e velocità',
+                body: `
+                    <p>Quando agiscono solo forze conservative (<strong>μ_d = 0</strong>), l'<strong>energia meccanica totale E_mec = K + U_g</strong> rimane rigorosamente costante in ogni punto del percorso: nelle discese <strong>U_g</strong> diminuisce e <strong>K</strong> aumenta; nelle risalite <strong>K</strong> si riconverte in <strong>U_g</strong>.</p>
+                    <p>Attivando l'<strong>attrito radente (μ_d &gt; 0)</strong>, una frazione crescente dell'energia meccanica viene dissipata in <strong>energia termica E_th</strong> (calore): la somma totale <strong>E_tot = K + U_g + E_th</strong> resta costante, ma il carrello non riesce più a risalire fino alla quota iniziale <strong>h₀</strong>.</p>
+                `,
+                didYouKnow: 'Le montagne russe non hanno alcun motore lungo il tracciato dopo la prima salita iniziale: il treno viene trascinato fino al punto più alto (h₀) da una catena all\'inizio del giro, e da quel momento in poi sfrutta esclusivamente la conversione tra energia potenziale gravitazionale ed energia cinetica. Per questo motivo tutte le colline successive devono essere più basse della prima!'
+            },
+            power: {
+                title: '4. Potenza Meccanica',
+                hint: 'Confronta i due motori che sollevano lo stesso carico con potenze P_A e P_B diverse',
+                heading: 'Cosa sta succedendo? Stesso lavoro compiuto, ma in tempi diversi',
+                body: `
+                    <p>Due motori che sollevano la stessa massa <strong>m</strong> fino alla stessa altezza <strong>h</strong> compiono esattamente lo <strong>stesso identico lavoro utile W = m · g · h</strong> (misurato in Joule).</p>
+                    <p>Ciò che li distingue è la <strong>potenza media P = W / Δt</strong> (misurata in Watt, dove 1 W = 1 J/s), cioè la rapidità con cui trasferiscono energia. A regime costante, il motore più potente sviluppa una velocità di risalita maggiore (<strong>v = P / (m · g)</strong>) e completa il sollevamento in un tempo proporzionalmente più breve.</p>
+                `,
+                didYouKnow: 'Nel XVIII secolo l\'ingegnere scozzese James Watt introdusse l\'unità del "Cavallo Vapore" (CV) per vendere le sue macchine a vapore alle miniere di carbone: misurò che un robusto cavallo da tiro poteva sollevare 75 kg di 1 metro in 1 secondo, definendo così 1 CV = 75 kgf·m/s ≈ 735,5 Watt.'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO LABORATORI
+        // =========================================================================
+
+        // --- LABORATORIO 1: LAVORO ED ENERGIA CINETICA ---
+        const simWorkKinetic = {
+            mass: 5.0,           // Massa blocco (kg) [1 .. 20]
+            forceF: 40,          // Modulo forza applicata (N) [0 .. 100]
+            angleDeg: 30,        // Angolo theta rispetto allo spostamento (gradi) [0 .. 180]
+            targetDist: 10.0,    // Spostamento totale d (m) [1 .. 15]
+            s: 0,                // Spostamento corrente (m)
+            v: 0,                // Velocità corrente (m/s)
+            v0: 0,               // Velocità iniziale (0 per lavoro motore, >0 per lavoro resistente)
+            running: true,
+            init() {
+                this.s = 0;
+                const rad = (this.angleDeg * Math.PI) / 180;
+                const fPar = this.forceF * Math.cos(rad);
+                // Se il lavoro è resistente (fPar < 0), assegniamo al blocco una velocità iniziale sufficiente per osservare la frenata
+                if (fPar < -0.05) {
+                    const maxWorkAbs = Math.abs(fPar) * this.targetDist;
+                    const kInitial = maxWorkAbs * 1.35 + 15;
+                    this.v0 = Math.sqrt((2 * kInitial) / this.mass);
+                } else {
+                    this.v0 = 0;
+                }
+                this.v = this.v0;
+                this.running = true;
+            },
+            getMetrics() {
+                const rad = (this.angleDeg * Math.PI) / 180;
+                const fPar = this.forceF * Math.cos(rad);
+                const fPerp = this.forceF * Math.sin(rad);
+                const workCurrent = fPar * this.s;
+                const workTotal = fPar * this.targetDist;
+                const kInit = 0.5 * this.mass * this.v0 * this.v0;
+                const kCurrent = Math.max(0, kInit + workCurrent);
+                const vCurrent = Math.sqrt((2 * kCurrent) / this.mass);
+                const kFinal = Math.max(0, kInit + workTotal);
+                const vFinal = Math.sqrt((2 * kFinal) / this.mass);
+                return { rad, fPar, fPerp, workCurrent, workTotal, kInit, kCurrent, vCurrent, kFinal, vFinal };
+            },
+            update(dt) {
+                if (!this.running) return;
+                const m = this.getMetrics();
+                const accel = m.fPar / this.mass;
+
+                if (Math.abs(accel) < 0.01) {
+                    // Forza perpendicolare (theta = 90°) o F = 0: avanza a velocità dimostrativa costante per visualizzare W = 0
+                    const demoSpeed = 3.0;
+                    this.s += demoSpeed * dt;
+                    this.v = 0;
+                } else {
+                    this.v = Math.max(0, this.v + accel * dt);
+                    this.s += this.v * dt;
+                }
+
+                if (this.s >= this.targetDist) {
+                    this.s = this.targetDist;
+                    this.v = m.vFinal;
+                    this.running = false;
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const m = this.getMetrics();
+
+                const trackY = h * 0.54;
+                const startX = w * 0.14;
+                const endX = w * 0.86;
+                const trackSpanPx = endX - startX;
+                const maxMeters = 15.0;
+                const pxPerMeter = trackSpanPx / maxMeters;
+
+                // Superficie orizzontale
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(w * 0.06, trackY + 24);
+                ctx.lineTo(w * 0.94, trackY + 24);
+                ctx.stroke();
+
+                // Tacche metriche lungo il pavimento (ogni 1 m)
+                for (let xm = 0; xm <= maxMeters; xm += 1) {
+                    const px = startX + xm * pxPerMeter;
+                    const isMajor = xm % 5 === 0;
+                    ctx.strokeStyle = isMajor ? 'rgba(148, 163, 184, 0.45)' : 'rgba(148, 163, 184, 0.2)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(px, trackY + 24);
+                    ctx.lineTo(px, trackY + 24 + (isMajor ? 9 : 5));
+                    ctx.stroke();
+
+                    if (isMajor) {
+                        ctx.fillStyle = '#94a3b8';
+                        ctx.font = '10px "JetBrains Mono", monospace';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(`${xm}m`, px, trackY + 45);
+                    }
+                }
+
+                // Traguardo spostamento d impostato
+                const targetPx = startX + this.targetDist * pxPerMeter;
+                ctx.strokeStyle = 'rgba(167, 139, 250, 0.45)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(targetPx, trackY - 75);
+                ctx.lineTo(targetPx, trackY + 24);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#a78bfa';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`d = ${fmtIt(this.targetDist, 1)} m`, targetPx, trackY - 82);
+
+                // Vettore spostamento Δs percorso finora sotto il piano
+                const curPx = startX + this.s * pxPerMeter;
+                if (this.s > 0.1) {
+                    drawVector(startX, trackY + 62, curPx, trackY + 62, '#38bdf8', `Δs = ${fmtIt(this.s, 1)} m`, { x: 0, y: 14 });
+                }
+
+                // Blocco di massa m
+                const boxW = 56;
+                const boxH = 44;
+                const boxCenterY = trackY + 2;
+
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(curPx - boxW / 2, trackY - 20, boxW, boxH, 7);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`${fmtIt(this.mass, 0)} kg`, curPx, boxCenterY + 4);
+
+                // --- VETTORI FORZA F, COMPONENTE PARALLELA F_parallel E ANGOLO THETA ---
+                const fScale = 1.15;
+                const fx = this.forceF * Math.cos(m.rad) * fScale;
+                const fy = -this.forceF * Math.sin(m.rad) * fScale;
+
+                if (this.forceF > 0) {
+                    // Linea orizzontale di riferimento per l'angolo theta
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                    ctx.setLineDash([3, 3]);
+                    ctx.beginPath();
+                    ctx.moveTo(curPx, boxCenterY);
+                    ctx.lineTo(curPx + 65, boxCenterY);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // Arco dell'angolo theta
+                    if (this.angleDeg > 0) {
+                        ctx.strokeStyle = '#fbbf24';
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath();
+                        ctx.arc(curPx, boxCenterY, 26, 0, -m.rad, true);
+                        ctx.stroke();
+
+                        const midRad = m.rad / 2;
+                        ctx.fillStyle = '#fbbf24';
+                        ctx.font = '10px "JetBrains Mono", monospace';
+                        ctx.fillText(`θ=${this.angleDeg}°`, curPx + Math.cos(midRad) * 40, boxCenterY - Math.sin(midRad) * 36);
+                    }
+
+                    // Proiezione tratteggiata da punta di F all'asse orizzontale
+                    ctx.strokeStyle = 'rgba(226, 232, 240, 0.3)';
+                    ctx.setLineDash([3, 3]);
+                    ctx.beginPath();
+                    ctx.moveTo(curPx + fx, boxCenterY + fy);
+                    ctx.lineTo(curPx + fx, boxCenterY);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // Componente parallela F_parallel (Verde se > 0, Rosa se < 0)
+                    if (Math.abs(fx) > 3) {
+                        const parColor = fx >= 0 ? '#34d399' : '#fb7185';
+                        drawVector(
+                            curPx,
+                            boxCenterY,
+                            curPx + fx,
+                            boxCenterY,
+                            parColor,
+                            `F∥ = ${fmtIt(m.fPar, 1)} N`,
+                            { x: 0, y: 15 }
+                        );
+                    }
+
+                    // Vettore Forza principale F (Ambra)
+                    drawVector(
+                        curPx,
+                        boxCenterY,
+                        curPx + fx,
+                        boxCenterY + fy,
+                        '#fbbf24',
+                        `F = ${this.forceF} N`,
+                        { x: fx >= 0 ? 18 : -18, y: -14 }
+                    );
+                }
+
+                // --- INDICATORE SUPERIORE TIPO DI LAVORO E BARRA ENERGIA CINETICA ---
+                let badgeText = '';
+                let badgeColor = '';
+                if (Math.abs(m.workTotal) < 0.1) {
+                    badgeText = 'LAVORO NULLO (W = 0 J) · Forza perpendicolare o nulla';
+                    badgeColor = '#94a3b8';
+                } else if (m.workTotal > 0) {
+                    badgeText = `LAVORO MOTORE (W = +${fmtIt(m.workTotal, 1)} J) · Energia Cinetica in aumento`;
+                    badgeColor = '#34d399';
+                } else {
+                    badgeText = `LAVORO RESISTENTE (W = ${fmtIt(m.workTotal, 1)} J) · Frenata e riduzione di K`;
+                    badgeColor = '#fb7185';
+                }
+
+                ctx.fillStyle = badgeColor;
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(badgeText, w * 0.5, 28);
+
+                // Barra orizzontale Energia Cinetica K = ½ m v² in basso
+                const barW = Math.min(480, w * 0.84);
+                const barH = 48;
+                const bx = w * 0.5 - barW / 2;
+                const by = h - barH - 14;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, barW, barH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                const maxScaleJ = 1500;
+                const fillRatio = Math.min(1, m.kCurrent / maxScaleJ);
+                const innerPad = 12;
+                const innerW = barW - innerPad * 2;
+
+                ctx.fillStyle = '#151c2a';
+                ctx.beginPath();
+                ctx.roundRect(bx + innerPad, by + 24, innerW, 12, 5);
+                ctx.fill();
+
+                if (fillRatio > 0.005) {
+                    ctx.fillStyle = m.workTotal < 0 ? '#fb7185' : '#34d399';
+                    ctx.beginPath();
+                    ctx.roundRect(bx + innerPad, by + 24, innerW * fillRatio, 12, 5);
+                    ctx.fill();
+                }
+
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillText(`Energia Cinetica K = ½mv² = ${fmtIt(m.kCurrent, 1)} J`, bx + innerPad, by + 16);
+
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText(`v = ${fmtIt(m.vCurrent, 2)} m/s`, bx + barW - innerPad, by + 16);
+            }
+        };
+
+        // --- LABORATORIO 2: ENERGIA POTENZIALE (GRAVITAZIONALE ED ELASTICA) ---
+        const simPotential = {
+            subMode: 'grav',     // 'grav' | 'elastic'
+            // Parametri Gravitazionale
+            massG: 15,           // kg [1 .. 50]
+            heightH: 12,         // m [0 .. 20]
+            planet: 'earth',     // 'earth' (9.81) | 'moon' (1.62) | 'mars' (3.72)
+            dropped: false,
+            curY: 12,
+            curVy: 0,
+            impactK: 0,
+            // Parametri Elastica
+            kSpring: 200,        // N/m [50 .. 500]
+            massE: 2.5,          // kg [1 .. 10]
+            xDisp: 0.50,         // m [-0.80 .. +0.80]
+            vOsc: 0,             // m/s
+            oscillating: false,
+            draggingSpring: false,
+            init() {
+                this.dropped = false;
+                this.curY = this.heightH;
+                this.curVy = 0;
+                this.impactK = 0;
+
+                this.oscillating = false;
+                this.vOsc = 0;
+            },
+            getGravity() {
+                if (this.planet === 'moon') return 1.62;
+                if (this.planet === 'mars') return 3.72;
+                return G_EARTH;
+            },
+            getPlanetLabel() {
+                if (this.planet === 'moon') return 'Luna (g = 1,62 m/s²)';
+                if (this.planet === 'mars') return 'Marte (g = 3,72 m/s²)';
+                return 'Terra (g = 9,81 m/s²)';
+            },
+            dropLoad() {
+                if (this.heightH <= 0.1) return;
+                this.curY = this.heightH;
+                this.curVy = 0;
+                this.dropped = true;
+            },
+            releaseSpring() {
+                if (Math.abs(this.xDisp) < 0.01) return;
+                this.vOsc = 0;
+                this.oscillating = true;
+            },
+            update(dt) {
+                if (this.subMode === 'grav') {
+                    if (!this.dropped) {
+                        this.curY = this.heightH;
+                        this.curVy = 0;
+                        return;
+                    }
+                    const g = this.getGravity();
+                    this.curVy += g * dt;
+                    this.curY -= this.curVy * dt;
+
+                    if (this.curY <= 0) {
+                        this.curY = 0;
+                        this.curVy = Math.sqrt(2 * g * this.heightH);
+                        this.impactK = this.massG * g * this.heightH;
+                        this.dropped = false;
+                    }
+                } else {
+                    if (!this.oscillating || this.draggingSpring) return;
+                    // Integrazione armonica con sotto-passi per conservazione energetica esatta
+                    const steps = 8;
+                    const subDt = dt / steps;
+                    const omega2 = this.kSpring / this.massE;
+                    for (let i = 0; i < steps; i++) {
+                        const a = -omega2 * this.xDisp;
+                        this.vOsc += a * subDt;
+                        this.xDisp += this.vOsc * subDt;
+                    }
+                }
+            },
+            draw() {
+                if (this.subMode === 'grav') {
+                    this.drawGravitational();
+                } else {
+                    this.drawElastic();
+                }
+            },
+            drawGravitational() {
+                const w = appState.width;
+                const h = appState.height;
+                const g = this.getGravity();
+
+                const groundY = h * 0.84;
+                const topY = h * 0.18;
+                const maxMeters = 20;
+                const pxPerMeter = (groundY - topY) / maxMeters;
+                const craneX = w * 0.34;
+
+                // Suolo
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(w * 0.08, groundY);
+                ctx.lineTo(w * 0.62, groundY);
+                ctx.stroke();
+
+                // Torre della gru e righello quote
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(craneX - 95, topY - 22, 16, groundY - topY + 22);
+                ctx.beginPath();
+                ctx.moveTo(craneX - 95, topY - 22);
+                ctx.lineTo(craneX + 35, topY - 22);
+                ctx.stroke();
+
+                for (let hm = 0; hm <= maxMeters; hm += 5) {
+                    const py = groundY - hm * pxPerMeter;
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(craneX - 75, py);
+                    ctx.lineTo(craneX - 65, py);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'right';
+                    ctx.fillText(`${hm}m`, craneX - 102, py + 3);
+                }
+
+                // Quota di sgancio h0 tratteggiata
+                const h0Px = groundY - this.heightH * pxPerMeter;
+                ctx.strokeStyle = 'rgba(167, 139, 250, 0.45)';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(craneX - 65, h0Px);
+                ctx.lineTo(craneX + 55, h0Px);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Posizione del carico
+                const loadY = groundY - this.curY * pxPerMeter;
+                const boxW = 48;
+                const boxH = 38;
+
+                // Cavo della gru (solo se non sganciato)
+                if (!this.dropped && this.curY > 0.05) {
+                    ctx.strokeStyle = '#64748b';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(craneX, topY - 22);
+                    ctx.lineTo(craneX, loadY - boxH);
+                    ctx.stroke();
+                }
+
+                // Blocco sospeso
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(craneX - boxW / 2, loadY - boxH, boxW, boxH, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`${this.massG} kg`, craneX, loadY - boxH / 2 + 4);
+
+                // Vettore Forza Peso P = m * g
+                const weightN = this.massG * g;
+                const wLen = Math.min(85, 18 + weightN * 0.14);
+                drawVector(craneX, loadY - boxH / 2, craneX, loadY - boxH / 2 + wLen, '#fbbf24', `P = ${fmtIt(weightN, 1)} N`, { x: 46, y: 0 });
+
+                // --- COLONNE ENERGETICHE A DESTRA: U_g vs K ---
+                const uTotal = this.massG * g * this.heightH;
+                const uCur = this.massG * g * this.curY;
+                const kCur = Math.max(0, uTotal - uCur);
+                const maxScale = Math.max(100, this.massG * g * 20);
+
+                const panelX = w * 0.64;
+                const panelW = w * 0.30;
+                const panelTop = h * 0.20;
+                const panelH = h * 0.64;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.9)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(panelX, panelTop, panelW, panelH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Bilancio Energetico', panelX + panelW / 2, panelTop + 20);
+
+                const barBot = panelTop + panelH - 36;
+                const barMaxH = panelH - 72;
+                const colW = Math.min(44, panelW * 0.28);
+
+                // Colonna U_g
+                const uX = panelX + panelW * 0.28 - colW / 2;
+                const uH = (uCur / maxScale) * barMaxH;
+                ctx.fillStyle = '#a78bfa';
+                ctx.fillRect(uX, barBot - uH, colW, uH);
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.fillText('U_g', uX + colW / 2, barBot + 15);
+                ctx.fillText(`${fmtIt(uCur, 0)}J`, uX + colW / 2, barBot - uH - 7);
+
+                // Colonna K
+                const kX = panelX + panelW * 0.72 - colW / 2;
+                const kH = (kCur / maxScale) * barMaxH;
+                ctx.fillStyle = '#34d399';
+                ctx.fillRect(kX, barBot - kH, colW, kH);
+                ctx.fillText('K', kX + colW / 2, barBot + 15);
+                ctx.fillText(`${fmtIt(kCur, 0)}J`, kX + colW / 2, barBot - kH - 7);
+            },
+            drawElastic() {
+                const w = appState.width;
+                const h = appState.height;
+
+                // Sezione superiore: molla orizzontale; Sezione inferiore: grafico F(x) vs x con area triangolare ½ k x²
+                const springY = h * 0.28;
+                const wallX = w * 0.12;
+                const eqX = w * 0.50; // Posizione di equilibrio x = 0 m
+                const maxMetersX = 0.80;
+                const pxPerMeter = (w * 0.34) / maxMetersX;
+
+                // Parete fissa a sinistra
+                ctx.fillStyle = '#151c2a';
+                ctx.fillRect(wallX - 18, springY - 46, 18, 92);
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(wallX, springY - 46);
+                ctx.lineTo(wallX, springY + 46);
+                ctx.stroke();
+
+                // Piano d'appoggio orizzontale
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(wallX, springY + 24);
+                ctx.lineTo(w * 0.90, springY + 24);
+                ctx.stroke();
+
+                // Tacca equilibrio x = 0
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(eqX, springY - 46);
+                ctx.lineTo(eqX, springY + 38);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('x = 0 (riposo)', eqX, springY + 50);
+
+                // Posizione massa
+                const massX = eqX + this.xDisp * pxPerMeter;
+                const boxW = 46;
+                const boxH = 42;
+
+                // Disegno spire della molla da wallX a massX - boxW/2
+                const springEnd = massX - boxW / 2;
+                const coils = 14;
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.moveTo(wallX, springY);
+                for (let i = 1; i < coils; i++) {
+                    const sx = wallX + (i / coils) * (springEnd - wallX);
+                    const sy = springY + (i % 2 === 0 ? -12 : 12);
+                    ctx.lineTo(sx, sy);
+                }
+                ctx.lineTo(springEnd, springY);
+                ctx.stroke();
+
+                // Massa m
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = '#a78bfa';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.roundRect(massX - boxW / 2, springY - 19, boxW, boxH, 7);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`${fmtIt(this.massE, 1)}kg`, massX, springY + 5);
+
+                // Vettore Forza Elastica di richiamo F_e = -k * x
+                const fElastic = -this.kSpring * this.xDisp;
+                if (Math.abs(fElastic) > 1) {
+                    const fLen = Math.max(-110, Math.min(110, fElastic * 0.35));
+                    drawVector(massX, springY - 30, massX + fLen, springY - 30, '#fb7185', `F_e = ${fmtIt(fElastic, 1)} N`, { x: 0, y: -11 });
+                }
+
+                // --- PARTE INFERIORE: GRAFICO FORZA-SPOSTAMENTO CON TRIANGOLO U_e = ½ k x² ---
+                const gLeft = w * 0.12;
+                const gRight = w * 0.88;
+                const gTop = h * 0.52;
+                const gBot = h - 22;
+                const gMidX = (gLeft + gRight) / 2;
+                const gMidY = (gTop + gBot) / 2;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.9)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(gLeft, gTop, gRight - gLeft, gBot - gTop, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                // Assi X (deformazione) e Y (modulo forza |F_e| = k|x|)
+                const axisBaseY = gBot - 24;
+                const axisTopY = gTop + 28;
+                const halfSpanX = (gRight - gLeft) * 0.40;
+
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(gMidX - halfSpanX, axisBaseY);
+                ctx.lineTo(gMidX + halfSpanX, axisBaseY);
+                ctx.moveTo(gMidX, axisTopY);
+                ctx.lineTo(gMidX, axisBaseY);
+                ctx.stroke();
+
+                // Rette di Hooke |F| = k|x|
+                const maxForceScale = 400; // N
+                const maxH = axisBaseY - axisTopY;
+                const curPxX = gMidX + (this.xDisp / maxMetersX) * halfSpanX;
+                const curForceAbs = Math.abs(fElastic);
+                const curPxY = axisBaseY - Math.min(1, curForceAbs / maxForceScale) * maxH;
+
+                // Area triangolare evidenziata U_e = ½ k x²
+                if (Math.abs(this.xDisp) > 0.01) {
+                    ctx.fillStyle = 'rgba(167, 139, 250, 0.28)';
+                    ctx.beginPath();
+                    ctx.moveTo(gMidX, axisBaseY);
+                    ctx.lineTo(curPxX, axisBaseY);
+                    ctx.lineTo(curPxX, curPxY);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                // Retta F = k|x| completa tratteggiata
+                const endForceH = Math.min(1, (this.kSpring * maxMetersX) / maxForceScale) * maxH;
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(gMidX - halfSpanX, axisBaseY - endForceH);
+                ctx.lineTo(gMidX, axisBaseY);
+                ctx.lineTo(gMidX + halfSpanX, axisBaseY - endForceH);
+                ctx.stroke();
+
+                // Punto corrente sul grafico
+                ctx.fillStyle = '#a78bfa';
+                ctx.beginPath();
+                ctx.arc(curPxX, curPxY, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                const uElastic = 0.5 * this.kSpring * this.xDisp * this.xDisp;
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Area Triangolo = Energia Potenziale Elastica U_e = ½·k·x²', gLeft + 14, gTop + 17);
+
+                ctx.fillStyle = '#c4b5fd';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                ctx.fillText(`U_e = ${fmtIt(uElastic, 2)} J (x = ${fmtIt(this.xDisp, 2)} m)`, gRight - 14, gTop + 17);
+            },
+            handlePointer(clientX, clientY, isDown) {
+                if (appState.activeTab !== 'potential' || this.subMode !== 'elastic') return;
+                const rect = canvas.getBoundingClientRect();
+                const px = clientX - rect.left;
+                const py = clientY - rect.top;
+
+                const springY = appState.height * 0.28;
+                const eqX = appState.width * 0.50;
+                const pxPerMeter = (appState.width * 0.34) / 0.80;
+                const massX = eqX + this.xDisp * pxPerMeter;
+
+                if (isDown) {
+                    if (Math.abs(px - massX) < 38 && Math.abs(py - springY) < 38) {
+                        this.draggingSpring = true;
+                        this.oscillating = false;
+                        this.vOsc = 0;
+                    }
+                } else if (this.draggingSpring) {
+                    const newX = (px - eqX) / pxPerMeter;
+                    this.xDisp = Math.max(-0.80, Math.min(0.80, Number(newX.toFixed(2))));
+                    const slider = document.getElementById('pot-x-slider');
+                    const valEl = document.getElementById('pot-x-val');
+                    if (slider) slider.value = this.xDisp;
+                    if (valEl) valEl.textContent = `${fmtIt(this.xDisp, 2)} m`;
+                }
+            }
+        };
+
+        // --- LABORATORIO 3: CONSERVAZIONE DELL'ENERGIA MECCANICA ---
+        const simConservation = {
+            trackType: 'parabolic', // 'parabolic' | 'double_hill' | 'valley'
+            mass: 200,              // kg [50 .. 500]
+            h0: 16.0,               // Altezza iniziale di rilascio (m) [2 .. 20]
+            mu: 0.00,               // Coefficiente d'attrito dinamico [0.00 .. 0.25]
+            uParam: 0.0,            // Coordinata normalizzata lungo la pista [0 .. 1]
+            v: 0.0,                 // Velocità scalare lungo la pista (m/s)
+            eThermal: 0.0,          // Energia termica dissipata (J)
+            stopped: false,
+            init() {
+                this.v = 0;
+                this.eThermal = 0;
+                this.stopped = false;
+                // Trova il punto iniziale sulla curva corrispondente all'altezza h0
+                this.uParam = this.findStartUForHeight(this.h0);
+            },
+            // Profilo quota y(u) in metri [0 .. 20] per u in [0 .. 1]
+            getHeightAt(u) {
+                const uc = Math.max(0, Math.min(1, u));
+                if (this.trackType === 'parabolic') {
+                    // Parabola simmetrica alta 20 m ai bordi (u=0 e u=1) e 0 m al centro (u=0.5)
+                    return 20 * Math.pow(2 * uc - 1, 2);
+                } else if (this.trackType === 'double_hill') {
+                    // Partenza alta a sinistra (20 m), valle (1 m), dosso centrale (11 m), seconda valle (0 m), risalita finale (20 m)
+                    if (uc <= 0.30) {
+                        const t = uc / 0.30;
+                        return 20 * Math.pow(1 - t, 2) + 1.0 * (1 - Math.pow(1 - t, 2));
+                    } else if (uc <= 0.55) {
+                        const t = (uc - 0.30) / 0.25;
+                        return 1.0 + 10.0 * Math.sin(t * Math.PI * 0.5) * Math.sin(t * Math.PI * 0.5);
+                    } else if (uc <= 0.75) {
+                        const t = (uc - 0.55) / 0.20;
+                        return 11.0 * Math.cos(t * Math.PI * 0.5) * Math.cos(t * Math.PI * 0.5);
+                    } else {
+                        const t = (uc - 0.75) / 0.25;
+                        return 20.0 * t * t;
+                    }
+                } else {
+                    // Valle profonda asimmetrica con rampa ripida a sinistra e risalita dolce a destra
+                    if (uc <= 0.35) {
+                        const t = uc / 0.35;
+                        return 20 * Math.pow(1 - t, 2);
+                    } else {
+                        const t = (uc - 0.35) / 0.65;
+                        return 20 * Math.pow(t, 1.65);
+                    }
+                }
+            },
+            findStartUForHeight(targetH) {
+                // Ricerca binaria su u in [0 .. 0.35] dove y(u) scende da 20 m verso il minimo
+                let low = 0.0;
+                let high = this.trackType === 'parabolic' ? 0.50 : 0.30;
+                for (let i = 0; i < 24; i++) {
+                    const mid = (low + high) / 2;
+                    if (this.getHeightAt(mid) > targetH) low = mid;
+                    else high = mid;
+                }
+                return (low + high) / 2;
+            },
+            update(dt) {
+                if (this.stopped) return;
+
+                const subSteps = 12;
+                const subDt = dt / subSteps;
+                const trackSpanMeters = 52.0; // Lunghezza orizzontale rappresentata in metri
+                const du = 0.001;
+
+                for (let step = 0; step < subSteps; step++) {
+                    const y1 = this.getHeightAt(Math.max(0, this.uParam - du));
+                    const y2 = this.getHeightAt(Math.min(1, this.uParam + du));
+                    const dxMeters = 2 * du * trackSpanMeters;
+                    const dyMeters = y2 - y1;
+                    const slopeAngle = Math.atan2(dyMeters, dxMeters); // Angolo locale del binario
+
+                    // Accelerazione tangenziale dovuta alla gravità: -g * sin(theta)
+                    let aTang = -G_EARTH * Math.sin(slopeAngle);
+
+                    // Attrito dinamico: decelera sempre in verso opposto alla velocità
+                    if (this.mu > 0 && Math.abs(this.v) > 0.001) {
+                        const aFric = this.mu * G_EARTH * Math.cos(slopeAngle);
+                        aTang -= Math.sign(this.v) * aFric;
+                    }
+
+                    const prevV = this.v;
+                    this.v += aTang * subDt;
+
+                    // Se l'attrito arresta il carrello su una pendenza inferiore all'angolo di attrito statico
+                    if (prevV !== 0 && Math.sign(prevV) !== Math.sign(this.v) && this.mu > Math.abs(Math.tan(slopeAngle))) {
+                        this.v = 0;
+                        this.stopped = true;
+                        break;
+                    }
+
+                    // Avanzamento lungo l'arco ds = v * dt => du = (v * cos(theta) * dt) / trackSpanMeters
+                    const ds = this.v * subDt;
+                    if (this.mu > 0) {
+                        const fFricN = this.mu * this.mass * G_EARTH * Math.cos(slopeAngle);
+                        this.eThermal += fFricN * Math.abs(ds);
+                    }
+
+                    const dU = (ds * Math.cos(slopeAngle)) / trackSpanMeters;
+                    this.uParam += dU;
+
+                    // Vincolo ai bordi della pista
+                    if (this.uParam <= 0.002) {
+                        this.uParam = 0.002;
+                        this.v = Math.abs(this.v);
+                    } else if (this.uParam >= 0.998) {
+                        this.uParam = 0.998;
+                        this.v = -Math.abs(this.v);
+                    }
+
+                    // Conservazione rigorosa quando mu == 0 per eliminare qualsiasi deriva numerica
+                    const eTotInit = this.mass * G_EARTH * this.h0;
+                    const hCur = this.getHeightAt(this.uParam);
+                    const uCur = this.mass * G_EARTH * hCur;
+
+                    if (this.mu === 0) {
+                        const kExact = Math.max(0, eTotInit - uCur);
+                        const vMag = Math.sqrt((2 * kExact) / this.mass);
+                        this.v = (this.v >= 0 ? 1 : -1) * vMag;
+                    } else {
+                        const kRem = Math.max(0, eTotInit - uCur - this.eThermal);
+                        if (kRem <= 0.05 && Math.abs(Math.sin(slopeAngle)) < this.mu * Math.cos(slopeAngle)) {
+                            this.v = 0;
+                            this.stopped = true;
+                            break;
+                        }
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                // Area pista a sinistra (64% larghezza), colonne energetiche a destra (36%)
+                const trackLeft = w * 0.06;
+                const trackRight = w * 0.62;
+                const trackW = trackRight - trackLeft;
+                const groundY = h * 0.86;
+                const topY = h * 0.16;
+                const maxMeters = 20.0;
+                const pxPerMeter = (groundY - topY) / maxMeters;
+
+                const toPxX = (u) => trackLeft + u * trackW;
+                const toPxY = (ym) => groundY - ym * pxPerMeter;
+
+                // Griglia quote orizzontali ogni 5 m
+                for (let hm = 0; hm <= maxMeters; hm += 5) {
+                    const py = toPxY(hm);
+                    ctx.strokeStyle = hm === 0 ? '#33415c' : 'rgba(148, 163, 184, 0.14)';
+                    ctx.lineWidth = hm === 0 ? 2 : 1;
+                    ctx.beginPath();
+                    ctx.moveTo(trackLeft, py);
+                    ctx.lineTo(trackRight, py);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#64748b';
+                    ctx.font = '9.5px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'right';
+                    ctx.fillText(`${hm}m`, trackLeft - 6, py + 3);
+                }
+
+                // Linea tratteggiata quota iniziale h0
+                const h0Y = toPxY(this.h0);
+                ctx.strokeStyle = 'rgba(167, 139, 250, 0.45)';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(trackLeft, h0Y);
+                ctx.lineTo(trackRight, h0Y);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#c4b5fd';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Quota iniziale h₀ = ${fmtIt(this.h0, 1)} m`, trackLeft + 6, h0Y - 6);
+
+                // Disegno profilo binario della pista
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                const samples = 90;
+                for (let i = 0; i <= samples; i++) {
+                    const u = i / samples;
+                    const px = toPxX(u);
+                    const py = toPxY(this.getHeightAt(u));
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // Carrello sulla pista
+                const curH = this.getHeightAt(this.uParam);
+                const cartX = toPxX(this.uParam);
+                const cartY = toPxY(curH);
+
+                // Calcolo inclinazione carrello
+                const du = 0.005;
+                const dyPx = toPxY(this.getHeightAt(Math.min(1, this.uParam + du))) - toPxY(this.getHeightAt(Math.max(0, this.uParam - du)));
+                const dxPx = (2 * du) * trackW;
+                const tilt = Math.atan2(dyPx, dxPx);
+
+                ctx.save();
+                ctx.translate(cartX, cartY);
+                ctx.rotate(tilt);
+
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(-16, -20, 32, 16, 5);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.beginPath();
+                ctx.arc(-9, -3, 3.5, 0, Math.PI * 2);
+                ctx.arc(9, -3, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                // --- PANNELLO DESTRO: COLONNE DINAMICHE K, U_g, E_th, E_mec ---
+                const eTot = this.mass * G_EARTH * this.h0;
+                const uCur = this.mass * G_EARTH * curH;
+                const eThermalClamped = Math.min(eTot, this.eThermal);
+                const eMec = Math.max(0, eTot - eThermalClamped);
+                const kCur = Math.max(0, eMec - uCur);
+                const maxBarScale = Math.max(1000, this.mass * G_EARTH * 20);
+
+                const pX = w * 0.65;
+                const pW = w * 0.31;
+                const pTop = h * 0.14;
+                const pH = h * 0.74;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(pX, pTop, pW, pH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Energia in Tempo Reale', pX + pW / 2, pTop + 19);
+
+                const barBot = pTop + pH - 36;
+                const barAreaH = pH - 70;
+                const cols = [
+                    { label: 'K', val: kCur, color: '#34d399' },
+                    { label: 'U_g', val: uCur, color: '#a78bfa' },
+                    { label: 'E_th', val: eThermalClamped, color: '#fb7185' },
+                    { label: 'E_mec', val: eMec, color: '#38bdf8' }
+                ];
+
+                const colW = Math.min(26, (pW - 36) / 5);
+                cols.forEach((c, idx) => {
+                    const cx = pX + ((idx + 0.7) / cols.length) * (pW - 16);
+                    const ch = (c.val / maxBarScale) * barAreaH;
+
+                    ctx.fillStyle = c.color;
+                    ctx.fillRect(cx - colW / 2, barBot - ch, colW, ch);
+
+                    ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(c.label, cx, barBot + 14);
+                    ctx.fillText(`${(c.val / 1000).toFixed(1)}k`, cx, barBot - ch - 6);
+                });
+            }
+        };
+
+        // --- LABORATORIO 4: POTENZA MECCANICA ---
+        const simPower = {
+            mass: 200,           // Massa carico comune (kg) [50 .. 500]
+            targetH: 15,         // Altezza sollevamento (m) [5 .. 30]
+            powerA: 1200,        // Potenza Motore A (W) [500 .. 5000]
+            powerB: 3600,        // Potenza Motore B (W) [500 .. 5000]
+            hA: 0,
+            hB: 0,
+            tA: 0,
+            tB: 0,
+            doneA: false,
+            doneB: false,
+            init() {
+                this.hA = 0;
+                this.hB = 0;
+                this.tA = 0;
+                this.tB = 0;
+                this.doneA = false;
+                this.doneB = false;
+            },
+            getMetrics() {
+                const weight = this.mass * G_EARTH;
+                const workJ = weight * this.targetH;
+                const vA = this.powerA / weight;
+                const vB = this.powerB / weight;
+                const timeA = workJ / this.powerA;
+                const timeB = workJ / this.powerB;
+                const cvA = this.powerA / CV_TO_WATT;
+                const cvB = this.powerB / CV_TO_WATT;
+                return { weight, workJ, vA, vB, timeA, timeB, cvA, cvB };
+            },
+            update(dt) {
+                const m = this.getMetrics();
+                // Fattore visivo temporale per rendere il sollevamento chiaro e fluido
+                const timeMult = 3.0;
+                const stepDt = dt * timeMult;
+
+                if (!this.doneA) {
+                    this.tA += stepDt;
+                    this.hA += m.vA * stepDt;
+                    if (this.hA >= this.targetH) {
+                        this.hA = this.targetH;
+                        this.tA = m.timeA;
+                        this.doneA = true;
+                    }
+                }
+
+                if (!this.doneB) {
+                    this.tB += stepDt;
+                    this.hB += m.vB * stepDt;
+                    if (this.hB >= this.targetH) {
+                        this.hB = this.targetH;
+                        this.tB = m.timeB;
+                        this.doneB = true;
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const m = this.getMetrics();
+
+                const groundY = h * 0.80;
+                const topBeamY = h * 0.20;
+                const maxMeters = 30.0;
+                const pxPerMeter = (groundY - topBeamY) / maxMeters;
+
+                const laneAX = w * 0.30;
+                const laneBX = w * 0.70;
+
+                // Pavimento e trave superiore degli argani
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(w * 0.08, groundY);
+                ctx.lineTo(w * 0.92, groundY);
+                ctx.moveTo(w * 0.14, topBeamY - 26);
+                ctx.lineTo(w * 0.86, topBeamY - 26);
+                ctx.stroke();
+
+                // Quota traguardo h
+                const targetY = groundY - this.targetH * pxPerMeter;
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(w * 0.12, targetY);
+                ctx.lineTo(w * 0.88, targetY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`Traguardo h = ${this.targetH} m · Lavoro utile W = m·g·h = ${fmtIt(m.workJ / 1000, 2)} kJ`, w * 0.5, targetY - 8);
+
+                // Disegna Motore A e Motore B
+                this.drawHoist(laneAX, groundY, topBeamY, pxPerMeter, this.hA, this.tA, this.powerA, m.cvA, m.vA, this.doneA, 'MOTORE A', '#38bdf8');
+                this.drawHoist(laneBX, groundY, topBeamY, pxPerMeter, this.hB, this.tB, this.powerB, m.cvB, m.vB, this.doneB, 'MOTORE B', '#34d399');
+
+                // Riquadro riepilogo confronto in basso
+                const cardW = Math.min(540, w * 0.90);
+                const cardH = 44;
+                const cardX = w * 0.5 - cardW / 2;
+                const cardY = h - cardH - 10;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(cardX, cardY, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillText(
+                    `Stesso Lavoro W = ${fmtIt(m.workJ, 0)} J  |  Tempo A: ${fmtIt(m.timeA, 1)} s  vs  Tempo B: ${fmtIt(m.timeB, 1)} s`,
+                    w * 0.5,
+                    cardY + 26
+                );
+            },
+            drawHoist(cx, groundY, topBeamY, pxPerMeter, curH, curT, powerW, powerCV, speedV, isDone, title, color) {
+                const loadBottomY = groundY - curH * pxPerMeter;
+                const boxW = 54;
+                const boxH = 38;
+
+                // Tamburo argano in alto
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(cx, topBeamY - 26, 14, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Cavo di sollevamento
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(cx, topBeamY - 12);
+                ctx.lineTo(cx, loadBottomY - boxH);
+                ctx.stroke();
+
+                // Carico sollevato
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(cx - boxW / 2, loadBottomY - boxH, boxW, boxH, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`${this.mass} kg`, cx, loadBottomY - boxH / 2 + 4);
+
+                // Vettore velocità di risalita v
+                if (!isDone) {
+                    const vLen = Math.min(48, 14 + speedV * 18);
+                    drawVector(cx + boxW / 2 + 12, loadBottomY - boxH / 2, cx + boxW / 2 + 12, loadBottomY - boxH / 2 - vLen, color, `v=${fmtIt(speedV, 2)}m/s`, { x: 34, y: 0 });
+                }
+
+                // Intestazione e cronometro sopra l'argano
+                ctx.fillStyle = color;
+                ctx.font = '700 12px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(`${title}: ${powerW} W (${fmtIt(powerCV, 2)} CV)`, cx, topBeamY - 56);
+
+                ctx.fillStyle = isDone ? '#fbbf24' : '#cbd5e1';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.fillText(`t = ${fmtIt(curT, 1)} s${isDone ? ' (COMPLETATO)' : ''}`, cx, topBeamY - 42);
+            }
+        };
+
+        // =========================================================================
+        // 4. CONTROLLI DINAMICI E TELEMETRIA PER CIASCUNA SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'work_kinetic') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="wk-force" class="font-medium text-slate-300">Intensità Forza (F)</label>
+                            <span id="wk-force-val" class="font-mono text-accent-amber">${simWorkKinetic.forceF} N</span>
+                        </div>
+                        <input id="wk-force" type="range" min="0" max="100" step="5" value="${simWorkKinetic.forceF}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="wk-angle" class="font-medium text-slate-300">Angolo Forza-Spostamento (θ)</label>
+                            <span id="wk-angle-val" class="font-mono text-accent-cyan">${simWorkKinetic.angleDeg}°</span>
+                        </div>
+                        <input id="wk-angle" type="range" min="0" max="180" step="5" value="${simWorkKinetic.angleDeg}" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="wk-dist" class="font-medium text-slate-300">Spostamento (d)</label>
+                                <span id="wk-dist-val" class="font-mono text-accent-violet">${fmtIt(simWorkKinetic.targetDist, 0)} m</span>
+                            </div>
+                            <input id="wk-dist" type="range" min="1" max="15" step="1" value="${simWorkKinetic.targetDist}" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="wk-mass" class="font-medium text-slate-300">Massa (m)</label>
+                                <span id="wk-mass-val" class="font-mono text-slate-200">${simWorkKinetic.mass} kg</span>
+                            </div>
+                            <input id="wk-mass" type="range" min="1" max="20" step="1" value="${simWorkKinetic.mass}" class="w-full">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Preset rapidi angolo θ</label>
+                        <div class="grid grid-cols-4 gap-1.5">
+                            <button data-angle="0" class="wk-preset px-2 py-1.5 rounded-lg text-xs font-mono bg-space-800 hover:bg-space-700 text-emerald-300 border border-space-600 transition">0° (Max)</button>
+                            <button data-angle="60" class="wk-preset px-2 py-1.5 rounded-lg text-xs font-mono bg-space-800 hover:bg-space-700 text-sky-300 border border-space-600 transition">60°</button>
+                            <button data-angle="90" class="wk-preset px-2 py-1.5 rounded-lg text-xs font-mono bg-space-800 hover:bg-space-700 text-slate-300 border border-space-600 transition">90° (0J)</button>
+                            <button data-angle="135" class="wk-preset px-2 py-1.5 rounded-lg text-xs font-mono bg-space-800 hover:bg-space-700 text-rose-300 border border-space-600 transition">135° (-)</button>
+                        </div>
+                    </div>
+
+                    <button id="wk-launch" class="w-full px-4 py-2.5 rounded-lg text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-accent-cyan transition">
+                        Avvia Trascinamento
+                    </button>
+                `;
+
+                document.getElementById('wk-force').addEventListener('input', (e) => {
+                    simWorkKinetic.forceF = Number(e.target.value);
+                    document.getElementById('wk-force-val').textContent = `${simWorkKinetic.forceF} N`;
+                    simWorkKinetic.init();
+                });
+                document.getElementById('wk-angle').addEventListener('input', (e) => {
+                    simWorkKinetic.angleDeg = Number(e.target.value);
+                    document.getElementById('wk-angle-val').textContent = `${simWorkKinetic.angleDeg}°`;
+                    simWorkKinetic.init();
+                });
+                document.getElementById('wk-dist').addEventListener('input', (e) => {
+                    simWorkKinetic.targetDist = Number(e.target.value);
+                    document.getElementById('wk-dist-val').textContent = `${simWorkKinetic.targetDist} m`;
+                    simWorkKinetic.init();
+                });
+                document.getElementById('wk-mass').addEventListener('input', (e) => {
+                    simWorkKinetic.mass = Number(e.target.value);
+                    document.getElementById('wk-mass-val').textContent = `${simWorkKinetic.mass} kg`;
+                    simWorkKinetic.init();
+                });
+                document.querySelectorAll('.wk-preset').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simWorkKinetic.angleDeg = Number(btn.dataset.angle);
+                        document.getElementById('wk-angle').value = simWorkKinetic.angleDeg;
+                        document.getElementById('wk-angle-val').textContent = `${simWorkKinetic.angleDeg}°`;
+                        simWorkKinetic.init();
+                    });
+                });
+                document.getElementById('wk-launch').addEventListener('click', () => {
+                    simWorkKinetic.init();
+                });
+            }
+
+            if (tab === 'potential') {
+                const subControls = simPotential.subMode === 'grav' ? `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Campo Gravitazionale</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button data-planet="earth" class="pot-planet px-2 py-1.5 rounded-lg text-xs font-medium border transition ${simPotential.planet === 'earth' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Terra (9,81)</button>
+                            <button data-planet="moon" class="pot-planet px-2 py-1.5 rounded-lg text-xs font-medium border transition ${simPotential.planet === 'moon' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Luna (1,62)</button>
+                            <button data-planet="mars" class="pot-planet px-2 py-1.5 rounded-lg text-xs font-medium border transition ${simPotential.planet === 'mars' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Marte (3,72)</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="pot-h" class="font-medium text-slate-300">Altezza di sollevamento (h)</label>
+                            <span id="pot-h-val" class="font-mono text-accent-violet">${simPotential.heightH} m</span>
+                        </div>
+                        <input id="pot-h" type="range" min="0" max="20" step="1" value="${simPotential.heightH}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="pot-mg" class="font-medium text-slate-300">Massa del carico (m)</label>
+                            <span id="pot-mg-val" class="font-mono text-accent-cyan">${simPotential.massG} kg</span>
+                        </div>
+                        <input id="pot-mg" type="range" min="1" max="50" step="1" value="${simPotential.massG}" class="w-full">
+                    </div>
+
+                    <button id="pot-drop-btn" class="w-full px-4 py-2.5 rounded-lg text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-accent-emerald transition">
+                        Sgancia il Carico (Converti U_g → K)
+                    </button>
+                ` : `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="pot-x-slider" class="font-medium text-slate-300">Deformazione molla (x)</label>
+                            <span id="pot-x-val" class="font-mono text-accent-violet">${fmtIt(simPotential.xDisp, 2)} m</span>
+                        </div>
+                        <input id="pot-x-slider" type="range" min="-0.80" max="0.80" step="0.05" value="${simPotential.xDisp}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="pot-k" class="font-medium text-slate-300">Costante elastica (k)</label>
+                            <span id="pot-k-val" class="font-mono text-accent-cyan">${simPotential.kSpring} N/m</span>
+                        </div>
+                        <input id="pot-k" type="range" min="50" max="500" step="25" value="${simPotential.kSpring}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="pot-me" class="font-medium text-slate-300">Massa oscillante (m)</label>
+                            <span id="pot-me-val" class="font-mono text-slate-200">${fmtIt(simPotential.massE, 1)} kg</span>
+                        </div>
+                        <input id="pot-me" type="range" min="1" max="10" step="0.5" value="${simPotential.massE}" class="w-full">
+                    </div>
+
+                    <button id="pot-release-btn" class="w-full px-4 py-2.5 rounded-lg text-xs font-semibold bg-violet-500/20 hover:bg-violet-500/30 text-violet-200 border border-accent-violet transition">
+                        Rilascia Molla (Oscillazione Armonica)
+                    </button>
+                `;
+
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Tipo di Energia Potenziale</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="pot-mode-grav" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simPotential.subMode === 'grav' ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Gravitazionale (m·g·h)
+                            </button>
+                            <button id="pot-mode-elastic" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simPotential.subMode === 'elastic' ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Elastica (½·k·x²)
+                            </button>
+                        </div>
+                    </div>
+                    ${subControls}
+                `;
+
+                document.getElementById('pot-mode-grav').addEventListener('click', () => {
+                    simPotential.subMode = 'grav';
+                    simPotential.init();
+                    renderControlsForTab('potential');
+                });
+                document.getElementById('pot-mode-elastic').addEventListener('click', () => {
+                    simPotential.subMode = 'elastic';
+                    simPotential.init();
+                    renderControlsForTab('potential');
+                });
+
+                if (simPotential.subMode === 'grav') {
+                    document.querySelectorAll('.pot-planet').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            simPotential.planet = btn.dataset.planet;
+                            simPotential.init();
+                            renderControlsForTab('potential');
+                        });
+                    });
+                    document.getElementById('pot-h').addEventListener('input', (e) => {
+                        simPotential.heightH = Number(e.target.value);
+                        document.getElementById('pot-h-val').textContent = `${simPotential.heightH} m`;
+                        simPotential.init();
+                    });
+                    document.getElementById('pot-mg').addEventListener('input', (e) => {
+                        simPotential.massG = Number(e.target.value);
+                        document.getElementById('pot-mg-val').textContent = `${simPotential.massG} kg`;
+                        simPotential.init();
+                    });
+                    document.getElementById('pot-drop-btn').addEventListener('click', () => {
+                        simPotential.dropLoad();
+                    });
+                } else {
+                    document.getElementById('pot-x-slider').addEventListener('input', (e) => {
+                        simPotential.oscillating = false;
+                        simPotential.vOsc = 0;
+                        simPotential.xDisp = Number(e.target.value);
+                        document.getElementById('pot-x-val').textContent = `${fmtIt(simPotential.xDisp, 2)} m`;
+                    });
+                    document.getElementById('pot-k').addEventListener('input', (e) => {
+                        simPotential.kSpring = Number(e.target.value);
+                        document.getElementById('pot-k-val').textContent = `${simPotential.kSpring} N/m`;
+                    });
+                    document.getElementById('pot-me').addEventListener('input', (e) => {
+                        simPotential.massE = Number(e.target.value);
+                        document.getElementById('pot-me-val').textContent = `${fmtIt(simPotential.massE, 1)} kg`;
+                    });
+                    document.getElementById('pot-release-btn').addEventListener('click', () => {
+                        simPotential.releaseSpring();
+                    });
+                }
+            }
+
+            if (tab === 'conservation') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Profilo della Pista</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button data-track="parabolic" class="con-track px-2 py-1.5 rounded-lg text-xs font-medium border transition ${simConservation.trackType === 'parabolic' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Parabolica</button>
+                            <button data-track="double_hill" class="con-track px-2 py-1.5 rounded-lg text-xs font-medium border transition ${simConservation.trackType === 'double_hill' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Doppio Dosso</button>
+                            <button data-track="valley" class="con-track px-2 py-1.5 rounded-lg text-xs font-medium border transition ${simConservation.trackType === 'valley' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Valle Ripida</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="con-h0" class="font-medium text-slate-300">Altezza iniziale (h₀)</label>
+                            <span id="con-h0-val" class="font-mono text-accent-violet">${fmtIt(simConservation.h0, 1)} m</span>
+                        </div>
+                        <input id="con-h0" type="range" min="2" max="20" step="0.5" value="${simConservation.h0}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="con-mu" class="font-medium text-slate-300">Coefficiente d'attrito (μ_d)</label>
+                            <span id="con-mu-val" class="font-mono text-accent-rose">${fmtIt(simConservation.mu, 2)} ${simConservation.mu === 0 ? '(Assente)' : ''}</span>
+                        </div>
+                        <input id="con-mu" type="range" min="0" max="0.25" step="0.01" value="${simConservation.mu}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="con-mass" class="font-medium text-slate-300">Massa carrello (m)</label>
+                            <span id="con-mass-val" class="font-mono text-slate-200">${simConservation.mass} kg</span>
+                        </div>
+                        <input id="con-mass" type="range" min="50" max="500" step="25" value="${simConservation.mass}" class="w-full">
+                    </div>
+
+                    <button id="con-launch" class="w-full px-4 py-2.5 rounded-lg text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-accent-cyan transition">
+                        Rilascia Carrello da h₀
+                    </button>
+                `;
+
+                document.querySelectorAll('.con-track').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simConservation.trackType = btn.dataset.track;
+                        simConservation.init();
+                        renderControlsForTab('conservation');
+                    });
+                });
+                document.getElementById('con-h0').addEventListener('input', (e) => {
+                    simConservation.h0 = Number(e.target.value);
+                    document.getElementById('con-h0-val').textContent = `${fmtIt(simConservation.h0, 1)} m`;
+                    simConservation.init();
+                });
+                document.getElementById('con-mu').addEventListener('input', (e) => {
+                    simConservation.mu = Number(e.target.value);
+                    document.getElementById('con-mu-val').textContent = `${fmtIt(simConservation.mu, 2)} ${simConservation.mu === 0 ? '(Assente)' : ''}`;
+                    simConservation.init();
+                });
+                document.getElementById('con-mass').addEventListener('input', (e) => {
+                    simConservation.mass = Number(e.target.value);
+                    document.getElementById('con-mass-val').textContent = `${simConservation.mass} kg`;
+                    simConservation.init();
+                });
+                document.getElementById('con-launch').addEventListener('click', () => {
+                    simConservation.init();
+                });
+            }
+
+            if (tab === 'power') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="pow-pa" class="font-medium text-slate-300">Potenza Motore A (P_A)</label>
+                            <span id="pow-pa-val" class="font-mono text-accent-cyan">${simPower.powerA} W (${fmtIt(simPower.powerA / CV_TO_WATT, 2)} CV)</span>
+                        </div>
+                        <input id="pow-pa" type="range" min="500" max="5000" step="100" value="${simPower.powerA}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="pow-pb" class="font-medium text-slate-300">Potenza Motore B (P_B)</label>
+                            <span id="pow-pb-val" class="font-mono text-accent-emerald">${simPower.powerB} W (${fmtIt(simPower.powerB / CV_TO_WATT, 2)} CV)</span>
+                        </div>
+                        <input id="pow-pb" type="range" min="500" max="5000" step="100" value="${simPower.powerB}" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="pow-mass" class="font-medium text-slate-300">Massa (m)</label>
+                                <span id="pow-mass-val" class="font-mono text-slate-200">${simPower.mass} kg</span>
+                            </div>
+                            <input id="pow-mass" type="range" min="50" max="500" step="25" value="${simPower.mass}" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="pow-h" class="font-medium text-slate-300">Altezza (h)</label>
+                                <span id="pow-h-val" class="font-mono text-accent-amber">${simPower.targetH} m</span>
+                            </div>
+                            <input id="pow-h" type="range" min="5" max="30" step="1" value="${simPower.targetH}" class="w-full">
+                        </div>
+                    </div>
+
+                    <button id="pow-launch" class="w-full px-4 py-2.5 rounded-lg text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-accent-cyan transition">
+                        Avvia Sollevamento Sincronizzato
+                    </button>
+                `;
+
+                document.getElementById('pow-pa').addEventListener('input', (e) => {
+                    simPower.powerA = Number(e.target.value);
+                    document.getElementById('pow-pa-val').textContent = `${simPower.powerA} W (${fmtIt(simPower.powerA / CV_TO_WATT, 2)} CV)`;
+                    simPower.init();
+                });
+                document.getElementById('pow-pb').addEventListener('input', (e) => {
+                    simPower.powerB = Number(e.target.value);
+                    document.getElementById('pow-pb-val').textContent = `${simPower.powerB} W (${fmtIt(simPower.powerB / CV_TO_WATT, 2)} CV)`;
+                    simPower.init();
+                });
+                document.getElementById('pow-mass').addEventListener('input', (e) => {
+                    simPower.mass = Number(e.target.value);
+                    document.getElementById('pow-mass-val').textContent = `${simPower.mass} kg`;
+                    simPower.init();
+                });
+                document.getElementById('pow-h').addEventListener('input', (e) => {
+                    simPower.targetH = Number(e.target.value);
+                    document.getElementById('pow-h-val').textContent = `${simPower.targetH} m`;
+                    simPower.init();
+                });
+                document.getElementById('pow-launch').addEventListener('click', () => {
+                    simPower.init();
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+
+            if (tab === 'work_kinetic') {
+                const m = simWorkKinetic.getMetrics();
+                ui.telemetryBar.innerHTML = `
+                    <span>F∥ = <strong class="text-sky-300">${fmtIt(m.fPar, 1)} N</strong></span>
+                    <span>W = <strong class="${m.workCurrent >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${fmtIt(m.workCurrent, 1)} J</strong></span>
+                    <span>K = <strong class="text-amber-300">${fmtIt(m.kCurrent, 1)} J</strong></span>
+                    <span>v = <strong class="text-slate-100">${fmtIt(m.vCurrent, 2)} m/s</strong></span>
+                `;
+            } else if (tab === 'potential') {
+                if (simPotential.subMode === 'grav') {
+                    const g = simPotential.getGravity();
+                    const uTotal = simPotential.massG * g * simPotential.heightH;
+                    const uCur = simPotential.massG * g * simPotential.curY;
+                    const kCur = Math.max(0, uTotal - uCur);
+                    ui.telemetryBar.innerHTML = `
+                        <span>${simPotential.getPlanetLabel()}</span>
+                        <span>U_g = <strong class="text-violet-300">${fmtIt(uCur, 1)} J</strong></span>
+                        <span>K = <strong class="text-emerald-300">${fmtIt(kCur, 1)} J</strong></span>
+                    `;
+                } else {
+                    const fEl = -simPotential.kSpring * simPotential.xDisp;
+                    const uEl = 0.5 * simPotential.kSpring * simPotential.xDisp * simPotential.xDisp;
+                    const kOsc = 0.5 * simPotential.massE * simPotential.vOsc * simPotential.vOsc;
+                    ui.telemetryBar.innerHTML = `
+                        <span>F_e = <strong class="text-rose-300">${fmtIt(fEl, 1)} N</strong></span>
+                        <span>U_e = <strong class="text-violet-300">${fmtIt(uEl, 2)} J</strong></span>
+                        <span>K = <strong class="text-emerald-300">${fmtIt(kOsc, 2)} J</strong></span>
+                    `;
+                }
+            } else if (tab === 'conservation') {
+                const curH = simConservation.getHeightAt(simConservation.uParam);
+                const eTot = simConservation.mass * G_EARTH * simConservation.h0;
+                const uCur = simConservation.mass * G_EARTH * curH;
+                const eTh = Math.min(eTot, simConservation.eThermal);
+                const eMec = Math.max(0, eTot - eTh);
+                const kCur = Math.max(0, eMec - uCur);
+                ui.telemetryBar.innerHTML = `
+                    <span>K = <strong class="text-emerald-300">${fmtIt(kCur, 0)} J</strong></span>
+                    <span>U_g = <strong class="text-violet-300">${fmtIt(uCur, 0)} J</strong></span>
+                    <span>E_th = <strong class="text-rose-300">${fmtIt(eTh, 0)} J</strong></span>
+                    <span>E_mec = <strong class="text-sky-300">${fmtIt(eMec, 0)} J</strong></span>
+                `;
+            } else if (tab === 'power') {
+                const m = simPower.getMetrics();
+                ui.telemetryBar.innerHTML = `
+                    <span>Lavoro W = <strong class="text-amber-300">${fmtIt(m.workJ, 0)} J</strong></span>
+                    <span>v_A = <strong class="text-sky-300">${fmtIt(m.vA, 2)} m/s</strong> (${fmtIt(m.timeA, 1)}s)</span>
+                    <span>v_B = <strong class="text-emerald-300">${fmtIt(m.vB, 2)} m/s</strong> (${fmtIt(m.timeB, 1)}s)</span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            if (tabName === 'work_kinetic') simWorkKinetic.init();
+            if (tabName === 'potential') simPotential.init();
+            if (tabName === 'conservation') simConservation.init();
+            if (tabName === 'power') simPower.init();
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+            if (appState.activeTab === 'work_kinetic') simWorkKinetic.init();
+            if (appState.activeTab === 'potential') simPotential.init();
+            if (appState.activeTab === 'conservation') simConservation.init();
+            if (appState.activeTab === 'power') simPower.init();
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. EVENTI TOUCH/MOUSE SU CANVAS E CICLO DI ANIMAZIONE
+        // =========================================================================
+        canvas.addEventListener('pointerdown', (e) => {
+            simPotential.handlePointer(e.clientX, e.clientY, true);
+        });
+        window.addEventListener('pointermove', (e) => {
+            simPotential.handlePointer(e.clientX, e.clientY, false);
+        });
+        window.addEventListener('pointerup', () => {
+            simPotential.draggingSpring = false;
+        });
+
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawLabGridBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            // Griglia cartesiana millimetrata sobria
+            ctx.strokeStyle = 'rgba(33, 43, 64, 0.35)';
+            ctx.lineWidth = 1;
+            const step = 36;
+            for (let x = 0; x < appState.width; x += step) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, appState.height);
+                ctx.stroke();
+            }
+            for (let y = 0; y < appState.height; y += step) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(appState.width, y);
+                ctx.stroke();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                if (appState.activeTab === 'work_kinetic') simWorkKinetic.update(dt);
+                if (appState.activeTab === 'potential') simPotential.update(dt);
+                if (appState.activeTab === 'conservation') simConservation.update(dt);
+                if (appState.activeTab === 'power') simPower.update(dt);
+            }
+
+            drawLabGridBackground();
+
+            if (appState.activeTab === 'work_kinetic') simWorkKinetic.draw();
+            if (appState.activeTab === 'potential') simPotential.draw();
+            if (appState.activeTab === 'conservation') simConservation.draw();
+            if (appState.activeTab === 'power') simPower.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simWorkKinetic.init();
+            simPotential.init();
+            simConservation.init();
+            simPower.init();
+            switchTab('work_kinetic');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

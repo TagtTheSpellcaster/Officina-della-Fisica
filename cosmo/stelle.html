@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tipi di Stelle - Laboratorio Interattivo</title>
+    <!-- Caricamento di Tailwind CSS per la struttura responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Tipi di Stelle
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Esplora colore, temperatura, dimensioni e ciclo vitale delle diverse stelle dell'universo
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (Mobile) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Moduli -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="colortemp" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Colore e Temperatura
+                </button>
+                <button data-tab="scales" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Scale di Grandezza
+                </button>
+                <button data-tab="hrdiagram" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Il Diagramma H-R
+                </button>
+                <button data-tab="special" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Stelle Speciali
+                </button>
+            </nav>
+
+            <!-- Controlli globali (Desktop) -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Spiegazioni -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Colore e Temperatura (Classificazione di Harvard)</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[58%] text-right">
+                        Regola la temperatura superficiale o seleziona una classe spettrale
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[360px] sm:h-[445px] lg:h-[515px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa sta succedendo?" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa sta succedendo?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Curiosità scientifica reale -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * TIPI DI STELLE - LABORATORIO INTERATTIVO
+     * Applicazione educativa interattiva a file singolo in lingua italiana.
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. RIFERIMENTI DOM, COSTANTI FISICHE E FUNZIONI ASTRONOMICHE
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'colortemp', // 'colortemp' | 'scales' | 'hrdiagram' | 'special'
+            paused: false,
+            width: 800,
+            height: 500,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            time: 0
+        };
+
+        // Costante di Wien b = 2.897771955e6 nm * K
+        const WIEN_CONSTANT_NM_K = 2897772;
+        const SOLAR_TEMP_K = 5778;
+
+        // Conversione fisica temperatura di corpo nero (Kelvin) -> RGB realistico
+        function kelvinToRGB(kelvin) {
+            const temp = Math.max(2000, Math.min(40000, kelvin)) / 100;
+            let r, g, b;
+
+            if (temp <= 66) {
+                r = 255;
+                g = 99.4708025861 * Math.log(temp) - 161.1195681631;
+                if (temp <= 19) {
+                    b = 0;
+                } else {
+                    b = 138.5177312231 * Math.log(temp - 10) - 305.0447927307;
+                }
+            } else {
+                r = 329.698727446 * Math.pow(temp - 60, -0.1332047592);
+                g = 288.1221695283 * Math.pow(temp - 60, -0.0755148492);
+                b = 255;
+            }
+
+            return {
+                r: Math.round(Math.max(0, Math.min(255, r))),
+                g: Math.round(Math.max(0, Math.min(255, g))),
+                b: Math.round(Math.max(0, Math.min(255, b)))
+            };
+        }
+
+        function rgbString(rgb, alpha = 1) {
+            return `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${alpha})`;
+        }
+
+        // Restituisce la classe spettrale di Harvard (O, B, A, F, G, K, M) con sottoclasse 0..9
+        function getSpectralClassInfo(tempK) {
+            const classes = [
+                { letter: 'O', min: 30000, max: 45000, colorName: 'Azzurro-Blu intenso', desc: 'Stelle rarissime, massicce e caldissime con righe dell\'elio ionizzato.' },
+                { letter: 'B', min: 10000, max: 30000, colorName: 'Bianco-Azzurro', desc: 'Stelle molto luminose e giovani che bruciano rapidamente il proprio combustibile.' },
+                { letter: 'A', min: 7500,  max: 10000, colorName: 'Bianco puro', desc: 'Caratterizzate da forti righe di assorbimento dell\'idrogeno (es. Sirio, Vega).' },
+                { letter: 'F', min: 6000,  max: 7500,  colorName: 'Bianco-Giallastro', desc: 'Stelle leggermente più calde e massicce del Sole.' },
+                { letter: 'G', min: 5200,  max: 6000,  colorName: 'Giallo-Bianco (Tipo Solare)', desc: 'Stelle equilibrate come il Sole (G2V, 5.778 K), ideali per la stabilità planetaria.' },
+                { letter: 'K', min: 3700,  max: 5200,  colorName: 'Arancione', desc: 'Stelle più fredde ma molto longeve, tra le più comuni nella Via Lattea.' },
+                { letter: 'M', min: 2400,  max: 3700,  colorName: 'Rosso-Arancio', desc: 'Include sia le minuscole Nane Rosse sia le immense Supergiganti Rosse.' }
+            ];
+
+            for (let i = 0; i < classes.length; i++) {
+                const c = classes[i];
+                if (tempK >= c.min || i === classes.length - 1) {
+                    const span = Math.max(1, c.max - c.min);
+                    const clamped = Math.max(c.min, Math.min(c.max, tempK));
+                    const sub = Math.min(9, Math.max(0, Math.round(9 * (1 - (clamped - c.min) / span))));
+                    return {
+                        letter: c.letter,
+                        fullCode: `${c.letter}${sub}`,
+                        colorName: c.colorName,
+                        desc: c.desc
+                    };
+                }
+            }
+            return { letter: 'G', fullCode: 'G2', colorName: 'Giallo-Bianco', desc: '' };
+        }
+
+        // Leggi fisiche per stelle di Sequenza Principale in funzione della massa M (in M_sun)
+        function getMainSequenceProps(massSolar) {
+            const m = Math.max(0.08, Math.min(60, massSolar));
+            // Luminosità approssimata a tratti: L ~ M^2.3 (bassa massa), M^3.9 (media), M^3.2 (alta)
+            let lum;
+            if (m < 0.43) {
+                lum = 0.23 * Math.pow(m, 2.3);
+            } else if (m < 2) {
+                lum = Math.pow(m, 3.9);
+            } else if (m < 20) {
+                lum = 1.4 * Math.pow(m, 3.5);
+            } else {
+                lum = 32000 * Math.pow(m / 20, 2.2);
+            }
+
+            // Raggio R/R_sun ~ M^0.8 (bassa massa) e M^0.57 (alta massa)
+            const radius = m <= 1.3 ? Math.pow(m, 0.82) : 1.06 * Math.pow(m, 0.58);
+
+            // Legge di Stefan-Boltzmann: L = R^2 * (T / T_sun)^4 => T = T_sun * (L / R^2)^0.25
+            const tempK = SOLAR_TEMP_K * Math.pow(lum / (radius * radius), 0.25);
+
+            // Durata in Sequenza Principale: t ~ M / L ~ M^-2.5 (10 miliardi di anni per 1 M_sun)
+            const lifetimeGyr = 10.0 * (m / lum);
+
+            return { mass: m, lum, radius, tempK, lifetimeGyr };
+        }
+
+        function formatLifetime(gyr) {
+            if (gyr >= 100) return `${Math.round(gyr).toLocaleString('it-IT')} miliardi di anni`;
+            if (gyr >= 1) return `${gyr.toFixed(1).replace('.', ',')} miliardi di anni`;
+            const myr = gyr * 1000;
+            if (myr >= 1) return `${Math.round(myr).toLocaleString('it-IT')} milioni di anni`;
+            return `${Math.round(myr * 1000).toLocaleString('it-IT')} mila anni`;
+        }
+
+        function formatNumberCompact(val) {
+            if (val >= 1e6) return `${(val / 1e6).toFixed(2).replace('.', ',')} Mln`;
+            if (val >= 1e4) return Math.round(val).toLocaleString('it-IT');
+            if (val >= 100) return val.toFixed(0);
+            if (val >= 1) return val.toFixed(2).replace('.', ',');
+            if (val >= 0.01) return val.toFixed(3).replace('.', ',');
+            return val.toExponential(1).replace('.', ',');
+        }
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO MODULI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            colortemp: {
+                title: '1. Colore e Temperatura (Classificazione di Harvard)',
+                hint: 'Regola la temperatura superficiale o seleziona una classe spettrale O-M',
+                heading: 'Cosa sta succedendo? Il colore rivela la temperatura della stella',
+                body: `
+                    <p>Contrariamente all'intuizione quotidiana (dove associamo il rosso al caldo e il blu al freddo), in astrofisica <strong>le stelle rosse sono le più fredde</strong> (~2.500–3.700 K) mentre <strong>le stelle azzurre sono le più roventi</strong> (oltre 30.000 K).</p>
+                    <p>Secondo la <strong>Legge di Wien</strong> (λ<sub>max</sub> = 2,898 × 10⁶ nm·K / T), più un corpo è caldo, più il picco della sua radiazione si sposta verso lunghezze d'onda corte (dal rosso al blu e all'ultravioletto). Gli astronomi classificano le stelle nelle 7 lettere <strong>O, B, A, F, G, K, M</strong>.</p>
+                `,
+                didYouKnow: 'Guardando Orione ad occhio nudo si osserva perfettamente il contrasto di temperatura stellare: in alto a sinistra brilla Betelgeuse, una supergigante rossa di classe M (3.500 K), mentre in basso a destra splende Rigel, una supergigante bianco-azzurra di classe B (12.100 K) più di tre volte più calda.'
+            },
+            scales: {
+                title: '2. Scale di Grandezza (Dalle Nane alle Ipergiganti)',
+                hint: 'Scegli una stella da confrontare con il Sole e regola lo zoom',
+                heading: 'Cosa sta succedendo? Un abisso di dimensioni nell\'Universo',
+                body: `
+                    <p>Il Sole ha un raggio di circa <strong>696.340 km</strong> (1 R☉), sufficiente a contenere oltre un milione di Terre. Eppure, nella fauna stellare, il Sole è una stella di dimensioni modeste.</p>
+                    <p>Le <strong>Nane Rosse</strong> come Proxima Centauri hanno un raggio pari ad appena il 15% di quello solare, mentre le <strong>Ipergiganti Rosse</strong> come UY Scuti raggiungono <strong>1.700 R☉</strong>: se UY Scuti fosse posta al centro del Sistema Solare, la sua fotosfera inghiottirebbe l'orbita della Terra (1 UA = 215 R☉), Marte e arriverebbe oltre Giove!</p>
+                `,
+                didYouKnow: 'Nonostante il volume colossale (quasi 5 miliardi di volte quello del Sole), gli strati esterni di una ipergigante come UY Scuti o Betelgeuse sono così rarefatti da assomigliare a un "vuoto incandescente", con una densità media milioni di volte inferiore a quella dell\'aria che respiriamo sulla Terra.'
+            },
+            hrdiagram: {
+                title: '3. Il Diagramma di Hertzsprung-Russell (H-R)',
+                hint: 'Clicca su un punto del grafico o regola massa e fase evolutiva',
+                heading: 'Cosa sta succedendo? La mappa d\'identità delle stelle',
+                body: `
+                    <p>Ideato intorno al 1910 da Ejnar Hertzsprung e Henry Norris Russell, il <strong>Diagramma H-R</strong> mette in relazione la <strong>Temperatura superficiale</strong> (asse orizzontale, decrescente da sinistra a destra) con la <strong>Luminosità intrinseca</strong> (asse verticale logaritmico in unità solari L☉).</p>
+                    <p>Le stelle non si distribuiscono a caso ma si raggruppano in 4 grandi famiglie: la diagonale della <strong>Sequenza Principale</strong> (dove bruciano idrogeno per il 90% della loro vita), le <strong>Giganti Rosse</strong>, le <strong>Supergiganti</strong> in alto e le calde ma minuscole <strong>Nane Bianche</strong> in basso a sinistra.</p>
+                `,
+                didYouKnow: 'Lungo la Sequenza Principale la durata della vita stellare segue la legge t ∝ M⁻²·⁵: una stella azzurra di classe O da 40 M☉ brucia il proprio idrogeno così freneticamente da vivere appena 3 milioni di anni, mentre una nana rossa da 0,1 M☉ può brillare per oltre 1.000 miliardi di anni, ben più dell\'età attuale dell\'Universo.'
+            },
+            special: {
+                title: '4. Stelle Speciali ed Estreme',
+                hint: 'Seleziona una delle 4 tipologie speciali per osservare la fisica in azione',
+                heading: 'Cosa sta succedendo? Oltre le stelle solitarie standard',
+                body: `
+                    <p>L'Universo ospita oggetti stellari dalle proprietà straordinarie. Le <strong>Nane Brune</strong> sono "stelle mancate" con massa inferiore a 0,08 M☉: non raggiungono la temperatura per fondere l'idrogeno ordinario. Le <strong>Variabili Cefeidi</strong> sono stelle giganti instabili che pulsano ritmicamente, permettendo di misurare le distanze tra le galassie.</p>
+                    <p>Nei <strong>Sistemi Binari Stretti</strong> una stella può strappare gas alla compagna lungo il <em>lobo di Roche</em>, mentre le <strong>Pulsar</strong> sono stelle di neutroni grandi quanto una città che ruotano decine di volte al secondo.</p>
+                `,
+                didYouKnow: 'Nel 1912 l\'astronoma Henrietta Swan Leavitt scoprì che nelle Variabili Cefeidi esiste un legame diretto tra il periodo di pulsazione e la luminosità reale: più lentamente pulsa la stella, più è intrinsecamente brillante. Questa "legge periodo-luminosità" permise a Edwin Hubble di dimostrare che le nebulose a spirale sono galassie esterne alla Via Lattea.'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO MODULI INTERATTIVI
+        // =========================================================================
+
+        // --- MODULO 1: COLORE E TEMPERATURA ---
+        const simColorTemp = {
+            tempK: 5778, // 2400 .. 35000 K
+            granulationPhase: 0,
+            spectralPresets: [
+                { letter: 'M', temp: 3100, label: 'M (3.100 K)' },
+                { letter: 'K', temp: 4500, label: 'K (4.500 K)' },
+                { letter: 'G', temp: 5778, label: 'G (5.778 K)' },
+                { letter: 'F', temp: 6800, label: 'F (6.800 K)' },
+                { letter: 'A', temp: 8800, label: 'A (8.800 K)' },
+                { letter: 'B', temp: 18000, label: 'B (18.000 K)' },
+                { letter: 'O', temp: 33000, label: 'O (33.000 K)' }
+            ],
+            famousStars: [
+                { name: 'Proxima Centauri', temp: 3040, cls: 'M5' },
+                { name: 'Betelgeuse', temp: 3500, cls: 'M1' },
+                { name: 'Arturo', temp: 4290, cls: 'K1' },
+                { name: 'Sole', temp: 5778, cls: 'G2' },
+                { name: 'Sirio A', temp: 9940, cls: 'A1' },
+                { name: 'Rigel', temp: 12100, cls: 'B8' }
+            ],
+            init() {
+                this.tempK = 5778;
+                this.granulationPhase = 0;
+            },
+            getPeakWavelengthNm() {
+                return WIEN_CONSTANT_NM_K / this.tempK;
+            },
+            update(dt) {
+                this.granulationPhase += dt * 1.4;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const rgb = kelvinToRGB(this.tempK);
+                const spec = getSpectralClassInfo(this.tempK);
+                const lambdaPeak = this.getPeakWavelengthNm();
+
+                // Disposizione: Stella a sinistra (42%), Curva di Planck & Wien a destra (58%)
+                const isWide = w > 540;
+                const starCx = isWide ? w * 0.25 : w * 0.5;
+                const starCy = isWide ? h * 0.43 : h * 0.27;
+                const starR = isWide ? Math.min(w * 0.14, h * 0.22) : Math.min(w * 0.16, h * 0.15);
+
+                // 1. Corona e bagliore stellare coerenti con la temperatura
+                const coronaR = starR * (1.75 + Math.sin(this.granulationPhase) * 0.04);
+                const coronaGrad = ctx.createRadialGradient(starCx, starCy, starR * 0.85, starCx, starCy, coronaR);
+                coronaGrad.addColorStop(0, rgbString(rgb, 0.48));
+                coronaGrad.addColorStop(0.55, rgbString(rgb, 0.14));
+                coronaGrad.addColorStop(1, 'rgba(7, 9, 14, 0)');
+                ctx.fillStyle = coronaGrad;
+                ctx.beginPath();
+                ctx.arc(starCx, starCy, coronaR, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Fotosfera con oscuramento al bordo (limb darkening)
+                const photoGrad = ctx.createRadialGradient(
+                    starCx - starR * 0.22,
+                    starCy - starR * 0.22,
+                    starR * 0.1,
+                    starCx,
+                    starCy,
+                    starR
+                );
+                photoGrad.addColorStop(0, '#ffffff');
+                photoGrad.addColorStop(0.35, rgbString(rgb, 1));
+                photoGrad.addColorStop(1, rgbString({
+                    r: Math.round(rgb.r * 0.65),
+                    g: Math.round(rgb.g * 0.65),
+                    b: Math.round(rgb.b * 0.65)
+                }, 1));
+
+                ctx.fillStyle = photoGrad;
+                ctx.beginPath();
+                ctx.arc(starCx, starCy, starR, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Celle convettive animate sottili sulla fotosfera
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(starCx, starCy, starR * 0.96, 0, Math.PI * 2);
+                ctx.clip();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+                ctx.lineWidth = 1;
+                for (let k = 0; k < 6; k++) {
+                    const ang = (k / 6) * Math.PI * 2 + this.granulationPhase * 0.25;
+                    const gx = starCx + Math.cos(ang) * starR * 0.48;
+                    const gy = starCy + Math.sin(ang) * starR * 0.48;
+                    ctx.beginPath();
+                    ctx.arc(gx, gy, starR * 0.22, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                ctx.restore();
+
+                // Badge classe spettrale sotto la stella
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '700 14px "JetBrains Mono", monospace';
+                ctx.fillText(`Classe ${spec.fullCode}`, starCx, starCy + starR + 24);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(spec.colorName, starCx, starCy + starR + 40);
+
+                // 2. Grafico Spettro di Corpo Nero e Legge di Wien (a destra su desktop, sotto su mobile)
+                const boxX = isWide ? w * 0.48 : 16;
+                const boxW = isWide ? w * 0.49 : w - 32;
+                const boxY = isWide ? 22 : starCy + starR + 54;
+                const boxH = isWide ? h - 96 : h - boxY - 64;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.9)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(boxX, boxY, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText('Curva di radiazione di Corpo Nero & Legge di Wien', boxX + 14, boxY + 20);
+
+                const plotLeft = boxX + 18;
+                const plotRight = boxX + boxW - 18;
+                const plotTop = boxY + 34;
+                const plotBot = boxY + boxH - 36;
+                const plotW = plotRight - plotLeft;
+                const plotH = plotBot - plotTop;
+
+                // Banda dello spettro visibile (380 nm - 750 nm) su scala 100 nm .. 1600 nm
+                const minNm = 100;
+                const maxNm = 1600;
+                const nmToX = (nm) => plotLeft + ((nm - minNm) / (maxNm - minNm)) * plotW;
+
+                const visX1 = nmToX(380);
+                const visX2 = nmToX(750);
+                const visGrad = ctx.createLinearGradient(visX1, 0, visX2, 0);
+                visGrad.addColorStop(0.00, 'rgba(139, 92, 246, 0.35)');
+                visGrad.addColorStop(0.22, 'rgba(59, 130, 246, 0.38)');
+                visGrad.addColorStop(0.45, 'rgba(16, 185, 129, 0.38)');
+                visGrad.addColorStop(0.68, 'rgba(250, 204, 21, 0.38)');
+                visGrad.addColorStop(1.00, 'rgba(239, 68, 68, 0.38)');
+
+                ctx.fillStyle = visGrad;
+                ctx.fillRect(visX1, plotTop, visX2 - visX1, plotH);
+
+                // Etichette UV / Visibile / IR
+                ctx.font = '9px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#94a3b8';
+                ctx.textAlign = 'center';
+                ctx.fillText('UV', (plotLeft + visX1) / 2, plotTop + 12);
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillText('VISIBILE', (visX1 + visX2) / 2, plotTop + 12);
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillText('INFRAROSSO (IR)', (visX2 + plotRight) / 2, plotTop + 12);
+
+                // Curva di Planck normalizzata sul picco corrente
+                const planckRel = (nm, T) => {
+                    const x = (1.4388e7) / (nm * T); // hc / (lambda * k * T)
+                    if (x > 50) return 0;
+                    return 1 / (Math.pow(nm, 5) * (Math.exp(x) - 1));
+                };
+                const maxVal = planckRel(lambdaPeak, this.tempK);
+
+                ctx.strokeStyle = rgbString(rgb, 1);
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                for (let i = 0; i <= 90; i++) {
+                    const nm = minNm + (i / 90) * (maxNm - minNm);
+                    const val = planckRel(nm, this.tempK) / maxVal;
+                    const px = nmToX(nm);
+                    const py = plotBot - Math.min(1, val) * (plotH - 18);
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // Linea verticale del picco di Wien
+                const clampedPeakNm = Math.max(minNm, Math.min(maxNm, lambdaPeak));
+                const peakX = nmToX(clampedPeakNm);
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 1.4;
+                ctx.setLineDash([4, 3]);
+                ctx.beginPath();
+                ctx.moveTo(peakX, plotTop + 16);
+                ctx.lineTo(peakX, plotBot);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = peakX > plotLeft + plotW * 0.65 ? 'right' : 'left';
+                const labelOffset = peakX > plotLeft + plotW * 0.65 ? -6 : 6;
+                ctx.fillText(`λ max = ${Math.round(lambdaPeak)} nm`, peakX + labelOffset, plotTop + 28);
+
+                // Assi e scala stelle famose
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(plotLeft, plotBot);
+                ctx.lineTo(plotRight, plotBot);
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText('100 nm', plotLeft, plotBot + 13);
+                ctx.textAlign = 'center';
+                ctx.fillText('500 nm', nmToX(500), plotBot + 13);
+                ctx.textAlign = 'right';
+                ctx.fillText('1.600 nm', plotRight, plotBot + 13);
+
+                // Barra inferiore con confronto stelle famose
+                const barW = Math.min(620, w * 0.94);
+                const barH = 44;
+                const barX = w * 0.5 - barW / 2;
+                const barY = h - barH - 10;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(barX, barY, barW, barH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(spec.desc, w * 0.5, barY + 26);
+            }
+        };
+
+        // --- MODULO 2: SCALE DI GRANDEZZA ---
+        const simScales = {
+            selectedStarIdx: 4, // Default: Betelgeuse
+            autoZoom: true,
+            zoomLevel: 1.0,     // Valore animato (in unità di pixel per R_sun)
+            manualScaleMult: 1.0,
+            starsCatalog: [
+                {
+                    name: 'Sirio B (Nana Bianca)',
+                    radiusSolar: 0.0084,
+                    tempK: 25200,
+                    type: 'Nana Bianca (Classe DA2)',
+                    note: 'Grande quanto la Terra (~5.850 km di raggio), ma con la massa del Sole.'
+                },
+                {
+                    name: 'Proxima Centauri',
+                    radiusSolar: 0.154,
+                    tempK: 3040,
+                    type: 'Nana Rossa (Classe M5.5)',
+                    note: 'La stella più vicina al Sistema Solare: il suo diametro è circa 1,5 volte Giove.'
+                },
+                {
+                    name: 'Sirio A',
+                    radiusSolar: 1.71,
+                    tempK: 9940,
+                    type: 'Stella Bianca (Classe A1)',
+                    note: 'La stella più brillante del cielo notturno terrestre, quasi il doppio del Sole.'
+                },
+                {
+                    name: 'Aldebaran',
+                    radiusSolar: 44.2,
+                    tempK: 3910,
+                    type: 'Gigante Arancione (Classe K5)',
+                    note: 'L\'occhio rosso della costellazione del Toro: ha già esaurito l\'idrogeno nel nucleo.'
+                },
+                {
+                    name: 'Rigel',
+                    radiusSolar: 78.9,
+                    tempK: 12100,
+                    type: 'Supergigante Azzurra (Classe B8)',
+                    note: 'Un faro blu-bianco 120.000 volte più luminoso del Sole nella costellazione di Orione.'
+                },
+                {
+                    name: 'Betelgeuse',
+                    radiusSolar: 764,
+                    tempK: 3500,
+                    type: 'Supergigante Rossa (Classe M1)',
+                    note: 'Se sostituisse il Sole, si estenderebbe ben oltre l\'orbita di Marte fino alla fascia degli asteroidi.'
+                },
+                {
+                    name: 'UY Scuti',
+                    radiusSolar: 1708,
+                    tempK: 3365,
+                    type: 'Ipergigante Rossa (Classe M4)',
+                    note: 'Una delle stelle più grandi conosciute: la luce impiega quasi 7 ore per compiere un giro attorno al suo equatore!'
+                }
+            ],
+            init() {
+                this.selectedStarIdx = 5; // Betelgeuse
+                this.autoZoom = true;
+                this.manualScaleMult = 1.0;
+                this.zoomLevel = this.getTargetPxPerSolarRadius();
+            },
+            getSelectedStar() {
+                return this.starsCatalog[this.selectedStarIdx];
+            },
+            getTargetPxPerSolarRadius() {
+                const star = this.getSelectedStar();
+                const maxR = Math.max(1.0, star.radiusSolar);
+                const availR = Math.min(appState.width * 0.26, appState.height * 0.31);
+                const base = availR / maxR;
+                return this.autoZoom ? base : base * this.manualScaleMult;
+            },
+            update(dt) {
+                const target = this.getTargetPxPerSolarRadius();
+                this.zoomLevel += (target - this.zoomLevel) * Math.min(1, dt * 6.5);
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const star = this.getSelectedStar();
+                const pxPerRsun = this.zoomLevel;
+
+                const sunPx = Math.max(1.5, 1.0 * pxPerRsun);
+                const targetPx = Math.max(2.0, star.radiusSolar * pxPerRsun);
+
+                // Posizionamento affiancato con spaziatura proporzionale
+                const cy = h * 0.45;
+                const sunCx = w * 0.24;
+                const targetCx = w * 0.64;
+
+                // Se la stella target è molto grande (>= 100 R_sun), disegna anche l'orbita terrestre (1 UA = 215 R_sun) come riferimento!
+                if (star.radiusSolar >= 100) {
+                    const earthOrbitPx = 215 * pxPerRsun;
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+                    ctx.lineWidth = 1.2;
+                    ctx.setLineDash([5, 4]);
+                    ctx.beginPath();
+                    ctx.arc(targetCx, cy, earthOrbitPx, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    if (earthOrbitPx > 24 && earthOrbitPx < h * 0.44) {
+                        ctx.fillStyle = '#38bdf8';
+                        ctx.font = '10px "JetBrains Mono", monospace';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('Orbita Terra (1 UA = 215 R☉)', targetCx, cy - earthOrbitPx - 6);
+                    }
+                }
+
+                // 1. Disegno del Sole di riferimento (5.778 K)
+                const sunRgb = kelvinToRGB(SOLAR_TEMP_K);
+                const sunGlow = ctx.createRadialGradient(sunCx, cy, sunPx * 0.5, sunCx, cy, Math.max(14, sunPx * 1.6));
+                sunGlow.addColorStop(0, rgbString(sunRgb, 0.45));
+                sunGlow.addColorStop(1, 'rgba(7, 9, 14, 0)');
+                ctx.fillStyle = sunGlow;
+                ctx.beginPath();
+                ctx.arc(sunCx, cy, Math.max(14, sunPx * 1.6), 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = rgbString(sunRgb, 1);
+                ctx.beginPath();
+                ctx.arc(sunCx, cy, sunPx, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Indicatore puntatore se il Sole è ridotto a un puntino (< 6 px)
+                if (sunPx < 6) {
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.arc(sunCx, cy, 10, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fde047';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText('Sole (1,0 R☉)', sunCx, cy + Math.max(24, sunPx + 18));
+
+                // 2. Disegno della Stella Selezionata
+                const starRgb = kelvinToRGB(star.tempK);
+                const starGlowR = Math.max(18, targetPx * 1.38);
+                const starGlow = ctx.createRadialGradient(targetCx, cy, targetPx * 0.7, targetCx, cy, starGlowR);
+                starGlow.addColorStop(0, rgbString(starRgb, 0.36));
+                starGlow.addColorStop(1, 'rgba(7, 9, 14, 0)');
+                ctx.fillStyle = starGlow;
+                ctx.beginPath();
+                ctx.arc(targetCx, cy, starGlowR, 0, Math.PI * 2);
+                ctx.fill();
+
+                const bodyGrad = ctx.createRadialGradient(
+                    targetCx - targetPx * 0.2,
+                    cy - targetPx * 0.2,
+                    targetPx * 0.08,
+                    targetCx,
+                    cy,
+                    targetPx
+                );
+                bodyGrad.addColorStop(0, '#ffffff');
+                bodyGrad.addColorStop(0.32, rgbString(starRgb, 1));
+                bodyGrad.addColorStop(1, rgbString({
+                    r: Math.round(starRgb.r * 0.62),
+                    g: Math.round(starRgb.g * 0.62),
+                    b: Math.round(starRgb.b * 0.62)
+                }, 1));
+
+                ctx.fillStyle = bodyGrad;
+                ctx.beginPath();
+                ctx.arc(targetCx, cy, targetPx, 0, Math.PI * 2);
+                ctx.fill();
+
+                if (targetPx < 6) {
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.arc(targetCx, cy, 10, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                const labelY = Math.min(h - 76, cy + Math.max(24, targetPx + 18));
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(`${star.name} (${formatNumberCompact(star.radiusSolar)} R☉)`, targetCx, labelY);
+
+                // 3. Scheda comparativa volumetrica in basso ("Quanti Soli ci stanno dentro?")
+                const volRatio = Math.pow(star.radiusSolar, 3);
+                let volText;
+                if (volRatio >= 1) {
+                    volText = `Dentro ${star.name} ci starebbero circa ${formatNumberCompact(volRatio)} Soli!`;
+                } else {
+                    const inv = 1 / volRatio;
+                    volText = `Dentro il Sole ci starebbero circa ${formatNumberCompact(inv)} sfere grandi come ${star.name}!`;
+                }
+
+                const boxW = Math.min(540, w * 0.92);
+                const boxH = 54;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(volText, w * 0.5, by + 21);
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(star.note, w * 0.5, by + 40);
+            }
+        };
+
+        // --- MODULO 3: IL DIAGRAMMA H-R ---
+        const simHR = {
+            mass: 1.0,          // 0.1 .. 60 M_sun
+            evoStage: 'ms',     // 'ms' (Sequenza Principale) | 'giant' (Gigante/Supergigante) | 'wd' (Nana Bianca)
+            bgStars: [],
+            plotBounds: null,
+            init() {
+                this.mass = 1.0;
+                this.evoStage = 'ms';
+                this.generateBackgroundPopulation();
+            },
+            generateBackgroundPopulation() {
+                // Genera 260 stelle realistiche distribuite nelle 4 regioni del Diagramma H-R
+                this.bgStars = [];
+                let seed = 42;
+                const rand = () => {
+                    seed = (seed * 1664525 + 1013904223) % 4294967296;
+                    return seed / 4294967296;
+                };
+
+                // 1) Sequenza Principale (170 stelle)
+                for (let i = 0; i < 170; i++) {
+                    const u = rand();
+                    const m = 0.1 + Math.pow(u, 2.4) * 45;
+                    const props = getMainSequenceProps(m);
+                    const jitterT = props.tempK * (0.94 + rand() * 0.12);
+                    const jitterL = props.lum * (0.72 + rand() * 0.65);
+                    this.bgStars.push({ tempK: jitterT, lum: jitterL, group: 'ms', size: 2.0 + Math.min(2.5, Math.log10(m + 1) * 1.5) });
+                }
+
+                // 2) Giganti Rosse (40 stelle)
+                for (let i = 0; i < 40; i++) {
+                    const tempK = 3300 + rand() * 1900;
+                    const lum = 40 + Math.pow(rand(), 1.5) * 900;
+                    this.bgStars.push({ tempK, lum, group: 'giant', size: 3.4 });
+                }
+
+                // 3) Supergiganti (20 stelle)
+                for (let i = 0; i < 20; i++) {
+                    const tempK = 3200 + rand() * 24000;
+                    const lum = 15000 + rand() * 350000;
+                    this.bgStars.push({ tempK, lum, group: 'supergiant', size: 4.4 });
+                }
+
+                // 4) Nane Bianche (30 stelle)
+                for (let i = 0; i < 30; i++) {
+                    const tempK = 7500 + rand() * 22000;
+                    const lum = 0.0002 + Math.pow(rand(), 2) * 0.03;
+                    this.bgStars.push({ tempK, lum, group: 'wd', size: 2.1 });
+                }
+            },
+            getCustomStarProps() {
+                const ms = getMainSequenceProps(this.mass);
+                if (this.evoStage === 'ms') {
+                    return {
+                        regionName: 'Sequenza Principale',
+                        tempK: ms.tempK,
+                        lum: ms.lum,
+                        radius: ms.radius,
+                        lifetimeGyr: ms.lifetimeGyr
+                    };
+                } else if (this.evoStage === 'giant') {
+                    // Se massa >= 8 M_sun diventa Supergigante, altrimenti Gigante Rossa
+                    if (this.mass >= 8) {
+                        const tempK = 3600 + ((this.mass - 8) / 52) * 2400;
+                        const lum = Math.max(25000, ms.lum * 1.45);
+                        const radius = Math.sqrt(lum) * Math.pow(SOLAR_TEMP_K / tempK, 2);
+                        return {
+                            regionName: 'Supergigante',
+                            tempK,
+                            lum,
+                            radius,
+                            lifetimeGyr: ms.lifetimeGyr
+                        };
+                    } else {
+                        const tempK = 3400 + (this.mass / 8) * 1400;
+                        const lum = 80 + this.mass * 95;
+                        const radius = Math.sqrt(lum) * Math.pow(SOLAR_TEMP_K / tempK, 2);
+                        return {
+                            regionName: 'Gigante Rossa',
+                            tempK,
+                            lum,
+                            radius,
+                            lifetimeGyr: ms.lifetimeGyr
+                        };
+                    }
+                } else {
+                    // Nana Bianca (stella di bassa/media massa a fine vita)
+                    const tempK = 14000 + Math.min(18000, this.mass * 2200);
+                    const radius = 0.011;
+                    const lum = (radius * radius) * Math.pow(tempK / SOLAR_TEMP_K, 4);
+                    return {
+                        regionName: 'Nana Bianca',
+                        tempK,
+                        lum,
+                        radius,
+                        lifetimeGyr: ms.lifetimeGyr
+                    };
+                }
+            },
+            tempToX(tempK, bounds) {
+                // Asse X logaritmico decrescente da sinistra (40.000 K) a destra (2.400 K)
+                const logMax = Math.log10(40000);
+                const logMin = Math.log10(2400);
+                const clamped = Math.max(2400, Math.min(40000, tempK));
+                const u = (logMax - Math.log10(clamped)) / (logMax - logMin);
+                return bounds.left + u * bounds.width;
+            },
+            lumToY(lum, bounds) {
+                // Asse Y logaritmico da 10^-4 L_sun (basso) a 10^6 L_sun (alto)
+                const logMin = -4;
+                const logMax = 6;
+                const clamped = Math.max(1e-4, Math.min(1e6, lum));
+                const v = (Math.log10(clamped) - logMin) / (logMax - logMin);
+                return bounds.bottom - v * bounds.height;
+            },
+            handleClick(px, py) {
+                if (!this.plotBounds) return;
+                const b = this.plotBounds;
+                if (px < b.left || px > b.right || py < b.top || py > b.bottom) return;
+
+                // Ricava temperatura e luminosità dal punto cliccato e aggiorna la stella personalizzata
+                const u = (px - b.left) / b.width;
+                const v = (b.bottom - py) / b.height;
+                const logMaxT = Math.log10(40000);
+                const logMinT = Math.log10(2400);
+                const clickedTemp = Math.pow(10, logMaxT - u * (logMaxT - logMinT));
+                const clickedLum = Math.pow(10, -4 + v * 10);
+
+                // Determina in quale regione cade il click
+                if (clickedLum < 0.08 && clickedTemp > 6000) {
+                    this.evoStage = 'wd';
+                    this.mass = Math.max(0.5, Math.min(7.5, (clickedTemp - 10000) / 3000));
+                } else if (clickedLum > 12000 && clickedTemp < 18000) {
+                    this.evoStage = 'giant';
+                    this.mass = Math.max(10, Math.min(55, Math.pow(clickedLum / 2000, 0.8)));
+                } else if (clickedLum > 25 && clickedTemp < 5300) {
+                    this.evoStage = 'giant';
+                    this.mass = Math.max(0.8, Math.min(6.5, (clickedLum - 50) / 110));
+                } else {
+                    this.evoStage = 'ms';
+                    // Stima massa dalla luminosità in Sequenza Principale
+                    const estMass = clickedLum < 1
+                        ? Math.pow(clickedLum / 0.23, 1 / 2.3)
+                        : Math.pow(clickedLum, 1 / 3.5);
+                    this.mass = Math.max(0.1, Math.min(60, Number(estMass.toFixed(1))));
+                }
+                renderControlsForTab('hrdiagram');
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                const bounds = {
+                    left: 56,
+                    right: w - 22,
+                    top: 26,
+                    bottom: h - 46,
+                    width: w - 78,
+                    height: h - 72
+                };
+                this.plotBounds = bounds;
+
+                // Sfondo griglia logaritmica
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.72)';
+                ctx.fillRect(bounds.left, bounds.top, bounds.width, bounds.height);
+
+                // Linee griglia Luminosità (10^-4 .. 10^6)
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                for (let exp = -4; exp <= 6; exp += 2) {
+                    const lum = Math.pow(10, exp);
+                    const y = this.lumToY(lum, bounds);
+                    ctx.strokeStyle = exp === 0 ? 'rgba(251, 191, 36, 0.25)' : 'rgba(148, 163, 184, 0.12)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(bounds.left, y);
+                    ctx.lineTo(bounds.right, y);
+                    ctx.stroke();
+
+                    ctx.fillStyle = exp === 0 ? '#fbbf24' : '#94a3b8';
+                    const lbl = exp === 0 ? '1 L☉' : `10^${exp}`;
+                    ctx.fillText(lbl, bounds.left - 6, y + 3);
+                }
+
+                // Linee griglia Temperatura (Classi spettrali O, B, A, F, G, K, M)
+                const tempTicks = [
+                    { t: 35000, lbl: '35k (O)' },
+                    { t: 15000, lbl: '15k (B)' },
+                    { t: 8500,  lbl: '8.5k (A)' },
+                    { t: 5778,  lbl: '5.8k (G)' },
+                    { t: 4000,  lbl: '4k (K)' },
+                    { t: 2800,  lbl: '2.8k (M)' }
+                ];
+                ctx.textAlign = 'center';
+                tempTicks.forEach((tk) => {
+                    const x = this.tempToX(tk.t, bounds);
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+                    ctx.beginPath();
+                    ctx.moveTo(x, bounds.top);
+                    ctx.lineTo(x, bounds.bottom);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.fillText(tk.lbl, x, bounds.bottom + 15);
+                });
+
+                // Titoli assi
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 10px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Temperatura Superficiale (K) — Decrescente verso destra', bounds.left + bounds.width / 2, h - 10);
+
+                ctx.save();
+                ctx.translate(14, bounds.top + bounds.height / 2);
+                ctx.rotate(-Math.PI / 2);
+                ctx.fillText('Luminosità (L / L☉)', 0, 0);
+                ctx.restore();
+
+                // Etichette delle 4 famiglie sul diagramma
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillStyle = 'rgba(248, 113, 113, 0.72)';
+                ctx.fillText('SUPERGIGANTI', this.tempToX(6500, bounds), this.lumToY(120000, bounds));
+
+                ctx.fillStyle = 'rgba(251, 146, 60, 0.78)';
+                ctx.fillText('GIGANTI ROSSE', this.tempToX(4100, bounds), this.lumToY(250, bounds));
+
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.78)';
+                ctx.fillText('NANE BIANCHE', this.tempToX(16000, bounds), this.lumToY(0.002, bounds));
+
+                ctx.save();
+                const msX = this.tempToX(7200, bounds);
+                const msY = this.lumToY(6, bounds);
+                ctx.translate(msX, msY);
+                ctx.rotate(0.55);
+                ctx.fillStyle = 'rgba(226, 232, 240, 0.6)';
+                ctx.fillText('SEQUENZA PRINCIPALE', 0, 0);
+                ctx.restore();
+
+                // Disegna le 260 stelle di popolazione
+                this.bgStars.forEach((st) => {
+                    const sx = this.tempToX(st.tempK, bounds);
+                    const sy = this.lumToY(st.lum, bounds);
+                    const rgb = kelvinToRGB(st.tempK);
+                    ctx.fillStyle = rgbString(rgb, 0.78);
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, st.size, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                // Riferimento fisso: Posizione del Sole (5.778 K, 1 L_sun)
+                const sunX = this.tempToX(SOLAR_TEMP_K, bounds);
+                const sunY = this.lumToY(1.0, bounds);
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.75)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.arc(sunX, sunY, 6, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.fillStyle = '#fde047';
+                ctx.font = '600 10px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Sole', sunX + 8, sunY + 3);
+
+                // Cursore della Stella Personalizzata
+                const custom = this.getCustomStarProps();
+                const cx = this.tempToX(custom.tempK, bounds);
+                const cy = this.lumToY(custom.lum, bounds);
+                const cRgb = kelvinToRGB(custom.tempK);
+
+                // Mirino circolare
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.fillStyle = rgbString(cRgb, 1);
+                ctx.beginPath();
+                ctx.arc(cx, cy, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Etichetta informativa vicina al cursore
+                const tagAlignRight = cx > bounds.left + bounds.width * 0.65;
+                ctx.textAlign = tagAlignRight ? 'right' : 'left';
+                const tx = cx + (tagAlignRight ? -14 : 14);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText(`${custom.regionName} (${this.mass.toFixed(1)} M☉)`, tx, cy - 4);
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillText(`R = ${formatNumberCompact(custom.radius)} R☉ · L = ${formatNumberCompact(custom.lum)} L☉`, tx, cy + 10);
+            }
+        };
+
+        // --- MODULO 4: STELLE SPECIALI ---
+        const simSpecial = {
+            selectedType: 'browndwarf', // 'browndwarf' | 'cepheid' | 'binary' | 'pulsar'
+            phase: 0,
+            streamDots: [],
+            init() {
+                this.selectedType = 'browndwarf';
+                this.phase = 0;
+                this.streamDots = [];
+                for (let i = 0; i < 24; i++) {
+                    this.streamDots.push({ t: i / 24, jitter: (Math.random() - 0.5) * 5 });
+                }
+            },
+            update(dt) {
+                this.phase += dt;
+                this.streamDots.forEach((d) => {
+                    d.t = (d.t + dt * 0.85) % 1;
+                });
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const cx = w * 0.5;
+                const cy = h * 0.44;
+
+                if (this.selectedType === 'browndwarf') {
+                    this.drawBrownDwarf(cx, cy, w, h);
+                } else if (this.selectedType === 'cepheid') {
+                    this.drawCepheid(cx, cy, w, h);
+                } else if (this.selectedType === 'binary') {
+                    this.drawBinarySystem(cx, cy, w, h);
+                } else if (this.selectedType === 'pulsar') {
+                    this.drawPulsar(cx, cy, w, h);
+                }
+            },
+            drawBrownDwarf(cx, cy, w, h) {
+                // Nana Bruna ("stella mancata" < 0,08 M_sun, ~1.300 K, colore magenta/rosso cupo)
+                const r = Math.min(w, h) * 0.19;
+                const glow = ctx.createRadialGradient(cx, cy, r * 0.6, cx, cy, r * 1.55);
+                glow.addColorStop(0, 'rgba(190, 24, 93, 0.28)');
+                glow.addColorStop(1, 'rgba(7, 9, 14, 0)');
+                ctx.fillStyle = glow;
+                ctx.beginPath();
+                ctx.arc(cx, cy, r * 1.55, 0, Math.PI * 2);
+                ctx.fill();
+
+                const bodyGrad = ctx.createRadialGradient(cx - r * 0.2, cy - r * 0.2, 6, cx, cy, r);
+                bodyGrad.addColorStop(0, '#be185d');
+                bodyGrad.addColorStop(0.55, '#831843');
+                bodyGrad.addColorStop(1, '#3b0722');
+                ctx.fillStyle = bodyGrad;
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Bande atmosferiche simili a Giove
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.clip();
+
+                const drift = Math.sin(this.phase * 0.9) * 8;
+                ctx.fillStyle = 'rgba(244, 114, 182, 0.14)';
+                ctx.fillRect(cx - r, cy - r * 0.45 + drift * 0.2, r * 2, r * 0.18);
+                ctx.fillRect(cx - r, cy + r * 0.15 - drift * 0.2, r * 2, r * 0.22);
+                ctx.restore();
+
+                this.drawBottomCard(
+                    w, h,
+                    'Nana Bruna (Massa: 0,013 – 0,08 M☉ · Temp: ~1.200 K)',
+                    'Ponte tra pianeti giganti e stelle: fonde solo deuterio per pochi milioni di anni, poi si raffredda lentamente.',
+                    '#f472b6'
+                );
+            },
+            drawCepheid(cx, cy, w, h) {
+                // Variabile Cefeide: stella gigante che pulsa espandendosi e contraendosi
+                const pulse = Math.sin(this.phase * 2.4); // -1 .. +1
+                const baseR = Math.min(w, h) * 0.18;
+                const r = baseR * (1 + pulse * 0.18);
+                const tempK = 5500 + pulse * 900; // Più calda quando è compressa/in espansione rapida
+                const rgb = kelvinToRGB(tempK);
+
+                const glowR = r * (1.55 + pulse * 0.2);
+                const glow = ctx.createRadialGradient(cx, cy, r * 0.6, cx, cy, glowR);
+                glow.addColorStop(0, rgbString(rgb, 0.48));
+                glow.addColorStop(1, 'rgba(7, 9, 14, 0)');
+                ctx.fillStyle = glow;
+                ctx.beginPath();
+                ctx.arc(cx, cy, glowR, 0, Math.PI * 2);
+                ctx.fill();
+
+                const bodyGrad = ctx.createRadialGradient(cx, cy, r * 0.15, cx, cy, r);
+                bodyGrad.addColorStop(0, '#ffffff');
+                bodyGrad.addColorStop(0.5, rgbString(rgb, 1));
+                bodyGrad.addColorStop(1, rgbString({ r: Math.round(rgb.r * 0.7), g: Math.round(rgb.g * 0.7), b: Math.round(rgb.b * 0.7) }, 1));
+                ctx.fillStyle = bodyGrad;
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Cerchio tratteggiato del raggio minimo e massimo
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.arc(cx, cy, baseR * 1.18, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                const lumSolar = Math.round(3200 + pulse * 1400);
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.fillText(`Luminosità attuale: ${lumSolar.toLocaleString('it-IT')} L☉ · Temp: ${Math.round(tempK)} K`, cx, cy - baseR * 1.18 - 12);
+
+                this.drawBottomCard(
+                    w, h,
+                    'Variabile Cefeide (Supergigante Pulsante · Candela Standard)',
+                    'Espandendosi e contraendosi regolarmente varia la luminosità: il periodo rivela la sua distanza reale.',
+                    '#fbbf24'
+                );
+            },
+            drawBinarySystem(cx, cy, w, h) {
+                // Sistema Binario a Trasferimento di Massa (Lobo di Roche)
+                const sep = Math.min(w * 0.22, 135);
+                const donorX = cx - sep;
+                const accretorX = cx + sep;
+                const l1X = cx + 10;
+
+                // Contorno Lobo di Roche (figura a otto)
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                ctx.lineWidth = 1.1;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.ellipse(donorX + 10, cy, l1X - donorX, 66, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.ellipse(accretorX - 8, cy, accretorX - l1X, 46, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Stella donatrice (Gigante arancione)
+                const dR = 46;
+                const dGrad = ctx.createRadialGradient(donorX, cy, 8, donorX, cy, dR);
+                dGrad.addColorStop(0, '#fed7aa');
+                dGrad.addColorStop(0.7, '#ea580c');
+                dGrad.addColorStop(1, '#9a3412');
+                ctx.fillStyle = dGrad;
+                ctx.beginPath();
+                ctx.arc(donorX, cy, dR, 0.35, Math.PI * 2 - 0.35);
+                ctx.quadraticCurveTo(l1X - 6, cy - 10, l1X, cy);
+                ctx.quadraticCurveTo(l1X - 6, cy + 10, donorX + Math.cos(0.35) * dR, cy + Math.sin(0.35) * dR);
+                ctx.fill();
+
+                // Flusso di materia verso il disco di accrescimento
+                this.streamDots.forEach((d) => {
+                    const px = l1X + d.t * (accretorX - l1X - 18);
+                    const py = cy + Math.sin(d.t * Math.PI) * 16 + d.jitter * (1 - d.t * 0.5);
+                    ctx.fillStyle = d.t < 0.5 ? '#fb923c' : '#38bdf8';
+                    ctx.beginPath();
+                    ctx.arc(px, py, 2.3, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                // Disco di accrescimento e stella compagna calda (Nana Bianca / Stella Blu)
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.ellipse(accretorX, cy, 34, 11, -0.18, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(accretorX, cy, 11, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fdba74';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText('Stella Donatrice', donorX, cy + 72);
+                ctx.fillStyle = '#bae6fd';
+                ctx.fillText('Compagna con Disco', accretorX, cy + 72);
+
+                this.drawBottomCard(
+                    w, h,
+                    'Sistema Binario a Trasferimento di Massa (Lobo di Roche)',
+                    'Oltre la metà delle stelle vive in coppia: quando una si espande, cede gas all\'altra alterando l\'evoluzione di entrambe.',
+                    '#38bdf8'
+                );
+            },
+            drawPulsar(cx, cy, w, h) {
+                // Stella di Neutroni / Pulsar in rapida rotazione
+                const tilt = Math.sin(this.phase * 7.5) * 0.52;
+                const beamLen = Math.min(w, h) * 0.34;
+
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(tilt);
+
+                // Linee di campo magnetico dipolare
+                ctx.strokeStyle = 'rgba(167, 139, 250, 0.35)';
+                ctx.lineWidth = 1.2;
+                for (let k = 1; k <= 2; k++) {
+                    ctx.beginPath();
+                    ctx.ellipse(-34 * k, 0, 34 * k, 20 * k, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.ellipse(34 * k, 0, 34 * k, 20 * k, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                // Fasci conici elettromagnetici
+                const beamGrad = ctx.createLinearGradient(0, -beamLen, 0, beamLen);
+                beamGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+                beamGrad.addColorStop(0.5, 'rgba(56, 189, 248, 0.85)');
+                beamGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+                ctx.fillStyle = beamGrad;
+
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(-16, -beamLen);
+                ctx.lineTo(16, -beamLen);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(-16, beamLen);
+                ctx.lineTo(16, beamLen);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.restore();
+
+                // Sfera ultra-densa
+                const glow = ctx.createRadialGradient(cx, cy, 4, cx, cy, 38);
+                glow.addColorStop(0, 'rgba(224, 242, 254, 0.95)');
+                glow.addColorStop(1, 'rgba(7, 9, 14, 0)');
+                ctx.fillStyle = glow;
+                ctx.beginPath();
+                ctx.arc(cx, cy, 38, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(cx, cy, 14, 0, Math.PI * 2);
+                ctx.fill();
+
+                this.drawBottomCard(
+                    w, h,
+                    'Stella di Neutroni / Pulsar (Diametro ~20 km · Massa ~1,5 M☉)',
+                    'Residuo ultra-compatto di una supernova: ruota decine di volte al secondo spazzando lo spazio come un faro cosmico.',
+                    '#a78bfa'
+                );
+            },
+            drawBottomCard(w, h, title, desc, accentColor) {
+                const boxW = Math.min(540, w * 0.92);
+                const boxH = 54;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = accentColor;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = accentColor;
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(title, w * 0.5, by + 21);
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(desc, w * 0.5, by + 40);
+            }
+        };
+
+        // =========================================================================
+        // 4. CONTROLLI DINAMICI E TELEMETRIA PER CIASCUNA SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'colortemp') {
+                const spec = getSpectralClassInfo(simColorTemp.tempK);
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="ct-temp-slider" class="font-medium text-slate-300">Temperatura Superficiale (T)</label>
+                            <span id="ct-temp-val" class="font-mono text-accent-cyan">${simColorTemp.tempK.toLocaleString('it-IT')} K (${spec.fullCode})</span>
+                        </div>
+                        <input id="ct-temp-slider" type="range" min="2400" max="35000" step="100" value="${simColorTemp.tempK}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Classificazione Spettrale di Harvard</label>
+                        <div class="grid grid-cols-7 gap-1">
+                            ${simColorTemp.spectralPresets.map(p => `
+                                <button data-temp="${p.temp}" class="ct-class-btn py-2 rounded-lg text-xs font-mono font-semibold border transition ${spec.letter === p.letter ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                    ${p.letter}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Confronto con Stelle Reali</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                            ${simColorTemp.famousStars.map(st => `
+                                <button data-temp="${st.temp}" class="ct-star-btn px-2 py-1.5 rounded-lg text-[11px] font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition truncate">
+                                    ${st.name}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+
+                const slider = document.getElementById('ct-temp-slider');
+                slider.addEventListener('input', (e) => {
+                    simColorTemp.tempK = Number(e.target.value);
+                    renderControlsForTab('colortemp');
+                });
+
+                document.querySelectorAll('.ct-class-btn, .ct-star-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simColorTemp.tempK = Number(btn.dataset.temp);
+                        renderControlsForTab('colortemp');
+                    });
+                });
+            }
+
+            if (tab === 'scales') {
+                const currentStar = simScales.getSelectedStar();
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Stella da confrontare con il Sole (1 R☉)</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            ${simScales.starsCatalog.map((st, idx) => `
+                                <button data-star-idx="${idx}" class="sc-star-btn px-2.5 py-2 rounded-lg text-xs font-medium text-left border transition truncate ${idx === simScales.selectedStarIdx ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                    ${st.name}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 pt-1">
+                        <button id="sc-autozoom-btn" class="flex-1 px-3 py-2 rounded-lg text-xs font-medium border transition ${simScales.autoZoom ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                            Zoom Automatico: ${simScales.autoZoom ? 'ATTIVO' : 'MANUALE'}
+                        </button>
+                    </div>
+
+                    ${!simScales.autoZoom ? `
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="sc-zoom-slider" class="font-medium text-slate-300">Fattore Zoom Manuale</label>
+                                <span class="font-mono text-accent-amber">${simScales.manualScaleMult.toFixed(1)}x</span>
+                            </div>
+                            <input id="sc-zoom-slider" type="range" min="0.4" max="4.0" step="0.1" value="${simScales.manualScaleMult}" class="w-full">
+                        </div>
+                    ` : ''}
+                `;
+
+                document.querySelectorAll('.sc-star-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simScales.selectedStarIdx = Number(btn.dataset.starIdx);
+                        simScales.autoZoom = true;
+                        simScales.manualScaleMult = 1.0;
+                        renderControlsForTab('scales');
+                    });
+                });
+
+                document.getElementById('sc-autozoom-btn').addEventListener('click', () => {
+                    simScales.autoZoom = !simScales.autoZoom;
+                    renderControlsForTab('scales');
+                });
+
+                const zoomSlider = document.getElementById('sc-zoom-slider');
+                if (zoomSlider) {
+                    zoomSlider.addEventListener('input', (e) => {
+                        simScales.manualScaleMult = Number(e.target.value);
+                        renderControlsForTab('scales');
+                    });
+                }
+            }
+
+            if (tab === 'hrdiagram') {
+                const custom = simHR.getCustomStarProps();
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="hr-mass-slider" class="font-medium text-slate-300">Massa della Stella (M)</label>
+                            <span id="hr-mass-val" class="font-mono text-accent-cyan">${simHR.mass.toFixed(1)} M☉</span>
+                        </div>
+                        <input id="hr-mass-slider" type="range" min="0.1" max="60" step="0.1" value="${simHR.mass}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Fase Evolutiva / Famiglia H-R</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button data-stage="ms" class="hr-stage-btn px-2 py-2 rounded-lg text-xs font-medium border transition ${simHR.evoStage === 'ms' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Seq. Principale
+                            </button>
+                            <button data-stage="giant" class="hr-stage-btn px-2 py-2 rounded-lg text-xs font-medium border transition ${simHR.evoStage === 'giant' ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Gigante / Super
+                            </button>
+                            <button data-stage="wd" class="hr-stage-btn px-2 py-2 rounded-lg text-xs font-medium border transition ${simHR.evoStage === 'wd' ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Nana Bianca
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="p-2.5 rounded-lg bg-space-800/80 border border-space-700 text-xs space-y-1 font-mono">
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Durata Seq. Principale:</span>
+                            <span class="text-emerald-300">${formatLifetime(custom.lifetimeGyr)}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Classe Spettrale:</span>
+                            <span class="text-sky-300">${getSpectralClassInfo(custom.tempK).fullCode}</span>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('hr-mass-slider').addEventListener('input', (e) => {
+                    simHR.mass = Number(e.target.value);
+                    renderControlsForTab('hrdiagram');
+                });
+
+                document.querySelectorAll('.hr-stage-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simHR.evoStage = btn.dataset.stage;
+                        renderControlsForTab('hrdiagram');
+                    });
+                });
+            }
+
+            if (tab === 'special') {
+                const options = [
+                    { id: 'browndwarf', label: 'a) Nana Bruna (< 0,08 M☉)' },
+                    { id: 'cepheid', label: 'b) Variabile Cefeide (Pulsante)' },
+                    { id: 'binary', label: 'c) Sistema Binario (Lobo di Roche)' },
+                    { id: 'pulsar', label: 'd) Stella di Neutroni / Pulsar' }
+                ];
+                ui.controlsContainer.innerHTML = `
+                    <div class="space-y-2">
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Seleziona Tipologia Stellare Speciale</label>
+                        ${options.map(opt => `
+                            <button data-special="${opt.id}" class="sp-type-btn w-full px-3.5 py-2.5 rounded-lg text-xs font-medium text-left border transition ${simSpecial.selectedType === opt.id ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                ${opt.label}
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+
+                document.querySelectorAll('.sp-type-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simSpecial.selectedType = btn.dataset.special;
+                        renderControlsForTab('special');
+                    });
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+
+            if (tab === 'colortemp') {
+                const spec = getSpectralClassInfo(simColorTemp.tempK);
+                const peakNm = Math.round(simColorTemp.getPeakWavelengthNm());
+                ui.telemetryBar.innerHTML = `
+                    <span>Classe: <strong class="text-sky-300">${spec.fullCode}</strong></span>
+                    <span>Temperatura: <strong class="text-amber-300">${simColorTemp.tempK.toLocaleString('it-IT')} K</strong></span>
+                    <span>Picco Wien (λ max): <strong class="text-emerald-300">${peakNm} nm</strong></span>
+                `;
+            } else if (tab === 'scales') {
+                const st = simScales.getSelectedStar();
+                const spec = getSpectralClassInfo(st.tempK);
+                ui.telemetryBar.innerHTML = `
+                    <span>Stella: <strong class="text-sky-300">${st.name}</strong></span>
+                    <span>Raggio: <strong class="text-amber-300">${formatNumberCompact(st.radiusSolar)} R☉</strong></span>
+                    <span>Classe: <strong class="text-violet-300">${spec.fullCode} (${st.tempK.toLocaleString('it-IT')} K)</strong></span>
+                `;
+            } else if (tab === 'hrdiagram') {
+                const c = simHR.getCustomStarProps();
+                const spec = getSpectralClassInfo(c.tempK);
+                ui.telemetryBar.innerHTML = `
+                    <span>T: <strong class="text-amber-300">${Math.round(c.tempK).toLocaleString('it-IT')} K (${spec.fullCode})</strong></span>
+                    <span>L: <strong class="text-sky-300">${formatNumberCompact(c.lum)} L☉</strong></span>
+                    <span>R: <strong class="text-emerald-300">${formatNumberCompact(c.radius)} R☉</strong></span>
+                `;
+            } else if (tab === 'special') {
+                const map = {
+                    browndwarf: ['Nana Bruna', '< 0,08 M☉', '~1.200 K (M-L-T-Y)'],
+                    cepheid: ['Variabile Cefeide', '4 – 20 M☉', 'Periodo-Luminosità'],
+                    binary: ['Sistema Binario Stretto', 'Trasferimento L1', 'Scambio di massa'],
+                    pulsar: ['Pulsar / Stella di Neutroni', '~1,4 – 2,1 M☉', 'Diametro ~20 km']
+                };
+                const info = map[simSpecial.selectedType];
+                ui.telemetryBar.innerHTML = `
+                    <span>Oggetto: <strong class="text-sky-300">${info[0]}</strong></span>
+                    <span>Massa tipica: <strong class="text-amber-300">${info[1]}</strong></span>
+                    <span>Caratteristica: <strong class="text-violet-300">${info[2]}</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+
+            if (appState.activeTab === 'colortemp') simColorTemp.init();
+            if (appState.activeTab === 'scales') simScales.init();
+            if (appState.activeTab === 'hrdiagram') simHR.init();
+            if (appState.activeTab === 'special') simSpecial.init();
+
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. INTERAZIONE SUL CANVAS, RIDIMENSIONAMENTO E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function getCanvasPoint(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        canvas.addEventListener('click', (e) => {
+            if (appState.activeTab === 'hrdiagram') {
+                const pt = getCanvasPoint(e.clientX, e.clientY);
+                simHR.handleClick(pt.x, pt.y);
+            }
+        });
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (appState.activeTab === 'hrdiagram' && e.touches.length > 0) {
+                const pt = getCanvasPoint(e.touches[0].clientX, e.touches[0].clientY);
+                simHR.handleClick(pt.x, pt.y);
+            }
+        }, { passive: true });
+
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawSpaceBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            ctx.fillStyle = 'rgba(226, 232, 240, 0.22)';
+            for (let i = 0; i < 48; i++) {
+                const sx = ((i * 223) % 1000) / 1000 * appState.width;
+                const sy = ((i * 349) % 1000) / 1000 * appState.height;
+                const sr = (i % 3 === 0) ? 1.3 : 0.8;
+                ctx.beginPath();
+                ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                appState.time += dt;
+                if (appState.activeTab === 'colortemp') simColorTemp.update(dt);
+                if (appState.activeTab === 'scales') simScales.update(dt);
+                if (appState.activeTab === 'special') simSpecial.update(dt);
+            }
+
+            drawSpaceBackground();
+
+            if (appState.activeTab === 'colortemp') simColorTemp.draw();
+            if (appState.activeTab === 'scales') simScales.draw();
+            if (appState.activeTab === 'hrdiagram') simHR.draw();
+            if (appState.activeTab === 'special') simSpecial.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simColorTemp.init();
+            simScales.init();
+            simHR.init();
+            simSpecial.init();
+            switchTab('colortemp');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

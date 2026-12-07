@@ -1,0 +1,2210 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gas Ideali e Teoria Cinetica - Laboratorio Interattivo</title>
+    <!-- Caricamento di Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono via Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Gas Ideali e Teoria Cinetica
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Esplora la relazione microscopica e macroscopica tra pressione, volume e temperatura
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (Mobile) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Moduli -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="kinetic" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Teoria Cinetica e Pressione
+                </button>
+                <button data-tab="boyle" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Legge di Boyle (Isoterma)
+                </button>
+                <button data-tab="charles_gl" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Leggi di Charles e Gay-Lussac
+                </button>
+                <button data-tab="ideal_law" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Legge dei Gas Ideali e Confronto
+                </button>
+            </nav>
+
+            <!-- Controlli globali (Desktop) -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Spiegazioni -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Teoria Cinetica e Pressione</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[60%] text-right">
+                        Osserva gli urti molecolari contro le pareti e la pressione misurata dal manometro
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[370px] sm:h-[460px] lg:h-[535px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa sta succedendo?" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa sta succedendo?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Curiosità scientifica reale -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * GAS IDEALI E TEORIA CINETICA - LABORATORIO INTERATTIVO
+     * Applicazione educativa interattiva a file singolo in lingua italiana.
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. COSTANTI FISICHE E RIFERIMENTI DOM
+        // =========================================================================
+        const PHYS = {
+            R: 8.314462618,         // Costante universale dei gas [J/(mol·K)]
+            kB: 1.380649e-23,       // Costante di Boltzmann [J/K]
+            NA: 6.02214076e23,      // Numero di Avogadro [mol^-1]
+            ATM_TO_PA: 101325,      // 1 atm in Pascal [Pa]
+            L_TO_M3: 0.001,         // 1 Litro in metri cubi [m^3]
+            R_ATM_L: 0.082057366    // R in [L·atm/(mol·K)]
+        };
+
+        const GAS_SPECIES = {
+            he: {
+                id: 'he',
+                name: 'Elio (He)',
+                formula: 'He',
+                molarMassG: 4.0026,     // g/mol
+                atomicity: 'Monoatomico',
+                radiusPx: 3.4,
+                color: '#38bdf8'
+            },
+            n2: {
+                id: 'n2',
+                name: 'Azoto (N₂)',
+                formula: 'N₂',
+                molarMassG: 28.0134,    // g/mol
+                atomicity: 'Biatomico',
+                radiusPx: 4.3,
+                color: '#34d399'
+            },
+            o2: {
+                id: 'o2',
+                name: 'Ossigeno (O₂)',
+                formula: 'O₂',
+                molarMassG: 31.9988,    // g/mol
+                atomicity: 'Biatomico',
+                radiusPx: 4.5,
+                color: '#fbbf24'
+            },
+            co2: {
+                id: 'co2',
+                name: 'Anidride Carbonica (CO₂)',
+                formula: 'CO₂',
+                molarMassG: 44.0095,    // g/mol
+                atomicity: 'Triatomico',
+                radiusPx: 5.1,
+                color: '#fb7185'
+            }
+        };
+
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'kinetic', // 'kinetic' | 'boyle' | 'charles_gl' | 'ideal_law'
+            paused: false,
+            width: 800,
+            height: 520,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            time: 0
+        };
+
+        function formatIt(num, decimals = 2) {
+            if (!Number.isFinite(num)) return '∞';
+            return num.toFixed(decimals).replace('.', ',');
+        }
+
+        function formatSciIt(num, decimals = 2) {
+            if (!Number.isFinite(num) || num === 0) return '0';
+            const exp = Math.floor(Math.log10(Math.abs(num)));
+            const mant = num / Math.pow(10, exp);
+            return `${mant.toFixed(decimals).replace('.', ',')} × 10^${exp}`;
+        }
+
+        // Colore termico continuo per particelle e gas (da blu freddo 100 K a rosso caldo 800 K)
+        function tempKToColor(tempK, alpha = 1) {
+            const u = Math.max(0, Math.min(1, (tempK - 100) / 700));
+            let r, g, b;
+            if (u < 0.35) {
+                const t = u / 0.35;
+                r = Math.round(56 + (52 - 56) * t);
+                g = Math.round(189 + (211 - 189) * t);
+                b = Math.round(248 + (153 - 248) * t);
+            } else if (u < 0.7) {
+                const t = (u - 0.35) / 0.35;
+                r = Math.round(52 + (251 - 52) * t);
+                g = Math.round(211 + (191 - 211) * t);
+                b = Math.round(153 + (36 - 153) * t);
+            } else {
+                const t = (u - 0.7) / 0.3;
+                r = Math.round(251 + (251 - 251) * t);
+                g = Math.round(191 + (113 - 191) * t);
+                b = Math.round(36 + (133 - 36) * t);
+            }
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+
+        // Genera una componente di velocità normale standard (Box-Muller)
+        function randomNormal() {
+            let u = 0, v = 0;
+            while (u === 0) u = Math.random();
+            while (v === 0) v = Math.random();
+            return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+        }
+
+        // Disegna un manometro analogico + digitale vettoriale pulito
+        function drawGauge(cx, cy, radius, pressureAtm, maxAtm, accentColor = '#38bdf8', label = 'MANOMETRO') {
+            ctx.save();
+            // Corpo esterno
+            ctx.fillStyle = '#0d111a';
+            ctx.strokeStyle = '#33415c';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Arco graduato da 135° a 405° (270 gradi totali)
+            const startAng = Math.PI * 0.75;
+            const spanAng = Math.PI * 1.5;
+
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius - 7, startAng, startAng + spanAng);
+            ctx.stroke();
+
+            const frac = Math.max(0, Math.min(1, pressureAtm / maxAtm));
+            ctx.strokeStyle = accentColor;
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius - 7, startAng, startAng + spanAng * frac);
+            ctx.stroke();
+
+            // Tacche principali
+            for (let i = 0; i <= 5; i++) {
+                const a = startAng + (i / 5) * spanAng;
+                const x1 = cx + Math.cos(a) * (radius - 11);
+                const y1 = cy + Math.sin(a) * (radius - 11);
+                const x2 = cx + Math.cos(a) * (radius - 4);
+                const y2 = cy + Math.sin(a) * (radius - 4);
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+            }
+
+            // Lancetta
+            const needleAng = startAng + spanAng * frac;
+            ctx.strokeStyle = '#fb7185';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(cx - Math.cos(needleAng) * 5, cy - Math.sin(needleAng) * 5);
+            ctx.lineTo(cx + Math.cos(needleAng) * (radius - 10), cy + Math.sin(needleAng) * (radius - 10));
+            ctx.stroke();
+
+            // Perno centrale
+            ctx.fillStyle = '#e2e8f0';
+            ctx.beginPath();
+            ctx.arc(cx, cy, 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Lettura digitale sotto al quadrante
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '600 9px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(label, cx, cy - radius - 6);
+
+            ctx.fillStyle = accentColor;
+            ctx.font = '700 10.5px "JetBrains Mono", monospace';
+            ctx.fillText(`${formatIt(pressureAtm, 2)} atm`, cx, cy + radius + 13);
+            ctx.restore();
+        }
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO MODULI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            kinetic: {
+                title: '1. Teoria Cinetica e Pressione',
+                hint: 'Osserva gli urti molecolari contro le pareti e la pressione misurata dal manometro',
+                heading: 'Cosa sta succedendo? L\'origine microscopica della pressione',
+                body: `
+                    <p>Secondo la <strong>teoria cinetica dei gas</strong>, un gas è formato da moltissime particelle in moto continuo e disordinato che compiono <strong>urti elastici</strong> tra loro e contro le pareti del recipiente. Quando una particella di massa <em>m</em> e velocità perpendicolare <em>v<sub>x</sub></em> rimbalza su una parete, inverte il proprio moto trasferendo un impulso pari a <strong>Δp = 2 · m · v<sub>x</sub></strong>.</p>
+                    <p>La <strong>pressione macroscopica P</strong> misurata dal manometro non è altro che la forza media esercitata dall'insieme di tutti questi urti divisa per l'area della parete (<strong>P = F / A</strong>). Aumentando la <strong>temperatura assoluta T</strong> cresce l'energia cinetica media <strong>E<sub>c</sub> = (3/2) · k<sub>B</sub> · T</strong> (urti più violenti e frequenti); riducendo il <strong>volume V</strong> le particelle percorrono meno strada tra un rimbalzo e l'altro (più urti al secondo).</p>
+                `,
+                didYouKnow: 'A temperatura ambiente (20 °C = 293,15 K), le molecole di azoto dell\'aria che respiriamo viaggiano a una velocità quadratica media di circa 511 m/s (oltre 1.800 km/h, più veloci di un aereo supersonico!), subendo miliardi di urti ogni secondo e percorrendo appena 68 nanometri prima di collidere con un\'altra molecola.'
+            },
+            boyle: {
+                title: '2. Legge di Boyle (Isoterma)',
+                hint: 'Varia il volume V (o trascina il pistone) mantenendo T costante e fissa punti sull\'iperbole',
+                heading: 'Cosa sta succedendo? Compressione ed espansione a temperatura costante',
+                body: `
+                    <p>La <strong>Legge di Boyle</strong> (scoperta da Robert Boyle nel 1662) descrive una <strong>trasformazione isoterma</strong>, cioè a <strong>temperatura costante (T = cost.)</strong>. Poiché la temperatura non cambia, la velocità media delle particelle resta identica: se dimezziamo il <strong>volume V</strong> spingendo il pistone, raddoppiamo la densità delle particelle e quindi la frequenza degli urti contro le pareti, facendo <strong>raddoppiare la pressione P</strong>.</p>
+                    <p>Matematicamente pressione e volume sono <strong>inversamente proporzionali</strong>: <strong>P · V = costante</strong>, oppure <strong>P<sub>1</sub> · V<sub>1</sub> = P<sub>2</sub> · V<sub>2</sub></strong>. Nel piano cartesiano P–V questa relazione disegna un ramo di <strong>iperbole equilatera</strong>; aumentando la temperatura dell'isoterma, la curva si sposta verso l'alto a destra.</p>
+                `,
+                didYouKnow: 'La Legge di Boyle spiega perché i subacquei non devono mai trattenere il respiro durante la risalita verso la superficie: risalendo da 10 metri di profondità (dove la pressione è 2 atm) alla superficie (1 atm), l\'aria contenuta nei polmoni tende a raddoppiare il proprio volume.'
+            },
+            charles_gl: {
+                title: '3. Leggi di Charles e Gay-Lussac',
+                hint: 'Confronta l\'espansione isobara (P costante) e il riscaldamento isocoro (V costante)',
+                heading: 'Cosa sta succedendo? Proporzionalità diretta con la Temperatura Assoluta',
+                body: `
+                    <p>Nella <strong>Legge di Charles (trasformazione isòbara, P = costante)</strong>, il pistone è libero di muoversi sotto una pressione esterna costante: scaldando il gas, gli urti diventano più intensi e spingono il pistone verso l'esterno finché l'aumento di volume compensa esattamente la maggiore velocità, mantenendo <strong>V / T = costante</strong>.</p>
+                    <p>Nella <strong>Legge di Gay-Lussac (trasformazione isòcora, V = costante)</strong>, il pistone è bloccato a volume fisso: riscaldando il gas, le particelle colpiscono le pareti più spesso e con maggiore energia cinetica, facendo crescere la pressione in modo direttamente proporzionale alla temperatura assoluta: <strong>P / T = costante</strong>. Estrapolando entrambe le rette fino a V = 0 o P = 0 si individua lo <strong>Zero Assoluto (0 K = −273,15 °C)</strong>.</p>
+                `,
+                didYouKnow: 'La mongolfiera sfrutta direttamente la Legge di Charles: riscaldando l\'aria all\'interno dell\'involucro a pressione atmosferica costante, il volume dell\'aria aumenta (o parte dell\'aria fuoriesce dall\'apertura inferiore), riducendo la densità del gas caldo rispetto all\'aria fredda esterna e generando la spinta verso l\'alto.'
+            },
+            ideal_law: {
+                title: '4. Legge dei Gas Ideali e Confronto',
+                hint: 'Varia moli n, volume V, temperatura T e specie chimica per confrontare scala macro e micro',
+                heading: 'Cosa sta succedendo? Unificazione nella Legge dei Gas Ideali',
+                body: `
+                    <p>Combinando le leggi di Boyle, Charles, Gay-Lussac e il principio di Avogadro si ottiene l'<strong>Equazione di Stato dei Gas Ideali</strong>: <strong>P · V = n · R · T</strong> (oppure <strong>P · V = N · k<sub>B</sub> · T</strong> a livello microscopico), dove <em>n</em> è il numero di moli, <em>N = n · N<sub>A</sub></em> è il numero totale di molecole e <em>R = 8,314 J/(mol·K)</em> è la costante universale dei gas.</p>
+                    <p>Confrontando gas diversi come <strong>Elio (4 g/mol)</strong> e <strong>CO<sub>2</sub> (44 g/mol)</strong> a parità di <em>n</em>, <em>V</em> e <em>T</em>, la <strong>pressione macroscopica P è identica</strong>! Perché? Perché l'energia cinetica media <strong>E<sub>c</sub> = ½ · m · v<sub>rms</sub>² = (3/2) · k<sub>B</sub> · T</strong> dipende solo da <em>T</em>: le molecole leggere di Elio si muovono molto più velocemente, mentre quelle pesanti di CO<sub>2</sub> sono più lente ma trasferiscono un impulso maggiore in ogni singolo urto.</p>
+                `,
+                didYouKnow: 'In condizioni standard (0 °C = 273,15 K e 1 atm = 101.325 Pa), una mole (n = 1,00 mol) di qualunque gas ideale occupa esattamente lo stesso volume molare di 22,414 litri e contiene 6,022 × 10²³ molecole, indipendentemente dal fatto che si tratti di leggerissimo elio o pesante anidride carbonica.'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO MODULI SPERIMENTALI
+        // =========================================================================
+
+        // --- TAB 1: TEORIA CINETICA E PRESSIONE ---
+        const simKinetic = {
+            tempK: 300,             // 100 K .. 800 K
+            volumeL: 15.0,          // 5.0 L .. 25.0 L
+            numParticles: 55,       // 15 .. 120
+            particles: [],
+            wallFlashes: [],        // { x, y, alpha }
+            collisionCount: 0,
+            impulseAccumulator: 0,
+            windowTimer: 0,
+            measuredPressureAtm: 1.0,
+            speedBins: new Array(10).fill(0),
+            init() {
+                this.tempK = 300;
+                this.volumeL = 15.0;
+                this.numParticles = 55;
+                this.wallFlashes = [];
+                this.resetCollisionStats();
+                this.syncParticleCount();
+            },
+            resetCollisionStats() {
+                this.collisionCount = 0;
+                this.impulseAccumulator = 0;
+                this.windowTimer = 0;
+                this.measuredPressureAtm = this.getTheoreticalPressureAtm();
+            },
+            // Moli equivalenti calcolate per rendere realistici i valori in atm (es. N=55 -> n=0.61 mol -> P=1.0 atm a 300 K, 15 L)
+            getMoles() {
+                return (this.numParticles / 55) * (15.0 / (PHYS.R_ATM_L * 300));
+            },
+            getTheoreticalPressureAtm() {
+                const n = this.getMoles();
+                return (n * PHYS.R_ATM_L * this.tempK) / this.volumeL;
+            },
+            getVrmsMs() {
+                // Riferimento Azoto N2 (M = 0.028013 kg/mol): v_rms = sqrt(3 R T / M)
+                return Math.sqrt((3 * PHYS.R * this.tempK) / 0.0280134);
+            },
+            getMeanKineticEnergyJ() {
+                return 1.5 * PHYS.kB * this.tempK;
+            },
+            syncParticleCount() {
+                const target = this.numParticles;
+                const speedScale = Math.sqrt(this.tempK / 300);
+                while (this.particles.length < target) {
+                    // Distribuzione Maxwell-Boltzmann 2D tramite due componenti gaussiane
+                    const vxBase = randomNormal() * 0.24;
+                    const vyBase = randomNormal() * 0.24;
+                    this.particles.push({
+                        u: 0.08 + Math.random() * 0.84, // coordinata normalizzata dentro il volume attuale [0..1]
+                        v: 0.08 + Math.random() * 0.84,
+                        vxBase,
+                        vyBase
+                    });
+                }
+                if (this.particles.length > target) {
+                    this.particles.length = target;
+                }
+                // Ricalcola istogramma velocità
+                this.computeHistogram(speedScale);
+            },
+            computeHistogram(speedScale) {
+                this.speedBins.fill(0);
+                // Range velocità normalizzata [0 .. 1.1]
+                for (let i = 0; i < this.particles.length; i++) {
+                    const p = this.particles[i];
+                    const spd = Math.hypot(p.vxBase, p.vyBase) * speedScale;
+                    const idx = Math.min(9, Math.floor((spd / 1.05) * 10));
+                    this.speedBins[idx]++;
+                }
+            },
+            update(dt) {
+                const speedScale = Math.sqrt(this.tempK / 300);
+                const volFrac = this.volumeL / 25.0; // Frazione orizzontale occupata dal pistone [0.2 .. 1.0]
+                const pTheo = this.getTheoreticalPressureAtm();
+
+                this.windowTimer += dt;
+                let stepImpulse = 0;
+
+                for (let i = 0; i < this.particles.length; i++) {
+                    const p = this.particles[i];
+                    // Velocità orizzontale scalata inversamente rispetto alla larghezza relativa della camera
+                    const vx = (p.vxBase * speedScale) / volFrac;
+                    const vy = p.vyBase * speedScale;
+
+                    p.u += vx * dt;
+                    p.v += vy * dt;
+
+                    // Rimbalzi elastici sulle 4 pareti con lampi luminosi e conteggio urti
+                    if (p.u <= 0.02) {
+                        p.u = 0.02;
+                        p.vxBase = Math.abs(p.vxBase);
+                        this.collisionCount++;
+                        stepImpulse += 2 * Math.abs(p.vxBase) * speedScale;
+                        this.addFlash(0, p.v);
+                    } else if (p.u >= 0.98) {
+                        p.u = 0.98;
+                        p.vxBase = -Math.abs(p.vxBase);
+                        this.collisionCount++;
+                        stepImpulse += 2 * Math.abs(p.vxBase) * speedScale;
+                        this.addFlash(1, p.v);
+                    }
+
+                    if (p.v <= 0.03) {
+                        p.v = 0.03;
+                        p.vyBase = Math.abs(p.vyBase);
+                        this.collisionCount++;
+                        stepImpulse += 2 * Math.abs(p.vyBase) * speedScale;
+                        this.addFlash(p.u, 0);
+                    } else if (p.v >= 0.97) {
+                        p.v = 0.97;
+                        p.vyBase = -Math.abs(p.vyBase);
+                        this.collisionCount++;
+                        stepImpulse += 2 * Math.abs(p.vyBase) * speedScale;
+                        this.addFlash(p.u, 1);
+                    }
+                }
+
+                // Calibrazione fisica della pressione misurata dagli urti istantanei con filtro esponenziale
+                // Impulso atteso per particella: proporzionale a T / V
+                const normalizedImpulseRate = (stepImpulse / Math.max(0.001, dt)) / Math.max(0.2, volFrac);
+                const kCalib = (1.0 * 15.0) / (55 * 0.86); // Calibrato in modo che N=55, T=300K, V=15L dia ~1.00 atm
+                const instantP = normalizedImpulseRate * kCalib;
+                const blend = Math.min(1, dt * 2.2);
+                // Miscela il campionamento stocastico degli urti reali con leggera stabilizzazione intorno a pTheo
+                const sampledP = 0.72 * instantP + 0.28 * pTheo;
+                this.measuredPressureAtm += (sampledP - this.measuredPressureAtm) * blend;
+
+                // Aggiorna lampi sulle pareti
+                for (let i = this.wallFlashes.length - 1; i >= 0; i--) {
+                    this.wallFlashes[i].alpha -= dt * 3.8;
+                    if (this.wallFlashes[i].alpha <= 0) {
+                        this.wallFlashes.splice(i, 1);
+                    }
+                }
+
+                this.computeHistogram(speedScale);
+            },
+            addFlash(u, v) {
+                if (this.wallFlashes.length > 45) this.wallFlashes.shift();
+                this.wallFlashes.push({ u, v, alpha: 1.0 });
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const topY = 28;
+                const botY = h - 78;
+                const gap = 14;
+
+                const cylAreaW = Math.floor((w - 40 - gap) * 0.62);
+                const histAreaW = w - 40 - gap - cylAreaW;
+                const leftX = 20;
+                const rightX = leftX + cylAreaW + gap;
+
+                // 1. A sinistra: Cilindro con pistone, particelle, urti e manometro
+                this.drawCylinderStage(leftX, topY, cylAreaW, botY - topY);
+
+                // 2. A destra: Distribuzione velocità Maxwell-Boltzmann ed Energia Cinetica Media
+                this.drawHistogramPanel(rightX, topY, histAreaW, botY - topY);
+
+                // 3. Scheda informativa inferiore
+                const pTheo = this.getTheoreticalPressureAtm();
+                const ecJ = this.getMeanKineticEnergyJ();
+                const vrms = this.getVrmsMs();
+
+                const boxW = Math.min(580, w * 0.94);
+                const boxH = 52;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = tempKToColor(this.tempK, 0.9);
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 11.5px "JetBrains Mono", monospace';
+                ctx.fillText(
+                    `P_manometro = ${formatIt(this.measuredPressureAtm, 2)} atm (Teorica = ${formatIt(pTheo, 2)} atm) · Urti totali = ${this.collisionCount}`,
+                    w * 0.5,
+                    by + 20
+                );
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(
+                    `E_c media = (3/2)·k_B·T = ${formatSciIt(ecJ, 2)} J  ·  v_rms (N₂) = ${formatIt(vrms, 0)} m/s`,
+                    w * 0.5,
+                    by + 39
+                );
+            },
+            drawCylinderStage(px, py, pw, ph) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.68)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.8)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText('Camera del Gas & Urti sulle Pareti', px + 14, py + 18);
+
+                // Manometro in alto a destra dentro il riquadro
+                const gaugeR = 25;
+                const gaugeX = px + pw - 42;
+                const gaugeY = py + 44;
+
+                // Geometria cilindro orizzontale con pistone mobile a destra
+                const cylLeft = px + 24;
+                const cylMaxW = pw - 108;
+                const cylTop = py + 76;
+                const cylH = ph - 106;
+                const volFrac = this.volumeL / 25.0;
+                const activeW = Math.max(54, cylMaxW * volFrac);
+                const pistonX = cylLeft + activeW;
+
+                // Tubo di collegamento dal cilindro al manometro
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(cylLeft + 26, cylTop);
+                ctx.lineTo(cylLeft + 26, gaugeY);
+                ctx.lineTo(gaugeX - gaugeR, gaugeY);
+                ctx.stroke();
+
+                drawGauge(gaugeX, gaugeY, gaugeR, this.measuredPressureAtm, 5.0, '#38bdf8', 'PRESSIONE');
+
+                // Involucro esterno del cilindro (corsa massima 25 L)
+                ctx.strokeStyle = 'rgba(100, 116, 139, 0.35)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1.2;
+                ctx.strokeRect(cylLeft, cylTop, cylMaxW, cylH);
+                ctx.setLineDash([]);
+
+                // Camera attiva del gas
+                const pCol = tempKToColor(this.tempK, 1);
+                ctx.fillStyle = tempKToColor(this.tempK, 0.08);
+                ctx.fillRect(cylLeft, cylTop, activeW, cylH);
+
+                // Pareti solide sinistra, superiore e inferiore
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(pistonX, cylTop);
+                ctx.lineTo(cylLeft, cylTop);
+                ctx.lineTo(cylLeft, cylTop + cylH);
+                ctx.lineTo(pistonX, cylTop + cylH);
+                ctx.stroke();
+
+                // Pistone mobile + asta
+                ctx.fillStyle = '#33415c';
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.roundRect(pistonX, cylTop - 2, 12, cylH + 4, 3);
+                ctx.fill();
+                ctx.stroke();
+
+                // Asta del pistone
+                ctx.fillStyle = '#475569';
+                ctx.fillRect(pistonX + 12, cylTop + cylH * 0.5 - 5, (cylLeft + cylMaxW + 18) - (pistonX + 12), 10);
+
+                // Particelle del gas
+                ctx.fillStyle = pCol;
+                for (let i = 0; i < this.particles.length; i++) {
+                    const p = this.particles[i];
+                    const x = cylLeft + 4 + p.u * (activeW - 8);
+                    const y = cylTop + 4 + p.v * (cylH - 8);
+                    ctx.beginPath();
+                    ctx.arc(x, y, 3.6, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Lampi degli urti sulle pareti
+                for (let i = 0; i < this.wallFlashes.length; i++) {
+                    const f = this.wallFlashes[i];
+                    const fx = cylLeft + f.u * activeW;
+                    const fy = cylTop + f.v * cylH;
+                    ctx.fillStyle = `rgba(251, 191, 36, ${f.alpha * 0.9})`;
+                    ctx.beginPath();
+                    ctx.arc(fx, fy, 6.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Scala graduata volume sotto al cilindro
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`V = ${formatIt(this.volumeL, 1)} L`, cylLeft + activeW * 0.5, cylTop + cylH + 16);
+                ctx.fillStyle = pCol;
+                ctx.fillText(`T = ${this.tempK} K (${formatIt(this.tempK - 273.15, 1)} °C)`, cylLeft + activeW * 0.5, cylTop - 8);
+            },
+            drawHistogramPanel(px, py, pw, ph) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.68)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.8)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Distribuzione Velocità', px + pw * 0.5, py + 18);
+
+                const left = px + 18;
+                const right = px + pw - 14;
+                const top = py + 36;
+                const bot = py + ph - 58;
+                const plotW = right - left;
+                const plotH = bot - top;
+
+                // Assi istogramma
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
+                ctx.lineWidth = 1.1;
+                ctx.beginPath();
+                ctx.moveTo(left, top);
+                ctx.lineTo(left, bot);
+                ctx.lineTo(right, bot);
+                ctx.stroke();
+
+                const maxCount = Math.max(6, ...this.speedBins);
+                const barW = plotW / 10;
+                const barCol = tempKToColor(this.tempK, 0.85);
+
+                for (let b = 0; b < 10; b++) {
+                    const cnt = this.speedBins[b];
+                    const bh = (cnt / maxCount) * (plotH - 8);
+                    const bx = left + b * barW + 2;
+                    const by = bot - bh;
+                    ctx.fillStyle = barCol;
+                    ctx.beginPath();
+                    ctx.roundRect(bx, by, Math.max(4, barW - 4), bh, [3, 3, 0, 0]);
+                    ctx.fill();
+                }
+
+                // Linea verticale velocità quadratica media v_rms
+                const vrmsFrac = Math.min(0.95, Math.sqrt(this.tempK / 800) * 0.62);
+                const vrmsX = left + vrmsFrac * plotW;
+                ctx.strokeStyle = '#fbbf24';
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(vrmsX, top);
+                ctx.lineTo(vrmsX, bot);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 9px "JetBrains Mono", monospace';
+                ctx.fillText('v_rms', vrmsX, top - 4);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillText('Velocità molecolare v →', px + pw * 0.5, bot + 14);
+
+                // Riquadro sintetico formule cinetiche
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                ctx.fillText(`E_c = (3/2) k_B T`, px + pw * 0.5, bot + 32);
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText(`${formatSciIt(this.getMeanKineticEnergyJ(), 2)} J`, px + pw * 0.5, bot + 46);
+            }
+        };
+
+        // --- TAB 2: LEGGE DI BOYLE (ISOTERMA) ---
+        const simBoyle = {
+            volumeL: 12.0,          // 4.0 L .. 24.0 L
+            tempK: 350,             // 250 K | 350 K | 500 K
+            moles: 0.60,            // n fisso
+            pinnedPoints: [],       // { label, V, P, T }
+            particles: [],
+            draggingPiston: false,
+            cylGeom: { left: 0, maxW: 0, top: 0, h: 0 },
+            init() {
+                this.volumeL = 12.0;
+                this.tempK = 350;
+                this.moles = 0.60;
+                this.pinnedPoints = [];
+                this.draggingPiston = false;
+                this.buildParticles();
+            },
+            buildParticles() {
+                this.particles = [];
+                for (let i = 0; i < 42; i++) {
+                    const ang = Math.random() * Math.PI * 2;
+                    const spd = 0.25 + Math.random() * 0.22;
+                    this.particles.push({
+                        u: 0.08 + Math.random() * 0.84,
+                        v: 0.08 + Math.random() * 0.84,
+                        vx: Math.cos(ang) * spd,
+                        vy: Math.sin(ang) * spd
+                    });
+                }
+            },
+            getPressureAtm(volL = this.volumeL, tK = this.tempK) {
+                return (this.moles * PHYS.R_ATM_L * tK) / volL;
+            },
+            pinCurrentPoint() {
+                const labels = ['A', 'B', 'C'];
+                const nextIdx = this.pinnedPoints.length % 3;
+                const pt = {
+                    label: labels[nextIdx],
+                    V: this.volumeL,
+                    P: this.getPressureAtm(),
+                    T: this.tempK
+                };
+                if (this.pinnedPoints.length < 3) {
+                    this.pinnedPoints.push(pt);
+                } else {
+                    this.pinnedPoints[nextIdx] = pt;
+                }
+            },
+            update(dt) {
+                const speedScale = Math.sqrt(this.tempK / 350);
+                const volFrac = this.volumeL / 24.0;
+                for (let i = 0; i < this.particles.length; i++) {
+                    const p = this.particles[i];
+                    p.u += ((p.vx * speedScale) / volFrac) * dt;
+                    p.v += (p.vy * speedScale) * dt;
+                    if (p.u < 0.04) { p.u = 0.04; p.vx = Math.abs(p.vx); }
+                    if (p.u > 0.96) { p.u = 0.96; p.vx = -Math.abs(p.vx); }
+                    if (p.v < 0.04) { p.v = 0.04; p.vy = Math.abs(p.vy); }
+                    if (p.v > 0.96) { p.v = 0.96; p.vy = -Math.abs(p.vy); }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const topY = 28;
+                const botY = h - 78;
+                const gap = 14;
+
+                const leftW = Math.floor((w - 40 - gap) * 0.45);
+                const rightW = w - 40 - gap - leftW;
+                const leftX = 20;
+                const rightX = leftX + leftW + gap;
+
+                // 1. A sinistra: Cilindro isotermo (pistone trascinabile) + Manometro
+                this.drawIsothermalCylinder(leftX, topY, leftW, botY - topY);
+
+                // 2. A destra: Diagramma P-V con iperbole equilatera P(V) = nRT/V
+                this.drawPVDiagram(rightX, topY, rightW, botY - topY);
+
+                // 3. Scheda informativa inferiore
+                const curP = this.getPressureAtm();
+                const pvConst = curP * this.volumeL;
+
+                const boxW = Math.min(580, w * 0.94);
+                const boxH = 52;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 12px "JetBrains Mono", monospace';
+                ctx.fillText(
+                    `Legge di Boyle (T = ${this.tempK} K cost.):  P · V = ${formatIt(curP, 2)} atm × ${formatIt(this.volumeL, 1)} L = ${formatIt(pvConst, 2)} L·atm`,
+                    w * 0.5,
+                    by + 20
+                );
+
+                let pinSummary = 'Trascina il pistone nel cilindro o usa lo slider V, poi fissa i punti A, B, C.';
+                if (this.pinnedPoints.length >= 2) {
+                    const p0 = this.pinnedPoints[0];
+                    const p1 = this.pinnedPoints[1];
+                    pinSummary = `Verifica: P_${p0.label}·V_${p0.label} = ${formatIt(p0.P * p0.V, 2)} L·atm   |   P_${p1.label}·V_${p1.label} = ${formatIt(p1.P * p1.V, 2)} L·atm`;
+                }
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(pinSummary, w * 0.5, by + 39);
+            },
+            drawIsothermalCylinder(px, py, pw, ph) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.68)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.8)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Bagno Termico T = ${this.tempK} K`, px + 14, py + 18);
+
+                const curP = this.getPressureAtm();
+                drawGauge(px + pw - 38, py + 42, 22, curP, 6.5, '#fbbf24', 'P (atm)');
+
+                const cylLeft = px + 18;
+                const cylMaxW = pw - 52;
+                const cylTop = py + 76;
+                const cylH = ph - 108;
+                this.cylGeom = { left: cylLeft, maxW: cylMaxW, top: cylTop, h: cylH };
+
+                const volFrac = this.volumeL / 24.0;
+                const activeW = Math.max(36, cylMaxW * volFrac);
+                const pistonX = cylLeft + activeW;
+
+                // Contorno corsa massima
+                ctx.strokeStyle = 'rgba(100, 116, 139, 0.35)';
+                ctx.setLineDash([4, 4]);
+                ctx.strokeRect(cylLeft, cylTop, cylMaxW, cylH);
+                ctx.setLineDash([]);
+
+                // Camera attiva
+                const col = tempKToColor(this.tempK, 1);
+                ctx.fillStyle = tempKToColor(this.tempK, 0.11);
+                ctx.fillRect(cylLeft, cylTop, activeW, cylH);
+
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.moveTo(pistonX, cylTop);
+                ctx.lineTo(cylLeft, cylTop);
+                ctx.lineTo(cylLeft, cylTop + cylH);
+                ctx.lineTo(pistonX, cylTop + cylH);
+                ctx.stroke();
+
+                // Pistone trascinabile evidenziato
+                ctx.fillStyle = this.draggingPiston ? '#38bdf8' : '#33415c';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(pistonX, cylTop - 2, 13, cylH + 4, 3);
+                ctx.fill();
+                ctx.stroke();
+
+                // Asta pistone
+                ctx.fillStyle = '#475569';
+                ctx.fillRect(pistonX + 13, cylTop + cylH * 0.5 - 4, (cylLeft + cylMaxW + 16) - (pistonX + 13), 8);
+
+                // Particelle
+                ctx.fillStyle = col;
+                for (let i = 0; i < this.particles.length; i++) {
+                    const p = this.particles[i];
+                    const x = cylLeft + 4 + p.u * (activeW - 8);
+                    const y = cylTop + 4 + p.v * (cylH - 8);
+                    ctx.beginPath();
+                    ctx.arc(x, y, 3.4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`V = ${formatIt(this.volumeL, 1)} L (trascina pistone)`, cylLeft + cylMaxW * 0.5, cylTop + cylH + 17);
+            },
+            drawPVDiagram(px, py, pw, ph) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.68)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.8)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Diagramma Pressione–Volume (P–V)', px + pw * 0.5, py + 18);
+
+                const left = px + 40;
+                const right = px + pw - 16;
+                const top = py + 34;
+                const bot = py + ph - 32;
+                const plotW = right - left;
+                const plotH = bot - top;
+
+                const vMin = 0, vMax = 25;
+                const pMin = 0, pMax = 6.5;
+
+                const vToX = (v) => left + ((v - vMin) / (vMax - vMin)) * plotW;
+                const pToY = (p) => bot - ((Math.min(pMax, Math.max(pMin, p)) - pMin) / (pMax - pMin)) * plotH;
+
+                // Griglia leggera
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.45)';
+                ctx.lineWidth = 1;
+                [5, 10, 15, 20, 25].forEach(vv => {
+                    const xv = vToX(vv);
+                    ctx.beginPath();
+                    ctx.moveTo(xv, top);
+                    ctx.lineTo(xv, bot);
+                    ctx.stroke();
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '9px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`${vv}`, xv, bot + 13);
+                });
+                [1, 2, 3, 4, 5, 6].forEach(pp => {
+                    const yp = pToY(pp);
+                    ctx.beginPath();
+                    ctx.moveTo(left, yp);
+                    ctx.lineTo(right, yp);
+                    ctx.stroke();
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '9px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'right';
+                    ctx.fillText(`${pp}`, left - 5, yp + 3);
+                });
+
+                // Assi principali
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.65)';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.moveTo(left, top);
+                ctx.lineTo(left, bot);
+                ctx.lineTo(right, bot);
+                ctx.stroke();
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Volume V [L]', left + plotW * 0.5, bot + 25);
+
+                // Isoterme di riferimento (250 K, 350 K, 500 K)
+                [250, 350, 500].forEach(tIso => {
+                    const isSelected = tIso === this.tempK;
+                    ctx.strokeStyle = isSelected ? '#38bdf8' : 'rgba(148, 163, 184, 0.28)';
+                    ctx.lineWidth = isSelected ? 2.6 : 1.2;
+                    ctx.beginPath();
+                    let started = false;
+                    for (let v = 3.2; v <= 24.5; v += 0.25) {
+                        const p = this.getPressureAtm(v, tIso);
+                        if (p > pMax) continue;
+                        const x = vToX(v);
+                        const y = pToY(p);
+                        if (!started) { ctx.moveTo(x, y); started = true; }
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.stroke();
+                });
+
+                // Area rettangolare P * V attuale (visualizza la costanza del prodotto P·V)
+                const curP = this.getPressureAtm();
+                const curX = vToX(this.volumeL);
+                const curY = pToY(curP);
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+                ctx.setLineDash([3, 3]);
+                ctx.fillRect(left, curY, curX - left, bot - curY);
+                ctx.strokeRect(left, curY, curX - left, bot - curY);
+                ctx.setLineDash([]);
+
+                // Punti sperimentali fissati (A, B, C)
+                this.pinnedPoints.forEach(pt => {
+                    const pxPt = vToX(pt.V);
+                    const pyPt = pToY(pt.P);
+                    ctx.fillStyle = '#34d399';
+                    ctx.beginPath();
+                    ctx.arc(pxPt, pyPt, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#34d399';
+                    ctx.font = '700 10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(`${pt.label}(${formatIt(pt.V, 1)}; ${formatIt(pt.P, 2)})`, pxPt + 7, pyPt - 5);
+                });
+
+                // Punto operativo attuale
+                ctx.fillStyle = '#fbbf24';
+                ctx.strokeStyle = '#07090e';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(curX, curY, 6.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            }
+        };
+
+        // --- TAB 3: LEGGI DI CHARLES E GAY-LUSSAC ---
+        const simCharlesGL = {
+            lawMode: 'charles',     // 'charles' (isobara: P cost) | 'gay_lussac' (isocora: V cost)
+            tempK: 300,             // 150 K .. 600 K
+            fixedPressureAtm: 1.20, // Per Charles (1.00 o 1.50 atm)
+            fixedVolumeL: 12.0,     // Per Gay-Lussac (10.0 o 16.0 L)
+            moles: 0.50,
+            particles: [],
+            init() {
+                this.lawMode = 'charles';
+                this.tempK = 300;
+                this.fixedPressureAtm = 1.20;
+                this.fixedVolumeL = 12.0;
+                this.moles = 0.50;
+                this.buildParticles();
+            },
+            buildParticles() {
+                this.particles = [];
+                for (let i = 0; i < 40; i++) {
+                    const ang = Math.random() * Math.PI * 2;
+                    const spd = 0.25 + Math.random() * 0.2;
+                    this.particles.push({
+                        u: 0.08 + Math.random() * 0.84,
+                        v: 0.08 + Math.random() * 0.84,
+                        vx: Math.cos(ang) * spd,
+                        vy: Math.sin(ang) * spd
+                    });
+                }
+            },
+            getCurrentVolumeL() {
+                if (this.lawMode === 'charles') {
+                    // V = n R T / P_cost
+                    return (this.moles * PHYS.R_ATM_L * this.tempK) / this.fixedPressureAtm;
+                }
+                return this.fixedVolumeL;
+            },
+            getCurrentPressureAtm() {
+                if (this.lawMode === 'gay_lussac') {
+                    // P = n R T / V_cost
+                    return (this.moles * PHYS.R_ATM_L * this.tempK) / this.fixedVolumeL;
+                }
+                return this.fixedPressureAtm;
+            },
+            update(dt) {
+                const speedScale = Math.sqrt(this.tempK / 300);
+                const volFrac = Math.min(1, this.getCurrentVolumeL() / 24.0);
+                for (let i = 0; i < this.particles.length; i++) {
+                    const p = this.particles[i];
+                    p.u += (p.vx * speedScale) * dt;
+                    p.v += ((p.vy * speedScale) / Math.max(0.25, volFrac)) * dt;
+                    if (p.u < 0.04) { p.u = 0.04; p.vx = Math.abs(p.vx); }
+                    if (p.u > 0.96) { p.u = 0.96; p.vx = -Math.abs(p.vx); }
+                    if (p.v < 0.04) { p.v = 0.04; p.vy = Math.abs(p.vy); }
+                    if (p.v > 0.96) { p.v = 0.96; p.vy = -Math.abs(p.vy); }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const topY = 28;
+                const botY = h - 78;
+                const gap = 14;
+
+                const leftW = Math.floor((w - 40 - gap) * 0.42);
+                const rightW = w - 40 - gap - leftW;
+                const leftX = 20;
+                const rightX = leftX + leftW + gap;
+
+                // 1. A sinistra: Cilindro verticale (pistone libero vs bloccato) + Manometro
+                this.drawVerticalCylinder(leftX, topY, leftW, botY - topY);
+
+                // 2. A destra: Diagramma lineare V–T oppure P–T estrapolato fino a 0 K (-273,15 °C)
+                this.drawLinearTempDiagram(rightX, topY, rightW, botY - topY);
+
+                // 3. Scheda informativa inferiore
+                const curV = this.getCurrentVolumeL();
+                const curP = this.getCurrentPressureAtm();
+                const tempC = this.tempK - 273.15;
+
+                const boxW = Math.min(580, w * 0.94);
+                const boxH = 52;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = this.lawMode === 'charles' ? '#34d399' : '#a78bfa';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                if (this.lawMode === 'charles') {
+                    ctx.fillStyle = '#34d399';
+                    ctx.font = '600 11.5px "JetBrains Mono", monospace';
+                    ctx.fillText(
+                        `Legge di Charles (Isòbara: P = ${formatIt(curP, 2)} atm):  V / T = ${formatIt(curV / this.tempK, 4)} L/K (costante)`,
+                        w * 0.5,
+                        by + 20
+                    );
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '11px Inter, sans-serif';
+                    ctx.fillText(
+                        `Pistone libero di scorrere: a T = ${this.tempK} K (${formatIt(tempC, 1)} °C) il gas si espande fino a V = ${formatIt(curV, 2)} L.`,
+                        w * 0.5,
+                        by + 39
+                    );
+                } else {
+                    ctx.fillStyle = '#a78bfa';
+                    ctx.font = '600 11.5px "JetBrains Mono", monospace';
+                    ctx.fillText(
+                        `Legge di Gay-Lussac (Isòcora: V = ${formatIt(curV, 1)} L):  P / T = ${formatIt(curP / this.tempK, 5)} atm/K (costante)`,
+                        w * 0.5,
+                        by + 20
+                    );
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '11px Inter, sans-serif';
+                    ctx.fillText(
+                        `Pistone bloccato: a T = ${this.tempK} K (${formatIt(tempC, 1)} °C) gli urti più violenti portano P a ${formatIt(curP, 2)} atm.`,
+                        w * 0.5,
+                        by + 39
+                    );
+                }
+            },
+            drawVerticalCylinder(px, py, pw, ph) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.68)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.8)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                const isCharles = this.lawMode === 'charles';
+                ctx.fillStyle = isCharles ? '#34d399' : '#a78bfa';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(isCharles ? 'Pistone Libero (P cost.)' : 'Pistone Bloccato (V cost.)', px + 12, py + 18);
+
+                const curP = this.getCurrentPressureAtm();
+                const curV = this.getCurrentVolumeL();
+                drawGauge(px + pw - 36, py + 44, 21, curP, 3.0, isCharles ? '#34d399' : '#a78bfa', 'P (atm)');
+
+                const cylW = Math.min(115, pw * 0.52);
+                const cylX = px + 22;
+                const cylBot = py + ph - 32;
+                const cylMaxH = ph - 98;
+                const cylTopMax = cylBot - cylMaxH;
+
+                const volFrac = Math.min(1, curV / 24.0);
+                const activeH = Math.max(38, cylMaxH * volFrac);
+                const pistonY = cylBot - activeH;
+
+                // Contorno corsa massima
+                ctx.strokeStyle = 'rgba(100, 116, 139, 0.35)';
+                ctx.setLineDash([4, 4]);
+                ctx.strokeRect(cylX, cylTopMax, cylW, cylMaxH);
+                ctx.setLineDash([]);
+
+                // Camera attiva
+                const col = tempKToColor(this.tempK, 1);
+                ctx.fillStyle = tempKToColor(this.tempK, 0.11);
+                ctx.fillRect(cylX, pistonY, cylW, activeH);
+
+                // Pareti laterali e fondo
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.moveTo(cylX, pistonY);
+                ctx.lineTo(cylX, cylBot);
+                ctx.lineTo(cylX + cylW, cylBot);
+                ctx.lineTo(cylX + cylW, pistonY);
+                ctx.stroke();
+
+                // Pistone orizzontale
+                ctx.fillStyle = '#33415c';
+                ctx.strokeStyle = isCharles ? '#34d399' : '#fb7185';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(cylX - 2, pistonY - 11, cylW + 4, 11, 3);
+                ctx.fill();
+                ctx.stroke();
+
+                // Se Gay-Lussac, disegna i fermi meccanici che bloccano il pistone
+                if (!isCharles) {
+                    ctx.fillStyle = '#fb7185';
+                    ctx.fillRect(cylX - 8, pistonY - 15, 7, 16);
+                    ctx.fillRect(cylX + cylW + 1, pistonY - 15, 7, 16);
+                } else {
+                    // Peso costante sopra al pistone per mantenere P costante
+                    ctx.fillStyle = '#475569';
+                    ctx.fillRect(cylX + cylW * 0.5 - 16, pistonY - 23, 32, 12);
+                }
+
+                // Particelle
+                ctx.fillStyle = col;
+                for (let i = 0; i < this.particles.length; i++) {
+                    const p = this.particles[i];
+                    const x = cylX + 4 + p.u * (cylW - 8);
+                    const y = pistonY + 4 + p.v * (activeH - 8);
+                    ctx.beginPath();
+                    ctx.arc(x, y, 3.3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Piastra riscaldante/refrigerante sul fondo
+                ctx.fillStyle = col;
+                ctx.fillRect(cylX + 6, cylBot + 4, cylW - 12, 6);
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`T = ${this.tempK} K  ·  V = ${formatIt(curV, 1)} L`, px + pw * 0.5, cylBot + 24);
+            },
+            drawLinearTempDiagram(px, py, pw, ph) {
+                const isCharles = this.lawMode === 'charles';
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.68)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.8)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = isCharles ? '#34d399' : '#a78bfa';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(
+                    isCharles ? 'Diagramma Volume–Temperatura (V–T)' : 'Diagramma Pressione–Temperatura (P–T)',
+                    px + pw * 0.5,
+                    py + 18
+                );
+
+                const left = px + 42;
+                const right = px + pw - 16;
+                const top = py + 34;
+                const bot = py + ph - 34;
+                const plotW = right - left;
+                const plotH = bot - top;
+
+                // Asse X parte da 0 K (-273,15 °C) fino a 650 K per mostrare l'estrapolazione allo Zero Assoluto
+                const tMin = 0, tMax = 650;
+                const yMax = isCharles ? 26 : 3.0;
+
+                const tToX = (t) => left + ((t - tMin) / (tMax - tMin)) * plotW;
+                const yToPx = (val) => bot - (Math.min(yMax, Math.max(0, val)) / yMax) * plotH;
+
+                // Griglia T (K)
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.45)';
+                ctx.lineWidth = 1;
+                [0, 150, 300, 450, 600].forEach(tk => {
+                    const xt = tToX(tk);
+                    ctx.beginPath();
+                    ctx.moveTo(xt, top);
+                    ctx.lineTo(xt, bot);
+                    ctx.stroke();
+                    ctx.fillStyle = tk === 0 ? '#fbbf24' : '#94a3b8';
+                    ctx.font = '9px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`${tk}K`, xt, bot + 13);
+                });
+
+                // Assi
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.65)';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.moveTo(left, top);
+                ctx.lineTo(left, bot);
+                ctx.lineTo(right, bot);
+                ctx.stroke();
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Temperatura Assoluta T [K] (0 K = −273,15 °C)', left + plotW * 0.5, bot + 26);
+
+                // Pendenza della retta
+                const slope = isCharles
+                    ? (this.moles * PHYS.R_ATM_L) / this.fixedPressureAtm
+                    : (this.moles * PHYS.R_ATM_L) / this.fixedVolumeL;
+
+                // Tratto tratteggiato da 0 K a 150 K (estrapolazione allo Zero Assoluto)
+                const lineCol = isCharles ? '#34d399' : '#a78bfa';
+                ctx.strokeStyle = lineCol;
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(tToX(0), yToPx(0));
+                ctx.lineTo(tToX(150), yToPx(slope * 150));
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Tratto continuo nel campo sperimentale 150 K .. 600 K
+                ctx.lineWidth = 2.6;
+                ctx.beginPath();
+                ctx.moveTo(tToX(150), yToPx(slope * 150));
+                ctx.lineTo(tToX(600), yToPx(slope * 600));
+                ctx.stroke();
+
+                // Origine Zero Assoluto (0 K)
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(tToX(0), yToPx(0), 4.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.textAlign = 'left';
+                ctx.font = '600 9px "JetBrains Mono", monospace';
+                ctx.fillText('Zero Assoluto (0 K)', tToX(0) + 6, yToPx(0) - 6);
+
+                // Punto operativo attuale
+                const curVal = isCharles ? this.getCurrentVolumeL() : this.getCurrentPressureAtm();
+                const cx = tToX(this.tempK);
+                const cy = yToPx(curVal);
+                ctx.fillStyle = '#fbbf24';
+                ctx.strokeStyle = '#07090e';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(cx, cy, 6.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            }
+        };
+
+        // --- TAB 4: LEGGE DEI GAS IDEALI E CONFRONTO MACRO vs MICRO ---
+        const simIdealLaw = {
+            speciesKey: 'he',       // 'he' | 'n2' | 'o2' | 'co2'
+            moles: 0.80,            // 0.2 .. 2.0 mol
+            volumeL: 15.0,          // 5.0 .. 25.0 L
+            tempK: 300,             // 150 .. 700 K
+            particles: [],
+            init() {
+                this.speciesKey = 'he';
+                this.moles = 0.80;
+                this.volumeL = 15.0;
+                this.tempK = 300;
+                this.syncParticles();
+            },
+            getPressureAtm() {
+                return (this.moles * PHYS.R_ATM_L * this.tempK) / this.volumeL;
+            },
+            getPressurePa() {
+                return this.getPressureAtm() * PHYS.ATM_TO_PA;
+            },
+            getNumMolecules() {
+                return this.moles * PHYS.NA;
+            },
+            getVrmsMs() {
+                const sp = GAS_SPECIES[this.speciesKey];
+                const molarMassKg = sp.molarMassG / 1000;
+                return Math.sqrt((3 * PHYS.R * this.tempK) / molarMassKg);
+            },
+            getMeanEcJ() {
+                return 1.5 * PHYS.kB * this.tempK;
+            },
+            syncParticles() {
+                // Numero di particelle visive proporzionale alle moli n (da 14 a 90)
+                const target = Math.round(10 + this.moles * 40);
+                while (this.particles.length < target) {
+                    const ang = Math.random() * Math.PI * 2;
+                    const spd = 0.7 + Math.random() * 0.6;
+                    this.particles.push({
+                        u: 0.08 + Math.random() * 0.84,
+                        v: 0.08 + Math.random() * 0.84,
+                        vx: Math.cos(ang) * spd,
+                        vy: Math.sin(ang) * spd
+                    });
+                }
+                if (this.particles.length > target) {
+                    this.particles.length = target;
+                }
+            },
+            update(dt) {
+                const sp = GAS_SPECIES[this.speciesKey];
+                // Velocità visiva proporzionale a sqrt(T / M) così l'Elio si muove visibilmente più veloce della CO2!
+                const vScale = Math.sqrt((this.tempK / 300) * (28.0134 / sp.molarMassG)) * 0.24;
+                const volFrac = this.volumeL / 25.0;
+
+                for (let i = 0; i < this.particles.length; i++) {
+                    const p = this.particles[i];
+                    p.u += ((p.vx * vScale) / volFrac) * dt;
+                    p.v += (p.vy * vScale) * dt;
+                    if (p.u < 0.04) { p.u = 0.04; p.vx = Math.abs(p.vx); }
+                    if (p.u > 0.96) { p.u = 0.96; p.vx = -Math.abs(p.vx); }
+                    if (p.v < 0.04) { p.v = 0.04; p.vy = Math.abs(p.vy); }
+                    if (p.v > 0.96) { p.v = 0.96; p.vy = -Math.abs(p.vy); }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const topY = 26;
+                const midSplitY = Math.round(h * 0.44);
+                const botY = h - 76;
+                const gap = 14;
+
+                // 1. Parte Superiore: Recipiente con particelle della specie scelta
+                this.drawGasChamber(20, topY, w - 40, midSplitY - topY);
+
+                // 2. Parte Inferiore: Confronto diretto Scala Macroscopica vs Scala Microscopica
+                const halfW = Math.floor((w - 40 - gap) * 0.5);
+                this.drawMacroPanel(20, midSplitY + 12, halfW, botY - (midSplitY + 12));
+                this.drawMicroPanel(20 + halfW + gap, midSplitY + 12, w - 40 - halfW - gap, botY - (midSplitY + 12));
+
+                // 3. Scheda informativa inferiore
+                const sp = GAS_SPECIES[this.speciesKey];
+                const pAtm = this.getPressureAtm();
+                const boxW = Math.min(580, w * 0.94);
+                const boxH = 52;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = sp.color;
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = sp.color;
+                ctx.font = '600 12px "JetBrains Mono", monospace';
+                ctx.fillText(
+                    `Gas: ${sp.name} (${formatIt(sp.molarMassG, 2)} g/mol)  ·  P = nRT/V = ${formatIt(pAtm, 2)} atm`,
+                    w * 0.5,
+                    by + 20
+                );
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(
+                    `A parità di n, V e T la pressione P è uguale per tutti i gas, ma v_rms = ${formatIt(this.getVrmsMs(), 0)} m/s dipende dalla massa!`,
+                    w * 0.5,
+                    by + 39
+                );
+            },
+            drawGasChamber(px, py, pw, ph) {
+                const sp = GAS_SPECIES[this.speciesKey];
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.68)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.8)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                const cylLeft = px + 22;
+                const cylMaxW = pw - 118;
+                const cylTop = py + 24;
+                const cylH = ph - 40;
+                const volFrac = this.volumeL / 25.0;
+                const activeW = Math.max(46, cylMaxW * volFrac);
+                const pistonX = cylLeft + activeW;
+
+                drawGauge(px + pw - 44, py + ph * 0.5 - 4, 24, this.getPressureAtm(), 8.0, sp.color, 'P (atm)');
+
+                ctx.strokeStyle = 'rgba(100, 116, 139, 0.35)';
+                ctx.setLineDash([4, 4]);
+                ctx.strokeRect(cylLeft, cylTop, cylMaxW, cylH);
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = tempKToColor(this.tempK, 0.09);
+                ctx.fillRect(cylLeft, cylTop, activeW, cylH);
+
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.moveTo(pistonX, cylTop);
+                ctx.lineTo(cylLeft, cylTop);
+                ctx.lineTo(cylLeft, cylTop + cylH);
+                ctx.lineTo(pistonX, cylTop + cylH);
+                ctx.stroke();
+
+                ctx.fillStyle = '#33415c';
+                ctx.strokeStyle = sp.color;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(pistonX, cylTop - 2, 11, cylH + 4, 3);
+                ctx.fill();
+                ctx.stroke();
+
+                // Particelle della specie chimica con raggio caratteristico
+                ctx.fillStyle = sp.color;
+                for (let i = 0; i < this.particles.length; i++) {
+                    const p = this.particles[i];
+                    const x = cylLeft + 5 + p.u * (activeW - 10);
+                    const y = cylTop + 5 + p.v * (cylH - 10);
+                    ctx.beginPath();
+                    ctx.arc(x, y, sp.radiusPx, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Campione: ${sp.name} · n = ${formatIt(this.moles, 2)} mol · V = ${formatIt(this.volumeL, 1)} L · T = ${this.tempK} K`, cylLeft, py + 15);
+            },
+            drawMacroPanel(px, py, pw, ph) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.72)';
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '700 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('SCALA MACROSCOPICA (P · V = n · R · T)', px + pw * 0.5, py + 18);
+
+                const rows = [
+                    { k: 'Pressione P', v: `${formatIt(this.getPressureAtm(), 2)} atm (${formatIt(this.getPressurePa() / 1000, 1)} kPa)` },
+                    { k: 'Volume V', v: `${formatIt(this.volumeL, 1)} L (${formatIt(this.volumeL * 0.001, 4)} m³)` },
+                    { k: 'Quantità moli n', v: `${formatIt(this.moles, 2)} mol` },
+                    { k: 'Temperatura T', v: `${this.tempK} K (${formatIt(this.tempK - 273.15, 1)} °C)` }
+                ];
+
+                const startY = py + 38;
+                const stepY = Math.min(26, (ph - 44) / 4);
+                rows.forEach((r, idx) => {
+                    const ry = startY + idx * stepY;
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '10.5px Inter, sans-serif';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(r.k, px + 14, ry);
+
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'right';
+                    ctx.fillText(r.v, px + pw - 14, ry);
+                });
+            },
+            drawMicroPanel(px, py, pw, ph) {
+                const sp = GAS_SPECIES[this.speciesKey];
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.72)';
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '700 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('SCALA MICROSCOPICA (P · V = N · k_B · T)', px + pw * 0.5, py + 18);
+
+                const rows = [
+                    { k: 'Molecole N = n·N_A', v: `${formatSciIt(this.getNumMolecules(), 2)}` },
+                    { k: 'Massa molare M', v: `${formatIt(sp.molarMassG, 2)} g/mol (${sp.atomicity})` },
+                    { k: 'Velocità v_rms', v: `${formatIt(this.getVrmsMs(), 0)} m/s` },
+                    { k: 'Energia E_c media', v: `${formatSciIt(this.getMeanEcJ(), 2)} J` }
+                ];
+
+                const startY = py + 38;
+                const stepY = Math.min(26, (ph - 44) / 4);
+                rows.forEach((r, idx) => {
+                    const ry = startY + idx * stepY;
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '10.5px Inter, sans-serif';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(r.k, px + 14, ry);
+
+                    ctx.fillStyle = idx === 2 ? sp.color : '#f8fafc';
+                    ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'right';
+                    ctx.fillText(r.v, px + pw - 14, ry);
+                });
+            }
+        };
+
+        // =========================================================================
+        // 4. INTERAZIONE POINTER (TRASCINAMENTO PISTONE IN LEGGE DI BOYLE)
+        // =========================================================================
+        function getCanvasCoords(evt) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function handlePointerDown(evt) {
+            if (appState.activeTab !== 'boyle') return;
+            const pos = getCanvasCoords(evt);
+            const g = simBoyle.cylGeom;
+            if (pos.x >= g.left && pos.x <= g.left + g.maxW + 25 && pos.y >= g.top - 10 && pos.y <= g.top + g.h + 10) {
+                simBoyle.draggingPiston = true;
+                updateBoylePistonFromX(pos.x);
+            }
+        }
+
+        function handlePointerMove(evt) {
+            if (appState.activeTab !== 'boyle' || !simBoyle.draggingPiston) return;
+            const pos = getCanvasCoords(evt);
+            updateBoylePistonFromX(pos.x);
+        }
+
+        function handlePointerUp() {
+            simBoyle.draggingPiston = false;
+        }
+
+        function updateBoylePistonFromX(x) {
+            const g = simBoyle.cylGeom;
+            if (g.maxW <= 0) return;
+            const frac = Math.max(4.0 / 24.0, Math.min(1.0, (x - g.left) / g.maxW));
+            simBoyle.volumeL = Math.round(frac * 24.0 * 2) / 2; // step 0.5 L
+            const slider = document.getElementById('boyle-vol-slider');
+            const label = document.getElementById('boyle-vol-val');
+            if (slider) slider.value = simBoyle.volumeL;
+            if (label) label.textContent = `${formatIt(simBoyle.volumeL, 1)} L`;
+        }
+
+        canvas.addEventListener('mousedown', handlePointerDown);
+        window.addEventListener('mousemove', handlePointerMove);
+        window.addEventListener('mouseup', handlePointerUp);
+        canvas.addEventListener('touchstart', handlePointerDown, { passive: true });
+        window.addEventListener('touchmove', handlePointerMove, { passive: true });
+        window.addEventListener('touchend', handlePointerUp);
+
+        // =========================================================================
+        // 5. CONTROLLI DINAMICI E TELEMETRIA PER CIASCUNA SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'kinetic') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="kin-temp-slider" class="font-medium text-slate-300">Temperatura Assoluta (T)</label>
+                            <span id="kin-temp-val" class="font-mono text-accent-amber">${simKinetic.tempK} K (${formatIt(simKinetic.tempK - 273.15, 1)} °C)</span>
+                        </div>
+                        <input id="kin-temp-slider" type="range" min="100" max="800" step="10" value="${simKinetic.tempK}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="kin-vol-slider" class="font-medium text-slate-300">Volume Recipiente (V)</label>
+                            <span id="kin-vol-val" class="font-mono text-accent-cyan">${formatIt(simKinetic.volumeL, 1)} L</span>
+                        </div>
+                        <input id="kin-vol-slider" type="range" min="5.0" max="25.0" step="0.5" value="${simKinetic.volumeL}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="kin-num-slider" class="font-medium text-slate-300">Numero Particelle (N)</label>
+                            <span id="kin-num-val" class="font-mono text-accent-emerald">${simKinetic.numParticles}</span>
+                        </div>
+                        <input id="kin-num-slider" type="range" min="15" max="120" step="5" value="${simKinetic.numParticles}" class="w-full">
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="kin-reset-hits" class="w-full py-2 px-3 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 border border-accent-amber text-amber-200 transition">
+                            Azzera Contatore Urti
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('kin-temp-slider').addEventListener('input', (e) => {
+                    simKinetic.tempK = Number(e.target.value);
+                    document.getElementById('kin-temp-val').textContent = `${simKinetic.tempK} K (${formatIt(simKinetic.tempK - 273.15, 1)} °C)`;
+                });
+
+                document.getElementById('kin-vol-slider').addEventListener('input', (e) => {
+                    simKinetic.volumeL = Number(e.target.value);
+                    document.getElementById('kin-vol-val').textContent = `${formatIt(simKinetic.volumeL, 1)} L`;
+                });
+
+                document.getElementById('kin-num-slider').addEventListener('input', (e) => {
+                    simKinetic.numParticles = Number(e.target.value);
+                    document.getElementById('kin-num-val').textContent = `${simKinetic.numParticles}`;
+                    simKinetic.syncParticleCount();
+                });
+
+                document.getElementById('kin-reset-hits').addEventListener('click', () => {
+                    simKinetic.resetCollisionStats();
+                });
+            }
+
+            if (tab === 'boyle') {
+                const temps = [250, 350, 500];
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="boyle-vol-slider" class="font-medium text-slate-300">Volume del Gas (V)</label>
+                            <span id="boyle-vol-val" class="font-mono text-accent-cyan">${formatIt(simBoyle.volumeL, 1)} L</span>
+                        </div>
+                        <input id="boyle-vol-slider" type="range" min="4.0" max="24.0" step="0.5" value="${simBoyle.volumeL}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Temperatura dell'Isoterma (T = cost.)</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            ${temps.map(t => `
+                                <button data-t="${t}" class="boyle-t-btn py-1.5 px-2 rounded-lg text-xs font-mono font-medium border transition ${simBoyle.tempK === t ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                    ${t} K
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button id="boyle-pin-btn" class="py-2 px-2 rounded-lg text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 border border-accent-emerald text-emerald-200 transition">
+                            Fissa Punto (A, B, C)
+                        </button>
+                        <button id="boyle-clear-btn" class="py-2 px-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 border border-space-600 text-slate-300 transition">
+                            Cancella Punti
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('boyle-vol-slider').addEventListener('input', (e) => {
+                    simBoyle.volumeL = Number(e.target.value);
+                    document.getElementById('boyle-vol-val').textContent = `${formatIt(simBoyle.volumeL, 1)} L`;
+                });
+
+                document.querySelectorAll('.boyle-t-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simBoyle.tempK = Number(btn.dataset.t);
+                        simBoyle.pinnedPoints = [];
+                        renderControlsForTab('boyle');
+                    });
+                });
+
+                document.getElementById('boyle-pin-btn').addEventListener('click', () => {
+                    simBoyle.pinCurrentPoint();
+                });
+
+                document.getElementById('boyle-clear-btn').addEventListener('click', () => {
+                    simBoyle.pinnedPoints = [];
+                });
+            }
+
+            if (tab === 'charles_gl') {
+                const isCharles = simCharlesGL.lawMode === 'charles';
+                const paramChoices = isCharles
+                    ? [{ val: 1.00, label: '1,00 atm' }, { val: 1.20, label: '1,20 atm' }, { val: 1.50, label: '1,50 atm' }]
+                    : [{ val: 10.0, label: '10,0 L' }, { val: 12.0, label: '12,0 L' }, { val: 16.0, label: '16,0 L' }];
+
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Tipo di Trasformazione</label>
+                        <div class="grid grid-cols-1 gap-1.5">
+                            <button data-m="charles" class="cgl-mode-btn py-2 px-3 rounded-lg text-xs font-medium border transition text-left ${isCharles ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                Legge di Charles (Isòbara: P costante)
+                            </button>
+                            <button data-m="gay_lussac" class="cgl-mode-btn py-2 px-3 rounded-lg text-xs font-medium border transition text-left ${!isCharles ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                Legge di Gay-Lussac (Isòcora: V costante)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="cgl-temp-slider" class="font-medium text-slate-300">Temperatura Assoluta (T)</label>
+                            <span id="cgl-temp-val" class="font-mono text-accent-amber">${simCharlesGL.tempK} K (${formatIt(simCharlesGL.tempK - 273.15, 1)} °C)</span>
+                        </div>
+                        <input id="cgl-temp-slider" type="range" min="150" max="600" step="5" value="${simCharlesGL.tempK}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">
+                            ${isCharles ? 'Pressione Esterna Costante (P)' : 'Volume Fisso del Recipiente (V)'}
+                        </label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            ${paramChoices.map(c => {
+                                const active = isCharles
+                                    ? Math.abs(simCharlesGL.fixedPressureAtm - c.val) < 0.01
+                                    : Math.abs(simCharlesGL.fixedVolumeL - c.val) < 0.01;
+                                return `
+                                    <button data-v="${c.val}" class="cgl-param-btn py-1.5 px-2 rounded-lg text-xs font-mono font-medium border transition ${active ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                        ${c.label}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+
+                document.querySelectorAll('.cgl-mode-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simCharlesGL.lawMode = btn.dataset.m;
+                        renderControlsForTab('charles_gl');
+                    });
+                });
+
+                document.getElementById('cgl-temp-slider').addEventListener('input', (e) => {
+                    simCharlesGL.tempK = Number(e.target.value);
+                    document.getElementById('cgl-temp-val').textContent = `${simCharlesGL.tempK} K (${formatIt(simCharlesGL.tempK - 273.15, 1)} °C)`;
+                });
+
+                document.querySelectorAll('.cgl-param-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const val = Number(btn.dataset.v);
+                        if (simCharlesGL.lawMode === 'charles') {
+                            simCharlesGL.fixedPressureAtm = val;
+                        } else {
+                            simCharlesGL.fixedVolumeL = val;
+                        }
+                        renderControlsForTab('charles_gl');
+                    });
+                });
+            }
+
+            if (tab === 'ideal_law') {
+                const spKeys = ['he', 'n2', 'o2', 'co2'];
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Specie Chimica del Gas Ideale</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            ${spKeys.map(k => {
+                                const sp = GAS_SPECIES[k];
+                                const active = simIdealLaw.speciesKey === k;
+                                return `
+                                    <button data-sp="${k}" class="id-sp-btn py-1.5 px-2 rounded-lg text-[11px] font-medium border transition text-left truncate ${active ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                        ${sp.formula} (${formatIt(sp.molarMassG, 0)} g/mol)
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="id-mol-slider" class="font-medium text-slate-300">Quantità di Sostanza (n)</label>
+                            <span id="id-mol-val" class="font-mono text-accent-emerald">${formatIt(simIdealLaw.moles, 2)} mol</span>
+                        </div>
+                        <input id="id-mol-slider" type="range" min="0.20" max="2.00" step="0.05" value="${simIdealLaw.moles}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="id-vol-slider" class="font-medium text-slate-300">Volume (V)</label>
+                            <span id="id-vol-val" class="font-mono text-accent-cyan">${formatIt(simIdealLaw.volumeL, 1)} L</span>
+                        </div>
+                        <input id="id-vol-slider" type="range" min="5.0" max="25.0" step="0.5" value="${simIdealLaw.volumeL}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="id-temp-slider" class="font-medium text-slate-300">Temperatura Assoluta (T)</label>
+                            <span id="id-temp-val" class="font-mono text-accent-amber">${simIdealLaw.tempK} K</span>
+                        </div>
+                        <input id="id-temp-slider" type="range" min="150" max="700" step="10" value="${simIdealLaw.tempK}" class="w-full">
+                    </div>
+                `;
+
+                document.querySelectorAll('.id-sp-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simIdealLaw.speciesKey = btn.dataset.sp;
+                        renderControlsForTab('ideal_law');
+                    });
+                });
+
+                document.getElementById('id-mol-slider').addEventListener('input', (e) => {
+                    simIdealLaw.moles = Number(e.target.value);
+                    document.getElementById('id-mol-val').textContent = `${formatIt(simIdealLaw.moles, 2)} mol`;
+                    simIdealLaw.syncParticles();
+                });
+
+                document.getElementById('id-vol-slider').addEventListener('input', (e) => {
+                    simIdealLaw.volumeL = Number(e.target.value);
+                    document.getElementById('id-vol-val').textContent = `${formatIt(simIdealLaw.volumeL, 1)} L`;
+                });
+
+                document.getElementById('id-temp-slider').addEventListener('input', (e) => {
+                    simIdealLaw.tempK = Number(e.target.value);
+                    document.getElementById('id-temp-val').textContent = `${simIdealLaw.tempK} K`;
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+
+            if (tab === 'kinetic') {
+                ui.telemetryBar.innerHTML = `
+                    <span>Pressione P: <strong class="text-sky-300">${formatIt(simKinetic.measuredPressureAtm, 2)} atm</strong></span>
+                    <span>Temperatura: <strong class="text-amber-300">${simKinetic.tempK} K</strong></span>
+                    <span>v_rms (N₂): <strong class="text-emerald-300">${formatIt(simKinetic.getVrmsMs(), 0)} m/s</strong></span>
+                `;
+            } else if (tab === 'boyle') {
+                const p = simBoyle.getPressureAtm();
+                ui.telemetryBar.innerHTML = `
+                    <span>Pressione P: <strong class="text-amber-300">${formatIt(p, 2)} atm</strong></span>
+                    <span>Volume V: <strong class="text-sky-300">${formatIt(simBoyle.volumeL, 1)} L</strong></span>
+                    <span>Costante P·V: <strong class="text-emerald-300">${formatIt(p * simBoyle.volumeL, 2)} L·atm</strong></span>
+                `;
+            } else if (tab === 'charles_gl') {
+                const v = simCharlesGL.getCurrentVolumeL();
+                const p = simCharlesGL.getCurrentPressureAtm();
+                ui.telemetryBar.innerHTML = `
+                    <span>Pressione P: <strong class="text-violet-300">${formatIt(p, 2)} atm</strong></span>
+                    <span>Volume V: <strong class="text-emerald-300">${formatIt(v, 2)} L</strong></span>
+                    <span>Temperatura: <strong class="text-amber-300">${simCharlesGL.tempK} K</strong></span>
+                `;
+            } else if (tab === 'ideal_law') {
+                const sp = GAS_SPECIES[simIdealLaw.speciesKey];
+                ui.telemetryBar.innerHTML = `
+                    <span>P = nRT/V: <strong class="text-sky-300">${formatIt(simIdealLaw.getPressureAtm(), 2)} atm</strong></span>
+                    <span>Gas: <strong style="color:${sp.color}">${sp.formula}</strong></span>
+                    <span>v_rms: <strong class="text-amber-300">${formatIt(simIdealLaw.getVrmsMs(), 0)} m/s</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+
+            if (appState.activeTab === 'kinetic') simKinetic.init();
+            if (appState.activeTab === 'boyle') simBoyle.init();
+            if (appState.activeTab === 'charles_gl') simCharlesGL.init();
+            if (appState.activeTab === 'ideal_law') simIdealLaw.init();
+
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 6. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawSpaceBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            // Griglia sottile di laboratorio
+            ctx.strokeStyle = 'rgba(33, 43, 64, 0.25)';
+            ctx.lineWidth = 1;
+            const gridStep = 40;
+            for (let gx = gridStep; gx < appState.width; gx += gridStep) {
+                ctx.beginPath();
+                ctx.moveTo(gx, 0);
+                ctx.lineTo(gx, appState.height);
+                ctx.stroke();
+            }
+            for (let gy = gridStep; gy < appState.height; gy += gridStep) {
+                ctx.beginPath();
+                ctx.moveTo(0, gy);
+                ctx.lineTo(appState.width, gy);
+                ctx.stroke();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                appState.time += dt;
+                if (appState.activeTab === 'kinetic') simKinetic.update(dt);
+                if (appState.activeTab === 'boyle') simBoyle.update(dt);
+                if (appState.activeTab === 'charles_gl') simCharlesGL.update(dt);
+                if (appState.activeTab === 'ideal_law') simIdealLaw.update(dt);
+            }
+
+            drawSpaceBackground();
+
+            if (appState.activeTab === 'kinetic') simKinetic.draw();
+            if (appState.activeTab === 'boyle') simBoyle.draw();
+            if (appState.activeTab === 'charles_gl') simCharlesGL.draw();
+            if (appState.activeTab === 'ideal_law') simIdealLaw.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simKinetic.init();
+            simBoyle.init();
+            simCharlesGL.init();
+            simIdealLaw.init();
+            switchTab('kinetic');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

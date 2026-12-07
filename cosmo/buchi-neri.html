@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio: I Buchi Neri</title>
+    <!-- Caricamento di Tailwind CSS per la struttura responsive e il design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+            font-variant-numeric: tabular-nums;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Laboratorio: I Buchi Neri
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Relatività Generale &amp; Fisica Quantistica
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Struttura interna di Schwarzschild e Kerr, disco di accrescimento con lensing, forze di marea e radiazione di Hawking
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (visibili su mobile in alto) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Moduli Sperimentali -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="anatomy" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Anatomia di un Buco Nero
+                </button>
+                <button data-tab="accretion" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Disco di Accrescimento e Getti Relativistici
+                </button>
+                <button data-tab="tidal" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Forze di Marea e Spaghettificazione
+                </button>
+                <button data-tab="hawking" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Radiazione di Hawking e Vita dei Buchi Neri
+                </button>
+            </nav>
+
+            <!-- Controlli globali Desktop -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Teoria -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Anatomia di un Buco Nero — Singolarità, Orizzonte, Ergosfera e ISCO</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[60%] text-right">
+                        Regola massa M e spin a* per osservare ergosfera, sfera fotonica e orbita ISCO
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[380px] sm:h-[470px] lg:h-[540px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS per ciascun modulo -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente per il modulo attivo -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione Teorica ("Cosa succede?") -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa succede? Regioni Critiche e Trascinamento dello Spaziotempo
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo tecnico e formule -->
+                </div>
+            </div>
+
+            <!-- Riquadro Approfondimento / "Nota Tecnica & Approfondimento" -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Nota Tecnica &amp; Approfondimento
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Collegamento storico e osservativo -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LABORATORIO: I BUCHI NERI
+     * Applicazione educativa interattiva a file singolo con 4 moduli di approfondimento:
+     * 1. Anatomia di un Buco Nero: singolarità, orizzonte degli eventi R_s, ergosfera (Kerr), sfera fotonica e orbita ISCO
+     * 2. Disco di Accrescimento e Getti Relativistici: plasma viscoso, Doppler relativistico, lensing gravitazionale (EHT) e getti polari
+     * 3. Forze di Marea e Spaghettificazione: gradiente gravitazionale Δg ≈ 2GM·L/r³ su buco nero stellare vs supermassiccio
+     * 4. Radiazione di Hawking e Vita dei Buchi Neri: fluttuazioni quantistiche all'orizzonte, T_H ∝ 1/M e tempo di evaporazione t_evap ∝ M³
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. COSTANTI FISICHE E FUNZIONI DI UTILITÀ
+        // =========================================================================
+        const RS_SOLAR_KM = 2.95325;      // Raggio di Schwarzschild per 1 M_sun [km]
+        const KM_PER_AU = 149597870.7;    // Chilometri in 1 Unità Astronomica [km]
+        const M_SUN_KG = 1.98847e30;      // Massa del Sole [kg]
+        const G_SI = 6.67430e-11;         // Costante di gravitazione universale [m^3 kg^-1 s^-2]
+        const C_SI = 299792458;           // Velocità della luce nel vuoto [m/s]
+        const T_CMB_K = 2.725;            // Temperatura della radiazione cosmica di fondo [K]
+        const UNIVERSE_AGE_YR = 1.38e10;  // Età dell'Universo [anni]
+
+        function formatScientific(val, digits = 2) {
+            if (val === 0) return '0';
+            const absVal = Math.abs(val);
+            if (absVal >= 0.01 && absVal < 10000) {
+                return val.toFixed(digits);
+            }
+            const exp = Math.floor(Math.log10(absVal));
+            const mantissa = val / Math.pow(10, exp);
+            return `${mantissa.toFixed(digits)} × 10^${exp}`;
+        }
+
+        // =========================================================================
+        // 2. STATO GLOBALE E RIFERIMENTI DOM
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'anatomy', // 'anatomy' | 'accretion' | 'tidal' | 'hawking'
+            paused: false,
+            width: 800,
+            height: 520,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            pointer: {
+                isDown: false,
+                currX: 0,
+                currY: 0
+            }
+        };
+
+        // =========================================================================
+        // 3. CONTENUTI TEORICI DEI QUATTRO MODULI ("Cosa succede?" e "Nota Tecnica")
+        // =========================================================================
+        const MODULES_CONTENT = {
+            anatomy: {
+                title: '1. Anatomia di un Buco Nero — Singolarità, Orizzonte, Ergosfera e ISCO',
+                hint: 'Regola massa M e spin a* per osservare ergosfera, sfera fotonica e orbita ISCO',
+                heading: 'Cosa succede? Regioni Critiche e Trascinamento dello Spaziotempo',
+                body: `
+                    <p>Un buco nero astrofisico è interamente descritto da due soli parametri fondamentali: la <strong>massa M</strong> e il <strong>momento angolare adimensionale (spin) a* &isin; [0, 1)</strong> (<em>teorema dell'essenzialità o "no-hair theorem"</em>):</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        R<sub>s</sub> = 2GM / c&sup2; &nbsp;&nbsp;|&nbsp;&nbsp; R<sub>ISCO</sub>(a*=0) = 3,0 R<sub>s</sub> &rarr; R<sub>ISCO</sub>(a*&rarr;1) = 0,5 R<sub>s</sub>
+                    </p>
+                    <p>Oltre l'<strong>orizzonte degli eventi</strong> (superficie di non ritorno) si estendono la <strong>sfera fotonica</strong> (dove la luce può orbitare circolarmente) e l'<strong>orbita ISCO</strong> (<em>Innermost Stable Circular Orbit</em>), il confine interno oltre il quale nessuna particella può mantenersi in orbita stabile e precipita nel buco nero. Se <strong>a* &gt; 0</strong> (metrica di <strong>Kerr</strong>), la rotazione trascina lo spaziotempo generando l'<strong>ergosfera</strong>.</p>
+                `,
+                didYouKnow: 'All\'interno dell\'ergosfera di un buco nero rotante di Kerr, lo spaziotempo stesso viene trascinato a velocità superiore a quella della luce rispetto a un osservatore distante (frame-dragging): nessun corpo può restare fermo, ma è ancora possibile estrarre energia rotazionale dal buco nero tramite il processo di Penrose.'
+            },
+            accretion: {
+                title: '2. Disco di Accrescimento e Getti Relativistici — Lensing ed Effetto Doppler',
+                hint: 'Varia tasso di accrescimento e inclinazione dell\'osservatore (vista polare vs di taglio)',
+                heading: 'Cosa succede? Attrito Viscoso, Lensing Gravitazionale e Asimmetria Doppler',
+                body: `
+                    <p>I buchi neri non emettono luce propria, ma la materia catturata forma un <strong>disco di accrescimento</strong> piatto in rotazione differenziale. L'attrito viscoso e i campi magnetici riscaldano il plasma fino a <strong>10<sup>6</sup>&ndash;10<sup>7</sup> K</strong>, facendolo brillare intensamente nei raggi X e nelle onde radio:</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        I<sub>oss</sub> = &delta;<sup>3+&alpha;</sup> &middot; I<sub>em</sub> &nbsp;&nbsp;|&nbsp;&nbsp; &delta; = [&gamma;(1 &minus; &beta; cos &theta;)]<sup>&minus;1</sup> (Beaming Relativistico)
+                    </p>
+                    <p>Osservato quasi di taglio, il disco mostra due effetti relativistici spettacolari: il <strong>beaming Doppler</strong> rende il lato che ruota verso di noi molto più brillante e spostato verso il blu, mentre la <strong>deflessione gravitazionale della luce</strong> piega i raggi provenienti dal retro del disco facendoli apparire come un arco luminoso sopra e sotto l'ombra centrale.</p>
+                `,
+                didYouKnow: 'Le storiche immagini dirette dei buchi neri supermassicci M87* (2019) e Sagittarius A* (2022) ottenute dal radiotelescopio interferometrico globale Event Horizon Telescope (EHT) mostrano esattamente l\'ombra centrale circondata dall\'anello fotonico asimmetrico per effetto Doppler relativistico.'
+            },
+            tidal: {
+                title: '3. Forze di Marea e Spaghettificazione — Gradiente Gravitazionale Δg',
+                hint: 'Confronta un buco nero stellare (10 M☉) con un supermassiccio (10⁷ M☉) in caduta radiale',
+                heading: 'Cosa succede? Stiramento Radiale e Compressione Trasversale',
+                body: `
+                    <p>In un campo gravitazionale non uniforme, un corpo esteso di lunghezza <strong>L</strong> subisce un'attrazione maggiore sull'estremità più vicina al buco nero rispetto a quella più lontana. Questa differenza genera una <strong>tensione di marea</strong> che allunga l'oggetto lungo la direzione radiale e lo comprime lateralmente (<em>spaghettificazione</em>):</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        &Delta;g &approx; 2GM &middot; L / r&sup3; &nbsp;&nbsp;|&nbsp;&nbsp; All'orizzonte (r = R<sub>s</sub>): &Delta;g(R<sub>s</sub>) &prop; 1 / M&sup2;
+                    </p>
+                    <p>Poiché il raggio dell'orizzonte cresce linearmente con la massa (<strong>R<sub>s</sub> &prop; M</strong>) mentre la marea scala come <strong>M / r&sup3;</strong>, all'orizzonte degli eventi &Delta;g diminuisce come <strong>1 / M&sup2;</strong>: un buco nero stellare distrugge qualsiasi corpo ben prima dell'orizzonte, mentre in un supermassiccio un astronauta attraverserebbe l'orizzonte senza avvertire strappi immediati.</p>
+                `,
+                didYouKnow: 'Quando una stella si avvicina troppo a un buco nero supermassiccio superando il limite di marea (raggio di Hills), viene disgregata in un evento di distruzione mareale (TDE - Tidal Disruption Event): circa metà del gas stellare forma un disco di accrescimento luminoso che brilla per mesi.'
+            },
+            hawking: {
+                title: '4. Radiazione di Hawking e Vita dei Buchi Neri — Termodinamica Quantistica',
+                hint: 'Esplora la temperatura di Hawking T_H e il tempo di evaporazione su diverse scale di massa',
+                heading: 'Cosa succede? Fluttuazioni Quantistiche del Vuoto ed Evaporazione',
+                body: `
+                    <p>Combinando Relatività Generale e Meccanica Quantistica, <strong>Stephen Hawking (1974)</strong> dimostrò che un buco nero non è completamente nero, ma emette una debolissima radiazione termica di corpo nero con <strong>temperatura T<sub>H</sub> inversamente proporzionale alla massa M</strong>:</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        T<sub>H</sub> = &#8463;c&sup3; / (8&pi;GMk<sub>B</sub>) &approx; 6,17 &times; 10<sup>&minus;8</sup> K &middot; (M<sub>&odot;</sub> / M) &nbsp;|&nbsp; t<sub>evap</sub> &prop; M&sup3;
+                    </p>
+                    <p>Vicino all'orizzonte degli eventi, le fluttuazioni quantistiche creano coppie virtuali particella-antiparticella: se una particella cade oltre l'orizzonte con energia negativa rispetto all'infinito, l'altra può sfuggire come <strong>fotone reale di Hawking</strong>, sottraendo massa al buco nero fino alla sua eventuale evaporazione finale.</p>
+                `,
+                didYouKnow: 'Un buco nero stellare da 10 masse solari ha una temperatura di Hawking di appena 6,2 miliardesimi di Kelvin, molto inferiore ai 2,725 K della radiazione cosmica di fondo (CMB): oggi assorbe più energia dalla CMB di quanta ne emetta, e impiegherà oltre 10⁷⁰ anni per evaporare!'
+            }
+        };
+
+        // =========================================================================
+        // 4. STATO E LOGICA DEI QUATTRO MODULI DI SIMULAZIONE
+        // =========================================================================
+
+        // -------------------------------------------------------------------------
+        // MODULO 1: ANATOMIA DI UN BUCO NERO (SCHWARZSCHILD & KERR)
+        // -------------------------------------------------------------------------
+        const ANATOMY_PRESETS = {
+            stellar: { label: 'Stellare (10 M☉)', massSolar: 10.0, spinA: 0.25 },
+            cygnus:  { label: 'Cygnus X-1 (21 M☉)', massSolar: 21.0, spinA: 0.92 },
+            sgra:    { label: 'Sagittarius A* (4,3×10⁶ M☉)', massSolar: 4.3e6, spinA: 0.70 }
+        };
+
+        const simAnatomy = {
+            massSolar: 21.0,        // Massa [5 .. 100 M_sun] oppure 4.3e6 per Sgr A*
+            presetKey: 'cygnus',    // 'custom' | 'stellar' | 'cygnus' | 'sgra'
+            spinA: 0.85,            // Spin adimensionale a* = Jc / (GM^2) ∈ [0.00 .. 0.99]
+            showLabels: true,
+            orbitAngle: 0.0,
+
+            init() {
+                this.massSolar = 21.0;
+                this.presetKey = 'cygnus';
+                this.spinA = 0.85;
+                this.showLabels = true;
+                this.orbitAngle = 0.0;
+            },
+
+            getRsKm() {
+                return RS_SOLAR_KM * this.massSolar;
+            },
+
+            // Raggio dell'orizzonte degli eventi esterno di Kerr in unità di R_s: r_+ = 0.5 * (1 + sqrt(1 - a*^2)) R_s
+            getHorizonRatioRs() {
+                return 0.5 * (1.0 + Math.sqrt(Math.max(0.0, 1.0 - this.spinA * this.spinA)));
+            },
+
+            // Raggio equatoriale dell'ergosfera: r_ergo(eq) = 1.0 R_s (coincide con r_+ ai poli)
+            getErgoEquatorRatioRs() {
+                return 1.0;
+            },
+
+            // Raggio sfera fotonica equatoriale prograde in unità di R_s: da 1.5 R_s (a*=0) a ~0.55 R_s (a*->1)
+            getPhotonOrbitRatioRs() {
+                const a = this.spinA;
+                return 1.0 + Math.cos((2.0 / 3.0) * Math.acos(-a));
+            },
+
+            // Raggio ISCO (Innermost Stable Circular Orbit) prograde in unità di R_s (formula esatta di Bardeen-Press-Teukolsky)
+            getIscoRatioRs() {
+                const a = this.spinA;
+                const z1 = 1.0 + Math.cbrt(1.0 - a * a) * (Math.cbrt(1.0 + a) + Math.cbrt(1.0 - a));
+                const z2 = Math.sqrt(3.0 * a * a + z1 * z1);
+                const rInM = 3.0 + z2 - Math.sqrt(Math.max(0.0, (3.0 - z1) * (3.0 + z1 + 2.0 * z2)));
+                // Poiché R_s = 2 M (in unità geometriche G=c=1), dividiamo per 2 per avere il rapporto r_ISCO / R_s
+                return rInM * 0.5;
+            },
+
+            formatPhysicalLength(kmVal) {
+                if (kmVal >= KM_PER_AU * 0.05) {
+                    return `${(kmVal / KM_PER_AU).toFixed(3)} UA`;
+                }
+                return `${kmVal.toFixed(1)} km`;
+            },
+
+            update(dt) {
+                const omega = 1.1 + this.spinA * 1.8;
+                this.orbitAngle = (this.orbitAngle + omega * dt) % (Math.PI * 2);
+            },
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const midX = w * 0.56;
+
+                // --- LATO SINISTRO: SEZIONE MERIDIANA/EQUATORIALE DEL BUCO NERO ---
+                const cx = midX * 0.50;
+                const cy = h * 0.50;
+                // Unità di scala base: 1 R_s = baseScalePx pixel
+                const baseScalePx = Math.min(midX, h) * 0.135;
+
+                const rHorRatio = this.getHorizonRatioRs();
+                const rPhotRatio = this.getPhotonOrbitRatioRs();
+                const rIscoRatio = this.getIscoRatioRs();
+
+                const rHorPx = rHorRatio * baseScalePx;
+                const rErgoEqPx = 1.0 * baseScalePx; // Equatore ergosfera = 1.0 R_s
+                const rPhotPx = rPhotRatio * baseScalePx;
+                const rIscoPx = rIscoRatio * baseScalePx;
+
+                // 1. Orbita ISCO (Innermost Stable Circular Orbit)
+                ctx.strokeStyle = '#34d399';
+                ctx.setLineDash([5, 4]);
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.arc(cx, cy, rIscoPx, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Particella test che percorre stabilmente l'orbita ISCO
+                const pX = cx + Math.cos(this.orbitAngle) * rIscoPx;
+                const pY = cy + Math.sin(this.orbitAngle) * rIscoPx;
+                ctx.fillStyle = '#34d399';
+                ctx.beginPath();
+                ctx.arc(pX, pY, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 2. Sfera Fotonica (Orbita circolare della luce)
+                ctx.strokeStyle = '#fbbf24';
+                ctx.setLineDash([3, 3]);
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.arc(cx, cy, rPhotPx, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // 3. Ergosfera ellittica (presente se spin a* > 0.02; tocca r_+ ai poli e raggiunge R_s all'equatore)
+                if (this.spinA > 0.02) {
+                    ctx.fillStyle = 'rgba(167, 139, 250, 0.16)';
+                    ctx.strokeStyle = '#a78bfa';
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.ellipse(cx, cy, rErgoEqPx, rHorPx, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Frecce di trascinamento spaziotemporale (frame-dragging)
+                    for (let k = 0; k < 4; k++) {
+                        const ang = this.orbitAngle * 0.7 + (k * Math.PI) / 2;
+                        const fx = cx + Math.cos(ang) * (rErgoEqPx * 0.92);
+                        const fy = cy + Math.sin(ang) * (rHorPx * 0.92);
+                        ctx.fillStyle = '#a78bfa';
+                        ctx.beginPath();
+                        ctx.arc(fx, fy, 2.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                // 4. Orizzonte degli Eventi (r = r_+)
+                ctx.fillStyle = '#020306';
+                ctx.strokeStyle = '#fb7185';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.arc(cx, cy, rHorPx, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // 5. Singolarità centrale (puntiforme per a*=0, ad anello per a*>0)
+                if (this.spinA < 0.05) {
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 2.6, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    const ringW = Math.min(rHorPx * 0.48, 4 + this.spinA * 14);
+                    ctx.strokeStyle = '#f8fafc';
+                    ctx.lineWidth = 2.0;
+                    ctx.beginPath();
+                    ctx.ellipse(cx, cy, ringW, 2.5, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                // Asse di rotazione verticale se spin > 0
+                if (this.spinA > 0.02) {
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                    ctx.setLineDash([3, 3]);
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy - baseScalePx * 3.15);
+                    ctx.lineTo(cx, cy + baseScalePx * 3.15);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                // Etichette strutturali sul diagramma
+                if (this.showLabels) {
+                    ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+
+                    ctx.fillStyle = '#34d399';
+                    ctx.fillText(`Orbita ISCO (${rIscoRatio.toFixed(2)} R_s)`, cx, cy - rIscoPx - 6);
+
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.fillText(`Sfera Fotonica (${rPhotRatio.toFixed(2)} R_s)`, cx, cy + rPhotPx + 13);
+
+                    if (this.spinA > 0.08) {
+                        ctx.fillStyle = '#a78bfa';
+                        ctx.textAlign = 'left';
+                        ctx.fillText('Ergosfera', cx + rErgoEqPx + 6, cy + 3);
+                    }
+
+                    ctx.fillStyle = '#fb7185';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(this.spinA > 0.05 ? 'Singolarità ad anello' : 'Singolarità', cx, cy + 16);
+                }
+
+                // --- LATO DESTRO: SCHEDA METRICA E CONFRONTO RAGGI CARATTERISTICI ---
+                const gX = midX + 2;
+                const gY = 16;
+                const gW = w - gX - 16;
+                const gH = h - 32;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(gX, gY, gW, gH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                const rsKm = this.getRsKm();
+                const regimeStr = this.spinA < 0.02
+                    ? 'Buco Nero Statico di Schwarzschild (a* = 0)'
+                    : `Buco Nero Rotante di Kerr (a* = ${this.spinA.toFixed(2)})`;
+
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '700 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(regimeStr, gX + 14, gY + 21);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillText(`Raggio di Schwarzschild R_s = ${this.formatPhysicalLength(rsKm)}`, gX + 14, gY + 37);
+
+                // Grafico a barre orizzontali dei raggi caratteristici in unità di R_s (scala 0 .. 3.2 R_s)
+                const bars = [
+                    { label: 'Orizzonte Eventi (r_+)', val: rHorRatio, phys: this.formatPhysicalLength(rHorRatio * rsKm), col: '#fb7185' },
+                    { label: 'Ergosfera (Equatore)', val: this.spinA > 0 ? 1.0 : rHorRatio, phys: this.formatPhysicalLength(rsKm), col: '#a78bfa' },
+                    { label: 'Sfera Fotonica (r_ph)', val: rPhotRatio, phys: this.formatPhysicalLength(rPhotRatio * rsKm), col: '#fbbf24' },
+                    { label: 'Orbita ISCO (r_ISCO)', val: rIscoRatio, phys: this.formatPhysicalLength(rIscoRatio * rsKm), col: '#34d399' }
+                ];
+
+                const barAreaTop = gY + 58;
+                const barAreaH = gH - 115;
+                const rowH = barAreaH / bars.length;
+                const bLeft = gX + 14;
+                const bMaxW = gW - 28;
+
+                bars.forEach((b, idx) => {
+                    const y0 = barAreaTop + idx * rowH;
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(`${b.label}: ${b.val.toFixed(2)} R_s (${b.phys})`, bLeft, y0 + 12);
+
+                    // Barra sfondo
+                    ctx.fillStyle = '#151c2a';
+                    ctx.fillRect(bLeft, y0 + 18, bMaxW, 11);
+
+                    // Barra valore (scala massima 3.1 R_s)
+                    const fillW = Math.min(bMaxW, (b.val / 3.1) * bMaxW);
+                    ctx.fillStyle = b.col;
+                    ctx.fillRect(bLeft, y0 + 18, fillW, 11);
+                });
+
+                // Nota inferiore sull'efficienza di conversione massa-energia del disco fino all'ISCO
+                const effPct = this.spinA < 0.02 ? 5.7 : (5.7 + Math.pow(this.spinA, 2.2) * 36.3);
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.fillText(`Efficienza radiativa disco fino a ISCO: ${effPct.toFixed(1)}% di mc²`, gX + 14, gY + gH - 22);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9.5px Inter, sans-serif';
+                ctx.fillText('(La fusione nucleare converte solo lo 0,7% di mc²)', gX + 14, gY + gH - 8);
+            }
+        };
+
+        // -------------------------------------------------------------------------
+        // MODULO 2: DISCO DI ACCRESCIMENTO E GETTI RELATIVISTICI
+        // -------------------------------------------------------------------------
+        const simAccretion = {
+            accretionRatePct: 65,   // Tasso di accrescimento [10 .. 100%]
+            inclinationDeg: 72,     // Inclinazione osservatore [0° polare .. 85° quasi di taglio]
+            showJets: true,
+            plasmaParticles: [],
+            jetParticles: [],
+            phaseTime: 0.0,
+
+            init() {
+                this.accretionRatePct = 65;
+                this.inclinationDeg = 72;
+                this.showJets = true;
+                this.phaseTime = 0.0;
+                this.buildParticles();
+            },
+
+            buildParticles() {
+                this.plasmaParticles = [];
+                for (let i = 0; i < 160; i++) {
+                    // Distribuzione radiale tra ISCO (r = 1.0) e bordo esterno del disco (r = 3.6)
+                    const rNorm = 1.0 + Math.pow(Math.random(), 1.25) * 2.6;
+                    this.plasmaParticles.push({
+                        rNorm,
+                        angle: Math.random() * Math.PI * 2,
+                        size: 1.5 + Math.random() * 1.8
+                    });
+                }
+
+                this.jetParticles = [];
+                for (let i = 0; i < 70; i++) {
+                    this.jetParticles.push({
+                        dir: i % 2 === 0 ? -1 : 1,
+                        dist: Math.random(),
+                        offset: (Math.random() - 0.5) * 1.0
+                    });
+                }
+            },
+
+            getDiskTemperatureK() {
+                // Temperatura interna del plasma in Kelvin (scala da 1.5×10^6 K a 2.5×10^7 K)
+                return (0.15 + (this.accretionRatePct / 100.0) * 2.35) * 1e7;
+            },
+
+            update(dt) {
+                this.phaseTime += dt;
+                const speedScale = 0.7 + (this.accretionRatePct / 100.0) * 1.1;
+
+                // Moto orbitale kepleriano differenziale (ω ∝ r^-1.5: più interno = molto più veloce!)
+                for (const p of this.plasmaParticles) {
+                    const omega = (2.6 / Math.pow(p.rNorm, 1.5)) * speedScale;
+                    p.angle = (p.angle + omega * dt) % (Math.PI * 2);
+                }
+
+                // Getti relativistici collimati lungo i poli
+                const jetSpeed = 0.65 + (this.accretionRatePct / 100.0) * 0.95;
+                for (const jp of this.jetParticles) {
+                    jp.dist += jetSpeed * dt;
+                    if (jp.dist > 1.0) {
+                        jp.dist -= 1.0;
+                    }
+                }
+            },
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const cx = w * 0.50;
+                const cy = h * 0.50;
+
+                const shadowR = Math.min(w, h) * 0.125; // Ombra apparente del buco nero (~2.6 R_s)
+                const incRad = (this.inclinationDeg * Math.PI) / 180;
+                const cosInc = Math.max(0.10, Math.cos(incRad)); // Fattore schiacciamento ellittico
+                const sinInc = Math.sin(incRad);
+                const accNorm = this.accretionRatePct / 100.0;
+
+                // --- 1. GETTO POLARE POSTERIORE (se presente) ---
+                if (this.showJets) {
+                    this.drawJetBeam(cx, cy, shadowR, -1, sinInc, accNorm);
+                }
+
+                // --- 2. ARCHI DI LENSING GRAVITAZIONALE (LUCE DEL RETRO DEL DISCO PIEGATA SOPRA E SOTTO) ---
+                // Quando l'osservatore guarda quasi di taglio (inclinationDeg elevata), i fotoni emessi dalla parte
+                // posteriore del disco vengono curvati sopra e sotto l'ombra centrale formando il celebre "halo" EHT.
+                if (this.inclinationDeg > 25) {
+                    const lensStrength = ((this.inclinationDeg - 25) / 60) * (0.45 + accNorm * 0.55);
+
+                    // Arco superiore (immagine primaria del retro del disco)
+                    const topGrad = ctx.createRadialGradient(cx, cy, shadowR * 0.95, cx, cy, shadowR * 1.85);
+                    topGrad.addColorStop(0.0, `rgba(255, 245, 220, ${lensStrength * 0.85})`);
+                    topGrad.addColorStop(0.45, `rgba(251, 146, 60, ${lensStrength * 0.55})`);
+                    topGrad.addColorStop(1.0, 'rgba(7, 9, 14, 0)');
+                    ctx.fillStyle = topGrad;
+                    ctx.beginPath();
+                    ctx.ellipse(cx, cy - shadowR * 0.14 * sinInc, shadowR * 1.75, shadowR * (0.85 + 0.65 * sinInc), 0, Math.PI, Math.PI * 2);
+                    ctx.fill();
+
+                    // Arco inferiore (immagine secondaria curvata sotto l'ombra)
+                    const botGrad = ctx.createRadialGradient(cx, cy, shadowR * 0.95, cx, cy, shadowR * 1.65);
+                    botGrad.addColorStop(0.0, `rgba(251, 191, 36, ${lensStrength * 0.65})`);
+                    botGrad.addColorStop(0.55, `rgba(244, 63, 94, ${lensStrength * 0.35})`);
+                    botGrad.addColorStop(1.0, 'rgba(7, 9, 14, 0)');
+                    ctx.fillStyle = botGrad;
+                    ctx.beginPath();
+                    ctx.ellipse(cx, cy + shadowR * 0.14 * sinInc, shadowR * 1.55, shadowR * (0.75 + 0.50 * sinInc), 0, 0, Math.PI);
+                    ctx.fill();
+                }
+
+                // --- 3. METÀ POSTERIORE DEL DISCO DI ACCRESCIMENTO (sin(angle) < 0) ---
+                this.drawDiskParticles(cx, cy, shadowR, cosInc, accNorm, true);
+
+                // --- 4. OMBRA CENTRALE DEL BUCO NERO E ANELLO FOTONICO ---
+                ctx.fillStyle = '#020306';
+                ctx.beginPath();
+                ctx.arc(cx, cy, shadowR, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Anello fotonico asimmetrico per beaming Doppler (lato sinistro in avvicinamento più luminoso)
+                const ringGrad = ctx.createLinearGradient(cx - shadowR, cy, cx + shadowR, cy);
+                ringGrad.addColorStop(0.0, `rgba(224, 242, 254, ${0.55 + accNorm * 0.45})`);
+                ringGrad.addColorStop(0.5, `rgba(251, 191, 36, ${0.40 + accNorm * 0.40})`);
+                ringGrad.addColorStop(1.0, `rgba(225, 29, 72, ${0.20 + accNorm * 0.25})`);
+                ctx.strokeStyle = ringGrad;
+                ctx.lineWidth = 3.2;
+                ctx.beginPath();
+                ctx.arc(cx, cy, shadowR * 1.02, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // --- 5. METÀ ANTERIORE DEL DISCO DI ACCRESCIMENTO (Davanti all'ombra, sin(angle) >= 0) ---
+                this.drawDiskParticles(cx, cy, shadowR, cosInc, accNorm, false);
+
+                // --- 6. GETTO POLARE INFERIORE ---
+                if (this.showJets) {
+                    this.drawJetBeam(cx, cy, shadowR, 1, sinInc, accNorm);
+                }
+
+                // Annotazioni didattiche sul Canvas (Doppler Blueshift vs Redshift)
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#7dd3fc';
+                ctx.fillText('← Lato in avvicinamento', 18, cy - 10);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9.5px Inter, sans-serif';
+                ctx.fillText('Beaming Doppler + Blueshift', 18, cy + 5);
+
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#fb7185';
+                ctx.fillText('Lato in allontanamento →', w - 18, cy - 10);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9.5px Inter, sans-serif';
+                ctx.fillText('Attenuazione + Redshift', w - 18, cy + 5);
+            },
+
+            drawDiskParticles(cx, cy, shadowR, cosInc, accNorm, backHalf) {
+                for (const p of this.plasmaParticles) {
+                    const isBack = Math.sin(p.angle) < 0;
+                    if (isBack !== backHalf) continue;
+
+                    const radPx = p.rNorm * shadowR * 1.06;
+                    const px = cx + Math.cos(p.angle) * radPx;
+                    const py = cy + Math.sin(p.angle) * radPx * cosInc;
+
+                    // Velocità lungo la linea di vista: massima a sinistra (cos(angle) = -1, in avvicinamento)
+                    // Fattore Doppler relativistico δ: amplifica la luminosità sul lato sinistro e la attenua a destra
+                    const losFactor = -Math.cos(p.angle) * (this.inclinationDeg / 85);
+                    const dopplerBoost = Math.pow(1.0 + 0.52 * losFactor, 2.6);
+                    const tempNorm = Math.max(0, 1.0 - (p.rNorm - 1.0) / 2.6);
+                    const alpha = Math.min(0.95, (0.20 + accNorm * 0.45 + tempNorm * 0.25) * dopplerBoost);
+
+                    // Colore: bianco-azzurro caldo sul lato Doppler in avvicinamento, arancio-rosso sul lato in allontanamento
+                    let col;
+                    if (losFactor > 0.25 && tempNorm > 0.35) {
+                        col = `rgba(186, 230, 253, ${alpha})`; // Blueshift caldo
+                    } else if (losFactor > -0.15) {
+                        col = `rgba(253, 224, 71, ${alpha})`;  // Giallo-bianco termico
+                    } else {
+                        col = `rgba(244, 63, 94, ${alpha})`;   // Redshift attenuato
+                    }
+
+                    ctx.fillStyle = col;
+                    ctx.beginPath();
+                    ctx.arc(px, py, p.size * (0.85 + 0.35 * dopplerBoost), 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            },
+
+            drawJetBeam(cx, cy, shadowR, dir, sinInc, accNorm) {
+                const maxLen = Math.min(appState.height * 0.44, 210) * Math.max(0.25, sinInc);
+                const startY = cy + dir * shadowR * 0.92;
+                const endY = startY + dir * maxLen;
+
+                const grad = ctx.createLinearGradient(cx, startY, cx, endY);
+                grad.addColorStop(0.0, `rgba(56, 189, 248, ${0.35 + accNorm * 0.45})`);
+                grad.addColorStop(0.6, `rgba(167, 139, 250, ${0.18 + accNorm * 0.25})`);
+                grad.addColorStop(1.0, 'rgba(7, 9, 14, 0)');
+
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.moveTo(cx - 5, startY);
+                ctx.lineTo(cx + 5, startY);
+                ctx.lineTo(cx + 22, endY);
+                ctx.lineTo(cx - 22, endY);
+                ctx.closePath();
+                ctx.fill();
+
+                for (const jp of this.jetParticles) {
+                    if (jp.dir !== dir) continue;
+                    const jy = startY + dir * jp.dist * maxLen;
+                    const spread = 4 + jp.dist * 15;
+                    const jx = cx + jp.offset * spread;
+                    ctx.fillStyle = `rgba(186, 230, 253, ${(1 - jp.dist) * (0.4 + accNorm * 0.5)})`;
+                    ctx.beginPath();
+                    ctx.arc(jx, jy, 2.0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        };
+
+        // -------------------------------------------------------------------------
+        // MODULO 3: FORZE DI MAREA E SPAGHETTIFICAZIONE
+        // -------------------------------------------------------------------------
+        const TIDAL_MASS_PRESETS = {
+            stellar: { label: 'Stellare (10 M☉)', massSolar: 10.0 },
+            interm:  { label: 'Intermedio (10³ M☉)', massSolar: 1000.0 },
+            smbh:    { label: 'Supermassiccio (10⁷ M☉)', massSolar: 1e7 }
+        };
+
+        const simTidal = {
+            massPreset: 'stellar',  // 'stellar' (10 M_sun) | 'interm' (1000 M_sun) | 'smbh' (10^7 M_sun)
+            distanceRs: 4.5,        // Distanza centro della sonda in multipli di R_s [0.8 .. 6.0]
+            falling: false,
+            probeLengthM: 2.0,      // Lunghezza caratteristica sonda/astronauta L = 2 m
+            fragments: [],
+
+            init() {
+                this.massPreset = 'stellar';
+                this.distanceRs = 4.5;
+                this.falling = false;
+                this.fragments = [];
+            },
+
+            getMassSolar() {
+                return TIDAL_MASS_PRESETS[this.massPreset].massSolar;
+            },
+
+            // Calcola l'accelerazione differenziale di marea Δg = 2 G M L / r^3 [m/s^2]
+            getTidalAccelMs2(rOverRs = null) {
+                const rRatio = rOverRs !== null ? rOverRs : this.distanceRs;
+                const mKg = this.getMassSolar() * M_SUN_KG;
+                const rsMeters = (2 * G_SI * mKg) / (C_SI * C_SI);
+                const rMeters = Math.max(0.2 * rsMeters, rRatio * rsMeters);
+                return (2 * G_SI * mKg * this.probeLengthM) / Math.pow(rMeters, 3);
+            },
+
+            // Soglia strutturale critica (oltre 100 g ≈ 1000 m/s^2 il corpo viene disgregato)
+            isDisrupted() {
+                return this.getTidalAccelMs2() > 1000.0;
+            },
+
+            startDrop() {
+                this.distanceRs = 5.8;
+                this.falling = true;
+                this.fragments = [];
+            },
+
+            update(dt) {
+                if (this.falling) {
+                    // Accelerazione in caduta libera radiale verso l'orizzonte
+                    const fallRate = 0.55 + (6.0 - this.distanceRs) * 0.35;
+                    this.distanceRs -= fallRate * dt;
+
+                    if (this.distanceRs <= 0.85) {
+                        this.distanceRs = 0.85;
+                        this.falling = false;
+                    }
+                }
+            },
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const midX = w * 0.54;
+
+                const deltaG = this.getTidalAccelMs2();
+                const disrupted = this.isDisrupted();
+
+                // --- LATO SINISTRO: CADUTA RADIALE E DEFORMAZIONE MAREALE ---
+                const lX = 16;
+                const lY = 16;
+                const lW = midX - 24;
+                const lH = h - 32;
+
+                ctx.fillStyle = '#090d16';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(lX, lY, lW, lH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                const centerY = lY + lH * 0.52;
+                const bhCenterX = lX + 44;
+                const horX = bhCenterX + 46; // Linea dell'Orizzonte degli Eventi (r = 1.0 R_s)
+                const maxTrackX = lX + lW - 28;
+
+                // Regione interna all'orizzonte degli eventi a sinistra
+                ctx.fillStyle = '#020306';
+                ctx.fillRect(lX + 1, lY + 1, horX - lX - 1, lH - 2);
+
+                ctx.strokeStyle = '#fb7185';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.moveTo(horX, lY + 14);
+                ctx.lineTo(horX, lY + lH - 14);
+                ctx.stroke();
+
+                ctx.fillStyle = '#fb7185';
+                ctx.font = '700 9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('ORIZZONTE', horX, lY + 26);
+                ctx.fillText('(r = R_s)', horX, lY + 38);
+
+                // Scala radiale da 1.0 R_s a 6.0 R_s
+                const rToX = (rRatio) => horX + ((rRatio - 1.0) / 5.0) * (maxTrackX - horX);
+                [2, 3, 4, 5, 6].forEach(rk => {
+                    const rx = rToX(rk);
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+                    ctx.setLineDash([3, 3]);
+                    ctx.beginPath();
+                    ctx.moveTo(rx, lY + 46);
+                    ctx.lineTo(rx, lY + lH - 24);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.fillStyle = '#64748b';
+                    ctx.font = '9px "JetBrains Mono", monospace';
+                    ctx.fillText(`${rk}R_s`, rx, lY + lH - 10);
+                });
+
+                // Posizione e fattore di stiramento della sonda
+                const probeX = rToX(this.distanceRs);
+                // Fattore di elongazione visiva proporzionale a log10(1 + deltaG / 20)
+                const stretchFactor = Math.min(4.2, 1.0 + Math.log10(1.0 + deltaG / 15.0) * 1.15);
+                const baseR = 16;
+                const rxProbe = baseR * stretchFactor;
+                const ryProbe = Math.max(3.5, baseR / Math.sqrt(stretchFactor)); // Conservazione volume incomprimibile!
+
+                if (!disrupted) {
+                    // Sonda intatta o elasticamente deformata (ellissoide allungato radialmente)
+                    ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 2.0;
+                    ctx.beginPath();
+                    ctx.ellipse(probeX, centerY, rxProbe, ryProbe, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                } else {
+                    // Disgregazione mareale (Spaghettificazione in flusso di frammenti)
+                    for (let k = -4; k <= 4; k++) {
+                        const fx = probeX + k * 9.5;
+                        const fy = centerY + Math.sin(k * 1.7) * 3.0;
+                        ctx.fillStyle = '#fb7185';
+                        ctx.beginPath();
+                        ctx.ellipse(fx, fy, 4.2, 2.2, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                // Vettori di forza differenziale su testa (più forte verso sinistra) e coda (meno forte)
+                const arrowLen = Math.min(48, 12 + Math.log10(1 + deltaG) * 7.5);
+                // Testa (lato vicino al buco nero)
+                this.drawForceArrow(probeX - rxProbe - 4, centerY, -arrowLen, '#fbbf24', 'g_testa');
+                // Coda (lato lontano)
+                this.drawForceArrow(probeX + rxProbe + 4, centerY, -arrowLen * 0.45, '#34d399', 'g_coda');
+
+                ctx.fillStyle = disrupted ? '#fb7185' : '#34d399';
+                ctx.font = '700 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(
+                    disrupted ? 'SPAGHETTIFICAZIONE (Struttura disgregata)' : 'SONDA INTATTA (Entro limite elastico)',
+                    lX + lW * 0.54,
+                    lY + lH - 28
+                );
+
+                // --- LATO DESTRO: GRAFICO LOGARITMICO GRADIENTE DI MAREA Δg(r / R_s) ---
+                const gX = midX + 2;
+                const gY = 16;
+                const gW = w - gX - 16;
+                const gH = h - 32;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(gX, gY, gW, gH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Accelerazione di Marea Δg vs Distanza r / R_s', gX + 14, gY + 20);
+
+                const pL = gX + 46;
+                const pR = gX + gW - 18;
+                const pT = gY + 44;
+                const pB = gY + gH - 60;
+                const pW = pR - pL;
+                const pH = pB - pT;
+
+                // Scala log10(Δg) da -8 (10^-8 m/s^2) a +10 (10^10 m/s^2)
+                const logMin = -8;
+                const logMax = 10;
+                const rPlotToX = (rRatio) => pL + ((rRatio - 0.8) / (6.0 - 0.8)) * pW;
+                const dgToY = (dg) => {
+                    const lg = Math.max(logMin, Math.min(logMax, Math.log10(Math.max(1e-12, dg))));
+                    return pB - ((lg - logMin) / (logMax - logMin)) * pH;
+                };
+
+                // Zona letale sopra Δg = 1000 m/s^2 (10^3)
+                const threshY = dgToY(1000);
+                ctx.fillStyle = 'rgba(251, 113, 133, 0.14)';
+                ctx.fillRect(pL, pT, pW, threshY - pT);
+
+                ctx.strokeStyle = '#fb7185';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.moveTo(pL, threshY);
+                ctx.lineTo(pR, threshY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#fb7185';
+                ctx.font = '600 9px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                ctx.fillText('Soglia rottura (10³ m/s²)', pR - 4, threshY - 5);
+
+                // Assi
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.moveTo(pL, pT);
+                ctx.lineTo(pL, pB);
+                ctx.lineTo(pR, pB);
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.textAlign = 'right';
+                [-6, 0, 3, 8].forEach(exp => {
+                    const yTick = pB - ((exp - logMin) / (logMax - logMin)) * pH;
+                    ctx.fillText(`10^${exp}`, pL - 5, yTick + 3);
+                });
+
+                ctx.textAlign = 'center';
+                [1, 2, 3, 4, 5, 6].forEach(rTick => {
+                    ctx.fillText(`${rTick}R_s`, rPlotToX(rTick), pB + 13);
+                });
+
+                // Curva Δg(r) per il buco nero selezionato
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                for (let i = 0; i <= 70; i++) {
+                    const rVal = 0.8 + (i / 70) * (6.0 - 0.8);
+                    const dgVal = this.getTidalAccelMs2(rVal);
+                    const px = rPlotToX(rVal);
+                    const py = dgToY(dgVal);
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // Punto attuale
+                const curPx = rPlotToX(this.distanceRs);
+                const curPy = dgToY(deltaG);
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(curPx, curPy, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Confronto esplicito all'orizzonte degli eventi
+                const dgAtHorizon = this.getTidalAccelMs2(1.0);
+                ctx.textAlign = 'left';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText(`Δg attuale (${this.distanceRs.toFixed(1)} R_s): ${formatScientific(deltaG, 1)} m/s²`, gX + 14, gY + gH - 25);
+                ctx.fillStyle = dgAtHorizon > 1000 ? '#fb7185' : '#34d399';
+                ctx.fillText(`Δg all'orizzonte (1,0 R_s): ${formatScientific(dgAtHorizon, 1)} m/s²`, gX + 14, gY + gH - 9);
+            },
+
+            drawForceArrow(x, y, dx, color, label) {
+                ctx.strokeStyle = color;
+                ctx.fillStyle = color;
+                ctx.lineWidth = 2.0;
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(x + dx, y);
+                ctx.stroke();
+
+                const dir = dx < 0 ? -1 : 1;
+                ctx.beginPath();
+                ctx.moveTo(x + dx, y);
+                ctx.lineTo(x + dx - dir * 6, y - 3.5);
+                ctx.lineTo(x + dx - dir * 6, y + 3.5);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.font = '600 9px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(label, x + dx * 0.5, y - 8);
+            }
+        };
+
+        // -------------------------------------------------------------------------
+        // MODULO 4: RADIAZIONE DI HAWKING E VITA DEI BUCHI NERI
+        // -------------------------------------------------------------------------
+        const HAWKING_SCALES = {
+            micro:  { label: 'Micro-Buco Nero (10¹¹ kg)', massKg: 1.0e11, desc: 'Primordiale (scala montagna)' },
+            lunar:  { label: 'Massa Lunare (7,3×10²² kg)', massKg: 7.34e22, desc: 'R_s ≈ 0,11 mm' },
+            stellar:{ label: 'Stellare (10 M☉)', massKg: 10 * M_SUN_KG, desc: 'Tipico buco nero astrofisico' },
+            m87:    { label: 'Supermassiccio M87* (6,5×10⁹ M☉)', massKg: 6.5e9 * M_SUN_KG, desc: 'Centro galassia ellittica M87' }
+        };
+
+        const simHawking = {
+            scaleKey: 'micro',      // 'micro' | 'lunar' | 'stellar' | 'm87'
+            massFactor: 1.0,        // Moltiplicatore fine [0.2 .. 5.0]
+            virtualPairs: [],
+            spawnTimer: 0.0,
+            emittedCount: 0,
+
+            init() {
+                this.scaleKey = 'micro';
+                this.massFactor = 1.0;
+                this.virtualPairs = [];
+                this.spawnTimer = 0.0;
+                this.emittedCount = 0;
+                this.spawnQuantumPair();
+            },
+
+            getMassKg() {
+                return HAWKING_SCALES[this.scaleKey].massKg * this.massFactor;
+            },
+
+            // Temperatura di Hawking: T_H = 1.227 × 10^23 / M [kg] in Kelvin
+            getHawkingTempK() {
+                return 1.227e23 / this.getMassKg();
+            },
+
+            // Tempo di evaporazione completa: t_evap ≈ 2.66 × 10^-24 * M^3 [kg] in anni
+            getEvaporationYears() {
+                const m = this.getMassKg();
+                return 2.66e-24 * Math.pow(m, 3);
+            },
+
+            getPhotonColorByTemp(tempK) {
+                if (tempK > 1e9) return '#a78bfa';  // Raggi Gamma
+                if (tempK > 1e5) return '#38bdf8';  // Raggi X / UV
+                if (tempK > 1000) return '#fbbf24'; // Ottico / Infrarosso vicino
+                return '#fb7185';                   // Microonde / Radio ultra-fredde
+            },
+
+            spawnQuantumPair() {
+                const ang = (Math.random() - 0.5) * Math.PI * 1.4; // Emisfero destro visibile
+                const tempK = this.getHawkingTempK();
+                this.virtualPairs.push({
+                    angle: ang,
+                    progress: 0.0,
+                    color: this.getPhotonColorByTemp(tempK)
+                });
+                this.emittedCount++;
+            },
+
+            update(dt) {
+                // Frequenza emissione visiva più rapida per buchi neri piccoli e caldi
+                const rate = this.scaleKey === 'micro' ? 1.8 : (this.scaleKey === 'lunar' ? 1.1 : 0.65);
+                this.spawnTimer += dt * rate;
+                if (this.spawnTimer >= 1.0) {
+                    this.spawnTimer = 0.0;
+                    this.spawnQuantumPair();
+                }
+
+                for (let i = this.virtualPairs.length - 1; i >= 0; i--) {
+                    const vp = this.virtualPairs[i];
+                    vp.progress += dt * 0.72;
+                    if (vp.progress >= 1.25) {
+                        this.virtualPairs.splice(i, 1);
+                    }
+                }
+            },
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const midX = w * 0.54;
+
+                const tempK = this.getHawkingTempK();
+                const evapYr = this.getEvaporationYears();
+                const isEvaporatingNow = tempK > T_CMB_K;
+
+                // --- LATO SINISTRO: FLUTTUAZIONI QUANTISTICHE ALL'ORIZZONTE DEGLI EVENTI ---
+                const cx = midX * 0.44;
+                const cy = h * 0.50;
+                const horR = Math.min(midX, h) * 0.25;
+
+                // Alone termico di Hawking proporzionale a T_H
+                const glowCol = this.getPhotonColorByTemp(tempK);
+                const hGrad = ctx.createRadialGradient(cx, cy, horR * 0.9, cx, cy, horR * 1.45);
+                hGrad.addColorStop(0.0, isEvaporatingNow ? 'rgba(56, 189, 248, 0.35)' : 'rgba(148, 163, 184, 0.14)');
+                hGrad.addColorStop(1.0, 'rgba(7, 9, 14, 0)');
+                ctx.fillStyle = hGrad;
+                ctx.beginPath();
+                ctx.arc(cx, cy, horR * 1.45, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Orizzonte degli eventi
+                ctx.fillStyle = '#020306';
+                ctx.strokeStyle = '#fb7185';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.arc(cx, cy, horR, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#fb7185';
+                ctx.font = '700 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Orizzonte Eventi', cx, cy - 4);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9px "JetBrains Mono", monospace';
+                ctx.fillText('(Fluttuazioni del vuoto)', cx, cy + 10);
+
+                // Disegno coppie virtuali: una cade dentro (energia negativa −E), l'altra fugge fuori (+E)
+                for (const vp of this.virtualPairs) {
+                    const p = vp.progress;
+                    const ux = Math.cos(vp.angle);
+                    const uy = Math.sin(vp.angle);
+                    const originR = horR + 5;
+
+                    // Particella catturata verso la singolarità (energia negativa)
+                    const inR = Math.max(8, originR - p * (horR * 0.85));
+                    const inX = cx + ux * inR;
+                    const inY = cy + uy * inR;
+
+                    // Fotone/particella di Hawking in fuga verso l'esterno (+E)
+                    const outR = originR + p * (horR * 1.15);
+                    const outX = cx + ux * outR;
+                    const outY = cy + uy * outR;
+
+                    const alpha = Math.max(0, 1.0 - Math.max(0, p - 0.85) * 2.5);
+                    ctx.save();
+                    ctx.globalAlpha = alpha;
+
+                    // Traccia tratteggiata della separazione della coppia
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                    ctx.setLineDash([2, 2]);
+                    ctx.beginPath();
+                    ctx.moveTo(inX, inY);
+                    ctx.lineTo(outX, outY);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // Partner caduto (−E)
+                    ctx.fillStyle = '#fb7185';
+                    ctx.beginPath();
+                    ctx.arc(inX, inY, 3.6, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Fotone di Hawking emesso (+E)
+                    ctx.fillStyle = vp.color;
+                    ctx.beginPath();
+                    ctx.arc(outX, outY, 4.4, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.restore();
+                }
+
+                // Legenda in basso a sinistra
+                ctx.font = '9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fb7185';
+                ctx.fillText('● Partner catturato (−E)', cx - 55, h - 14);
+                ctx.fillStyle = glowCol;
+                ctx.fillText('● Fotone di Hawking (+E)', cx + 75, h - 14);
+
+                // --- LATO DESTRO: BILANCIO TERMODINAMICO T_H VS CMB (2,725 K) ED EVAPORAZIONE ---
+                const gX = midX + 2;
+                const gY = 16;
+                const gW = w - gX - 16;
+                const gH = h - 32;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(gX, gY, gW, gH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '700 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Termodinamica Quantistica del Buco Nero', gX + 14, gY + 21);
+
+                // Schede metriche
+                const cardW = gW - 28;
+                // 1. Temperatura di Hawking T_H
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = glowCol;
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(gX + 14, gY + 34, cardW, 56, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                ctx.fillText('TEMPERATURA DI HAWKING (T_H ∝ 1/M)', gX + 22, gY + 51);
+                ctx.fillStyle = glowCol;
+                ctx.font = '700 13px "JetBrains Mono", monospace';
+                ctx.fillText(`T_H = ${formatScientific(tempK, 2)} K`, gX + 22, gY + 70);
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '9.5px Inter, sans-serif';
+                ctx.fillText(`Confronto con fondo cosmico CMB (T_CMB = ${T_CMB_K} K)`, gX + 22, gY + 83);
+
+                // 2. Bilancio energetico netto (Evaporazione vs Assorbimento CMB)
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = isEvaporatingNow ? '#fbbf24' : '#34d399';
+                ctx.beginPath();
+                ctx.roundRect(gX + 14, gY + 100, cardW, 56, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = isEvaporatingNow ? '#fbbf24' : '#34d399';
+                ctx.font = '700 10.5px "JetBrains Mono", monospace';
+                ctx.fillText(
+                    isEvaporatingNow ? 'BILANCIO NETTO: EVAPORAZIONE ATTIVA (T_H > T_CMB)' : 'BILANCIO NETTO: CRESCITA (T_H < T_CMB)',
+                    gX + 22,
+                    gY + 118
+                );
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '10px Inter, sans-serif';
+                ctx.fillText(
+                    isEvaporatingNow
+                        ? 'Il buco nero irradia più energia di quanta ne assorba dal fondo cosmico.'
+                        : 'Il buco nero assorbe più fotoni dalla CMB (2,725 K) di quanti ne emetta.',
+                    gX + 22,
+                    gY + 138
+                );
+
+                // 3. Tempo di evaporazione completa t_evap ∝ M^3
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.roundRect(gX + 14, gY + 166, cardW, 64, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                ctx.fillText('TEMPO DI EVAPORAZIONE COMPLETA (t_evap ∝ M³)', gX + 22, gY + 183);
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '700 12.5px "JetBrains Mono", monospace';
+                ctx.fillText(`t_evap = ${formatScientific(evapYr, 2)} anni`, gX + 22, gY + 202);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9.5px Inter, sans-serif';
+                const ratioAge = evapYr / UNIVERSE_AGE_YR;
+                ctx.fillText(
+                    ratioAge < 1
+                        ? `Inferiore all'età dell'Universo (1,38 × 10¹⁰ anni)`
+                        : `${formatScientific(ratioAge, 1)} volte l'età attuale dell'Universo`,
+                    gX + 22,
+                    gY + 219
+                );
+            }
+        };
+
+        // =========================================================================
+        // 5. GESTIONE INTERFACCIA E CONTROLLI DINAMICI PER SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'anatomy') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="an-mass-slider" class="font-medium text-slate-300">Massa del Buco Nero (M)</label>
+                            <span id="an-mass-val" class="font-mono text-accent-cyan">${simAnatomy.presetKey === 'sgra' ? '4,3 × 10⁶ M☉' : `${simAnatomy.massSolar.toFixed(0)} M☉`}</span>
+                        </div>
+                        <input id="an-mass-slider" type="range" min="5" max="100" step="1" value="${Math.min(100, simAnatomy.massSolar)}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="an-spin-slider" class="font-medium text-slate-300">Parametro di Spin / Rotazione (a*)</label>
+                            <span id="an-spin-val" class="font-mono text-accent-violet">a* = ${simAnatomy.spinA.toFixed(2)} ${simAnatomy.spinA === 0 ? '(Schwarzschild)' : '(Kerr)'}</span>
+                        </div>
+                        <input id="an-spin-slider" type="range" min="0.00" max="0.99" step="0.01" value="${simAnatomy.spinA}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Buchi Neri Reali (Preset)</label>
+                        <div class="grid grid-cols-1 gap-1.5">
+                            ${Object.keys(ANATOMY_PRESETS).map(k => {
+                                const pr = ANATOMY_PRESETS[k];
+                                const active = simAnatomy.presetKey === k;
+                                return `
+                                    <button data-preset="${k}" class="an-preset-btn px-3 py-2 rounded-lg text-xs font-medium border transition text-left ${active ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300 hover:bg-space-700'}">
+                                        ${pr.label} &mdash; Spin a* = ${pr.spinA.toFixed(2)}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="an-lbl-btn" class="w-full px-3 py-2 rounded-lg text-xs font-semibold border transition ${simAnatomy.showLabels ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                            Etichette Strutturali: ${simAnatomy.showLabels ? 'ATTIVE' : 'NASCOSTE'}
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('an-mass-slider').addEventListener('input', (e) => {
+                    simAnatomy.presetKey = 'custom';
+                    simAnatomy.massSolar = Number(e.target.value);
+                    renderControlsForTab('anatomy');
+                });
+                document.getElementById('an-spin-slider').addEventListener('input', (e) => {
+                    simAnatomy.spinA = Number(e.target.value);
+                    document.getElementById('an-spin-val').textContent = `a* = ${simAnatomy.spinA.toFixed(2)} ${simAnatomy.spinA === 0 ? '(Schwarzschild)' : '(Kerr)'}`;
+                });
+                document.querySelectorAll('.an-preset-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const k = btn.dataset.preset;
+                        simAnatomy.presetKey = k;
+                        simAnatomy.massSolar = ANATOMY_PRESETS[k].massSolar;
+                        simAnatomy.spinA = ANATOMY_PRESETS[k].spinA;
+                        renderControlsForTab('anatomy');
+                    });
+                });
+                document.getElementById('an-lbl-btn').addEventListener('click', () => {
+                    simAnatomy.showLabels = !simAnatomy.showLabels;
+                    renderControlsForTab('anatomy');
+                });
+            }
+
+            if (tab === 'accretion') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="ac-rate-slider" class="font-medium text-slate-300">Tasso di Accrescimento Materia</label>
+                            <span id="ac-rate-val" class="font-mono text-accent-amber">${simAccretion.accretionRatePct}% (T ≈ ${formatScientific(simAccretion.getDiskTemperatureK(), 1)} K)</span>
+                        </div>
+                        <input id="ac-rate-slider" type="range" min="10" max="100" step="5" value="${simAccretion.accretionRatePct}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="ac-inc-slider" class="font-medium text-slate-300">Inclinazione Osservatore (&theta;)</label>
+                            <span id="ac-inc-val" class="font-mono text-accent-cyan">${simAccretion.inclinationDeg}&deg; ${simAccretion.inclinationDeg < 20 ? '(Polare)' : (simAccretion.inclinationDeg > 65 ? '(Quasi di taglio / EHT)' : '(Obliqua)')}</span>
+                        </div>
+                        <input id="ac-inc-slider" type="range" min="0" max="85" step="1" value="${simAccretion.inclinationDeg}" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-1.5 pt-1">
+                        <button id="ac-eht-btn" class="px-3 py-2 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-accent-amber transition">
+                            Vista EHT M87* (73&deg;)
+                        </button>
+                        <button id="ac-jets-btn" class="px-3 py-2 rounded-lg text-xs font-semibold border transition ${simAccretion.showJets ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                            Getti Polari: ${simAccretion.showJets ? 'ON' : 'OFF'}
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('ac-rate-slider').addEventListener('input', (e) => {
+                    simAccretion.accretionRatePct = Number(e.target.value);
+                    document.getElementById('ac-rate-val').textContent = `${simAccretion.accretionRatePct}% (T ≈ ${formatScientific(simAccretion.getDiskTemperatureK(), 1)} K)`;
+                });
+                document.getElementById('ac-inc-slider').addEventListener('input', (e) => {
+                    simAccretion.inclinationDeg = Number(e.target.value);
+                    const lbl = simAccretion.inclinationDeg < 20 ? '(Polare)' : (simAccretion.inclinationDeg > 65 ? '(Quasi di taglio / EHT)' : '(Obliqua)');
+                    document.getElementById('ac-inc-val').textContent = `${simAccretion.inclinationDeg}° ${lbl}`;
+                });
+                document.getElementById('ac-eht-btn').addEventListener('click', () => {
+                    simAccretion.inclinationDeg = 73;
+                    simAccretion.accretionRatePct = 80;
+                    renderControlsForTab('accretion');
+                });
+                document.getElementById('ac-jets-btn').addEventListener('click', () => {
+                    simAccretion.showJets = !simAccretion.showJets;
+                    renderControlsForTab('accretion');
+                });
+            }
+
+            if (tab === 'tidal') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Scala di Massa del Buco Nero</label>
+                        <div class="grid grid-cols-1 gap-1.5">
+                            ${Object.keys(TIDAL_MASS_PRESETS).map(k => {
+                                const pr = TIDAL_MASS_PRESETS[k];
+                                const active = simTidal.massPreset === k;
+                                return `
+                                    <button data-mkey="${k}" class="td-mass-btn px-3 py-2 rounded-lg text-xs font-semibold border transition text-left ${active ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                        ${pr.label}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="td-dist-slider" class="font-medium text-slate-300">Distanza Radiale Sonda (r / R<sub>s</sub>)</label>
+                            <span id="td-dist-val" class="font-mono text-accent-amber">${simTidal.distanceRs.toFixed(2)} R<sub>s</sub></span>
+                        </div>
+                        <input id="td-dist-slider" type="range" min="0.85" max="6.0" step="0.05" value="${simTidal.distanceRs}" class="w-full">
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="td-drop-btn" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-semibold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-accent-rose transition">
+                            Lascia Cadere la Sonda verso l'Orizzonte
+                        </button>
+                    </div>
+                `;
+
+                document.querySelectorAll('.td-mass-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simTidal.massPreset = btn.dataset.mkey;
+                        renderControlsForTab('tidal');
+                    });
+                });
+                document.getElementById('td-dist-slider').addEventListener('input', (e) => {
+                    simTidal.falling = false;
+                    simTidal.distanceRs = Number(e.target.value);
+                    document.getElementById('td-dist-val').innerHTML = `${simTidal.distanceRs.toFixed(2)} R<sub>s</sub>`;
+                });
+                document.getElementById('td-drop-btn').addEventListener('click', () => {
+                    simTidal.startDrop();
+                    renderControlsForTab('tidal');
+                });
+            }
+
+            if (tab === 'hawking') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Scala di Massa del Buco Nero</label>
+                        <div class="grid grid-cols-1 gap-1.5">
+                            ${Object.keys(HAWKING_SCALES).map(k => {
+                                const sc = HAWKING_SCALES[k];
+                                const active = simHawking.scaleKey === k;
+                                return `
+                                    <button data-skey="${k}" class="hk-scale-btn px-3 py-2 rounded-lg text-xs font-semibold border transition text-left ${active ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                        ${sc.label}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="hk-mult-slider" class="font-medium text-slate-300">Fattore Fine di Massa</label>
+                            <span id="hk-mult-val" class="font-mono text-accent-amber">${simHawking.massFactor.toFixed(1)}x (${formatScientific(simHawking.getMassKg(), 2)} kg)</span>
+                        </div>
+                        <input id="hk-mult-slider" type="range" min="0.2" max="5.0" step="0.1" value="${simHawking.massFactor}" class="w-full">
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="hk-pair-btn" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-semibold bg-violet-500/20 hover:bg-violet-500/30 text-violet-200 border border-accent-violet transition">
+                            Genera Coppia Quantistica all'Orizzonte
+                        </button>
+                    </div>
+                `;
+
+                document.querySelectorAll('.hk-scale-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simHawking.scaleKey = btn.dataset.skey;
+                        simHawking.massFactor = 1.0;
+                        simHawking.virtualPairs = [];
+                        simHawking.spawnQuantumPair();
+                        renderControlsForTab('hawking');
+                    });
+                });
+                document.getElementById('hk-mult-slider').addEventListener('input', (e) => {
+                    simHawking.massFactor = Number(e.target.value);
+                    document.getElementById('hk-mult-val').textContent = `${simHawking.massFactor.toFixed(1)}x (${formatScientific(simHawking.getMassKg(), 2)} kg)`;
+                });
+                document.getElementById('hk-pair-btn').addEventListener('click', () => {
+                    simHawking.spawnQuantumPair();
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+            if (tab === 'anatomy') {
+                const rsKm = simAnatomy.getRsKm();
+                const rHor = simAnatomy.getHorizonRatioRs();
+                const rIsco = simAnatomy.getIscoRatioRs();
+                ui.telemetryBar.innerHTML = `
+                    <span>R<sub>s</sub> = <strong class="text-sky-300">${simAnatomy.formatPhysicalLength(rsKm)}</strong> &nbsp;|&nbsp; Orizzonte r<sub>+</sub> = <strong class="text-rose-300">${rHor.toFixed(2)} R<sub>s</sub></strong></span>
+                    <span>Sfera fotonica: <strong class="text-amber-300">${simAnatomy.getPhotonOrbitRatioRs().toFixed(2)} R<sub>s</sub></strong> &nbsp;|&nbsp; Orbita ISCO: <strong class="text-emerald-300">${rIsco.toFixed(2)} R<sub>s</sub></strong></span>
+                `;
+            } else if (tab === 'accretion') {
+                const tempK = simAccretion.getDiskTemperatureK();
+                ui.telemetryBar.innerHTML = `
+                    <span>Temperatura plasma interno: <strong class="text-amber-300">${formatScientific(tempK, 2)} K</strong> &nbsp;|&nbsp; Inclinazione: <strong class="text-sky-300">${simAccretion.inclinationDeg}&deg;</strong></span>
+                    <span>Spettro dominante: <strong class="text-violet-300">${tempK > 8e6 ? 'Raggi X Molli & Radio' : 'UV Estremo & Ottico'} (Lensing Attivo)</strong></span>
+                `;
+            } else if (tab === 'tidal') {
+                const dg = simTidal.getTidalAccelMs2();
+                const disrupted = simTidal.isDisrupted();
+                ui.telemetryBar.innerHTML = `
+                    <span>Distanza: <strong class="text-sky-300">${simTidal.distanceRs.toFixed(2)} R<sub>s</sub></strong> &nbsp;|&nbsp; Gradiente di marea &Delta;g = <strong class="text-amber-300">${formatScientific(dg, 2)} m/s&sup2;</strong></span>
+                    <span>Integrità sonda: <strong class="${disrupted ? 'text-rose-300' : 'text-emerald-300'}">${disrupted ? 'Spaghettificazione (Oltre limite)' : 'Intatta (Entro resistenza)'}</strong></span>
+                `;
+            } else if (tab === 'hawking') {
+                const tempK = simHawking.getHawkingTempK();
+                const evapYr = simHawking.getEvaporationYears();
+                ui.telemetryBar.innerHTML = `
+                    <span>Temperatura T<sub>H</sub> = <strong class="text-amber-300">${formatScientific(tempK, 2)} K</strong> (CMB = ${T_CMB_K} K)</span>
+                    <span>Tempo evaporazione: <strong class="text-sky-300">${formatScientific(evapYr, 2)} anni</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.innerHTML = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+            if (appState.activeTab === 'anatomy') simAnatomy.init();
+            if (appState.activeTab === 'accretion') simAccretion.init();
+            if (appState.activeTab === 'tidal') simTidal.init();
+            if (appState.activeTab === 'hawking') simHawking.init();
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 6. INTERAZIONI DIRETTE MOUSE / TOUCH SUL CANVAS
+        // =========================================================================
+        function getCanvasCoords(evt) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function onPointerDown(evt) {
+            const pos = getCanvasCoords(evt);
+            appState.pointer.isDown = true;
+
+            if (appState.activeTab === 'hawking') {
+                simHawking.spawnQuantumPair();
+            } else if (appState.activeTab === 'tidal') {
+                const midX = appState.width * 0.54;
+                if (pos.x < midX) {
+                    const lX = 16;
+                    const lW = midX - 24;
+                    const horX = lX + 90;
+                    const maxTrackX = lX + lW - 28;
+                    if (pos.x >= horX - 10 && pos.x <= maxTrackX + 10) {
+                        simTidal.falling = false;
+                        const rRatio = 1.0 + ((pos.x - horX) / (maxTrackX - horX)) * 5.0;
+                        simTidal.distanceRs = Math.max(0.85, Math.min(6.0, Number(rRatio.toFixed(2))));
+                        renderControlsForTab('tidal');
+                    }
+                }
+            }
+        }
+
+        function onPointerUp() {
+            appState.pointer.isDown = false;
+        }
+
+        canvas.addEventListener('mousedown', onPointerDown);
+        window.addEventListener('mouseup', onPointerUp);
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.target === canvas) e.preventDefault();
+            onPointerDown(e);
+        }, { passive: false });
+        window.addEventListener('touchend', onPointerUp);
+
+        // =========================================================================
+        // 7. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawLabBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            // Griglia millimetrata tecnica discreta
+            ctx.strokeStyle = 'rgba(33, 43, 64, 0.28)';
+            ctx.lineWidth = 1;
+            const step = 36;
+            for (let x = step; x < appState.width; x += step) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, appState.height);
+                ctx.stroke();
+            }
+            for (let y = step; y < appState.height; y += step) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(appState.width, y);
+                ctx.stroke();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                if (appState.activeTab === 'anatomy') simAnatomy.update(dt);
+                if (appState.activeTab === 'accretion') simAccretion.update(dt);
+                if (appState.activeTab === 'tidal') simTidal.update(dt);
+                if (appState.activeTab === 'hawking') simHawking.update(dt);
+            }
+
+            drawLabBackground();
+
+            if (appState.activeTab === 'anatomy') simAnatomy.draw();
+            if (appState.activeTab === 'accretion') simAccretion.draw();
+            if (appState.activeTab === 'tidal') simTidal.draw();
+            if (appState.activeTab === 'hawking') simHawking.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simAnatomy.init();
+            simAccretion.init();
+            simTidal.init();
+            simHawking.init();
+            switchTab('anatomy');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

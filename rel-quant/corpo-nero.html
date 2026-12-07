@@ -1,0 +1,1819 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio: Corpo Nero e Catastrofe Ultravioletta</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        lab: {
+                            950: '#090d16',
+                            900: '#0f1624',
+                            800: '#172033',
+                            700: '#24304a',
+                            600: '#364669',
+                        },
+                        thermal: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #090d16;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #172033;
+            border: 1px solid #24304a;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #fbbf24;
+            margin-top: -7px;
+            border: 2px solid #090d16;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #172033;
+            border: 1px solid #24304a;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #fbbf24;
+            border: 2px solid #090d16;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f1624;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #24304a;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #364669;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-amber-500/30 selection:text-amber-200">
+
+    <!-- Intestazione e Navigazione -->
+    <header class="bg-lab-900 border-b border-lab-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <!-- Icona vettoriale: Spettro / Cavità Radiante -->
+                    <svg class="w-7 h-7 text-thermal-amber shrink-0" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <rect x="4" y="6" width="18" height="20" rx="3" />
+                        <path d="M22 14h6M22 18h6" stroke-linecap="round" />
+                        <path d="M8 21c2.5-8 5-11 7.5-4s3.5 3 4.5 1" stroke="#38bdf8" stroke-linecap="round" />
+                    </svg>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                                Corpo Nero e Catastrofe Ultravioletta
+                            </h1>
+                            <span class="hidden sm:inline-block text-[11px] font-mono px-2 py-0.5 rounded bg-lab-800 text-thermal-amber border border-lab-700">
+                                Nascita dei Quanti
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                            Come il colore della luce emessa dagli oggetti caldi costrinse Max Planck a inventare la fisica quantistica
+                        </p>
+                    </div>
+                </div>
+
+                <button id="btn-reset-mobile" class="lg:hidden px-3 py-1.5 rounded-lg text-xs font-medium bg-lab-800 hover:bg-lab-700 text-slate-200 border border-lab-600 transition">
+                    Reset
+                </button>
+            </div>
+
+            <!-- Schede dei 4 Laboratori -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5">
+                <button data-tab="blackbody" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Il Corpo Nero
+                </button>
+                <button data-tab="catastrophe" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Catastrofe UV
+                </button>
+                <button data-tab="planck" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. L'Idea di Planck
+                </button>
+                <button data-tab="applications" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Dalle Lampadine alle Stelle
+                </button>
+            </nav>
+
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-lab-800 hover:bg-lab-700 text-slate-200 border border-lab-600 transition">
+                    Ripristina Modulo
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Colonna Sinistra: Canvas Simulazione + Box Didattico -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-4">
+            <div class="relative w-full bg-lab-900 rounded-xl border border-lab-700/90 overflow-hidden shadow-xl">
+                <!-- Intestazione Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-lab-950/75 border-b border-lab-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-200">1. Il Corpo Nero e il Colore del Calore</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[55%] text-right">
+                        Regola la temperatura da 1.000 K a 10.000 K
+                    </span>
+                </div>
+                
+                <!-- Contenitore Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[355px] sm:h-[435px] lg:h-[495px] bg-lab-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Barra Telemetria in Tempo Reale -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-lab-900 border-t border-lab-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Box Esplicativo Conciso -->
+            <div class="bg-lab-900 rounded-xl border border-lab-700/90 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="w-2 h-2 rounded-full bg-thermal-amber"></span>
+                    <h2 id="exp-heading" class="text-base font-semibold text-slate-100">
+                        Cosa sta succedendo?
+                    </h2>
+                </div>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Spiegazione accessibile ma rigorosa -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Colonna Destra: Controlli Interattivi + Metriche + Formula Chiave -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Pannello Controlli -->
+            <div class="bg-lab-900 rounded-xl border border-lab-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-thermal-amber mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Pannello Metriche Fisiche -->
+            <div id="metrics-panel" class="bg-lab-900 rounded-xl border border-lab-700/90 p-4 sm:p-5">
+                <!-- Popolato dinamicamente -->
+            </div>
+
+            <!-- Box Legge Fisica / Concetto Chiave -->
+            <div class="bg-lab-800/60 rounded-xl border border-lab-700 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-thermal-cyan"></span>
+                    <h3 id="law-title" class="text-xs font-mono uppercase tracking-wider text-thermal-cyan font-semibold">
+                        La Legge Fisica in Breve
+                    </h3>
+                </div>
+                <p id="law-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Formula e significato fisico -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LABORATORIO: IL CORPO NERO E LA CATASTROFE ULTRAVIOLETTA
+     * Simulazioni fisiche rigorose in tempo reale:
+     * 1. Cavità ideale (corpo nero) e legge dello spostamento di Wien (1.000 K - 10.000 K)
+     * 2. Confronto diretto Legge di Planck vs Legge classica di Rayleigh-Jeans (Catastrofe UV)
+     * 3. Rampa classica continua vs Scalinata quantizzata di Max Planck (E = h * nu)
+     * 4. Spettri reali: Corpo umano, Lampadina a incandescenza, Sole, Stella azzurra Rigel
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. COSTANTI FISICHE FONDAMENTALI (Sistema Internazionale)
+        // =========================================================================
+        const PHYS = {
+            h: 6.62607015e-34,      // Costante di Planck (J * s)
+            c: 299792458,           // Velocità della luce nel vuoto (m / s)
+            kB: 1.380649e-23,       // Costante di Boltzmann (J / K)
+            wienB: 2.897771955e-3,  // Costante di Wien b (m * K)
+            hc_over_kB: 0.01438776877 // h * c / k_B (m * K)
+        };
+
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnReset: document.getElementById('btn-reset'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            metricsPanel: document.getElementById('metrics-panel'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            lawTitle: document.getElementById('law-title'),
+            lawBody: document.getElementById('law-body'),
+        };
+
+        const appState = {
+            activeTab: 'blackbody', // 'blackbody' | 'catastrophe' | 'planck' | 'applications'
+            width: 800,
+            height: 495,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0
+        };
+
+        // =========================================================================
+        // 2. FUNZIONI FISICHE DI SUPPORTO (PLANCK, RAYLEIGH-JEANS, COLORE TERMICO)
+        // =========================================================================
+
+        /**
+         * Radianza spettrale di Planck B(lambda, T) in W / (sr * m^3)
+         * @param {number} lambdaNm Lunghezza d'onda in nanometri (nm)
+         * @param {number} T Temperatura in Kelvin (K)
+         */
+        function planckSpectralRadiance(lambdaNm, T) {
+            const lambda = lambdaNm * 1e-9; // metri
+            const exponent = PHYS.hc_over_kB / (lambda * T);
+            if (exponent > 700) return 0; // Evita overflow numerico nel regime di Wien estremo
+            const c1 = 2 * PHYS.h * PHYS.c * PHYS.c;
+            return c1 / (Math.pow(lambda, 5) * (Math.exp(exponent) - 1));
+        }
+
+        /**
+         * Approssimazione classica di Rayleigh-Jeans B_RJ(lambda, T) = 2 * c * k_B * T / lambda^4
+         * Diverge come 1 / lambda^4 per lambda -> 0 (Catastrofe Ultravioletta)
+         */
+        function rayleighJeansRadiance(lambdaNm, T) {
+            const lambda = lambdaNm * 1e-9;
+            return (2 * PHYS.c * PHYS.kB * T) / Math.pow(lambda, 4);
+        }
+
+        /**
+         * Lunghezza d'onda di picco in nanometri secondo la Legge di Wien: lambda_max = b / T
+         */
+        function getWienPeakNm(T) {
+            return (PHYS.wienB / T) * 1e9;
+        }
+
+        /**
+         * Converte una temperatura di corpo nero T (K) in un colore RGB visibile fisicamente plausibile
+         * (basato sull'approssimazione di Tanner Helland / cromaticità di Planck)
+         */
+        function temperatureToRGB(T) {
+            // Sotto i 1000 K la radiazione visibile è quasi nulla (rosso cupo appena percepibile a ~800-1000 K)
+            if (T < 800) {
+                return { r: 30, g: 12, b: 12, hex: '#1e0c0c' };
+            }
+            const temp = Math.min(Math.max(T, 1000), 40000) / 100;
+            let r, g, b;
+
+            // Rosso
+            if (temp <= 66) {
+                r = 255;
+            } else {
+                r = 329.698727446 * Math.pow(temp - 60, -0.1332047592);
+                r = Math.min(255, Math.max(0, r));
+            }
+
+            // Verde
+            if (temp <= 66) {
+                g = 99.4708025861 * Math.log(temp) - 161.1195681661;
+                g = Math.min(255, Math.max(0, g));
+            } else {
+                g = 288.1221695283 * Math.pow(temp - 60, -0.0755148492);
+                g = Math.min(255, Math.max(0, g));
+            }
+
+            // Blu
+            if (temp >= 66) {
+                b = 255;
+            } else if (temp <= 19) {
+                b = 0;
+            } else {
+                b = 138.5177312231 * Math.log(temp - 10) - 305.0447927307;
+                b = Math.min(255, Math.max(0, b));
+            }
+
+            // Attenuazione di luminosità tra 800 K e 1600 K perché l'occhio umano vede poco l'inizio del rosso
+            let brightness = 1.0;
+            if (T < 1600) {
+                brightness = 0.25 + 0.75 * ((T - 800) / 800);
+            }
+
+            const R = Math.round(r * brightness);
+            const G = Math.round(g * brightness);
+            const B = Math.round(b * brightness);
+            const toHex = (n) => n.toString(16).padStart(2, '0');
+            return {
+                r: R,
+                g: G,
+                b: B,
+                hex: `#${toHex(R)}${toHex(G)}${toHex(B)}`
+            };
+        }
+
+        /**
+         * Converte una lunghezza d'onda nel visibile (380 - 750 nm) in colore RGB dello spettro
+         */
+        function wavelengthToRGB(wl) {
+            let r = 0, g = 0, b = 0;
+            if (wl >= 380 && wl < 440) {
+                r = -(wl - 440) / (440 - 380);
+                g = 0;
+                b = 1;
+            } else if (wl >= 440 && wl < 490) {
+                r = 0;
+                g = (wl - 440) / (490 - 440);
+                b = 1;
+            } else if (wl >= 490 && wl < 510) {
+                r = 0;
+                g = 1;
+                b = -(wl - 510) / (510 - 490);
+            } else if (wl >= 510 && wl < 580) {
+                r = (wl - 510) / (580 - 510);
+                g = 1;
+                b = 0;
+            } else if (wl >= 580 && wl < 645) {
+                r = 1;
+                g = -(wl - 645) / (645 - 580);
+                b = 0;
+            } else if (wl >= 645 && wl <= 750) {
+                r = 1;
+                g = 0;
+                b = 0;
+            }
+
+            let factor = 1.0;
+            if (wl >= 380 && wl < 420) {
+                factor = 0.3 + 0.7 * (wl - 380) / (420 - 380);
+            } else if (wl > 700 && wl <= 750) {
+                factor = 0.3 + 0.7 * (750 - wl) / (750 - 700);
+            }
+
+            return `rgb(${Math.round(r * factor * 255)}, ${Math.round(g * factor * 255)}, ${Math.round(b * factor * 255)})`;
+        }
+
+        /**
+         * Calcola la suddivisione percentuale dell'energia emessa tra UV (<380 nm), Visibile (380-750 nm) e IR (>750 nm)
+         * tramite integrazione numerica della legge di Planck
+         */
+        function computeBandPercentages(T) {
+            const peakNm = getWienPeakNm(T);
+            const minNm = Math.max(5, peakNm * 0.05);
+            const maxNm = Math.max(40000, peakNm * 18);
+            const steps = 600;
+            const dLambda = (maxNm - minNm) / steps;
+
+            let total = 0;
+            let uv = 0;
+            let vis = 0;
+            let ir = 0;
+
+            for (let i = 0; i < steps; i++) {
+                const wl = minNm + (i + 0.5) * dLambda;
+                const val = planckSpectralRadiance(wl, T) * dLambda;
+                total += val;
+                if (wl < 380) uv += val;
+                else if (wl <= 750) vis += val;
+                else ir += val;
+            }
+
+            if (total <= 0) return { uv: 0, vis: 0, ir: 100 };
+            return {
+                uv: (uv / total) * 100,
+                vis: (vis / total) * 100,
+                ir: (ir / total) * 100
+            };
+        }
+
+        // =========================================================================
+        // 3. CONTENUTI DIDATTICI DEI QUATTRO LABORATORI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            blackbody: {
+                title: '1. Il Corpo Nero e il Colore del Calore',
+                hint: 'Sposta il cursore della temperatura da 1.000 K a 10.000 K',
+                heading: 'Cosa sta succedendo? Perché gli oggetti caldi cambiano colore',
+                body: `
+                    <p>In fisica, un <strong>corpo nero ideale</strong> è un oggetto perfetto che assorbe il 100% della luce che lo colpisce (per questo a temperatura ambiente apparirebbe completamente nero, senza riflessi). Il modo migliore per costruirlo in laboratorio è una <strong>scatola chiusa con un minuscolo foro</strong>: la luce che entra rimbalza sulle pareti interne e non riesce più a uscire.</p>
+                    <p>Quando scaldiamo questa cavità, gli atomi delle pareti vibrano e liberano energia sotto forma di <strong>radiazione termica</strong> dal foro. Il colore e l'intensità di questa luce dipendono <em>unicamente dalla temperatura</em>, non dal materiale di cui è fatto l'oggetto: dal <strong>rosso ciliegia</strong> (1.500 K) si passa all'<strong>arancione-giallo</strong> (3.000 K), al <strong>bianco brillante</strong> (5.800 K) fino all'<strong>azzurro intenso</strong> (10.000 K).</p>
+                `,
+                lawTitle: 'Legge dello Spostamento di Wien',
+                lawBody: 'λ_max · T = 2,898 × 10⁻³ m·K. Più la temperatura T aumenta, più la lunghezza d\'onda di picco λ_max diventa corta (spostandosi dall\'infrarosso verso il rosso, il giallo e infine l\'azzurro-ultravioletto).'
+            },
+            catastrophe: {
+                title: '2. La Catastrofe Ultravioletta (Fisica Classica vs Realtà)',
+                hint: 'Osserva dove la curva classica di Rayleigh-Jeans si separa dalla realtà',
+                heading: 'Cosa sta succedendo? Il grande fallimento della fisica classica',
+                body: `
+                    <p>Alla fine dell'Ottocento, i fisici cercarono di calcolare la forma esatta della curva di radiazione del corpo nero usando le leggi note dell'elettromagnetismo e del calore (legge di <strong>Rayleigh-Jeans</strong>). Alle grandi lunghezze d'onda (Infrarosso) la formula funzionava benissimo.</p>
+                    <p>Ma avvicinandosi al violetto e all'<strong>Ultravioletto (UV)</strong>, la formula classica prevedeva che l'energia emessa crescesse senza limite <strong>esplodendo verso l'infinito</strong>! Se fosse stato vero, accendere un semplice fiammifero o un forno da cucina avrebbe dovuto sprigionare una quantità infinita e mortale di raggi ultravioletti, raggi X e raggi gamma. Questo assurdo teorico fu chiamato <strong>Catastrofe Ultravioletta</strong>.</p>
+                `,
+                lawTitle: 'Il Paradosso dell\'Energia Infinita',
+                lawBody: 'Secondo la fisica classica, ogni modo di vibrazione della cavità riceve in media la stessa energia termica k_B·T. Poiché esistono infiniti modi ad altissima frequenza (onde cortissime), la loro somma dava energia infinita: un risultato smentito dagli esperimenti.'
+            },
+            planck: {
+                title: '3. L\'Idea Rivoluzionaria di Planck (I Pacchetti di Energia)',
+                hint: 'Regola la frequenza dell\'onda e l\'energia termica per confrontare rampa e gradini',
+                heading: 'Cosa sta succedendo? L\'energia non scorre continua, ma a gradini',
+                body: `
+                    <p>Nel dicembre del 1900, il fisico tedesco <strong>Max Planck</strong> trovò la soluzione con quella che definì "un atto di disperazione". Ipotizzò che gli oscillatori delle pareti del corpo nero non potessero scambiare energia in modo continuo (come su una <em>rampa liscia</em>), ma solo in <strong>pacchetti discreti chiamati quanti</strong>, proporzionali alla frequenza <em>ν</em> dell'onda: <strong>E = h · ν</strong>.</p>
+                    <p>Per un'onda <strong>Infrarossa</strong> (bassa frequenza), il gradino <em>h·ν</em> è piccolissimo: l'agitazione termica <em>k_B·T</em> basta a far saltare moltissimi oscillatori. Per un'onda <strong>Ultravioletta</strong> (altissima frequenza), invece, il singolo gradino di ingresso è enorme: quasi nessun oscillatore possiede abbastanza energia per compiere quel salto, così l'emissione UV crolla a zero e la catastrofe scompare!</p>
+                `,
+                lawTitle: 'La Relazione di Planck-Einstein: E = h · ν',
+                lawBody: 'h = 6,626 × 10⁻³⁴ J·s è la costante di Planck. Più alta è la frequenza ν della luce, maggiore è il "prezzo minimo" E del singolo pacchetto di energia necessario per produrla.'
+            },
+            applications: {
+                title: '4. Dalla Lampadina alle Stelle (Applicazioni Reali)',
+                hint: 'Seleziona uno dei 4 corpi reali per analizzarne lo spettro',
+                heading: 'Cosa sta succedendo? La stessa legge governa esseri umani, lampadine e stelle',
+                body: `
+                    <p>La legge di Planck è universale: permette agli astronomi di misurare la temperatura di stelle distanti migliaia di anni luce semplicemente analizzando il colore della loro luce, e agli ingegneri di progettare termocamere e lampade efficienti.</p>
+                    <p>Confronta i quattro casi: il <strong>corpo umano</strong> (310 K) emette solo nell'infrarosso invisibile; una <strong>lampadina a incandescenza</strong> (2.800 K) spreca oltre il 90% dell'energia in calore infrarosso; il <strong>Sole</strong> (5.778 K) ha il suo picco proprio al centro del visibile; la supergigante blu <strong>Rigel</strong> (11.000 K) emette soprattutto nell'ultravioletto.</p>
+                `,
+                lawTitle: 'Termometria Spettrale e Evoluzione',
+                lawBody: 'Non è un caso che l\'occhio umano sia sensibile tra 380 nm e 750 nm: l\'evoluzione ha sintonizzato la nostra vista esattamente sulla finestra in cui il Sole emette il massimo della sua radiazione.'
+            }
+        };
+
+        // =========================================================================
+        // 4. LABORATORIO 1: IL CORPO NERO E IL COLORE DEL CALORE
+        // =========================================================================
+        const simBlackbody = {
+            temperature: 3200, // 1000 .. 10000 K
+            photons: [],
+            spawnTimer: 0,
+            init() {
+                this.photons = [];
+                this.spawnTimer = 0;
+            },
+            getSpectralRegion(peakNm) {
+                if (peakNm > 750) return 'Infrarosso (IR)';
+                if (peakNm >= 620) return 'Visibile (Rosso)';
+                if (peakNm >= 570) return 'Visibile (Giallo-Arancio)';
+                if (peakNm >= 495) return 'Visibile (Verde-Giallo)';
+                if (peakNm >= 380) return 'Visibile (Azzurro-Violetto)';
+                return 'Ultravioletto (UV)';
+            },
+            update(dt) {
+                // Frequenza di emissione fotoni proporzionale alla temperatura
+                const rate = 4 + ((this.temperature - 1000) / 9000) * 18;
+                this.spawnTimer += dt * rate;
+                while (this.spawnTimer >= 1) {
+                    this.spawnTimer -= 1;
+                    const spread = (Math.random() - 0.5) * 0.55;
+                    const speed = 130 + ((this.temperature - 1000) / 9000) * 110;
+                    this.photons.push({
+                        x: 0,
+                        y: 0,
+                        vx: Math.cos(spread) * speed,
+                        vy: Math.sin(spread) * speed,
+                        life: 0,
+                        maxLife: 1.5
+                    });
+                }
+
+                for (let i = this.photons.length - 1; i >= 0; i--) {
+                    const p = this.photons[i];
+                    p.life += dt;
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+                    if (p.life >= p.maxLife) {
+                        this.photons.splice(i, 1);
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const col = temperatureToRGB(this.temperature);
+                const peakNm = getWienPeakNm(this.temperature);
+
+                // Layout a due zone:
+                // Sinistra: Cavità ideale (Forno del Corpo Nero) con piccolo foro radiante
+                // Destra: Barra metallica incandescente alla stessa temperatura T
+                const cavityCX = w * 0.30;
+                const cavityCY = h * 0.44;
+                const outerR = Math.min(115, w * 0.16, h * 0.25);
+                const innerR = outerR * 0.68;
+
+                // 1. Titoli di sezione
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText('Cavità Ideale (Corpo Nero)', cavityCX, cavityCY - outerR - 22);
+                ctx.fillText('Barra Metallica Scaldata', w * 0.74, cavityCY - outerR - 22);
+
+                // 2. Alone radiante dal foro della cavità
+                const holeX = cavityCX + outerR - 4;
+                const holeY = cavityCY;
+                const glowR = 55 + ((this.temperature - 1000) / 9000) * 85;
+                const glowGrad = ctx.createRadialGradient(holeX, holeY, 2, holeX + 25, holeY, glowR);
+                glowGrad.addColorStop(0, `rgba(${col.r}, ${col.g}, ${col.b}, 0.85)`);
+                glowGrad.addColorStop(0.5, `rgba(${col.r}, ${col.g}, ${col.b}, 0.25)`);
+                glowGrad.addColorStop(1, `rgba(${col.r}, ${col.g}, ${col.b}, 0)`);
+                ctx.fillStyle = glowGrad;
+                ctx.beginPath();
+                ctx.arc(holeX + 25, holeY, glowR, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 3. Parete spessa isolante del forno (apertura stretta a destra)
+                const gapAngle = 0.14; // Radianti della fenditura
+                ctx.strokeStyle = '#334155';
+                ctx.fillStyle = '#172033';
+                ctx.lineWidth = 2;
+
+                ctx.beginPath();
+                ctx.arc(cavityCX, cavityCY, outerR, gapAngle, Math.PI * 2 - gapAngle);
+                ctx.arc(cavityCX, cavityCY, innerR, Math.PI * 2 - gapAngle, gapAngle, true);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // 4. Interno della cavità in equilibrio termico a temperatura T
+                const innerGrad = ctx.createRadialGradient(cavityCX, cavityCY, innerR * 0.15, cavityCX, cavityCY, innerR);
+                innerGrad.addColorStop(0, `rgba(${col.r}, ${col.g}, ${col.b}, 0.95)`);
+                innerGrad.addColorStop(1, `rgba(${Math.round(col.r * 0.65)}, ${Math.round(col.g * 0.65)}, ${Math.round(col.b * 0.65)}, 0.85)`);
+                ctx.fillStyle = innerGrad;
+                ctx.beginPath();
+                ctx.arc(cavityCX, cavityCY, innerR - 1, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Onde stazionarie interne stilizzate (equilibrio termico)
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+                ctx.lineWidth = 1.2;
+                for (let k = 1; k <= 3; k++) {
+                    ctx.beginPath();
+                    ctx.arc(cavityCX, cavityCY, (innerR * 0.25) * k, 0.3, Math.PI * 2 - 0.3);
+                    ctx.stroke();
+                }
+
+                // Fascio di radiazione uscente dal foro
+                for (const p of this.photons) {
+                    const alpha = Math.max(0, 1 - p.life / p.maxLife);
+                    ctx.fillStyle = `rgba(${col.r}, ${col.g}, ${col.b}, ${alpha})`;
+                    ctx.beginPath();
+                    ctx.arc(holeX + p.x, holeY + p.y, 2.8, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText('Foro radiante', holeX + 18, holeY + 26);
+
+                // 5. Barra metallica a destra
+                const barCenterX = w * 0.74;
+                const barW = Math.min(180, w * 0.28);
+                const barH = 44;
+                const barLeft = barCenterX - barW / 2;
+                const barTop = cavityCY - barH / 2;
+
+                // Alone termico attorno alla barra
+                const barGlow = ctx.createRadialGradient(barCenterX, cavityCY, 10, barCenterX, cavityCY, barW * 0.85);
+                barGlow.addColorStop(0, `rgba(${col.r}, ${col.g}, ${col.b}, 0.55)`);
+                barGlow.addColorStop(1, `rgba(${col.r}, ${col.g}, ${col.b}, 0)`);
+                ctx.fillStyle = barGlow;
+                ctx.fillRect(barLeft - 45, barTop - 45, barW + 90, barH + 90);
+
+                // Corpo della barra con sfumatura dalle estremità leggermente più fredde al centro rovente
+                const metalGrad = ctx.createLinearGradient(barLeft, cavityCY, barLeft + barW, cavityCY);
+                metalGrad.addColorStop(0, '#334155');
+                metalGrad.addColorStop(0.25, col.hex);
+                metalGrad.addColorStop(0.5, `rgb(${Math.min(255, col.r + 25)}, ${Math.min(255, col.g + 25)}, ${Math.min(255, col.b + 25)})`);
+                metalGrad.addColorStop(0.75, col.hex);
+                metalGrad.addColorStop(1, '#334155');
+
+                ctx.fillStyle = metalGrad;
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.roundRect(barLeft, barTop, barW, barH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.fillText(`T = ${this.temperature.toLocaleString('it-IT')} K`, barCenterX, barTop + barH + 22);
+
+                // 6. Barra dello Spettro Elettromagnetico in basso con indicatore del Picco di Wien
+                const specW = Math.min(540, w * 0.88);
+                const specH = 26;
+                const specLeft = (w - specW) / 2;
+                const specTop = h - 76;
+
+                // Sfondo bande: UV (0..22%), Visibile (22..52%), IR (52..100%)
+                const uvEnd = specLeft + specW * 0.22;
+                const visEnd = specLeft + specW * 0.52;
+
+                // Banda UV
+                ctx.fillStyle = 'rgba(167, 139, 250, 0.22)';
+                ctx.fillRect(specLeft, specTop, uvEnd - specLeft, specH);
+
+                // Banda Visibile (gradiente arcobaleno 380 -> 750 nm)
+                const visGrad = ctx.createLinearGradient(uvEnd, specTop, visEnd, specTop);
+                visGrad.addColorStop(0.0, '#7c3aed');
+                visGrad.addColorStop(0.2, '#2563eb');
+                visGrad.addColorStop(0.45, '#10b981');
+                visGrad.addColorStop(0.7, '#eab308');
+                visGrad.addColorStop(1.0, '#dc2626');
+                ctx.fillStyle = visGrad;
+                ctx.fillRect(uvEnd, specTop, visEnd - uvEnd, specH);
+
+                // Banda IR
+                ctx.fillStyle = 'rgba(251, 113, 133, 0.16)';
+                ctx.fillRect(visEnd, specTop, specLeft + specW - visEnd, specH);
+
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 1.2;
+                ctx.strokeRect(specLeft, specTop, specW, specH);
+
+                // Etichette bande
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#a78bfa';
+                ctx.textAlign = 'center';
+                ctx.fillText('UV (<380 nm)', (specLeft + uvEnd) / 2, specTop + specH + 15);
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillText('VISIBILE (380-750 nm)', (uvEnd + visEnd) / 2, specTop + specH + 15);
+                ctx.fillStyle = '#fb7185';
+                ctx.fillText('INFRAROSSO (>750 nm)', (visEnd + specLeft + specW) / 2, specTop + specH + 15);
+
+                // Calcola posizione X del picco di Wien sulla barra mappata
+                let markerX;
+                if (peakNm < 380) {
+                    const u = Math.max(0, (peakNm - 150) / (380 - 150));
+                    markerX = specLeft + u * (uvEnd - specLeft);
+                } else if (peakNm <= 750) {
+                    const u = (peakNm - 380) / (750 - 380);
+                    markerX = uvEnd + u * (visEnd - uvEnd);
+                } else {
+                    const u = Math.min(1, (peakNm - 750) / (3000 - 750));
+                    markerX = visEnd + u * (specLeft + specW - visEnd);
+                }
+
+                // Cursore triangolare del picco di Wien
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.moveTo(markerX, specTop - 2);
+                ctx.lineTo(markerX - 6, specTop - 11);
+                ctx.lineTo(markerX + 6, specTop - 11);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.fillText(`Picco λ_max = ${Math.round(peakNm)} nm`, markerX, specTop - 16);
+            }
+        };
+
+        // =========================================================================
+        // 5. LABORATORIO 2: LA CATASTROFE ULTRAVIOLETTA
+        // =========================================================================
+        const simCatastrophe = {
+            temperature: 5000,    // 2000 .. 8000 K
+            showClassical: true,  // Mostra curva Rayleigh-Jeans
+            showArea: true,       // Mostra area sottesa (energia irradiata)
+            init() {
+                this.temperature = 5000;
+                this.showClassical = true;
+                this.showArea = true;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                const padLeft = 58;
+                const padRight = 24;
+                const padTop = 36;
+                const padBottom = 52;
+                const plotW = w - padLeft - padRight;
+                const plotH = h - padTop - padBottom;
+
+                // Dominio lunghezze d'onda mostrato: da 100 nm (UV) a 2.200 nm (IR)
+                const minNm = 100;
+                const maxNm = 2200;
+                const xFromNm = (nm) => padLeft + ((nm - minNm) / (maxNm - minNm)) * plotW;
+
+                // Scala verticale normalizzata sul picco di Planck a 6500 K (o adattiva per leggibilità)
+                const refTemp = Math.max(this.temperature, 4500);
+                const refPeakNm = getWienPeakNm(refTemp);
+                const maxYVal = planckSpectralRadiance(refPeakNm, refTemp) * 1.25;
+                const yFromVal = (val) => padTop + plotH - Math.min(plotH * 1.15, (val / maxYVal) * plotH);
+
+                // 1. Evidenziazione della fascia dello Spettro Visibile (380 nm - 750 nm)
+                const visLeft = xFromNm(380);
+                const visRight = xFromNm(750);
+
+                // Sfondo UV (100 - 380 nm)
+                ctx.fillStyle = 'rgba(167, 139, 250, 0.06)';
+                ctx.fillRect(padLeft, padTop, visLeft - padLeft, plotH);
+
+                // Sfondo Visibile con gradiente arcobaleno verticale morbido
+                const visGrad = ctx.createLinearGradient(visLeft, padTop, visRight, padTop);
+                visGrad.addColorStop(0.0, 'rgba(139, 92, 246, 0.22)');
+                visGrad.addColorStop(0.22, 'rgba(59, 130, 246, 0.22)');
+                visGrad.addColorStop(0.45, 'rgba(16, 185, 129, 0.22)');
+                visGrad.addColorStop(0.72, 'rgba(234, 179, 8, 0.22)');
+                visGrad.addColorStop(1.0, 'rgba(239, 68, 68, 0.22)');
+                ctx.fillStyle = visGrad;
+                ctx.fillRect(visLeft, padTop, visRight - visLeft, plotH);
+
+                // Etichette delle regioni in alto nel grafico
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#a78bfa';
+                ctx.fillText('ULTRAVIOLETTO (UV)', (padLeft + visLeft) / 2, padTop + 14);
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillText('VISIBILE', (visLeft + visRight) / 2, padTop + 14);
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillText('INFRAROSSO (IR)', (visRight + padLeft + plotW) / 2, padTop + 14);
+
+                // 2. Griglia cartesiana e assi
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+                ctx.lineWidth = 1;
+                for (let nm = 200; nm <= 2200; nm += 200) {
+                    const gx = xFromNm(nm);
+                    ctx.beginPath();
+                    ctx.moveTo(gx, padTop);
+                    ctx.lineTo(gx, padTop + plotH);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.fillText(`${nm}`, gx, padTop + plotH + 16);
+                }
+
+                // Assi X e Y
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(padLeft, padTop);
+                ctx.lineTo(padLeft, padTop + plotH);
+                ctx.lineTo(padLeft + plotW, padTop + plotH);
+                ctx.stroke();
+
+                // Titoli assi
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Lunghezza d\'onda λ (nanometri)', padLeft + plotW / 2, h - 10);
+
+                ctx.save();
+                ctx.translate(16, padTop + plotH / 2);
+                ctx.rotate(-Math.PI / 2);
+                ctx.fillText('Intensità Radiazione Emessa', 0, 0);
+                ctx.restore();
+
+                // Clip area interna al grafico per le curve
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(padLeft, padTop, plotW, plotH);
+                ctx.clip();
+
+                const samples = 240;
+
+                // 3. Area sottesa alla curva di Planck (Energia totale finita)
+                if (this.showArea) {
+                    ctx.beginPath();
+                    ctx.moveTo(xFromNm(minNm), padTop + plotH);
+                    for (let i = 0; i <= samples; i++) {
+                        const nm = minNm + (i / samples) * (maxNm - minNm);
+                        const val = planckSpectralRadiance(nm, this.temperature);
+                        ctx.lineTo(xFromNm(nm), yFromVal(val));
+                    }
+                    ctx.lineTo(xFromNm(maxNm), padTop + plotH);
+                    ctx.closePath();
+                    ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+                    ctx.fill();
+                }
+
+                // 4. Curva Classica di Rayleigh-Jeans (Catastrofe Ultravioletta)
+                if (this.showClassical) {
+                    ctx.beginPath();
+                    let started = false;
+                    for (let i = 0; i <= samples; i++) {
+                        const nm = minNm + (i / samples) * (maxNm - minNm);
+                        const val = rayleighJeansRadiance(nm, this.temperature);
+                        const px = xFromNm(nm);
+                        const py = yFromVal(val);
+                        if (!started) {
+                            ctx.moveTo(px, py);
+                            started = true;
+                        } else {
+                            ctx.lineTo(px, py);
+                        }
+                    }
+                    ctx.strokeStyle = '#fb7185';
+                    ctx.setLineDash([6, 4]);
+                    ctx.lineWidth = 2.4;
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                // 5. Curva Sperimentale / Legge di Planck
+                ctx.beginPath();
+                for (let i = 0; i <= samples; i++) {
+                    const nm = minNm + (i / samples) * (maxNm - minNm);
+                    const val = planckSpectralRadiance(nm, this.temperature);
+                    const px = xFromNm(nm);
+                    const py = yFromVal(val);
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2.8;
+                ctx.stroke();
+
+                // Punto del picco di Wien sulla curva di Planck
+                const peakNm = getWienPeakNm(this.temperature);
+                if (peakNm >= minNm && peakNm <= maxNm) {
+                    const peakVal = planckSpectralRadiance(peakNm, this.temperature);
+                    const px = xFromNm(peakNm);
+                    const py = yFromVal(peakVal);
+
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.beginPath();
+                    ctx.arc(px, py, 5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(`Picco: ${Math.round(peakNm)} nm`, Math.min(px + 8, padLeft + plotW - 95), Math.max(py - 8, padTop + 28));
+                }
+
+                ctx.restore();
+
+                // 6. Legenda e Avviso Paradosso UV in alto a destra
+                const legW = 215;
+                const legH = this.showClassical ? 68 : 44;
+                const lx = padLeft + plotW - legW - 10;
+                const ly = padTop + 26;
+
+                ctx.fillStyle = 'rgba(9, 13, 22, 0.88)';
+                ctx.strokeStyle = '#24304a';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(lx, ly, legW, legH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'left';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText(`— Realtà / Planck (${this.temperature} K)`, lx + 10, ly + 18);
+
+                if (this.showClassical) {
+                    ctx.fillStyle = '#fb7185';
+                    ctx.fillText('--- Fisica Classica (Rayleigh-Jeans)', lx + 10, ly + 37);
+                    ctx.fillStyle = '#fca5a5';
+                    ctx.font = '600 10px "JetBrains Mono", monospace';
+                    ctx.fillText('! Esplode verso ∞ nell\'UV', lx + 10, ly + 55);
+                }
+            }
+        };
+
+        // =========================================================================
+        // 6. LABORATORIO 3: L'IDEA RIVOLUZIONARIA DI PLANCK (I PACCHETTI DI ENERGIA)
+        // =========================================================================
+        const simPlanck = {
+            freqBand: 'uv',       // 'ir' | 'vis' | 'uv'
+            thermalTemp: 4000,    // 2000 .. 8000 K
+            particles: [],
+            spawnAcc: 0,
+            totalAttempts: 0,
+            classicalSuccess: 0,
+            quantumSuccess: 0,
+            init() {
+                this.particles = [];
+                this.spawnAcc = 0;
+                this.resetCounters();
+            },
+            resetCounters() {
+                this.totalAttempts = 0;
+                this.classicalSuccess = 0;
+                this.quantumSuccess = 0;
+            },
+            // Restituisce i parametri della banda di frequenza scelta
+            getBandParams() {
+                if (this.freqBand === 'ir') {
+                    return {
+                        label: 'Infrarosso (Bassa Frequenza)',
+                        nuTHz: 150,
+                        stepFractionRef: 0.18, // Gradino piccolo rispetto a k_B*T
+                        color: '#fb7185'
+                    };
+                } else if (this.freqBand === 'vis') {
+                    return {
+                        label: 'Luce Visibile (Media Frequenza)',
+                        nuTHz: 550,
+                        stepFractionRef: 0.65,
+                        color: '#34d399'
+                    };
+                } else {
+                    return {
+                        label: 'Ultravioletto (Altissima Frequenza)',
+                        nuTHz: 1400,
+                        stepFractionRef: 1.65, // Gradino altissimo!
+                        color: '#a78bfa'
+                    };
+                }
+            },
+            // Calcola il rapporto (h * nu) / (k_B * T) coerente con la fisica statistica
+            getQuantumStepRatio() {
+                const band = this.getBandParams();
+                const nuHz = band.nuTHz * 1e12;
+                return (PHYS.h * nuHz) / (PHYS.kB * this.thermalTemp);
+            },
+            // Probabilità quantistica di superare il primo gradino di Planck: exp(-h*nu / k_B*T)
+            getQuantumJumpProb() {
+                const ratio = this.getQuantumStepRatio();
+                return Math.exp(-ratio);
+            },
+            update(dt) {
+                this.spawnAcc += dt * 5.5;
+                while (this.spawnAcc >= 1) {
+                    this.spawnAcc -= 1;
+                    // Energia termica estratta dalla distribuzione di Boltzmann (in unità di k_B * T)
+                    const randomThermalE = -Math.log(Math.max(1e-4, Math.random()));
+                    const stepRatio = this.getQuantumStepRatio();
+
+                    this.totalAttempts++;
+                    // Nella fisica classica ogni oscillatore può assorbire una frazione arbitrariamente piccola di energia
+                    this.classicalSuccess++;
+
+                    const canJumpQuantum = randomThermalE >= stepRatio;
+                    if (canJumpQuantum) {
+                        this.quantumSuccess++;
+                    }
+
+                    // Crea due pacchetti animati: uno per la rampa classica (sinistra), uno per la scalinata di Planck (destra)
+                    this.particles.push({
+                        side: 'classical',
+                        t: 0,
+                        energyRatio: Math.min(randomThermalE, 2.5),
+                        success: true
+                    });
+                    this.particles.push({
+                        side: 'quantum',
+                        t: 0,
+                        energyRatio: Math.min(randomThermalE, 2.5),
+                        stepRatio: Math.min(stepRatio, 2.2),
+                        success: canJumpQuantum
+                    });
+                }
+
+                for (let i = this.particles.length - 1; i >= 0; i--) {
+                    const p = this.particles[i];
+                    p.t += dt * 0.85;
+                    if (p.t >= 1) {
+                        this.particles.splice(i, 1);
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const band = this.getBandParams();
+                const stepRatio = this.getQuantumStepRatio();
+
+                const midX = w * 0.50;
+                const baseY = h * 0.78;
+                const maxClimbH = h * 0.48;
+
+                // Linea divisoria centrale
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(midX, h * 0.10);
+                ctx.lineTo(midX, h * 0.90);
+                ctx.stroke();
+
+                // --- LATO SINISTRO: FISICA CLASSICA (RAMPA CONTINUA) ---
+                const leftStartX = w * 0.08;
+                const leftEndX = w * 0.43;
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fb7185';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText('1. Fisica Classica: Rampa Continua', (leftStartX + leftEndX) / 2, h * 0.12);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText('Qualsiasi briciola di energia basta per emettere', (leftStartX + leftEndX) / 2, h * 0.165);
+
+                // Disegna la rampa liscia
+                ctx.strokeStyle = '#fb7185';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(leftStartX, baseY);
+                ctx.lineTo(leftEndX, baseY - maxClimbH * 0.72);
+                ctx.stroke();
+
+                // Base orizzontale sinistra
+                ctx.strokeStyle = '#334155';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(leftStartX - 10, baseY);
+                ctx.lineTo(leftEndX + 10, baseY);
+                ctx.stroke();
+
+                // --- LATO DESTRO: IPOTESI DI PLANCK (SCALINATA QUANTIZZATA) ---
+                const rightStartX = w * 0.57;
+                const rightEndX = w * 0.92;
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText('2. Max Planck: Scalinata a Quanti (E = h·ν)', (rightStartX + rightEndX) / 2, h * 0.12);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(`Serve un intero gradino di energia h·ν`, (rightStartX + rightEndX) / 2, h * 0.165);
+
+                // Altezza visiva del singolo gradino proporzionale alla frequenza scelta
+                const visualStepH = Math.min(maxClimbH * 0.78, Math.max(24, stepRatio * (maxClimbH * 0.24)));
+                const stepMidX = (rightStartX + rightEndX) / 2;
+
+                // Disegna il gradino netto (0 -> 1*h*nu)
+                ctx.strokeStyle = band.color;
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(rightStartX, baseY);
+                ctx.lineTo(stepMidX, baseY);
+                ctx.lineTo(stepMidX, baseY - visualStepH);
+                ctx.lineTo(rightEndX, baseY - visualStepH);
+                ctx.stroke();
+
+                // Quota altezza del gradino h*nu
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(stepMidX - 16, baseY);
+                ctx.lineTo(stepMidX - 16, baseY - visualStepH);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                ctx.fillText(`Gradino h·ν`, stepMidX - 22, baseY - visualStepH / 2 + 4);
+
+                // Linea energia termica media disponibile k_B * T su entrambi i lati
+                const kbtVisualH = Math.min(maxClimbH * 0.72, 1.0 * (maxClimbH * 0.24));
+                ctx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(rightStartX, baseY - kbtVisualH);
+                ctx.lineTo(rightEndX, baseY - kbtVisualH);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#34d399';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Energia media k_B·T`, rightStartX + 4, baseY - kbtVisualH - 6);
+
+                // --- ANIMAZIONE DEGLI OSCILLATORI / PACCHETTI DI ENERGIA ---
+                for (const p of this.particles) {
+                    if (p.side === 'classical') {
+                        // Sulla rampa continua tutti salgono e liberano radiazione
+                        const px = leftStartX + p.t * (leftEndX - leftStartX);
+                        const climb = p.t * (maxClimbH * 0.72) * Math.min(1, 0.35 + p.energyRatio * 0.45);
+                        const py = baseY - climb - 6;
+
+                        ctx.fillStyle = '#fb7185';
+                        ctx.beginPath();
+                        ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        // Sulla scalinata quantizzata: chi ha energia >= h*nu salta il gradino, gli altri rimbalzano indietro!
+                        if (p.success) {
+                            let px, py;
+                            if (p.t < 0.45) {
+                                const u = p.t / 0.45;
+                                px = rightStartX + u * (stepMidX - rightStartX);
+                                py = baseY - 6;
+                            } else if (p.t < 0.60) {
+                                const u = (p.t - 0.45) / 0.15;
+                                px = stepMidX;
+                                py = baseY - 6 - u * visualStepH;
+                            } else {
+                                const u = (p.t - 0.60) / 0.40;
+                                px = stepMidX + u * (rightEndX - stepMidX);
+                                py = baseY - visualStepH - 6;
+                            }
+                            ctx.fillStyle = '#34d399';
+                            ctx.beginPath();
+                            ctx.arc(px, py, 5, 0, Math.PI * 2);
+                            ctx.fill();
+                        } else {
+                            // Non ha abbastanza energia per il singolo quanto: urta il gradino e torna indietro
+                            let px, py;
+                            if (p.t < 0.5) {
+                                const u = p.t / 0.5;
+                                px = rightStartX + u * (stepMidX - rightStartX - 8);
+                                py = baseY - 6;
+                            } else {
+                                const u = (p.t - 0.5) / 0.5;
+                                px = (stepMidX - 8) - u * (stepMidX - rightStartX - 8);
+                                py = baseY - 6;
+                            }
+                            ctx.fillStyle = 'rgba(148, 163, 184, 0.65)';
+                            ctx.beginPath();
+                            ctx.arc(px, py, 4, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    }
+                }
+
+                // Etichette esito in basso
+                ctx.textAlign = 'center';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillStyle = '#fca5a5';
+                ctx.fillText('100% passano -> Catastrofe UV!', (leftStartX + leftEndX) / 2, h - 22);
+
+                const jumpPct = (this.getQuantumJumpProb() * 100).toFixed(1);
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText(`Solo il ${jumpPct}% supera il gradino`, (rightStartX + rightEndX) / 2, h - 22);
+            }
+        };
+
+        // =========================================================================
+        // 7. LABORATORIO 4: DALLA LAMPADINA ALLE STELLE (APPLICAZIONI REALI)
+        // =========================================================================
+        const REAL_PRESETS = [
+            {
+                id: 'human',
+                name: 'Corpo Umano',
+                tempK: 310,
+                desc: 'A 37 °C il corpo umano irradia esclusivamente nell\'infrarosso lontano (~9.350 nm). I nostri occhi non lo vedono al buio, ma i visori notturni a infrarossi sì.',
+                domainMaxNm: 25000
+            },
+            {
+                id: 'bulb',
+                name: 'Lampadina a Filamento',
+                tempK: 2800,
+                desc: 'Il filamento di tungsteno a 2.800 K emette una luce calda giallastra, ma oltre il 90% dell\'energia finisce nell\'infrarosso come calore sprecato.',
+                domainMaxNm: 4500
+            },
+            {
+                id: 'sun',
+                name: 'Il Sole',
+                tempK: 5778,
+                desc: 'La fotosfera solare a 5.778 K ha il picco di emissione a ~501 nm (verde-giallo), proprio al centro della banda visibile per cui si sono evoluti i nostri occhi.',
+                domainMaxNm: 2400
+            },
+            {
+                id: 'rigel',
+                name: 'Stella Azzurra Rigel',
+                tempK: 11000,
+                desc: 'Supergigante blu nella costellazione di Orione: a 11.000 K il suo picco cade nell\'ultravioletto (~263 nm), facendola brillare di luce bianco-azzurra intensa.',
+                domainMaxNm: 1800
+            }
+        ];
+
+        const simApplications = {
+            selectedId: 'sun',
+            init() {
+                this.selectedId = 'sun';
+            },
+            getActivePreset() {
+                return REAL_PRESETS.find(p => p.id === this.selectedId) || REAL_PRESETS[2];
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const preset = this.getActivePreset();
+                const T = preset.tempK;
+                const peakNm = getWienPeakNm(T);
+                const col = temperatureToRGB(T);
+
+                const padLeft = 58;
+                const padRight = 24;
+                const padTop = 44;
+                const padBottom = 52;
+                const plotW = w - padLeft - padRight;
+                const plotH = h - padTop - padBottom;
+
+                const minNm = 80;
+                const maxNm = preset.domainMaxNm;
+                const xFromNm = (nm) => padLeft + ((nm - minNm) / (maxNm - minNm)) * plotW;
+
+                const peakRadiance = planckSpectralRadiance(peakNm, T);
+                const maxY = peakRadiance * 1.18;
+                const yFromVal = (val) => padTop + plotH - (val / maxY) * plotH;
+
+                // 1. Evidenziazione banda Visibile (380 - 750 nm) nella scala corrente
+                const visLeft = Math.max(padLeft, xFromNm(380));
+                const visRight = Math.min(padLeft + plotW, xFromNm(750));
+
+                if (visRight > visLeft) {
+                    const visGrad = ctx.createLinearGradient(visLeft, padTop, visRight, padTop);
+                    visGrad.addColorStop(0.0, 'rgba(139, 92, 246, 0.28)');
+                    visGrad.addColorStop(0.25, 'rgba(59, 130, 246, 0.28)');
+                    visGrad.addColorStop(0.5, 'rgba(16, 185, 129, 0.28)');
+                    visGrad.addColorStop(0.75, 'rgba(234, 179, 8, 0.28)');
+                    visGrad.addColorStop(1.0, 'rgba(239, 68, 68, 0.28)');
+                    ctx.fillStyle = visGrad;
+                    ctx.fillRect(visLeft, padTop, visRight - visLeft, plotH);
+
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = '600 10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    if (visRight - visLeft > 42) {
+                        ctx.fillText('VISIBILE', (visLeft + visRight) / 2, padTop + 14);
+                    }
+                }
+
+                // 2. Griglia e assi
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+                ctx.lineWidth = 1;
+                const tickCount = 6;
+                for (let i = 1; i <= tickCount; i++) {
+                    const nm = Math.round(minNm + (i / tickCount) * (maxNm - minNm));
+                    const gx = xFromNm(nm);
+                    ctx.beginPath();
+                    ctx.moveTo(gx, padTop);
+                    ctx.lineTo(gx, padTop + plotH);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`${nm.toLocaleString('it-IT')}`, gx, padTop + plotH + 16);
+                }
+
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(padLeft, padTop);
+                ctx.lineTo(padLeft, padTop + plotH);
+                ctx.lineTo(padLeft + plotW, padTop + plotH);
+                ctx.stroke();
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Lunghezza d\'onda λ (nanometri)', padLeft + plotW / 2, h - 10);
+
+                ctx.save();
+                ctx.translate(16, padTop + plotH / 2);
+                ctx.rotate(-Math.PI / 2);
+                ctx.fillText('Intensità Spettrale Normalizzata', 0, 0);
+                ctx.restore();
+
+                // 3. Curva di Planck del corpo selezionato
+                const samples = 260;
+                ctx.beginPath();
+                ctx.moveTo(xFromNm(minNm), padTop + plotH);
+                for (let i = 0; i <= samples; i++) {
+                    const nm = minNm + (i / samples) * (maxNm - minNm);
+                    const val = planckSpectralRadiance(nm, T);
+                    ctx.lineTo(xFromNm(nm), yFromVal(val));
+                }
+                ctx.lineTo(xFromNm(maxNm), padTop + plotH);
+                ctx.closePath();
+                ctx.fillStyle = `rgba(${col.r}, ${col.g}, ${col.b}, 0.20)`;
+                ctx.fill();
+
+                ctx.beginPath();
+                for (let i = 0; i <= samples; i++) {
+                    const nm = minNm + (i / samples) * (maxNm - minNm);
+                    const val = planckSpectralRadiance(nm, T);
+                    const px = xFromNm(nm);
+                    const py = yFromVal(val);
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.strokeStyle = T < 800 ? '#fb7185' : col.hex;
+                ctx.lineWidth = 2.8;
+                ctx.stroke();
+
+                // 4. Indicatore del Picco di Wien
+                const px = xFromNm(peakNm);
+                const py = yFromVal(peakRadiance);
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Picco λ_max = ${Math.round(peakNm).toLocaleString('it-IT')} nm`, Math.min(px + 10, padLeft + plotW - 140), Math.max(py - 8, padTop + 18));
+
+                // 5. Anteprima circolare del colore visibile emesso dal corpo in alto a destra
+                const badgeW = 195;
+                const badgeH = 54;
+                const bx = padLeft + plotW - badgeW - 10;
+                const by = padTop + 12;
+
+                ctx.fillStyle = 'rgba(9, 13, 22, 0.9)';
+                ctx.strokeStyle = '#24304a';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, badgeW, badgeH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                // Cerchio colore percepito
+                ctx.fillStyle = T < 800 ? '#111827' : col.hex;
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(bx + 26, by + badgeH / 2, 13, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText(preset.name, bx + 48, by + 22);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillText(T < 800 ? 'Invisibile (Solo IR)' : `${T.toLocaleString('it-IT')} K`, bx + 48, by + 39);
+            }
+        };
+
+        // =========================================================================
+        // 8. CONTROLLI DINAMICI E METRICHE IN TEMPO REALE
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'blackbody') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="bb-temp-slider" class="font-medium text-slate-300">Temperatura del Corpo Nero (T)</label>
+                            <span id="bb-temp-val" class="font-mono text-thermal-amber">${simBlackbody.temperature.toLocaleString('it-IT')} K</span>
+                        </div>
+                        <input id="bb-temp-slider" type="range" min="1000" max="10000" step="100" value="${simBlackbody.temperature}" class="w-full">
+                        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                            <span>1.000 K (Rosso cupo)</span>
+                            <span>10.000 K (Azzurro)</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button data-temp="1500" class="bb-preset px-2.5 py-2 rounded-lg text-xs font-medium bg-lab-800 hover:bg-lab-700 text-slate-200 border border-lab-600 transition">
+                            1.500 K (Brace)
+                        </button>
+                        <button data-temp="3000" class="bb-preset px-2.5 py-2 rounded-lg text-xs font-medium bg-lab-800 hover:bg-lab-700 text-slate-200 border border-lab-600 transition">
+                            3.000 K (Lampada)
+                        </button>
+                        <button data-temp="5800" class="bb-preset px-2.5 py-2 rounded-lg text-xs font-medium bg-lab-800 hover:bg-lab-700 text-slate-200 border border-lab-600 transition">
+                            5.800 K (Sole)
+                        </button>
+                        <button data-temp="9500" class="bb-preset px-2.5 py-2 rounded-lg text-xs font-medium bg-lab-800 hover:bg-lab-700 text-slate-200 border border-lab-600 transition">
+                            9.500 K (Stella Blu)
+                        </button>
+                    </div>
+                `;
+
+                const slider = document.getElementById('bb-temp-slider');
+                slider.addEventListener('input', (e) => {
+                    simBlackbody.temperature = Number(e.target.value);
+                    document.getElementById('bb-temp-val').textContent = `${simBlackbody.temperature.toLocaleString('it-IT')} K`;
+                    updateMetricsPanel();
+                });
+
+                document.querySelectorAll('.bb-preset').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simBlackbody.temperature = Number(btn.dataset.temp);
+                        slider.value = simBlackbody.temperature;
+                        document.getElementById('bb-temp-val').textContent = `${simBlackbody.temperature.toLocaleString('it-IT')} K`;
+                        updateMetricsPanel();
+                    });
+                });
+            }
+
+            if (tab === 'catastrophe') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="cat-temp-slider" class="font-medium text-slate-300">Temperatura della Cavità (T)</label>
+                            <span id="cat-temp-val" class="font-mono text-thermal-cyan">${simCatastrophe.temperature.toLocaleString('it-IT')} K</span>
+                        </div>
+                        <input id="cat-temp-slider" type="range" min="2000" max="8000" step="200" value="${simCatastrophe.temperature}" class="w-full">
+                    </div>
+
+                    <div class="space-y-2 pt-1">
+                        <button id="cat-toggle-classical" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-medium border text-left flex items-center justify-between transition ${simCatastrophe.showClassical ? 'bg-rose-500/20 border-thermal-rose text-rose-200' : 'bg-lab-800 border-lab-600 text-slate-300'}">
+                            <span>Curva Fisica Classica (Rayleigh-Jeans)</span>
+                            <span class="font-mono">${simCatastrophe.showClassical ? 'VISIBILE' : 'NASCOSTA'}</span>
+                        </button>
+
+                        <button id="cat-toggle-area" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-medium border text-left flex items-center justify-between transition ${simCatastrophe.showArea ? 'bg-sky-500/20 border-thermal-cyan text-sky-200' : 'bg-lab-800 border-lab-600 text-slate-300'}">
+                            <span>Area Sottesa (Energia Totale Reale)</span>
+                            <span class="font-mono">${simCatastrophe.showArea ? 'ATTIVA' : 'OFF'}</span>
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('cat-temp-slider').addEventListener('input', (e) => {
+                    simCatastrophe.temperature = Number(e.target.value);
+                    document.getElementById('cat-temp-val').textContent = `${simCatastrophe.temperature.toLocaleString('it-IT')} K`;
+                    updateMetricsPanel();
+                });
+
+                document.getElementById('cat-toggle-classical').addEventListener('click', () => {
+                    simCatastrophe.showClassical = !simCatastrophe.showClassical;
+                    renderControlsForTab('catastrophe');
+                });
+
+                document.getElementById('cat-toggle-area').addEventListener('click', () => {
+                    simCatastrophe.showArea = !simCatastrophe.showArea;
+                    renderControlsForTab('catastrophe');
+                });
+            }
+
+            if (tab === 'planck') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Frequenza dell'Oscillatore (ν)</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button data-band="ir" class="pl-band-btn px-2 py-2 rounded-lg text-xs font-medium border transition ${simPlanck.freqBand === 'ir' ? 'bg-rose-500/20 border-thermal-rose text-rose-200' : 'bg-lab-800 border-lab-600 text-slate-300'}">
+                                Infrarosso
+                            </button>
+                            <button data-band="vis" class="pl-band-btn px-2 py-2 rounded-lg text-xs font-medium border transition ${simPlanck.freqBand === 'vis' ? 'bg-emerald-500/20 border-thermal-emerald text-emerald-200' : 'bg-lab-800 border-lab-600 text-slate-300'}">
+                                Visibile
+                            </button>
+                            <button data-band="uv" class="pl-band-btn px-2 py-2 rounded-lg text-xs font-medium border transition ${simPlanck.freqBand === 'uv' ? 'bg-violet-500/20 border-thermal-violet text-violet-200' : 'bg-lab-800 border-lab-600 text-slate-300'}">
+                                Ultravioletto
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="pl-temp-slider" class="font-medium text-slate-300">Energia Termica Media (k_B · T)</label>
+                            <span id="pl-temp-val" class="font-mono text-thermal-emerald">${simPlanck.thermalTemp.toLocaleString('it-IT')} K</span>
+                        </div>
+                        <input id="pl-temp-slider" type="range" min="2000" max="8000" step="250" value="${simPlanck.thermalTemp}" class="w-full">
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="pl-reset-counts" class="w-full px-3 py-2 rounded-lg text-xs font-medium bg-lab-800 hover:bg-lab-700 text-slate-200 border border-lab-600 transition">
+                            Azzera Contatore Salti
+                        </button>
+                    </div>
+                `;
+
+                document.querySelectorAll('.pl-band-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simPlanck.freqBand = btn.dataset.band;
+                        simPlanck.resetCounters();
+                        renderControlsForTab('planck');
+                        updateMetricsPanel();
+                    });
+                });
+
+                document.getElementById('pl-temp-slider').addEventListener('input', (e) => {
+                    simPlanck.thermalTemp = Number(e.target.value);
+                    document.getElementById('pl-temp-val').textContent = `${simPlanck.thermalTemp.toLocaleString('it-IT')} K`;
+                    simPlanck.resetCounters();
+                    updateMetricsPanel();
+                });
+
+                document.getElementById('pl-reset-counts').addEventListener('click', () => {
+                    simPlanck.resetCounters();
+                    updateMetricsPanel();
+                });
+            }
+
+            if (tab === 'applications') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Seleziona un Oggetto Reale</label>
+                        <div class="grid grid-cols-1 gap-2">
+                            ${REAL_PRESETS.map(p => `
+                                <button data-preset="${p.id}" class="app-preset-btn px-3.5 py-2.5 rounded-lg text-xs font-medium border text-left flex items-center justify-between transition ${simApplications.selectedId === p.id ? 'bg-amber-500/20 border-thermal-amber text-amber-200' : 'bg-lab-800 hover:bg-lab-700 border-lab-600 text-slate-300'}">
+                                    <span>${p.name}</span>
+                                    <span class="font-mono text-[11px] opacity-85">${p.tempK.toLocaleString('it-IT')} K</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+
+                document.querySelectorAll('.app-preset-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simApplications.selectedId = btn.dataset.preset;
+                        renderControlsForTab('applications');
+                        updateMetricsPanel();
+                    });
+                });
+            }
+        }
+
+        function updateMetricsPanel() {
+            const tab = appState.activeTab;
+
+            if (tab === 'blackbody') {
+                const T = simBlackbody.temperature;
+                const peakNm = getWienPeakNm(T);
+                const celsius = T - 273;
+                const region = simBlackbody.getSpectralRegion(peakNm);
+
+                ui.metricsPanel.innerHTML = `
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2.5">
+                        Misure in Tempo Reale
+                    </h3>
+                    <div class="grid grid-cols-2 gap-2.5 text-xs">
+                        <div class="bg-lab-800/80 p-3 rounded-lg border border-lab-700">
+                            <div class="text-slate-400">Temperatura</div>
+                            <div class="text-sm font-mono font-semibold text-thermal-amber mt-0.5">${T.toLocaleString('it-IT')} K</div>
+                            <div class="text-[11px] font-mono text-slate-400">${celsius.toLocaleString('it-IT')} °C</div>
+                        </div>
+                        <div class="bg-lab-800/80 p-3 rounded-lg border border-lab-700">
+                            <div class="text-slate-400">Picco di Wien (λ_max)</div>
+                            <div class="text-sm font-mono font-semibold text-thermal-cyan mt-0.5">${Math.round(peakNm).toLocaleString('it-IT')} nm</div>
+                            <div class="text-[11px] text-slate-400 truncate">${region}</div>
+                        </div>
+                    </div>
+                `;
+            } else if (tab === 'catastrophe') {
+                const T = simCatastrophe.temperature;
+                const peakNm = getWienPeakNm(T);
+                ui.metricsPanel.innerHTML = `
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2.5">
+                        Confronto Teorico (a ${T.toLocaleString('it-IT')} K)
+                    </h3>
+                    <div class="space-y-2 text-xs">
+                        <div class="flex justify-between items-center bg-lab-800/80 px-3 py-2 rounded-lg border border-lab-700">
+                            <span class="text-slate-300">Energia Totale Reale (Planck)</span>
+                            <span class="font-mono font-semibold text-thermal-cyan">Finita (∝ T⁴)</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-rose-950/30 px-3 py-2 rounded-lg border border-thermal-rose/40">
+                            <span class="text-rose-200">Energia Fisica Classica</span>
+                            <span class="font-mono font-semibold text-thermal-rose">INFINITA (∞)</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-lab-800/80 px-3 py-2 rounded-lg border border-lab-700">
+                            <span class="text-slate-300">Lunghezza d'onda di picco</span>
+                            <span class="font-mono font-semibold text-thermal-amber">${Math.round(peakNm)} nm</span>
+                        </div>
+                    </div>
+                `;
+            } else if (tab === 'planck') {
+                const band = simPlanck.getBandParams();
+                const ratio = simPlanck.getQuantumStepRatio();
+                const probPct = (simPlanck.getQuantumJumpProb() * 100).toFixed(2);
+                const obsPct = simPlanck.totalAttempts > 0
+                    ? ((simPlanck.quantumSuccess / simPlanck.totalAttempts) * 100).toFixed(1)
+                    : '0.0';
+
+                ui.metricsPanel.innerHTML = `
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2.5">
+                        Statistica degli Oscillatori
+                    </h3>
+                    <div class="space-y-2 text-xs">
+                        <div class="flex justify-between items-center bg-lab-800/80 px-3 py-2 rounded-lg border border-lab-700">
+                            <span class="text-slate-300">Frequenza onda (ν)</span>
+                            <span class="font-mono font-semibold" style="color: ${band.color}">${band.nuTHz} THz</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-lab-800/80 px-3 py-2 rounded-lg border border-lab-700">
+                            <span class="text-slate-300">Costo gradino (h·ν / k_B·T)</span>
+                            <span class="font-mono font-semibold text-thermal-amber">${ratio.toFixed(2)}×</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-lab-800/80 px-3 py-2 rounded-lg border border-lab-700">
+                            <span class="text-slate-300">Successo salto quantistico</span>
+                            <span class="font-mono font-semibold text-thermal-emerald">${obsPct}% (teorico ${probPct}%)</span>
+                        </div>
+                    </div>
+                `;
+            } else if (tab === 'applications') {
+                const preset = simApplications.getActivePreset();
+                const T = preset.tempK;
+                const celsius = T - 273;
+                const peakNm = getWienPeakNm(T);
+                const bands = computeBandPercentages(T);
+
+                ui.metricsPanel.innerHTML = `
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">
+                        Scheda Spettrale: ${preset.name}
+                    </h3>
+                    <p class="text-xs text-slate-300 leading-relaxed mb-3">${preset.desc}</p>
+                    <div class="grid grid-cols-2 gap-2 text-xs mb-3">
+                        <div class="bg-lab-800/80 p-2.5 rounded-lg border border-lab-700">
+                            <div class="text-slate-400 text-[11px]">Temperatura</div>
+                            <div class="font-mono font-semibold text-thermal-amber">${T.toLocaleString('it-IT')} K (${celsius.toLocaleString('it-IT')} °C)</div>
+                        </div>
+                        <div class="bg-lab-800/80 p-2.5 rounded-lg border border-lab-700">
+                            <div class="text-slate-400 text-[11px]">Picco di Wien</div>
+                            <div class="font-mono font-semibold text-thermal-cyan">${Math.round(peakNm).toLocaleString('it-IT')} nm</div>
+                        </div>
+                    </div>
+                    <div class="space-y-1.5 text-[11px] font-mono">
+                        <div class="flex justify-between">
+                            <span class="text-violet-300">Ultravioletto (&lt;380 nm)</span>
+                            <span>${bands.uv.toFixed(1)}%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-emerald-300">Visibile (380–750 nm)</span>
+                            <span>${bands.vis.toFixed(1)}%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-rose-300">Infrarosso (&gt;750 nm)</span>
+                            <span>${bands.ir.toFixed(1)}%</span>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+
+            if (tab === 'blackbody') {
+                const T = simBlackbody.temperature;
+                const peakNm = getWienPeakNm(T);
+                ui.telemetryBar.innerHTML = `
+                    <span>T = <strong class="text-thermal-amber">${T.toLocaleString('it-IT')} K</strong> (${(T - 273).toLocaleString('it-IT')} °C)</span>
+                    <span>Legge di Wien: <strong class="text-thermal-cyan">λ_max = ${Math.round(peakNm).toLocaleString('it-IT')} nm</strong></span>
+                `;
+            } else if (tab === 'catastrophe') {
+                ui.telemetryBar.innerHTML = `
+                    <span>Regime IR (&gt;750 nm): <strong class="text-thermal-emerald">Accordo Classico-Quantistico</strong></span>
+                    <span>Regime UV (&lt;380 nm): <strong class="text-thermal-rose">Divergenza Rayleigh-Jeans (∞)</strong></span>
+                `;
+            } else if (tab === 'planck') {
+                const band = simPlanck.getBandParams();
+                ui.telemetryBar.innerHTML = `
+                    <span>Banda: <strong style="color: ${band.color}">${band.label}</strong></span>
+                    <span>Quantizzazione: <strong class="text-thermal-amber">E = h · ν</strong></span>
+                `;
+            } else if (tab === 'applications') {
+                const preset = simApplications.getActivePreset();
+                const bands = computeBandPercentages(preset.tempK);
+                ui.telemetryBar.innerHTML = `
+                    <span>Corpo: <strong class="text-thermal-amber">${preset.name}</strong></span>
+                    <span>Ripartizione: <strong class="text-violet-300">UV ${bands.uv.toFixed(0)}%</strong> · <strong class="text-emerald-300">Vis ${bands.vis.toFixed(0)}%</strong> · <strong class="text-rose-300">IR ${bands.ir.toFixed(0)}%</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-amber-500/15 border-thermal-amber text-amber-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-lab-800/60 border-lab-700 text-slate-400 hover:text-slate-200 hover:bg-lab-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.lawTitle.textContent = content.lawTitle;
+            ui.lawBody.textContent = content.lawBody;
+
+            renderControlsForTab(tabName);
+            updateMetricsPanel();
+            updateTelemetry();
+        }
+
+        function resetActiveModule() {
+            if (appState.activeTab === 'blackbody') {
+                simBlackbody.temperature = 3200;
+                simBlackbody.init();
+            }
+            if (appState.activeTab === 'catastrophe') simCatastrophe.init();
+            if (appState.activeTab === 'planck') {
+                simPlanck.freqBand = 'uv';
+                simPlanck.thermalTemp = 4000;
+                simPlanck.init();
+            }
+            if (appState.activeTab === 'applications') simApplications.init();
+
+            renderControlsForTab(appState.activeTab);
+            updateMetricsPanel();
+            updateTelemetry();
+        }
+
+        // =========================================================================
+        // 9. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveModule);
+        });
+
+        function drawBackground() {
+            ctx.fillStyle = '#090d16';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (appState.activeTab === 'blackbody') simBlackbody.update(dt);
+            if (appState.activeTab === 'planck') {
+                simPlanck.update(dt);
+                updateMetricsPanel();
+            }
+
+            drawBackground();
+
+            if (appState.activeTab === 'blackbody') simBlackbody.draw();
+            if (appState.activeTab === 'catastrophe') simCatastrophe.draw();
+            if (appState.activeTab === 'planck') simPlanck.draw();
+            if (appState.activeTab === 'applications') simApplications.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simBlackbody.init();
+            simCatastrophe.init();
+            simPlanck.init();
+            simApplications.init();
+            switchTab('blackbody');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

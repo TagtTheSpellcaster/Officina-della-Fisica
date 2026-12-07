@@ -1,0 +1,2108 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Camera a Nebbia e Camera a Bolle: Laboratorio Interattivo</title>
+    <!-- Caricamento di Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono via Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione Fissa con 4 Schede di Navigazione e Controlli Pausa/Reset -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Camera a Nebbia e Camera a Bolle
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Vapore soprassaturo di Wilson, liquido surriscaldato di Glaser, campo magnetico B e confronto
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (Mobile) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Moduli -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="cloud" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. La Camera a Nebbia
+                </button>
+                <button data-tab="bubble" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. La Camera a Bolle
+                </button>
+                <button data-tab="magnetic" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Leggere le Tracce (Campo B)
+                </button>
+                <button data-tab="compare" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Nebbia vs Bolle a Confronto
+                </button>
+            </nav>
+
+            <!-- Controlli globali (Desktop) -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale a 12 Colonne: Canvas + Telemetria (7-8 col) | Controlli + Teoria (4-5 col) -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. La Camera a Nebbia (Wilson / Diffusione Continua)</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[60%] text-right">
+                        Regola la sovrasaturazione S e invia particelle nello strato sensibile a -35 °C
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[380px] sm:h-[470px] lg:h-[545px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa sta succedendo?" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa sta succedendo?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Curiosità scientifica reale -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * CAMERA A NEBBIA E CAMERA A BOLLE - LABORATORIO INTERATTIVO
+     * Applicazione educativa interattiva a file singolo in lingua italiana.
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. COSTANTI FISICHE E RIFERIMENTI DOM
+        // =========================================================================
+        const BUBBLE_LIQUIDS = {
+            hydrogen: {
+                id: 'hydrogen',
+                name: 'Idrogeno Liquido (−247 °C)',
+                shortName: 'Idrogeno (H₂)',
+                tempC: -247,
+                pHighBar: 5.5,
+                pLowBar: 2.0,
+                density: '0,071 g/cm³',
+                note: 'Bersaglio di soli protoni puri: ideale per studiare urti elementari senza nuclei complessi.'
+            },
+            propane: {
+                id: 'propane',
+                name: 'Propano Liquido (+60 °C)',
+                shortName: 'Propano (C₃H₈)',
+                tempC: 60,
+                pHighBar: 24.0,
+                pLowBar: 10.5,
+                density: '0,44 g/cm³',
+                note: 'Opera sopra temperatura ambiente ma richiede pressioni elevate (~24 bar) per restare liquido.'
+            },
+            xenon: {
+                id: 'xenon',
+                name: 'Xeno Liquido (−108 °C)',
+                shortName: 'Xeno (Xe)',
+                tempC: -108,
+                pHighBar: 18.0,
+                pLowBar: 6.2,
+                density: '2,20 g/cm³',
+                note: 'Altissimo numero atomico (Z = 54): converte rapidamente fotoni gamma ad alta energia in coppie e⁺e⁻.'
+            }
+        };
+
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'cloud', // 'cloud' | 'bubble' | 'magnetic' | 'compare'
+            paused: false,
+            width: 800,
+            height: 540,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            time: 0
+        };
+
+        function formatIt(num, decimals = 1) {
+            if (!Number.isFinite(num)) return '0';
+            return num.toFixed(decimals).replace('.', ',');
+        }
+
+        function formatSignedIt(num, decimals = 1) {
+            if (!Number.isFinite(num)) return '0';
+            const prefix = num > 0.0005 ? '+' : '';
+            return prefix + num.toFixed(decimals).replace('.', ',');
+        }
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO MODULI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            cloud: {
+                title: '1. La Camera a Nebbia (Wilson / Diffusione Continua)',
+                hint: 'Regola la sovrasaturazione S e invia particelle nello strato sensibile a -35 °C',
+                heading: 'Cosa sta succedendo? La condensazione su ioni nel vapore soprassaturo',
+                body: `
+                    <p>Nella <strong>camera a nebbia a diffusione continua</strong>, un feltro imbevuto di alcol isopropilico nella parte superiore tiepida (circa <strong>+22 °C</strong>) evapora e diffonde verso la piastra di fondo raffreddata a <strong>−35 °C</strong> (con ghiaccio secco o celle di Peltier). Vicino al fondo si forma uno <strong>strato sensibile soprassaturo</strong> (grado di sovrasaturazione <strong>S = P / P<sub>sat</sub> &gt; 1</strong>) in equilibrio instabile.</p>
+                    <p>Quando una particella carica attraversa questo strato, strappa elettroni alle molecole del gas lasciando una scia di <strong>ioni</strong>. Ogni ione attira per induzione elettrostatica le molecole polari di alcol, abbassando la barriera di nucleazione e facendo condensare una micro-gocciolina visibile illuminata da un fascio luminoso laterale.</p>
+                `,
+                didYouKnow: 'Il fisico scozzese Charles Thomson Rees Wilson inventò la camera a nebbia nel 1911 dopo aver studiato la formazione delle nuvole e degli spettri di Brocken sulla vetta del Ben Nevis. Ricevette il Premio Nobel per la Fisica nel 1927; con questo strumento furono scoperti sia il positrone (1932) sia il muone (1936).'
+            },
+            bubble: {
+                title: '2. La Camera a Bolle (Donald Glaser)',
+                hint: 'Avvia il ciclo del pistone o attiva la modalità automatica per fotografare le scie',
+                heading: 'Cosa sta succedendo? Ebollizione locale in un liquido surriscaldato',
+                body: `
+                    <p>La <strong>camera a bolle</strong> sfrutta il fenomeno opposto alla camera a nebbia: un liquido criogenico (come idrogeno liquido a <strong>−247 °C</strong>) viene mantenuto sotto alta pressione vicino al punto di ebollizione. Appena un <strong>pistone</strong> si ritrae bruscamente, la pressione crolla e il liquido diventa <strong>surriscaldato</strong> (oltre il punto di ebollizione ma ancora liquido per pochi millisecondi).</p>
+                    <p>Le particelle cariche incidenti depositano energia lungo la propria traiettoria sotto forma di calore locale e ionizzazione, innescando la formazione di micro-bolle di vapore. Un <strong>flash fotografico</strong> immortala le scie prima che il pistone ricomprima il liquido per il ciclo successivo.</p>
+                `,
+                didYouKnow: 'La leggenda racconta che Donald Glaser ebbe l\'intuizione della camera a bolle nel 1952 osservando le bollicine risalire lungo una scia in un bicchiere di birra fredda. Per questa invenzione vinse il Premio Nobel per la Fisica nel 1960, a soli 34 anni.'
+            },
+            magnetic: {
+                title: '3. Leggere le Tracce: Campo Magnetico B e Ionizzazione',
+                hint: 'Clicca su una traccia o varia B (da −2,0 T a +2,0 T) per misurare r = p / (|q|B)',
+                heading: 'Cosa sta succedendo? Come si riconoscono massa, carica e impulso',
+                body: `
+                    <p>Immergendo la camera in un campo magnetico uniforme <strong>B</strong> perpendicolare al piano di osservazione, ogni particella di carica <strong>q</strong> e impulso <strong>p</strong> subisce la forza di Lorentz e descrive una traiettoria curva di raggio <strong>r = p / (|q| · B)</strong>: cariche opposte curvano in versi opposti, mentre particelle più energetiche hanno raggio maggiore.</p>
+                    <p>Inoltre, perdendo energia per ionizzazione (<strong>−dE/dx</strong>), la particella rallenta e il raggio diminuisce, generando una caratteristica <strong>spirale</strong> negli elettroni leggeri. Le particelle neutre (come un fotone <strong>γ</strong>) non ionizzano e risultano invisibili, ma si rivelano quando producono una coppia <strong>e⁺e⁻</strong> (vertice a "V").</p>
+                `,
+                didYouKnow: 'Nel 1932 Carl Anderson fotografò in una camera a nebbia attraversata da un campo magnetico una traccia identica a quella di un elettrone, ma curvata nel senso opposto dopo aver attraversato una lastra di piombo che ne aveva ridotto l\'energia: aveva appena scoperto l\'antimateria (il positrone e⁺).'
+            },
+            compare: {
+                title: '4. Camera a Nebbia vs Camera a Bolle a Confronto',
+                hint: 'Confronta in tempo reale lo stesso fascio nei due rivelatori a diversa densità',
+                heading: 'Cosa sta succedendo? Perché la densità del mezzo cambia tutto',
+                body: `
+                    <p>Sebbene entrambe rendano visibili le traiettorie delle particelle tramite transizioni di fase metastabili, la <strong>camera a nebbia</strong> lavora con un vapore a bassissima densità (<strong>~0,001 g/cm³</strong>) e funzionamento continuo, ideale per raggi cosmici e sorgenti radioattive a bassa energia.</p>
+                    <p>La <strong>camera a bolle</strong> impiega invece un liquido ad altissima densità (<strong>0,07 – 2,2 g/cm³</strong>, da 70 a oltre 1000 volte più denso del gas): le particelle ad altissima energia degli acceleratori hanno così una probabilità enormemente superiore di urtare un nucleo bersaglio e produrre sciami di nuove particelle prima di uscire dal rivelatore.</p>
+                `,
+                didYouKnow: 'La gigantesca camera a bolle Gargamelle al CERN, riempita con 12 metri cubi di freon liquido ad alta densità, permise nel 1973 di osservare per la prima volta le interazioni dei neutrini tramite "correnti neutre deboli", confermando la teoria elettrodebole di Glashow, Salam e Weinberg.'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO MODULI SPERIMENTALI
+        // =========================================================================
+
+        // --- TAB 1: LA CAMERA A NEBBIA ---
+        const simCloud = {
+            supersaturation: 3.4,   // Grado sovrasaturazione S = P / Psat (1.2 .. 5.0)
+            sourceType: 'cosmic',   // 'cosmic' | 'alpha' | 'beta' | 'radon'
+            tracks: [],             // Tracce attive con goccioline che sedimentano
+            ambientDroplets: [],    // Micro-nebbiolina di fondo
+            autoSpawnTimer: 0,
+            init() {
+                this.supersaturation = 3.4;
+                this.sourceType = 'cosmic';
+                this.tracks = [];
+                this.autoSpawnTimer = 0.2;
+                this.buildAmbientDroplets();
+                this.spawnParticleEvent();
+            },
+            buildAmbientDroplets() {
+                this.ambientDroplets = [];
+                for (let i = 0; i < 42; i++) {
+                    this.ambientDroplets.push({
+                        u: Math.random(),
+                        v: 0.45 + Math.random() * 0.52,
+                        vy: 0.015 + Math.random() * 0.025,
+                        r: 1.0 + Math.random() * 1.1
+                    });
+                }
+            },
+            spawnParticleEvent() {
+                // La visibilità delle goccioline dipende dalla sovrasaturazione S (soglia ~1.8 per ioni)
+                const S = this.supersaturation;
+                const nucleationEfficiency = Math.max(0.05, Math.min(1.0, (S - 1.4) / 2.6));
+
+                const addTrack = (x1, y1, x2, y2, kind, delay = 0) => {
+                    const dist = Math.hypot(x2 - x1, y2 - y1);
+                    const baseDensity = kind === 'alpha' ? 240 : (kind === 'muon' ? 95 : 135);
+                    const count = Math.max(6, Math.floor(dist * baseDensity * nucleationEfficiency));
+                    const droplets = [];
+
+                    for (let i = 0; i <= count; i++) {
+                        const t = i / count;
+                        // Scattering multiplo più accentuato per elettroni beta leggeri
+                        const wiggle = kind === 'beta'
+                            ? Math.sin(t * 14 + Math.random()) * 0.018 * (1 + t)
+                            : (Math.random() - 0.5) * 0.003;
+                        const nx = -(y2 - y1) / Math.max(0.001, dist);
+                        const ny = (x2 - x1) / Math.max(0.001, dist);
+
+                        const px = x1 + (x2 - x1) * t + nx * wiggle + (Math.random() - 0.5) * 0.004;
+                        const py = y1 + (y2 - y1) * t + ny * wiggle + (Math.random() - 0.5) * 0.004;
+
+                        // Solo all'interno dello strato sensibile freddo (v >= 0.48) la sovrasaturazione è sufficiente
+                        if (py >= 0.48 && py <= 0.97 && px >= 0.03 && px <= 0.97) {
+                            droplets.push({
+                                u: px,
+                                v: py,
+                                spawnT: t * 0.14 + delay,
+                                radius: kind === 'alpha' ? (2.1 + S * 0.25) : (1.3 + S * 0.18),
+                                alpha: 0.95
+                            });
+                        }
+                    }
+                    this.tracks.push({
+                        kind,
+                        age: 0,
+                        maxAge: 3.4 + S * 0.35,
+                        droplets
+                    });
+                };
+
+                if (this.sourceType === 'cosmic') {
+                    // Muone cosmico veloce che attraversa diagonalmente lo strato sensibile
+                    const xStart = 0.18 + Math.random() * 0.64;
+                    const xEnd = xStart + (Math.random() - 0.5) * 0.36;
+                    addTrack(xStart, 0.46, Math.max(0.08, Math.min(0.92, xEnd)), 0.96, 'muon', 0);
+                } else if (this.sourceType === 'alpha') {
+                    // Sorgente interna di Americio-241 a sinistra: scia alfa corta, spessa e dritta
+                    const ang = (Math.random() - 0.5) * 0.65;
+                    const len = 0.22 + Math.random() * 0.07;
+                    addTrack(0.12, 0.74, 0.12 + Math.cos(ang) * len, 0.74 + Math.sin(ang) * len, 'alpha', 0);
+                } else if (this.sourceType === 'beta') {
+                    // Sorgente beta di Stronzio-90: traccia sottile e tortuosa
+                    const ang = (Math.random() - 0.5) * 0.75;
+                    const len = 0.48 + Math.random() * 0.18;
+                    addTrack(0.12, 0.72, 0.12 + Math.cos(ang) * len, 0.72 + Math.sin(ang) * len, 'beta', 0);
+                } else if (this.sourceType === 'radon') {
+                    // Decadimento a "V" del Radon-222 -> Polonio-218 (alfa 1) -> Piombo-214 (alfa 2)
+                    const vx = 0.36 + Math.random() * 0.28;
+                    const vy = 0.68 + Math.random() * 0.12;
+                    const a1 = -0.55 + (Math.random() - 0.5) * 0.3;
+                    const a2 = 0.65 + (Math.random() - 0.5) * 0.3;
+                    addTrack(vx, vy, vx + Math.cos(a1) * 0.23, vy + Math.sin(a1) * 0.23, 'alpha', 0);
+                    addTrack(vx, vy, vx + Math.cos(a2) * 0.25, vy + Math.sin(a2) * 0.25, 'alpha', 0.18);
+                }
+            },
+            update(dt) {
+                this.autoSpawnTimer += dt;
+                const interval = this.sourceType === 'cosmic' ? 1.8 : 2.2;
+                if (this.autoSpawnTimer >= interval) {
+                    this.autoSpawnTimer = 0;
+                    this.spawnParticleEvent();
+                }
+
+                // Pioggia lenta di goccioline ambientali verso la piastra fredda
+                for (let i = 0; i < this.ambientDroplets.length; i++) {
+                    const d = this.ambientDroplets[i];
+                    d.v += d.vy * dt;
+                    if (d.v > 0.97) {
+                        d.v = 0.48 + Math.random() * 0.15;
+                        d.u = Math.random();
+                    }
+                }
+
+                // Aggiornamento scie: diffusione termica, caduta per gravità e dissolvenza
+                for (let i = this.tracks.length - 1; i >= 0; i--) {
+                    const tr = this.tracks[i];
+                    tr.age += dt;
+                    for (let j = 0; j < tr.droplets.length; j++) {
+                        const dr = tr.droplets[j];
+                        if (tr.age >= dr.spawnT) {
+                            dr.v += 0.014 * dt; // Sedimentazione gravitazionale sul fondo freddo
+                            dr.u += (Math.random() - 0.5) * 0.004 * dt; // Diffusione browniana
+                        }
+                    }
+                    if (tr.age > tr.maxAge) {
+                        this.tracks.splice(i, 1);
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const topY = 28;
+                const botY = h - 78;
+                const gap = 14;
+
+                const leftW = Math.floor((w - 40 - gap) * 0.66);
+                const rightW = w - 40 - gap - leftW;
+                const leftX = 20;
+                const rightX = leftX + leftW + gap;
+
+                // 1. Sezione trasversale della Camera a Nebbia a diffusione continua
+                this.drawChamberSection(leftX, topY, leftW, botY - topY);
+
+                // 2. Lente di ingrandimento microscopica su ione + molecole polari di alcol
+                this.drawIonZoomPanel(rightX, topY, rightW, botY - topY);
+
+                // 3. Scheda informativa inferiore
+                const S = this.supersaturation;
+                const boxW = Math.min(590, w * 0.94);
+                const boxH = 52;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = S >= 2.2 ? '#38bdf8' : '#fbbf24';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = S >= 2.2 ? '#38bdf8' : '#fbbf24';
+                ctx.font = '600 11.5px "JetBrains Mono", monospace';
+                ctx.fillText(
+                    `Sovrasaturazione S = P / P_sat = ${formatIt(S, 1)}   |   T_alto = +22 °C   |   T_fondo = −35 °C`,
+                    w * 0.5,
+                    by + 20
+                );
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                const statusStr = S < 2.0
+                    ? 'Sovrasaturazione troppo bassa (S < 2,0): il vapore fatica a condensare sugli ioni.'
+                    : (S > 4.3
+                        ? 'Sovrasaturazione molto alta (S > 4,3): oltre alle scie si forma nebbia spontanea di fondo.'
+                        : 'Condizione ottimale: il vapore condensa selettivamente sugli ioni lasciati dalle particelle.');
+                ctx.fillText(statusStr, w * 0.5, by + 39);
+            },
+            drawChamberSection(px, py, pw, ph) {
+                // Gradiente termico verticale nella camera (alto tiepido -> basso freddo scuro)
+                const grad = ctx.createLinearGradient(0, py, 0, py + ph);
+                grad.addColorStop(0, 'rgba(251, 191, 36, 0.14)');
+                grad.addColorStop(0.45, 'rgba(15, 23, 42, 0.85)');
+                grad.addColorStop(0.55, 'rgba(56, 189, 248, 0.12)');
+                grad.addColorStop(1, 'rgba(7, 9, 14, 0.96)');
+
+                ctx.fillStyle = grad;
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                // Piastra superiore con feltro imbevuto di alcol (+22 °C)
+                ctx.fillStyle = 'rgba(251, 191, 36, 0.28)';
+                ctx.fillRect(px + 2, py + 2, pw - 4, 22);
+                ctx.fillStyle = '#fde68a';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Feltro imbevuto di alcol isopropilico (+22 °C)', px + pw * 0.5, py + 16);
+
+                // Fascio luminoso laterale che illumina lo strato sensibile inferiore
+                const sensTop = py + ph * 0.48;
+                const sensBot = py + ph - 22;
+                const lightGrad = ctx.createLinearGradient(px, 0, px + pw, 0);
+                lightGrad.addColorStop(0, 'rgba(255, 255, 255, 0.16)');
+                lightGrad.addColorStop(0.65, 'rgba(56, 189, 248, 0.06)');
+                lightGrad.addColorStop(1, 'rgba(56, 189, 248, 0.01)');
+                ctx.fillStyle = lightGrad;
+                ctx.fillRect(px + 2, sensTop, pw - 4, sensBot - sensTop);
+
+                // Linea limite superiore dello strato soprassaturo
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+                ctx.setLineDash([5, 4]);
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(px + 4, sensTop);
+                ctx.lineTo(px + pw - 4, sensTop);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText('Strato Sensibile Soprassaturo (S > 1)', px + 10, sensTop - 5);
+
+                // Sorgente radioattiva interna se selezionata (Alfa o Beta)
+                if (this.sourceType === 'alpha' || this.sourceType === 'beta') {
+                    const sx = px + pw * 0.11;
+                    const sy = py + ph * 0.73;
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.strokeStyle = '#07090e';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.font = '700 9px "JetBrains Mono", monospace';
+                    ctx.fillText(this.sourceType === 'alpha' ? 'Am-241' : 'Sr-90', sx - 14, sy - 10);
+                }
+
+                // Nebbiolina di fondo se sovrasaturazione elevata
+                if (this.supersaturation > 3.6) {
+                    const fogAlpha = Math.min(0.45, (this.supersaturation - 3.6) * 0.3);
+                    ctx.fillStyle = `rgba(226, 232, 240, ${fogAlpha})`;
+                    this.ambientDroplets.forEach(d => {
+                        ctx.beginPath();
+                        ctx.arc(px + d.u * pw, py + d.v * ph, d.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+                }
+
+                // Disegno delle scie di micro-goccioline bianche illuminate
+                this.tracks.forEach(tr => {
+                    const fade = Math.max(0, 1 - Math.pow(tr.age / tr.maxAge, 1.8));
+                    tr.droplets.forEach(dr => {
+                        if (tr.age < dr.spawnT) return;
+                        const gx = px + dr.u * pw;
+                        const gy = py + dr.v * ph;
+                        if (gy > sensBot - 2) return;
+
+                        ctx.fillStyle = `rgba(248, 250, 252, ${0.88 * fade})`;
+                        ctx.beginPath();
+                        ctx.arc(gx, gy, dr.radius, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+                });
+
+                // Piastra fredda inferiore (-35 °C)
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
+                ctx.fillRect(px + 2, sensBot, pw - 4, 20);
+                ctx.fillStyle = '#bae6fd';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Piastra metallica raffreddata (−35 °C · Ghiaccio secco)', px + pw * 0.5, sensBot + 14);
+            },
+            drawIonZoomPanel(px, py, pw, ph) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.72)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.85)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Zoom: Nucleazione su Ione', px + pw * 0.5, py + 18);
+
+                const cx = px + pw * 0.5;
+                const cy = py + ph * 0.46;
+                const maxR = Math.min(pw, ph) * 0.34;
+                const dropR = maxR * (0.35 + (this.supersaturation / 5.0) * 0.45);
+
+                // Gocciolina di alcol condensata attorno allo ione centrale
+                const dropGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, dropR);
+                dropGrad.addColorStop(0, 'rgba(56, 189, 248, 0.45)');
+                dropGrad.addColorStop(0.75, 'rgba(226, 232, 240, 0.22)');
+                dropGrad.addColorStop(1, 'rgba(226, 232, 240, 0.05)');
+                ctx.fillStyle = dropGrad;
+                ctx.strokeStyle = 'rgba(248, 250, 252, 0.65)';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.arc(cx, cy, dropR, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Ione positivo centrale creato dalla particella
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#07090e';
+                ctx.font = '700 11px "JetBrains Mono", monospace';
+                ctx.fillText('+', cx, cy + 4);
+
+                // Dipoli di alcol attratti radialmente verso lo ione
+                const numDipoles = 8;
+                for (let i = 0; i < numDipoles; i++) {
+                    const ang = (i / numDipoles) * Math.PI * 2 + appState.time * 0.4;
+                    const rDist = dropR + 10 + Math.sin(appState.time * 3 + i) * 2.5;
+                    const dx = cx + Math.cos(ang) * rDist;
+                    const dy = cy + Math.sin(ang) * rDist;
+
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.beginPath();
+                    ctx.arc(dx, dy, 3.2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Legenda didattica compatta
+                ctx.textAlign = 'left';
+                ctx.font = '10px Inter, sans-serif';
+                ctx.fillStyle = '#fde68a';
+                ctx.fillText('● Ione (+): nucleo di condensazione', px + 12, py + ph - 48);
+                ctx.fillStyle = '#bae6fd';
+                ctx.fillText('● Molecole polari di alcol attratte', px + 12, py + ph - 32);
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillText(`Raggio goccia ∝ S (${formatIt(this.supersaturation, 1)})`, px + 12, py + ph - 16);
+            }
+        };
+
+        // --- TAB 2: LA CAMERA A BOLLE (DONALD GLASER) ---
+        const simBubble = {
+            liquidKey: 'hydrogen',  // 'hydrogen' | 'propane' | 'xenon'
+            beamEnergyGeV: 4.5,     // Energia fascio incidente [GeV] (1.0 .. 10.0)
+            autoCycle: true,        // Ciclo automatico continuo vs manuale
+            cycleTime: 0,           // Timer interno del ciclo [0 .. 4.2 s]
+            cycleDuration: 4.2,
+            phaseName: 'Compressione',
+            pistonPos: 0,           // 0 = compresso in alto, 1 = espanso in basso
+            currentPressure: 5.5,
+            superheated: false,
+            flashIntensity: 0,
+            tracks: [],
+            particlesSpawned: false,
+            init() {
+                this.liquidKey = 'hydrogen';
+                this.beamEnergyGeV = 4.5;
+                this.autoCycle = true;
+                this.triggerNewCycle();
+            },
+            triggerNewCycle() {
+                this.cycleTime = 0.01;
+                this.tracks = [];
+                this.particlesSpawned = false;
+                this.flashIntensity = 0;
+            },
+            spawnBeamTracks() {
+                const liq = BUBBLE_LIQUIDS[this.liquidKey];
+                const E = this.beamEnergyGeV;
+                this.tracks = [];
+
+                // Particella primaria incidente da sinistra verso destra
+                const y0 = 0.35 + Math.random() * 0.25;
+                const hasVertex = (this.liquidKey === 'xenon' || Math.random() < 0.72);
+                const vx = hasVertex ? (0.36 + Math.random() * 0.16) : 0.94;
+                const vy = y0 + (Math.random() - 0.5) * 0.08;
+
+                const makeBubbleStream = (x1, y1, x2, y2, curve, density) => {
+                    const bubbles = [];
+                    const steps = Math.floor(Math.hypot(x2 - x1, y2 - y1) * density);
+                    for (let i = 0; i <= steps; i++) {
+                        const t = i / Math.max(1, steps);
+                        const bx = x1 + (x2 - x1) * t;
+                        const by = y1 + (y2 - y1) * t + curve * t * t;
+                        if (bx >= 0.03 && bx <= 0.97 && by >= 0.06 && by <= 0.80) {
+                            bubbles.push({
+                                u: bx,
+                                v: by,
+                                r0: 1.2 + Math.random() * 0.7,
+                                jitterX: (Math.random() - 0.5) * 0.003
+                            });
+                        }
+                    }
+                    this.tracks.push(bubbles);
+                };
+
+                // Traccia primaria entrante
+                makeBubbleStream(0.04, y0, vx, vy, 0.015, 110);
+
+                // Se avviene un urto nucleare nel liquido denso, genera rami secondari
+                if (hasVertex) {
+                    const branches = E > 6.0 ? 3 : 2;
+                    for (let b = 0; b < branches; b++) {
+                        const spread = (b - (branches - 1) * 0.5) * 0.28 + (Math.random() - 0.5) * 0.08;
+                        const curve = (b % 2 === 0 ? 1 : -1) * (0.14 / Math.max(0.5, E * 0.35));
+                        const endX = 0.94;
+                        const endY = Math.max(0.10, Math.min(0.76, vy + Math.sin(spread) * 0.52));
+                        makeBubbleStream(vx, vy, endX, endY, curve, liq.id === 'xenon' ? 135 : 105);
+                    }
+                }
+            },
+            update(dt) {
+                const liq = BUBBLE_LIQUIDS[this.liquidKey];
+                if (this.cycleTime > 0 || this.autoCycle) {
+                    this.cycleTime += dt;
+                    if (this.cycleTime > this.cycleDuration) {
+                        if (this.autoCycle) {
+                            this.triggerNewCycle();
+                        } else {
+                            this.cycleTime = 0;
+                            this.tracks = [];
+                        }
+                    }
+                }
+
+                const t = this.cycleTime;
+                if (t === 0) {
+                    // Stato di riposo compresso
+                    this.phaseName = 'Liquido Sotto Pressione (Pronto)';
+                    this.pistonPos = 0;
+                    this.currentPressure = liq.pHighBar;
+                    this.superheated = false;
+                    this.flashIntensity = 0;
+                } else if (t < 0.7) {
+                    // Fase 1: Espansione rapida del pistone -> Pressione crolla -> Liquido surriscaldato
+                    const s = t / 0.7;
+                    this.phaseName = '1. Espansione Rapida Pistone';
+                    this.pistonPos = s;
+                    this.currentPressure = liq.pHighBar - (liq.pHighBar - liq.pLowBar) * s;
+                    this.superheated = s > 0.75;
+                    this.flashIntensity = 0;
+                } else if (t < 2.2) {
+                    // Fase 2: Liquido surriscaldato -> Passaggio fascio e crescita bolle
+                    this.phaseName = '2. Liquido Surriscaldato · Crescita Bolle';
+                    this.pistonPos = 1.0;
+                    this.currentPressure = liq.pLowBar;
+                    this.superheated = true;
+                    if (!this.particlesSpawned) {
+                        this.particlesSpawned = true;
+                        this.spawnBeamTracks();
+                    }
+                    this.flashIntensity = 0;
+                } else if (t < 3.1) {
+                    // Fase 3: Flash fotografico ad alta intensità
+                    this.phaseName = '3. Flash Fotografico delle Scie';
+                    this.pistonPos = 1.0;
+                    this.currentPressure = liq.pLowBar;
+                    this.superheated = true;
+                    const fAge = t - 2.2;
+                    this.flashIntensity = Math.max(0, 1 - fAge * 2.2);
+                } else {
+                    // Fase 4: Ricompressione per riassorbire le bolle
+                    const s = (t - 3.1) / (this.cycleDuration - 3.1);
+                    this.phaseName = '4. Ricompressione e Riassorbimento';
+                    this.pistonPos = 1.0 - s;
+                    this.currentPressure = liq.pLowBar + (liq.pHighBar - liq.pLowBar) * s;
+                    this.superheated = false;
+                    this.flashIntensity = 0;
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const liq = BUBBLE_LIQUIDS[this.liquidKey];
+
+                const topY = 28;
+                const botY = h - 78;
+                const gap = 14;
+
+                const leftW = Math.floor((w - 40 - gap) * 0.64);
+                const rightW = w - 40 - gap - leftW;
+                const leftX = 20;
+                const rightX = leftX + leftW + gap;
+
+                // 1. Camera criogenica con pistone meccanico e bolle
+                this.drawBubbleChamberView(leftX, topY, leftW, botY - topY, liq);
+
+                // 2. Diagramma Termodinamico Pressione / Ciclo del Pistone
+                this.drawCycleGaugePanel(rightX, topY, rightW, botY - topY, liq);
+
+                // 3. Scheda informativa inferiore
+                const boxW = Math.min(600, w * 0.94);
+                const boxH = 52;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = this.superheated ? '#34d399' : '#38bdf8';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = this.superheated ? '#34d399' : '#38bdf8';
+                ctx.font = '600 11.5px "JetBrains Mono", monospace';
+                ctx.fillText(
+                    `${this.phaseName}   |   P = ${formatIt(this.currentPressure, 1)} bar   |   T = ${liq.tempC} °C`,
+                    w * 0.5,
+                    by + 20
+                );
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(
+                    `${liq.shortName} (densità ${liq.density}): ${liq.note}`,
+                    w * 0.5,
+                    by + 39
+                );
+            },
+            drawBubbleChamberView(px, py, pw, ph, liq) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.85)';
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                const chamberTop = py + 28;
+                const baseCylBot = py + ph - 48;
+                const pistonTravel = 26;
+                const pistonY = baseCylBot + this.pistonPos * pistonTravel;
+
+                // Volume del liquido criogenico
+                const liqGrad = ctx.createLinearGradient(0, chamberTop, 0, pistonY);
+                if (this.superheated) {
+                    liqGrad.addColorStop(0, 'rgba(52, 211, 153, 0.14)');
+                    liqGrad.addColorStop(1, 'rgba(56, 189, 248, 0.18)');
+                } else {
+                    liqGrad.addColorStop(0, 'rgba(56, 189, 248, 0.09)');
+                    liqGrad.addColorStop(1, 'rgba(30, 41, 59, 0.45)');
+                }
+                ctx.fillStyle = liqGrad;
+                ctx.fillRect(px + 6, chamberTop, pw - 12, pistonY - chamberTop);
+
+                // Intestazione stato metastabile
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillStyle = this.superheated ? '#34d399' : '#94a3b8';
+                ctx.fillText(
+                    this.superheated ? 'STATO: LIQUIDO SURRISCALDATO (Sensibile)' : 'STATO: LIQUIDO STABILE (Sotto pressione)',
+                    px + 12,
+                    py + 18
+                );
+
+                // Crescita e riassorbimento delle bolle di vapore lungo le scie
+                if (this.tracks.length > 0 && this.cycleTime > 0.7) {
+                    let radiusScale = 1.0;
+                    if (this.cycleTime < 2.2) {
+                        radiusScale = 0.4 + ((this.cycleTime - 0.7) / 1.5) * 1.1;
+                    } else if (this.cycleTime < 3.1) {
+                        radiusScale = 1.5;
+                    } else {
+                        radiusScale = Math.max(0.05, 1.5 * (1 - (this.cycleTime - 3.1) / 1.1));
+                    }
+
+                    const activeH = pistonY - chamberTop;
+                    this.tracks.forEach(stream => {
+                        stream.forEach(b => {
+                            const bx = px + 6 + (b.u + b.jitterX) * (pw - 12);
+                            const by = chamberTop + b.v * activeH;
+                            const rad = b.r0 * radiusScale;
+
+                            ctx.fillStyle = 'rgba(248, 250, 252, 0.92)';
+                            ctx.strokeStyle = 'rgba(56, 189, 248, 0.8)';
+                            ctx.lineWidth = 0.9;
+                            ctx.beginPath();
+                            ctx.arc(bx, by, rad, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.stroke();
+                        });
+                    });
+                }
+
+                // Effetto flash fotografico
+                if (this.flashIntensity > 0.01) {
+                    ctx.fillStyle = `rgba(255, 255, 255, ${0.45 * this.flashIntensity})`;
+                    ctx.fillRect(px + 2, chamberTop, pw - 4, pistonY - chamberTop);
+                }
+
+                // Pistone meccanico inferiore + biella
+                ctx.fillStyle = '#33415c';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(px + 6, pistonY, pw - 12, 14, 3);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#475569';
+                ctx.fillRect(px + pw * 0.5 - 10, pistonY + 14, 20, (py + ph - 4) - (pistonY + 14));
+            },
+            drawCycleGaugePanel(px, py, pw, ph, liq) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.72)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.85)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Ciclo Pressione P(t)', px + pw * 0.5, py + 18);
+
+                const left = px + 34;
+                const right = px + pw - 14;
+                const top = py + 36;
+                const bot = py + ph - 64;
+                const plotW = right - left;
+                const plotH = bot - top;
+
+                const pMax = liq.pHighBar * 1.15;
+                const pToY = (p) => bot - (p / pMax) * plotH;
+
+                // Linea soglia ebollizione (pLowBar)
+                const yBoil = pToY(liq.pLowBar * 1.12);
+                ctx.strokeStyle = 'rgba(52, 211, 153, 0.5)';
+                ctx.setLineDash([4, 3]);
+                ctx.lineWidth = 1.1;
+                ctx.beginPath();
+                ctx.moveTo(left, yBoil);
+                ctx.lineTo(right, yBoil);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#34d399';
+                ctx.font = '8.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText('Soglia surriscald.', left + 3, yBoil - 4);
+
+                // Assi
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(left, top);
+                ctx.lineTo(left, bot);
+                ctx.lineTo(right, bot);
+                ctx.stroke();
+
+                // Profilo P(t) del ciclo del pistone
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                const pts = [
+                    [0, liq.pHighBar],
+                    [0.7 / 4.2, liq.pLowBar],
+                    [3.1 / 4.2, liq.pLowBar],
+                    [1.0, liq.pHighBar]
+                ];
+                pts.forEach(([u, p], i) => {
+                    const x = left + u * plotW;
+                    const y = pToY(p);
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                });
+                ctx.stroke();
+
+                // Cursore temporale attuale sul grafico
+                const curU = this.cycleTime / this.cycleDuration;
+                const cx = left + curU * plotW;
+                const cy = pToY(this.currentPressure);
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Valori numerici in basso nel pannello
+                ctx.textAlign = 'left';
+                ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillText(`P attuale: ${formatIt(this.currentPressure, 1)} bar`, px + 12, py + ph - 38);
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillText(`Energia fascio: ${formatIt(this.beamEnergyGeV, 1)} GeV`, px + 12, py + ph - 20);
+            }
+        };
+
+        // --- TAB 3: LEGGERE LE TRACCE (CAMPO MAGNETICO B) ---
+        const simMagnetic = {
+            bField: 1.0,            // Campo magnetico B [-2.0 .. +2.0 T]
+            eventType: 'pair',      // 'alpha' | 'ep_em' | 'muon' | 'pair' | 'zoo'
+            tracks: [],             // Tracce con punti (u, v), carica, massa, impulso, raggio iniziale
+            selectedTrackIdx: 0,
+            animProgress: 1.0,
+            animating: false,
+            init() {
+                this.bField = 1.0;
+                this.eventType = 'pair';
+                this.selectedTrackIdx = 0;
+                this.buildEvent();
+            },
+            buildEvent() {
+                this.tracks = [];
+                this.animProgress = 0;
+                this.animating = true;
+
+                // Integra la traiettoria di una particella carica nel campo magnetico B
+                // con perdita di energia per ionizzazione dE/dx (Bethe-Bloch semplificata)
+                const integrateTrack = (cfg) => {
+                    const pts = [];
+                    let x = cfg.x0;
+                    let y = cfg.y0;
+                    let theta = cfg.theta0;
+                    let p = cfg.p0MeV; // Impulso in MeV/c
+                    const q = cfg.charge; // in unità di e (+1, -1, +2)
+                    const m = cfg.massMeV;
+                    const dtStep = 0.004;
+                    const maxSteps = 420;
+
+                    const B = this.bField;
+                    // Raggio iniziale teorico in metri: r = p[MeV/c] / (300 * |q| * |B|)
+                    const rInitialM = (Math.abs(q) > 0 && Math.abs(B) > 0.02)
+                        ? (cfg.p0MeV / (300 * Math.abs(q) * Math.abs(B)))
+                        : Infinity;
+
+                    for (let s = 0; s < maxSteps; s++) {
+                        pts.push({ x, y, p });
+                        if (x < 0.02 || x > 0.98 || y < 0.04 || y > 0.96) break;
+                        if (p <= 1.5) break; // Particella arrestata nel mezzo
+
+                        // Curvatura angolare proporzionale a q * B / p
+                        const kappa = (q * B * 260) / Math.max(4, p);
+                        theta += kappa * dtStep;
+
+                        x += Math.cos(theta) * dtStep;
+                        y += Math.sin(theta) * dtStep;
+
+                        // Perdita di energia per ionizzazione: maggiore per cariche alte (alfa +2e) e velocità basse
+                        const betaSq = (p * p) / (p * p + m * m);
+                        const dedx = cfg.lossFactor * (q * q) / Math.max(0.08, betaSq);
+                        p = Math.max(0, p - dedx * dtStep * 18);
+                    }
+
+                    return {
+                        name: cfg.name,
+                        symbol: cfg.symbol,
+                        charge: q,
+                        massMeV: m,
+                        p0MeV: cfg.p0MeV,
+                        rInitialM,
+                        thickness: cfg.thickness,
+                        color: cfg.color,
+                        neutralDashed: !!cfg.neutralDashed,
+                        pts
+                    };
+                };
+
+                if (this.eventType === 'alpha') {
+                    this.tracks.push(integrateTrack({
+                        name: 'Particella Alfa (Nucleo ⁴He²⁺)',
+                        symbol: 'α (+2e)',
+                        charge: +2,
+                        massMeV: 3727,
+                        p0MeV: 220,
+                        theta0: -0.18,
+                        x0: 0.08,
+                        y0: 0.56,
+                        lossFactor: 1.9,
+                        thickness: 4.4,
+                        color: '#fbbf24'
+                    }));
+                } else if (this.eventType === 'ep_em') {
+                    this.tracks.push(integrateTrack({
+                        name: 'Elettrone (e⁻)',
+                        symbol: 'e⁻ (−1e)',
+                        charge: -1,
+                        massMeV: 0.511,
+                        p0MeV: 42,
+                        theta0: -0.15,
+                        x0: 0.12,
+                        y0: 0.42,
+                        lossFactor: 0.65,
+                        thickness: 2.2,
+                        color: '#38bdf8'
+                    }));
+                    this.tracks.push(integrateTrack({
+                        name: 'Positrone (e⁺)',
+                        symbol: 'e⁺ (+1e)',
+                        charge: +1,
+                        massMeV: 0.511,
+                        p0MeV: 42,
+                        theta0: 0.15,
+                        x0: 0.12,
+                        y0: 0.58,
+                        lossFactor: 0.65,
+                        thickness: 2.2,
+                        color: '#fb7185'
+                    }));
+                } else if (this.eventType === 'muon') {
+                    this.tracks.push(integrateTrack({
+                        name: 'Muone Cosmico Relativistico (μ⁻)',
+                        symbol: 'μ⁻ (−1e)',
+                        charge: -1,
+                        massMeV: 105.7,
+                        p0MeV: 950,
+                        theta0: 0.12,
+                        x0: 0.08,
+                        y0: 0.38,
+                        lossFactor: 0.35,
+                        thickness: 2.0,
+                        color: '#34d399'
+                    }));
+                } else if (this.eventType === 'pair') {
+                    // Fotone gamma neutro (traccia invisibile fino al vertice a V in x = 0.34)
+                    this.tracks.push({
+                        name: 'Fotone Gamma Neutro (γ)',
+                        symbol: 'γ (q = 0)',
+                        charge: 0,
+                        massMeV: 0,
+                        p0MeV: 110,
+                        rInitialM: Infinity,
+                        thickness: 1.6,
+                        color: '#94a3b8',
+                        neutralDashed: true,
+                        pts: [
+                            { x: 0.06, y: 0.50, p: 110 },
+                            { x: 0.34, y: 0.50, p: 110 }
+                        ]
+                    });
+                    // Coppia elettrone-positrone creata al vertice
+                    this.tracks.push(integrateTrack({
+                        name: 'Positrone da Coppia (e⁺)',
+                        symbol: 'e⁺ (+1e)',
+                        charge: +1,
+                        massMeV: 0.511,
+                        p0MeV: 58,
+                        theta0: -0.26,
+                        x0: 0.34,
+                        y0: 0.50,
+                        lossFactor: 0.62,
+                        thickness: 2.3,
+                        color: '#fb7185'
+                    }));
+                    this.tracks.push(integrateTrack({
+                        name: 'Elettrone da Coppia (e⁻)',
+                        symbol: 'e⁻ (−1e)',
+                        charge: -1,
+                        massMeV: 0.511,
+                        p0MeV: 52,
+                        theta0: 0.28,
+                        x0: 0.34,
+                        y0: 0.50,
+                        lossFactor: 0.62,
+                        thickness: 2.3,
+                        color: '#38bdf8'
+                    }));
+                    this.selectedTrackIdx = 1;
+                } else if (this.eventType === 'zoo') {
+                    // Evento completo con più specie contemporaneamente
+                    this.tracks.push(integrateTrack({
+                        name: 'Protone Energetico (p⁺)',
+                        symbol: 'p⁺ (+1e)',
+                        charge: +1,
+                        massMeV: 938.3,
+                        p0MeV: 620,
+                        theta0: -0.08,
+                        x0: 0.06,
+                        y0: 0.32,
+                        lossFactor: 0.85,
+                        thickness: 3.1,
+                        color: '#34d399'
+                    }));
+                    this.tracks.push(integrateTrack({
+                        name: 'Particella Alfa (⁴He²⁺)',
+                        symbol: 'α (+2e)',
+                        charge: +2,
+                        massMeV: 3727,
+                        p0MeV: 240,
+                        theta0: 0.22,
+                        x0: 0.06,
+                        y0: 0.68,
+                        lossFactor: 1.9,
+                        thickness: 4.5,
+                        color: '#fbbf24'
+                    }));
+                    this.tracks.push(integrateTrack({
+                        name: 'Elettrone a Spirale (e⁻)',
+                        symbol: 'e⁻ (−1e)',
+                        charge: -1,
+                        massMeV: 0.511,
+                        p0MeV: 38,
+                        theta0: -0.10,
+                        x0: 0.24,
+                        y0: 0.52,
+                        lossFactor: 0.68,
+                        thickness: 2.1,
+                        color: '#38bdf8'
+                    }));
+                    this.tracks.push(integrateTrack({
+                        name: 'Positrone a Spirale (e⁺)',
+                        symbol: 'e⁺ (+1e)',
+                        charge: +1,
+                        massMeV: 0.511,
+                        p0MeV: 44,
+                        theta0: 0.14,
+                        x0: 0.24,
+                        y0: 0.52,
+                        lossFactor: 0.68,
+                        thickness: 2.1,
+                        color: '#fb7185'
+                    }));
+                    this.selectedTrackIdx = 0;
+                }
+
+                if (this.selectedTrackIdx >= this.tracks.length) {
+                    this.selectedTrackIdx = 0;
+                }
+            },
+            selectNearestTrack(normX, normY) {
+                let bestIdx = 0;
+                let bestDist = Infinity;
+                this.tracks.forEach((tr, idx) => {
+                    tr.pts.forEach(pt => {
+                        const d = Math.hypot(pt.x - normX, pt.y - normY);
+                        if (d < bestDist) {
+                            bestDist = d;
+                            bestIdx = idx;
+                        }
+                    });
+                });
+                if (bestDist < 0.12) {
+                    this.selectedTrackIdx = bestIdx;
+                }
+            },
+            update(dt) {
+                if (this.animating) {
+                    this.animProgress += dt * 1.45;
+                    if (this.animProgress >= 1.0) {
+                        this.animProgress = 1.0;
+                        this.animating = false;
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const topY = 28;
+                const botY = h - 78;
+                const boxX = 20;
+                const boxW = w - 40;
+                const boxH = botY - topY;
+
+                // Camera immersa in Campo Magnetico uniforme B
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.78)';
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(boxX, topY, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                // Griglia di riferimento millimetrata (1 quadretto = 5 cm)
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.35)';
+                ctx.lineWidth = 1;
+                const stepPx = 36;
+                for (let gx = boxX + stepPx; gx < boxX + boxW; gx += stepPx) {
+                    ctx.beginPath();
+                    ctx.moveTo(gx, topY);
+                    ctx.lineTo(gx, topY + boxH);
+                    ctx.stroke();
+                }
+                for (let gy = topY + stepPx; gy < topY + boxH; gy += stepPx) {
+                    ctx.beginPath();
+                    ctx.moveTo(boxX, gy);
+                    ctx.lineTo(boxX + boxW, gy);
+                    ctx.stroke();
+                }
+
+                // Simboli del campo magnetico B: '×' se B > 0 (entrante), '•' se B < 0 (uscente)
+                if (Math.abs(this.bField) > 0.05) {
+                    ctx.strokeStyle = 'rgba(167, 139, 250, 0.32)';
+                    ctx.fillStyle = 'rgba(167, 139, 250, 0.38)';
+                    ctx.lineWidth = 1.2;
+                    for (let gx = boxX + stepPx; gx < boxX + boxW - 10; gx += stepPx * 2) {
+                        for (let gy = topY + stepPx; gy < topY + boxH - 10; gy += stepPx * 2) {
+                            if (this.bField > 0) {
+                                ctx.beginPath();
+                                ctx.moveTo(gx - 4, gy - 4);
+                                ctx.lineTo(gx + 4, gy + 4);
+                                ctx.moveTo(gx + 4, gy - 4);
+                                ctx.lineTo(gx - 4, gy + 4);
+                                ctx.stroke();
+                            } else {
+                                ctx.beginPath();
+                                ctx.arc(gx, gy, 2.4, 0, Math.PI * 2);
+                                ctx.fill();
+                            }
+                        }
+                    }
+                }
+
+                // Etichetta verso campo B in alto a sinistra
+                ctx.fillStyle = '#a78bfa';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                const bDir = Math.abs(this.bField) < 0.05
+                    ? 'B = 0,0 T (Nessuna deflessione magnetica)'
+                    : (this.bField > 0
+                        ? `B = +${formatIt(this.bField, 1)} T (Entrante ⊗ nel piano)`
+                        : `B = ${formatIt(this.bField, 1)} T (Uscente ⊙ dal piano)`);
+                ctx.fillText(bDir, boxX + 12, topY + 18);
+
+                // Disegno delle tracce
+                this.tracks.forEach((tr, idx) => {
+                    const isSelected = idx === this.selectedTrackIdx;
+                    const maxIdx = Math.max(1, Math.floor((tr.pts.length - 1) * this.animProgress));
+
+                    ctx.save();
+                    if (tr.neutralDashed) {
+                        ctx.setLineDash([5, 5]);
+                    }
+                    ctx.strokeStyle = tr.color;
+                    ctx.lineWidth = isSelected ? tr.thickness + 1.6 : tr.thickness;
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+
+                    ctx.beginPath();
+                    for (let i = 0; i <= maxIdx; i++) {
+                        const px = boxX + tr.pts[i].x * boxW;
+                        const py = topY + tr.pts[i].y * boxH;
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+                    ctx.restore();
+
+                    // Punto finale e badge identificativo
+                    const lastPt = tr.pts[maxIdx];
+                    if (lastPt) {
+                        const lx = boxX + lastPt.x * boxW;
+                        const ly = topY + lastPt.y * boxH;
+                        ctx.fillStyle = tr.color;
+                        ctx.beginPath();
+                        ctx.arc(lx, ly, isSelected ? 5 : 3.5, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.font = '700 10px "JetBrains Mono", monospace';
+                        ctx.textAlign = 'left';
+                        ctx.fillText(tr.symbol, Math.min(boxX + boxW - 58, lx + 7), Math.max(topY + 28, ly - 5));
+                    }
+                });
+
+                // Scheda informativa inferiore della traccia selezionata
+                const sel = this.tracks[this.selectedTrackIdx] || this.tracks[0];
+                const cardW = Math.min(600, w * 0.94);
+                const cardH = 52;
+                const cx = w * 0.5 - cardW / 2;
+                const cy = h - cardH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = sel ? sel.color : '#38bdf8';
+                ctx.lineWidth = 1.3;
+                ctx.beginPath();
+                ctx.roundRect(cx, cy, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                if (sel) {
+                    const rStr = Number.isFinite(sel.rInitialM)
+                        ? `${formatIt(sel.rInitialM * 100, 1)} cm`
+                        : '∞ (Rettilinea)';
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = sel.color;
+                    ctx.font = '600 11.5px "JetBrains Mono", monospace';
+                    ctx.fillText(
+                        `Selezionata: ${sel.name}  |  p₀ = ${sel.p0MeV} MeV/c  |  Raggio iniziale r = ${rStr}`,
+                        w * 0.5,
+                        cy + 20
+                    );
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '11px Inter, sans-serif';
+                    ctx.fillText(
+                        'Clicca su una qualsiasi scia nel rivelatore per ispezionarne carica, impulso e raggio di curvatura r = p / (|q|B).',
+                        w * 0.5,
+                        cy + 39
+                    );
+                }
+            }
+        };
+
+        // --- TAB 4: NEBBIA VS BOLLE A CONFRONTO ---
+        const simCompare = {
+            beamType: 'protons',    // 'cosmic' | 'protons' | 'neutrinos'
+            showMolecules: true,
+            burstTimer: 0,
+            cloudEvents: [],
+            bubbleEvents: [],
+            cloudMolecules: [],
+            bubbleMolecules: [],
+            init() {
+                this.beamType = 'protons';
+                this.showMolecules = true;
+                this.buildMoleculeGrids();
+                this.spawnBurst();
+            },
+            buildMoleculeGrids() {
+                // Vapore: ~0,001 g/cm³ (poche molecole rade)
+                this.cloudMolecules = [];
+                for (let i = 0; i < 18; i++) {
+                    this.cloudMolecules.push({ u: 0.06 + Math.random() * 0.88, v: 0.08 + Math.random() * 0.84 });
+                }
+                // Liquido: ~0,07 - 1,2 g/cm³ (reticolo denso di bersagli nucleari)
+                this.bubbleMolecules = [];
+                for (let r = 0; r < 11; r++) {
+                    for (let c = 0; c < 11; c++) {
+                        this.bubbleMolecules.push({
+                            u: 0.06 + (c / 10) * 0.88 + (Math.random() - 0.5) * 0.02,
+                            v: 0.08 + (r / 10) * 0.84 + (Math.random() - 0.5) * 0.02
+                        });
+                    }
+                }
+            },
+            spawnBurst() {
+                this.burstTimer = 0;
+                this.cloudEvents = [];
+                this.bubbleEvents = [];
+
+                const numRays = 4;
+                for (let i = 0; i < numRays; i++) {
+                    const y0 = 0.24 + (i / (numRays - 1)) * 0.52;
+                    const isNeutral = this.beamType === 'neutrinos';
+
+                    // 1. Nella Camera a Nebbia (gas rado ~0,001 g/cm³):
+                    // i neutrini/gamma passano invisibili senza urtare; i protoni/cosmici attraversano diritti senza interagire
+                    if (!isNeutral) {
+                        this.cloudEvents.push({
+                            pts: [
+                                { u: 0.03, v: y0 },
+                                { u: 0.97, v: y0 + (Math.random() - 0.5) * 0.04 }
+                            ],
+                            color: '#38bdf8',
+                            width: 1.8,
+                            isSecondary: false
+                        });
+                    }
+
+                    // 2. Nella Camera a Bolle (liquido denso ~100-1000x):
+                    // alta probabilità di urto nucleare con creazione di vertici secondari
+                    const interacts = (i === 1 || i === 2 || this.beamType === 'protons');
+                    if (interacts) {
+                        const vx = 0.32 + Math.random() * 0.26;
+                        const vy = y0 + (Math.random() - 0.5) * 0.03;
+
+                        if (!isNeutral) {
+                            this.bubbleEvents.push({
+                                pts: [{ u: 0.03, v: y0 }, { u: vx, v: vy }],
+                                color: '#38bdf8',
+                                width: 2.3,
+                                isSecondary: false
+                            });
+                        }
+
+                        // Vertice nucleare visibile con rami secondari curvi
+                        const branches = isNeutral ? 2 : 3;
+                        for (let b = 0; b < branches; b++) {
+                            const dir = (b - (branches - 1) * 0.5) * 0.34;
+                            const curve = (b % 2 === 0 ? 1 : -1) * 0.14;
+                            const stream = [];
+                            for (let s = 0; s <= 18; s++) {
+                                const t = s / 18;
+                                stream.push({
+                                    u: vx + (0.97 - vx) * t,
+                                    v: Math.max(0.08, Math.min(0.92, vy + dir * t + curve * t * t))
+                                });
+                            }
+                            this.bubbleEvents.push({
+                                pts: stream,
+                                color: b === 0 ? '#fbbf24' : '#34d399',
+                                width: 2.1,
+                                isSecondary: true,
+                                vertex: { u: vx, v: vy }
+                            });
+                        }
+                    } else if (!isNeutral) {
+                        this.bubbleEvents.push({
+                            pts: [{ u: 0.03, v: y0 }, { u: 0.97, v: y0 + 0.06 }],
+                            color: '#38bdf8',
+                            width: 2.1,
+                            isSecondary: false
+                        });
+                    }
+                }
+            },
+            update(dt) {
+                this.burstTimer += dt;
+                if (this.burstTimer > 3.6) {
+                    this.spawnBurst();
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const topY = 28;
+                const botY = h - 78;
+                const gap = 14;
+
+                const colW = Math.floor((w - 40 - gap) * 0.5);
+                const leftX = 20;
+                const rightX = leftX + colW + gap;
+                const panelH = botY - topY;
+
+                const progress = Math.min(1, this.burstTimer / 0.65);
+
+                const drawDetectorHalf = (px, title, badge, molecules, events, accentCol) => {
+                    ctx.fillStyle = 'rgba(13, 17, 26, 0.74)';
+                    ctx.strokeStyle = accentCol;
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.roundRect(px, topY, colW, panelH, 8);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = accentCol;
+                    ctx.font = '700 11px "JetBrains Mono", monospace';
+                    ctx.fillText(title, px + colW * 0.5, topY + 18);
+
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.fillText(badge, px + colW * 0.5, topY + 33);
+
+                    const areaTop = topY + 44;
+                    const areaH = panelH - 86;
+
+                    // Molecole del mezzo bersaglio
+                    if (this.showMolecules) {
+                        ctx.fillStyle = 'rgba(148, 163, 184, 0.28)';
+                        molecules.forEach(m => {
+                            ctx.beginPath();
+                            ctx.arc(px + m.u * colW, areaTop + m.v * areaH, 2.1, 0, Math.PI * 2);
+                            ctx.fill();
+                        });
+                    }
+
+                    // Tracce del fascio
+                    events.forEach(ev => {
+                        const maxIdx = Math.max(1, Math.floor((ev.pts.length - 1) * progress));
+                        ctx.strokeStyle = ev.color;
+                        ctx.lineWidth = ev.width;
+                        ctx.beginPath();
+                        for (let i = 0; i <= maxIdx; i++) {
+                            const x = px + ev.pts[i].u * colW;
+                            const y = areaTop + ev.pts[i].v * areaH;
+                            if (i === 0) ctx.moveTo(x, y);
+                            else ctx.lineTo(x, y);
+                        }
+                        ctx.stroke();
+
+                        if (ev.vertex && progress > 0.35) {
+                            ctx.fillStyle = '#fb7185';
+                            ctx.beginPath();
+                            ctx.arc(px + ev.vertex.u * colW, areaTop + ev.vertex.v * areaH, 4.5, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    });
+
+                    // Riepilogo operativo in basso nella colonna
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                    ctx.fillText(
+                        events.length === 0
+                            ? '0 interazioni visibili nel gas rado'
+                            : `${events.filter(e => e.isSecondary).length > 0 ? 'Urti nucleari multipli rivelati!' : 'Attraversamento quasi senza urti'}`,
+                        px + colW * 0.5,
+                        topY + panelH - 14
+                    );
+                };
+
+                drawDetectorHalf(
+                    leftX,
+                    'CAMERA A NEBBIA (Continua)',
+                    'Vapore soprassaturo · ρ ≈ 0,001 g/cm³',
+                    this.cloudMolecules,
+                    this.cloudEvents,
+                    '#38bdf8'
+                );
+
+                drawDetectorHalf(
+                    rightX,
+                    'CAMERA A BOLLE (Ciclica a Pistone)',
+                    'Liquido surriscaldato · ρ ≈ 0,07–2,2 g/cm³',
+                    this.bubbleMolecules,
+                    this.bubbleEvents,
+                    '#34d399'
+                );
+
+                // Scheda informativa inferiore
+                const cardW = Math.min(600, w * 0.94);
+                const cardH = 52;
+                const cx = w * 0.5 - cardW / 2;
+                const cy = h - cardH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(cx, cy, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 11.5px "JetBrains Mono", monospace';
+                ctx.fillText(
+                    'Rapporto Densità Bersaglio:  ρ_bolle / ρ_nebbia ≈ 100× – 1.000×',
+                    w * 0.5,
+                    cy + 20
+                );
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(
+                    'La camera a nebbia è sempre attiva (ottima per raggi cosmici); la camera a bolle cattura urti rari ad alta energia.',
+                    w * 0.5,
+                    cy + 39
+                );
+            }
+        };
+
+        // =========================================================================
+        // 4. INTERAZIONE POINTER SUL CANVAS (SELEZIONE TRACCE IN CAMPO MAGNETICO)
+        // =========================================================================
+        canvas.addEventListener('click', (evt) => {
+            if (appState.activeTab !== 'magnetic') return;
+            const rect = canvas.getBoundingClientRect();
+            const x = evt.clientX - rect.left;
+            const y = evt.clientY - rect.top;
+
+            const boxX = 20;
+            const boxW = appState.width - 40;
+            const topY = 28;
+            const boxH = appState.height - 78 - topY;
+
+            const normX = (x - boxX) / boxW;
+            const normY = (y - topY) / boxH;
+            if (normX >= 0 && normX <= 1 && normY >= 0 && normY <= 1) {
+                simMagnetic.selectNearestTrack(normX, normY);
+            }
+        });
+
+        // =========================================================================
+        // 5. CONTROLLI DINAMICI E TELEMETRIA PER CIASCUNA SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'cloud') {
+                const sources = [
+                    { id: 'cosmic', label: 'Raggi Cosmici & Fondo Naturale' },
+                    { id: 'alpha', label: 'Sorgente Alfa (Americio-241)' },
+                    { id: 'beta', label: 'Sorgente Beta (Stronzio-90)' },
+                    { id: 'radon', label: 'Radon-222 con Decadimento a V' }
+                ];
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="cl-sup-slider" class="font-medium text-slate-300">Grado di Sovrasaturazione (S = P / P_sat)</label>
+                            <span id="cl-sup-val" class="font-mono text-accent-cyan">${formatIt(simCloud.supersaturation, 1)}</span>
+                        </div>
+                        <input id="cl-sup-slider" type="range" min="1.2" max="5.0" step="0.2" value="${simCloud.supersaturation}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Sorgente di Particelle</label>
+                        <div class="grid grid-cols-1 gap-1.5">
+                            ${sources.map(s => `
+                                <button data-src="${s.id}" class="cl-src-btn py-1.5 px-2.5 rounded-lg text-xs font-medium border transition text-left ${simCloud.sourceType === s.id ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                    ${s.label}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <button id="cl-fire-btn" class="w-full py-2 px-3 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 border border-accent-amber text-amber-200 transition">
+                        Invia Particella
+                    </button>
+                `;
+
+                document.getElementById('cl-sup-slider').addEventListener('input', (e) => {
+                    simCloud.supersaturation = Number(e.target.value);
+                    document.getElementById('cl-sup-val').textContent = formatIt(simCloud.supersaturation, 1);
+                });
+
+                document.querySelectorAll('.cl-src-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simCloud.sourceType = btn.dataset.src;
+                        simCloud.tracks = [];
+                        simCloud.spawnParticleEvent();
+                        renderControlsForTab('cloud');
+                    });
+                });
+
+                document.getElementById('cl-fire-btn').addEventListener('click', () => {
+                    simCloud.spawnParticleEvent();
+                });
+            }
+
+            if (tab === 'bubble') {
+                const liqKeys = ['hydrogen', 'propane', 'xenon'];
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Liquido Criogenico / Operativo</label>
+                        <div class="grid grid-cols-1 gap-1.5">
+                            ${liqKeys.map(k => {
+                                const l = BUBBLE_LIQUIDS[k];
+                                const active = simBubble.liquidKey === k;
+                                return `
+                                    <button data-lk="${k}" class="bb-liq-btn py-1.5 px-2.5 rounded-lg text-xs font-medium border transition text-left ${active ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                        ${l.name}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="bb-en-slider" class="font-medium text-slate-300">Energia Fascio Incidente</label>
+                            <span id="bb-en-val" class="font-mono text-accent-amber">${formatIt(simBubble.beamEnergyGeV, 1)} GeV</span>
+                        </div>
+                        <input id="bb-en-slider" type="range" min="1.0" max="10.0" step="0.5" value="${simBubble.beamEnergyGeV}" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-2 pt-1">
+                        <button id="bb-cycle-btn" class="py-2 px-3 rounded-lg text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 border border-accent-cyan text-sky-200 transition">
+                            Avvia Ciclo Pistone / Scatta Foto
+                        </button>
+                        <button id="bb-auto-btn" class="py-2 px-3 rounded-lg text-xs font-medium border transition ${simBubble.autoCycle ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                            Modalità Ciclo: ${simBubble.autoCycle ? 'Automatica (Continua)' : 'Manuale (Singolo Scatto)'}
+                        </button>
+                    </div>
+                `;
+
+                document.querySelectorAll('.bb-liq-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simBubble.liquidKey = btn.dataset.lk;
+                        simBubble.triggerNewCycle();
+                        renderControlsForTab('bubble');
+                    });
+                });
+
+                document.getElementById('bb-en-slider').addEventListener('input', (e) => {
+                    simBubble.beamEnergyGeV = Number(e.target.value);
+                    document.getElementById('bb-en-val').textContent = `${formatIt(simBubble.beamEnergyGeV, 1)} GeV`;
+                });
+
+                document.getElementById('bb-cycle-btn').addEventListener('click', () => {
+                    simBubble.triggerNewCycle();
+                });
+
+                document.getElementById('bb-auto-btn').addEventListener('click', () => {
+                    simBubble.autoCycle = !simBubble.autoCycle;
+                    if (simBubble.autoCycle && simBubble.cycleTime === 0) {
+                        simBubble.triggerNewCycle();
+                    }
+                    renderControlsForTab('bubble');
+                });
+            }
+
+            if (tab === 'magnetic') {
+                const events = [
+                    { id: 'alpha', label: 'Particella Alfa (pesante, +2e)' },
+                    { id: 'ep_em', label: 'Elettrone vs Positrone (spirali opposte)' },
+                    { id: 'muon', label: 'Muone Cosmico (veloce, quasi diritto)' },
+                    { id: 'pair', label: 'Fotone Gamma → Coppia e⁺e⁻ (vertice a V)' },
+                    { id: 'zoo', label: 'Evento Completo / Zoo di Particelle' }
+                ];
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="mg-b-slider" class="font-medium text-slate-300">Campo Magnetico Perpendicolare (B)</label>
+                            <span id="mg-b-val" class="font-mono text-accent-violet">${formatSignedIt(simMagnetic.bField, 1)} T</span>
+                        </div>
+                        <input id="mg-b-slider" type="range" min="-2.0" max="2.0" step="0.2" value="${simMagnetic.bField}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Tipo di Evento da Simulare</label>
+                        <div class="grid grid-cols-1 gap-1.5">
+                            ${events.map(ev => `
+                                <button data-ev="${ev.id}" class="mg-ev-btn py-1.5 px-2.5 rounded-lg text-xs font-medium border transition text-left ${simMagnetic.eventType === ev.id ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                    ${ev.label}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <button id="mg-fire-btn" class="w-full py-2 px-3 rounded-lg text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 border border-accent-emerald text-emerald-200 transition">
+                        Lancia Evento
+                    </button>
+                `;
+
+                document.getElementById('mg-b-slider').addEventListener('input', (e) => {
+                    simMagnetic.bField = Number(e.target.value);
+                    document.getElementById('mg-b-val').textContent = `${formatSignedIt(simMagnetic.bField, 1)} T`;
+                    simMagnetic.buildEvent();
+                    simMagnetic.animProgress = 1.0;
+                    simMagnetic.animating = false;
+                });
+
+                document.querySelectorAll('.mg-ev-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simMagnetic.eventType = btn.dataset.ev;
+                        simMagnetic.buildEvent();
+                        renderControlsForTab('magnetic');
+                    });
+                });
+
+                document.getElementById('mg-fire-btn').addEventListener('click', () => {
+                    simMagnetic.buildEvent();
+                });
+            }
+
+            if (tab === 'compare') {
+                const beams = [
+                    { id: 'cosmic', label: 'Raggi Cosmici Misti' },
+                    { id: 'protons', label: 'Fascio di Protoni da Acceleratore' },
+                    { id: 'neutrinos', label: 'Neutrini / Fotoni ad Alta Energia' }
+                ];
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Fascio di Particelle Incidente</label>
+                        <div class="grid grid-cols-1 gap-1.5">
+                            ${beams.map(b => `
+                                <button data-bm="${b.id}" class="cp-bm-btn py-1.5 px-2.5 rounded-lg text-xs font-medium border transition text-left ${simCompare.beamType === b.id ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                    ${b.label}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-2 pt-1">
+                        <button id="cp-mol-btn" class="py-2 px-3 rounded-lg text-xs font-medium border transition ${simCompare.showMolecules ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                            Densità Molecolare Bersaglio: ${simCompare.showMolecules ? 'Visibile' : 'Nascosta'}
+                        </button>
+                        <button id="cp-burst-btn" class="py-2 px-3 rounded-lg text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 border border-accent-emerald text-emerald-200 transition">
+                            Nuova Raffica
+                        </button>
+                    </div>
+                `;
+
+                document.querySelectorAll('.cp-bm-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simCompare.beamType = btn.dataset.bm;
+                        simCompare.spawnBurst();
+                        renderControlsForTab('compare');
+                    });
+                });
+
+                document.getElementById('cp-mol-btn').addEventListener('click', () => {
+                    simCompare.showMolecules = !simCompare.showMolecules;
+                    renderControlsForTab('compare');
+                });
+
+                document.getElementById('cp-burst-btn').addEventListener('click', () => {
+                    simCompare.spawnBurst();
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+
+            if (tab === 'cloud') {
+                ui.telemetryBar.innerHTML = `
+                    <span>Sovrasaturazione S: <strong class="text-sky-300">${formatIt(simCloud.supersaturation, 1)}</strong></span>
+                    <span>Gradiente: <strong class="text-amber-300">+22 °C → −35 °C</strong></span>
+                    <span>Scie attive: <strong class="text-emerald-300">${simCloud.tracks.length}</strong></span>
+                `;
+            } else if (tab === 'bubble') {
+                const liq = BUBBLE_LIQUIDS[simBubble.liquidKey];
+                ui.telemetryBar.innerHTML = `
+                    <span>Liquido: <strong class="text-sky-300">${liq.shortName} (${liq.tempC} °C)</strong></span>
+                    <span>Pressione: <strong class="text-amber-300">${formatIt(simBubble.currentPressure, 1)} bar</strong></span>
+                    <span>Stato: <strong class="${simBubble.superheated ? 'text-emerald-300' : 'text-slate-300'}">${simBubble.superheated ? 'Surriscaldato' : 'Compresso'}</strong></span>
+                `;
+            } else if (tab === 'magnetic') {
+                const sel = simMagnetic.tracks[simMagnetic.selectedTrackIdx] || simMagnetic.tracks[0];
+                const rStr = sel && Number.isFinite(sel.rInitialM) ? `${formatIt(sel.rInitialM * 100, 1)} cm` : '∞';
+                ui.telemetryBar.innerHTML = `
+                    <span>Campo B: <strong class="text-violet-300">${formatSignedIt(simMagnetic.bField, 1)} T</strong></span>
+                    <span>Traccia: <strong class="text-amber-300">${sel ? sel.symbol : '-'}</strong></span>
+                    <span>Raggio r = p/(|q|B): <strong class="text-emerald-300">${rStr}</strong></span>
+                `;
+            } else if (tab === 'compare') {
+                ui.telemetryBar.innerHTML = `
+                    <span>Nebbia: <strong class="text-sky-300">Continua · ~0,001 g/cm³</strong></span>
+                    <span>Bolle: <strong class="text-emerald-300">Ciclica · 0,07–2,2 g/cm³</strong></span>
+                    <span>Rapporto densità: <strong class="text-amber-300">~100–1.000×</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+
+            if (appState.activeTab === 'cloud') simCloud.init();
+            if (appState.activeTab === 'bubble') simBubble.init();
+            if (appState.activeTab === 'magnetic') simMagnetic.init();
+            if (appState.activeTab === 'compare') simCompare.init();
+
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 6. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawSpaceBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            // Griglia sottile di laboratorio
+            ctx.strokeStyle = 'rgba(33, 43, 64, 0.25)';
+            ctx.lineWidth = 1;
+            const gridStep = 40;
+            for (let gx = gridStep; gx < appState.width; gx += gridStep) {
+                ctx.beginPath();
+                ctx.moveTo(gx, 0);
+                ctx.lineTo(gx, appState.height);
+                ctx.stroke();
+            }
+            for (let gy = gridStep; gy < appState.height; gy += gridStep) {
+                ctx.beginPath();
+                ctx.moveTo(0, gy);
+                ctx.lineTo(appState.width, gy);
+                ctx.stroke();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                appState.time += dt;
+                if (appState.activeTab === 'cloud') simCloud.update(dt);
+                if (appState.activeTab === 'bubble') simBubble.update(dt);
+                if (appState.activeTab === 'magnetic') simMagnetic.update(dt);
+                if (appState.activeTab === 'compare') simCompare.update(dt);
+            }
+
+            drawSpaceBackground();
+
+            if (appState.activeTab === 'cloud') simCloud.draw();
+            if (appState.activeTab === 'bubble') simBubble.draw();
+            if (appState.activeTab === 'magnetic') simMagnetic.draw();
+            if (appState.activeTab === 'compare') simCompare.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simCloud.init();
+            simBubble.init();
+            simMagnetic.init();
+            simCompare.init();
+            switchTab('cloud');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

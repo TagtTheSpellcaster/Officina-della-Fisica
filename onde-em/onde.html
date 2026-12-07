@@ -1,0 +1,1943 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Onde: Caratteristiche e Propagazione - Laboratorio Interattivo</title>
+    <!-- Caricamento di Tailwind CSS per la struttura responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Onde: Caratteristiche e Propagazione
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Esplora oscillazioni, lunghezza d'onda, frequenza, velocità e onde stazionarie
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (Mobile) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Moduli -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="translong" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Trasversali e Longitudinali
+                </button>
+                <button data-tab="stringgen" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Generatore d'Onda su Corda
+                </button>
+                <button data-tab="velperiod" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Velocità, Frequenza e Periodo
+                </button>
+                <button data-tab="standing" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Onde Progressive e Stazionarie
+                </button>
+            </nav>
+
+            <!-- Controlli globali (Desktop) -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Spiegazioni -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Trasversali e Longitudinali</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[58%] text-right">
+                        Osserva la particella spia: oscilla sul posto mentre l'onda avanza
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[360px] sm:h-[445px] lg:h-[515px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa sta succedendo?" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa sta succedendo?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Curiosità scientifica reale -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * ONDE: CARATTERISTICHE E PROPAGAZIONE - LABORATORIO INTERATTIVO
+     * Applicazione educativa interattiva a file singolo in lingua italiana.
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. RIFERIMENTI DOM E UTILITÀ DI FORMATTAZIONE
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'translong', // 'translong' | 'stringgen' | 'velperiod' | 'standing'
+            paused: false,
+            width: 800,
+            height: 500,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            time: 0
+        };
+
+        function formatIt(num, decimals = 2) {
+            return num.toFixed(decimals).replace('.', ',');
+        }
+
+        // Disegna una freccia pulita da (x1, y1) a (x2, y2)
+        function drawArrow(x1, y1, x2, y2, color, lineWidth = 2, headSize = 7) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            if (len < 2) return;
+            const ang = Math.atan2(dy, dx);
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = lineWidth;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - headSize * Math.cos(ang - 0.42), y2 - headSize * Math.sin(ang - 0.42));
+            ctx.lineTo(x2 - headSize * Math.cos(ang + 0.42), y2 - headSize * Math.sin(ang + 0.42));
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO MODULI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            translong: {
+                title: '1. Onde Trasversali e Longitudinali',
+                hint: 'Osserva la particella spia: oscilla sul posto mentre l\'onda trasporta energia',
+                heading: 'Cosa sta succedendo? Trasporto di energia senza trasporto di materia',
+                body: `
+                    <p>Un'<strong>onda meccanica</strong> è una perturbazione che viaggia attraverso un mezzo elastico trasportando <strong>energia e quantità di moto</strong>, ma senza spostare permanentemente la materia. Le singole particelle del mezzo (come la <strong>particella spia evidenziata</strong>) oscillano attorno alla propria posizione di equilibrio.</p>
+                    <p>Nelle <strong>onde trasversali</strong> (es. una corda tesa o le increspature sull'acqua) l'oscillazione è <strong>perpendicolare</strong> alla direzione in cui avanza l'onda. Nelle <strong>onde longitudinali</strong> (es. il suono nell'aria o una molla compressa) l'oscillazione è <strong>parallela</strong> alla propagazione, creando zone alternate di <strong>compressione</strong> e <strong>rarefazione</strong>.</p>
+                `,
+                didYouKnow: 'I terremoti generano entrambi i tipi di onde nello stesso istante: le onde P (Primarie) sono longitudinali, viaggiano più velocemente (~6–8 km/s nella crosta) e arrivano per prime ai sismografi; le onde S (Secondarie) sono trasversali, più lente (~3,5–4,5 km/s) e non possono attraversare il nucleo esterno liquido della Terra.'
+            },
+            stringgen: {
+                title: '2. Generatore d\'Onda su Corda (Esperimento Interattivo)',
+                hint: 'Varia frequenza e ampiezza, oppure trascina col mouse l\'estremo sinistro!',
+                heading: 'Cosa sta succedendo? Forma dell\'onda, creste, gole e lunghezza d\'onda',
+                body: `
+                    <p>Qui stai azionando un oscillatore collegato a una corda composta da masse unite da legami elastici. Modificando l'<strong>Ampiezza (A)</strong> cambi l'altezza massima della <strong>cresta</strong> e la profondità della <strong>gola</strong> rispetto all'asse di equilibrio: un'ampiezza maggiore richiede più energia.</p>
+                    <p>Modificando la <strong>Frequenza (f)</strong> cambi quante oscillazioni complete l'oscillatore compie ogni secondo (in <strong>Hertz, Hz</strong>). A parità di tensione della corda, aumentare la frequenza avvicina le creste riducendo la <strong>lunghezza d'onda (λ)</strong>, mentre il <strong>Periodo (T = 1/f)</strong> misura il tempo necessario per un ciclo completo.</p>
+                `,
+                didYouKnow: 'La corda del "La centrale" (A4) di un pianoforte o di una chitarra vibra esattamente 440 volte al secondo (f = 440 Hz), con un periodo T = 1/440 ≈ 0,00227 secondi. Se aumenti la tensione della corda girando la chiavetta di accordatura, aumenta la velocità dell\'onda lungo la corda e la nota diventa più acuta.'
+            },
+            velperiod: {
+                title: '3. Velocità di Propagazione, Frequenza e Periodo',
+                hint: 'Confronta l\'Onda B con l\'Onda A di riferimento variando frequenza f o velocità v',
+                heading: 'Cosa sta succedendo? La legge fondamentale delle onde: v = λ · f',
+                body: `
+                    <p>La <strong>velocità di propagazione (v)</strong> dipende esclusivamente dalle proprietà fisiche del mezzo (ad esempio dalla tensione e dalla densità lineare di una corda, oppure dalla temperatura dell'aria per il suono), non da quanto velocemente agiti la sorgente.</p>
+                    <p>Poiché durante un <strong>Periodo T</strong> l'onda avanza esattamente di una <strong>lunghezza d'onda λ</strong>, vale la relazione fondamentale <strong>v = λ / T = λ · f</strong>. Se raddoppi la frequenza <em>f</em> nello stesso mezzo (<em>v</em> costante), la lunghezza d'onda <em>λ</em> si dimezza; se invece aumenti la velocità <em>v</em> del mezzo a frequenza costante, le creste si distanziano allungando <em>λ</em>.</p>
+                `,
+                didYouKnow: 'Nell\'aria a 20 °C il suono viaggia a circa 343 m/s. Una nota grave di basso a 68,6 Hz ha una lunghezza d\'onda di ben 5 metri (343 / 68,6), mentre un fischio acuto a 3.430 Hz ha una lunghezza d\'onda di appena 10 centimetri!'
+            },
+            standing: {
+                title: '4. Onde Progressive e Onde Stazionarie',
+                hint: 'Seleziona l\'armonica n = 1..5 o attiva le onde progressive componenti',
+                heading: 'Cosa sta succedendo? Interferenza tra onda incidente e onda riflessa',
+                body: `
+                    <p>Un'<strong>onda progressiva</strong> avanza continuamente nello spazio trasportando energia da un punto all'altro. Quando però un'onda progressiva incontra un estremo vincolato e viene riflessa indietro con la stessa frequenza e ampiezza, le due onde opposte si sommano formando un'<strong>onda stazionaria</strong>.</p>
+                    <p>In un'onda stazionaria il profilo non avanza più né a destra né a sinistra: esistono punti sempre immobili chiamati <strong>NODI</strong> (interferenza distruttiva permanente) e punti che oscillano con ampiezza doppia chiamati <strong>VENTRI</strong> (interferenza costruttiva). Solo precise frequenze dette <strong>armoniche (n = 1, 2, 3...)</strong> producono onde stazionarie stabili su una corda di lunghezza L.</p>
+                `,
+                didYouKnow: 'Tutti gli strumenti musicali a corda e a fiato funzionano grazie alle onde stazionarie: quando pizzichi una corda di chitarra vibrano contemporaneamente l\'armonica fondamentale (n = 1, che determina l\'altezza della nota) e le armoniche superiori (n = 2, 3, 4...), la cui combinazione crea il timbro unico dello strumento.'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO MODULI INTERATTIVI
+        // =========================================================================
+
+        // --- TAB 1: ONDE TRASVERSALI E LONGITUDINALI ---
+        const simTransLong = {
+            viewMode: 'both',      // 'transverse' | 'longitudinal' | 'both'
+            waveType: 'continuous', // 'continuous' | 'pulse'
+            freqHz: 0.9,           // 0.3 .. 2.0 Hz
+            ampNorm: 0.75,         // 0.25 .. 1.0
+            phaseTime: 0,
+            pulseStartTime: 0,
+            spyIndex: 10,          // Particella spia evidenziata su 36 particelle
+            numParticles: 37,
+            init() {
+                this.viewMode = 'both';
+                this.waveType = 'continuous';
+                this.freqHz = 0.9;
+                this.ampNorm = 0.75;
+                this.phaseTime = 0;
+                this.pulseStartTime = 0;
+            },
+            triggerPulse() {
+                this.waveType = 'pulse';
+                this.pulseStartTime = this.phaseTime;
+            },
+            // Restituisce lo spostamento adimensionale (-1 .. +1) alla posizione normalizzata u in [0, 1]
+            getDisplacement(u) {
+                const speed = 0.42; // frazioni di lunghezza canvas al secondo
+                if (this.waveType === 'continuous') {
+                    const wavelengthU = 0.44;
+                    const k = (Math.PI * 2) / wavelengthU;
+                    const omega = Math.PI * 2 * this.freqHz;
+                    return this.ampNorm * Math.sin(k * u - omega * this.phaseTime);
+                } else {
+                    const elapsed = this.phaseTime - this.pulseStartTime;
+                    const centerU = elapsed * speed - 0.08;
+                    const widthU = 0.075;
+                    const dist = (u - centerU) / widthU;
+                    if (Math.abs(dist) > 3.5) return 0;
+                    return this.ampNorm * Math.exp(-dist * dist);
+                }
+            },
+            update(dt) {
+                this.phaseTime += dt;
+                // Se impulso singolo ha superato l'estremo destro, rilancia ciclicamente per comodità didattica
+                if (this.waveType === 'pulse') {
+                    const elapsed = this.phaseTime - this.pulseStartTime;
+                    if (elapsed * 0.42 > 1.32) {
+                        this.pulseStartTime = this.phaseTime;
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const marginX = 44;
+                const spanW = w - marginX * 2;
+
+                // Freccia direzione di propagazione dell'energia in alto
+                drawArrow(w * 0.5 - 115, 22, w * 0.5 + 115, 22, '#34d399', 2, 7);
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#34d399';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText('Direzione di propagazione dell\'energia (v)', w * 0.5, 14);
+
+                if (this.viewMode === 'both') {
+                    this.drawTransverseTrack(marginX, spanW, h * 0.27, 46, true);
+                    // Divisore centrale sottile
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(24, h * 0.46);
+                    ctx.lineTo(w - 24, h * 0.46);
+                    ctx.stroke();
+
+                    this.drawLongitudinalTrack(marginX, spanW, h * 0.64, 34, true);
+                } else if (this.viewMode === 'transverse') {
+                    this.drawTransverseTrack(marginX, spanW, h * 0.43, 74, false);
+                } else {
+                    this.drawLongitudinalTrack(marginX, spanW, h * 0.43, 52, false);
+                }
+
+                // Scheda informativa inferiore
+                const boxW = Math.min(550, w * 0.92);
+                const boxH = 52;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText('Particella Spia (Ambra): Oscilla attorno alla sua posizione fissa (linea tratteggiata)', w * 0.5, by + 20);
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(
+                    this.viewMode === 'longitudinal'
+                        ? 'Onda longitudinale: le particelle si avvicinano (Compressione) e si allontanano (Rarefazione).'
+                        : (this.viewMode === 'transverse'
+                            ? 'Onda trasversale: lo spostamento verticale è perpendicolare al moto orizzontale dell\'onda.'
+                            : 'Confronto diretto: verticale (Trasversale) vs orizzontale con compressioni (Longitudinale).'),
+                    w * 0.5,
+                    by + 39
+                );
+            },
+            drawTransverseTrack(marginX, spanW, centerY, maxAmpPx, compact) {
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText('ONDA TRASVERSALE (Oscillazione ↕ perpendicolare alla propagazione →)', marginX, centerY - maxAmpPx - 12);
+
+                // Asse di equilibrio
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(marginX, centerY);
+                ctx.lineTo(marginX + spanW, centerY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Guida verticale della particella spia
+                const spyU = this.spyIndex / (this.numParticles - 1);
+                const spyX = marginX + spyU * spanW;
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.32)';
+                ctx.beginPath();
+                ctx.moveTo(spyX, centerY - maxAmpPx - 6);
+                ctx.lineTo(spyX, centerY + maxAmpPx + 6);
+                ctx.stroke();
+
+                // Corda elastica continua che collega le particelle
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                for (let i = 0; i < this.numParticles; i++) {
+                    const u = i / (this.numParticles - 1);
+                    const px = marginX + u * spanW;
+                    const py = centerY - this.getDisplacement(u) * maxAmpPx;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // Singole particelle
+                for (let i = 0; i < this.numParticles; i++) {
+                    const u = i / (this.numParticles - 1);
+                    const px = marginX + u * spanW;
+                    const dy = -this.getDisplacement(u) * maxAmpPx;
+                    const py = centerY + dy;
+                    const isSpy = i === this.spyIndex;
+
+                    if (isSpy) {
+                        drawArrow(px, centerY, px, py, '#fbbf24', 2, 6);
+                        ctx.fillStyle = '#fbbf24';
+                        ctx.beginPath();
+                        ctx.arc(px, py, compact ? 6.5 : 8, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.strokeStyle = '#ffffff';
+                        ctx.lineWidth = 1.5;
+                        ctx.stroke();
+                    } else {
+                        ctx.fillStyle = '#38bdf8';
+                        ctx.beginPath();
+                        ctx.arc(px, py, compact ? 3.2 : 4, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            },
+            drawLongitudinalTrack(marginX, spanW, centerY, maxShiftPx, compact) {
+                const trackH = compact ? 34 : 46;
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#a78bfa';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText('ONDA LONGITUDINALE (Oscillazione ↔ parallela alla propagazione →)', marginX, centerY - trackH - 12);
+
+                // Tubo guida trasparente
+                ctx.fillStyle = 'rgba(21, 28, 42, 0.55)';
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(marginX - 8, centerY - trackH * 0.5, spanW + 16, trackH, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                // Posizione di riposo della particella spia
+                const spyU = this.spyIndex / (this.numParticles - 1);
+                const spyHomeX = marginX + spyU * spanW;
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(spyHomeX, centerY - trackH * 0.72);
+                ctx.lineTo(spyHomeX, centerY + trackH * 0.72);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Calcola le posizioni istantanee di tutte le particelle longitudinali
+                const positions = [];
+                for (let i = 0; i < this.numParticles; i++) {
+                    const u = i / (this.numParticles - 1);
+                    const homeX = marginX + u * spanW;
+                    const shift = this.getDisplacement(u) * maxShiftPx * 0.55;
+                    positions.push({ homeX, x: homeX + shift, isSpy: i === this.spyIndex });
+                }
+
+                // Evidenzia zone di Compressione (particelle vicine) e Rarefazione (particelle distanti)
+                const nominalSpacing = spanW / (this.numParticles - 1);
+                for (let i = 0; i < positions.length - 1; i++) {
+                    const dx = positions[i + 1].x - positions[i].x;
+                    const ratio = dx / nominalSpacing; // < 1 compressione, > 1 rarefazione
+                    if (ratio < 0.82) {
+                        ctx.fillStyle = `rgba(251, 113, 133, ${Math.min(0.35, (1 - ratio) * 0.75)})`;
+                        ctx.fillRect(positions[i].x, centerY - trackH * 0.46, dx, trackH * 0.92);
+                    } else if (ratio > 1.22) {
+                        ctx.fillStyle = `rgba(56, 189, 248, ${Math.min(0.24, (ratio - 1) * 0.45)})`;
+                        ctx.fillRect(positions[i].x, centerY - trackH * 0.46, dx, trackH * 0.92);
+                    }
+                }
+
+                // Disegna le particelle longitudinali
+                positions.forEach((p) => {
+                    if (p.isSpy) {
+                        drawArrow(p.homeX, centerY - trackH * 0.65, p.x, centerY - trackH * 0.65, '#fbbf24', 2, 5);
+                        ctx.fillStyle = '#fbbf24';
+                        ctx.beginPath();
+                        ctx.arc(p.x, centerY, compact ? 6.5 : 8, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.strokeStyle = '#ffffff';
+                        ctx.lineWidth = 1.5;
+                        ctx.stroke();
+                    } else {
+                        ctx.fillStyle = '#a78bfa';
+                        ctx.beginPath();
+                        ctx.arc(p.x, centerY, compact ? 3.4 : 4.2, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                });
+
+                // Legenda compatta Compressione / Rarefazione
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#fb7185';
+                ctx.fillText('■ Compressione (alta densità)', marginX + spanW, centerY + trackH * 0.5 + 14);
+            }
+        };
+
+        // --- TAB 2: GENERATORE D'ONDA SU CORDA (ESPERIMENTO INTERATTIVO PRINCIPALE) ---
+        const simStringGen = {
+            driverMode: 'sine',   // 'sine' | 'pulse' | 'manual'
+            endBoundary: 'absorb', // 'absorb' | 'fixed' | 'free'
+            freqHz: 1.5,          // 0.5 .. 3.5 Hz
+            ampCm: 3.0,           // 0.5 .. 5.0 cm
+            tensionLevel: 2,      // 1 (Bassa), 2 (Media), 3 (Alta) -> controlla velocità c
+            showRuler: true,
+            N: 96,                // Numero di nodi discreti sulla corda
+            y: [],
+            v: [],
+            simTime: 0,
+            manualYCm: 0,
+            isDragging: false,
+            pulseTimer: -1,
+            init() {
+                this.driverMode = 'sine';
+                this.endBoundary = 'absorb';
+                this.freqHz = 1.5;
+                this.ampCm = 3.0;
+                this.tensionLevel = 2;
+                this.showRuler = true;
+                this.resetStringState();
+            },
+            resetStringState() {
+                this.y = new Array(this.N).fill(0);
+                this.v = new Array(this.N).fill(0);
+                this.simTime = 0;
+                this.manualYCm = 0;
+                this.pulseTimer = -1;
+            },
+            triggerSinglePulse() {
+                this.driverMode = 'pulse';
+                this.pulseTimer = 0;
+            },
+            getWaveSpeedMs() {
+                // Velocità fisica in m/s su una corda lunga L = 4.0 m
+                if (this.tensionLevel === 1) return 1.6;
+                if (this.tensionLevel === 2) return 2.4;
+                return 3.2;
+            },
+            getWavelengthM() {
+                return this.getWaveSpeedMs() / this.freqHz;
+            },
+            getPeriodS() {
+                return 1 / this.freqHz;
+            },
+            update(dt) {
+                const L_meters = 4.0;
+                const dx = L_meters / (this.N - 1);
+                const c = this.getWaveSpeedMs();
+                const subSteps = 18;
+                const h = dt / subSteps;
+                // Numero di Courant c * h / dx <= 0.85 garantisce stabilità numerica perfetta
+                const courantSq = Math.pow((c * h) / dx, 2);
+
+                for (let s = 0; s < subSteps; s++) {
+                    this.simTime += h;
+
+                    // 1. Condizione al contorno sinistra (Oscillatore meccanico i = 0)
+                    if (this.driverMode === 'sine') {
+                        this.y[0] = this.ampCm * Math.sin(Math.PI * 2 * this.freqHz * this.simTime);
+                        this.v[0] = 0;
+                    } else if (this.driverMode === 'pulse') {
+                        if (this.pulseTimer >= 0) {
+                            this.pulseTimer += h;
+                            const pulseDur = 0.55 / Math.max(0.7, this.freqHz * 0.6);
+                            if (this.pulseTimer <= pulseDur) {
+                                this.y[0] = this.ampCm * Math.sin((Math.PI * this.pulseTimer) / pulseDur);
+                            } else {
+                                this.y[0] = 0;
+                                this.pulseTimer = -1;
+                            }
+                        } else {
+                            this.y[0] = 0;
+                        }
+                        this.v[0] = 0;
+                    } else if (this.driverMode === 'manual') {
+                        this.y[0] = this.manualYCm;
+                        this.v[0] = 0;
+                    }
+
+                    // 2. Equazione delle onde discreta d²y/dt² = c² d²y/dx² con lievissimo smorzamento fisico
+                    const damping = 0.9994;
+                    for (let i = 1; i < this.N - 1; i++) {
+                        const acc = courantSq * (this.y[i + 1] - 2 * this.y[i] + this.y[i - 1]);
+                        this.v[i] = (this.v[i] + acc) * damping;
+                    }
+
+                    // 3. Condizione al contorno destra (i = N - 1)
+                    const last = this.N - 1;
+                    if (this.endBoundary === 'fixed') {
+                        this.y[last] = 0;
+                        this.v[last] = 0;
+                    } else if (this.endBoundary === 'free') {
+                        // Estremo libero su asta verticale senza attrito: dy/dx = 0 -> y[last] = y[last - 1]
+                        const accFree = 2 * courantSq * (this.y[last - 1] - this.y[last]);
+                        this.v[last] = (this.v[last] + accFree) * damping;
+                    } else {
+                        // Condizione assorbente di Mur del 1° ordine (nessuna riflessione)
+                        const alphaMur = (c * h - dx) / (c * h + dx);
+                        const prevSecondLast = this.y[last - 1];
+                        for (let i = 1; i < last; i++) {
+                            this.y[i] += this.v[i];
+                        }
+                        this.y[last] = prevSecondLast + alphaMur * (this.y[last - 1] - this.y[last]);
+                        continue;
+                    }
+
+                    for (let i = 1; i < this.N; i++) {
+                        this.y[i] += this.v[i];
+                    }
+                }
+            },
+            handlePointerDown(px, py) {
+                const layout = this.getLayout();
+                const oscY = layout.centerY - this.y[0] * layout.pxPerCm;
+                if (Math.hypot(px - layout.startX, py - oscY) < 42) {
+                    this.isDragging = true;
+                    this.driverMode = 'manual';
+                    this.updateManualY(py, layout);
+                    renderControlsForTab('stringgen');
+                }
+            },
+            handlePointerMove(px, py) {
+                if (!this.isDragging) return;
+                const layout = this.getLayout();
+                this.updateManualY(py, layout);
+            },
+            handlePointerUp() {
+                this.isDragging = false;
+            },
+            updateManualY(py, layout) {
+                const rawCm = (layout.centerY - py) / layout.pxPerCm;
+                this.manualYCm = Math.max(-5.0, Math.min(5.0, rawCm));
+            },
+            getLayout() {
+                const w = appState.width;
+                const h = appState.height;
+                const startX = 64;
+                const endX = w - 46;
+                const centerY = h * 0.44;
+                const pxPerCm = Math.min(24, h * 0.052);
+                return { w, h, startX, endX, spanX: endX - startX, centerY, pxPerCm };
+            },
+            draw() {
+                const lay = this.getLayout();
+                const { w, h, startX, endX, spanX, centerY, pxPerCm } = lay;
+
+                // 1. Griglia metrica & Righello (se attivi)
+                if (this.showRuler) {
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.11)';
+                    ctx.lineWidth = 1;
+                    // Linee orizzontali ogni 1 cm (-5 cm .. +5 cm)
+                    for (let cm = -5; cm <= 5; cm++) {
+                        const gy = centerY - cm * pxPerCm;
+                        ctx.beginPath();
+                        ctx.moveTo(startX, gy);
+                        ctx.lineTo(endX, gy);
+                        ctx.stroke();
+
+                        if (cm !== 0 && Math.abs(cm) % 2 === 1) {
+                            ctx.fillStyle = '#64748b';
+                            ctx.font = '9px "JetBrains Mono", monospace';
+                            ctx.textAlign = 'right';
+                            ctx.fillText(`${cm > 0 ? '+' : ''}${cm}cm`, startX - 18, gy + 3);
+                        }
+                    }
+
+                    // Tacche metriche orizzontali ogni 0.5 m (su 4.0 m totali)
+                    for (let m = 0; m <= 4.0; m += 0.5) {
+                        const gx = startX + (m / 4.0) * spanX;
+                        ctx.beginPath();
+                        ctx.moveTo(gx, centerY - 5 * pxPerCm);
+                        ctx.lineTo(gx, centerY + 5 * pxPerCm);
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#64748b';
+                        ctx.font = '9px "JetBrains Mono", monospace';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(`${formatIt(m, 1)}m`, gx, centerY + 5 * pxPerCm + 14);
+                    }
+                }
+
+                // 2. Asse di equilibrio (y = 0)
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.38)';
+                ctx.lineWidth = 1.2;
+                ctx.setLineDash([5, 4]);
+                ctx.beginPath();
+                ctx.moveTo(startX, centerY);
+                ctx.lineTo(endX, centerY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // 3. Disegno della corda vibrante e dei nodi
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                for (let i = 0; i < this.N; i++) {
+                    const px = startX + (i / (this.N - 1)) * spanX;
+                    const py = centerY - this.y[i] * pxPerCm;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // Perline di riferimento ogni 4 nodi per evidenziare il moto puramente verticale
+                for (let i = 4; i < this.N - 1; i += 4) {
+                    const px = startX + (i / (this.N - 1)) * spanX;
+                    const py = centerY - this.y[i] * pxPerCm;
+                    ctx.fillStyle = i % 16 === 0 ? '#34d399' : '#bae6fd';
+                    ctx.beginPath();
+                    ctx.arc(px, py, i % 16 === 0 ? 4.2 : 2.4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // 4. Quote dinamiche in tempo reale: Cresta, Gola, Ampiezza A e Lunghezza d'onda lambda
+                this.drawDynamicAnnotations(lay);
+
+                // 5. Pistone Oscillatore a sinistra (i = 0)
+                const oscY = centerY - this.y[0] * pxPerCm;
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(startX - 10, centerY - 5.4 * pxPerCm);
+                ctx.lineTo(startX - 10, centerY + 5.4 * pxPerCm);
+                ctx.stroke();
+
+                ctx.fillStyle = this.isDragging ? '#34d399' : '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(startX, oscY, 8.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.8;
+                ctx.stroke();
+
+                // 6. Vincolo destro (Fisso / Libero / Assorbente)
+                const endY = centerY - this.y[this.N - 1] * pxPerCm;
+                if (this.endBoundary === 'fixed') {
+                    // Morsa fissa
+                    ctx.fillStyle = '#fb7185';
+                    ctx.fillRect(endX - 4, centerY - 16, 8, 32);
+                    ctx.fillStyle = '#fda4af';
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'right';
+                    ctx.fillText('Estremo Fisso', endX, centerY - 22);
+                } else if (this.endBoundary === 'free') {
+                    // Anello scorrevole su asta verticale
+                    ctx.strokeStyle = '#94a3b8';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.moveTo(endX, centerY - 5.2 * pxPerCm);
+                    ctx.lineTo(endX, centerY + 5.2 * pxPerCm);
+                    ctx.stroke();
+
+                    ctx.strokeStyle = '#34d399';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.arc(endX, endY, 6, 0, Math.PI * 2);
+                    ctx.stroke();
+                } else {
+                    // Smorzatore / finestra aperta
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+                    ctx.lineWidth = 1.5;
+                    ctx.setLineDash([3, 3]);
+                    ctx.beginPath();
+                    ctx.moveTo(endX, centerY - 5.2 * pxPerCm);
+                    ctx.lineTo(endX, centerY + 5.2 * pxPerCm);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                // 7. Scheda riassuntiva inferiore
+                const boxW = Math.min(550, w * 0.92);
+                const boxH = 52;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(
+                    `Ampiezza A = ${formatIt(this.ampCm, 1)} cm · Lunghezza d'onda λ = ${formatIt(this.getWavelengthM(), 2)} m · Periodo T = ${formatIt(this.getPeriodS(), 2)} s`,
+                    w * 0.5,
+                    by + 20
+                );
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(
+                    this.driverMode === 'manual'
+                        ? 'Trascina su e giù il cursore giallo a sinistra per generare onde manuali!'
+                        : 'Aumenta f per infittire le creste (λ minore); aumenta A per alzare le creste.',
+                    w * 0.5,
+                    by + 39
+                );
+            },
+            drawDynamicAnnotations(lay) {
+                const { startX, spanX, centerY, pxPerCm } = lay;
+                // Trova i massimi locali (creste) e il minimo locale (gola) lungo la corda
+                const crests = [];
+                let deepestTrough = null;
+
+                for (let i = 3; i < this.N - 3; i++) {
+                    const val = this.y[i];
+                    if (val > 0.35 && val >= this.y[i - 1] && val > this.y[i + 1]) {
+                        crests.push({ i, x: startX + (i / (this.N - 1)) * spanX, y: centerY - val * pxPerCm, val });
+                    }
+                    if (val < -0.35 && val <= this.y[i - 1] && val < this.y[i + 1]) {
+                        if (!deepestTrough || val < deepestTrough.val) {
+                            deepestTrough = { i, x: startX + (i / (this.N - 1)) * spanX, y: centerY - val * pxPerCm, val };
+                        }
+                    }
+                }
+
+                // Quota Ampiezza A sulla prima cresta ben formata
+                if (crests.length > 0) {
+                    const c1 = crests[0];
+                    drawArrow(c1.x, centerY, c1.x, c1.y, '#fbbf24', 1.8, 6);
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = '600 10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(`A (${formatIt(c1.val, 1)}cm)`, c1.x + 6, (centerY + c1.y) * 0.5 + 3);
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Cresta', c1.x, c1.y - 8);
+                }
+
+                // Etichetta Gola sul minimo più profondo
+                if (deepestTrough) {
+                    ctx.fillStyle = '#fb7185';
+                    ctx.font = '600 10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Gola', deepestTrough.x, deepestTrough.y + 14);
+                }
+
+                // Quota Lunghezza d'onda lambda tra due creste consecutive
+                if (crests.length >= 2) {
+                    const cA = crests[0];
+                    const cB = crests[1];
+                    const barY = Math.min(cA.y, cB.y) - 22;
+
+                    ctx.strokeStyle = '#a78bfa';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(cA.x, barY);
+                    ctx.lineTo(cB.x, barY);
+                    ctx.moveTo(cA.x, barY - 4);
+                    ctx.lineTo(cA.x, barY + 4);
+                    ctx.moveTo(cB.x, barY - 4);
+                    ctx.lineTo(cB.x, barY + 4);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#a78bfa';
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`λ = ${formatIt(this.getWavelengthM(), 2)} m`, (cA.x + cB.x) * 0.5, barY - 6);
+                }
+            }
+        };
+
+        // --- TAB 3: VELOCITÀ, FREQUENZA E PERIODO ---
+        const simVelPeriod = {
+            freqB: 1.5,        // Frequenza Onda B modificabile (0.5 .. 3.0 Hz)
+            speedB: 2.0,       // Velocità propagazione Onda B (1.0 .. 4.0 m/s)
+            // Onda A fissa di riferimento: f_A = 1.0 Hz, v_A = 2.0 m/s -> lambda_A = 2.0 m, T_A = 1.0 s
+            freqA: 1.0,
+            speedA: 2.0,
+            simTime: 0,
+            crestCountB: 0,
+            lastSensorPhaseB: 0,
+            sensorFlashB: 0,
+            init() {
+                this.freqB = 1.5;
+                this.speedB = 2.0;
+                this.simTime = 0;
+                this.crestCountB = 0;
+                this.lastSensorPhaseB = 0;
+                this.sensorFlashB = 0;
+            },
+            applyMediumPreset(preset) {
+                if (preset === 'slow_rope') {
+                    this.speedB = 1.2;
+                } else if (preset === 'standard') {
+                    this.speedB = 2.0;
+                } else if (preset === 'taut_wire') {
+                    this.speedB = 3.6;
+                }
+            },
+            update(dt) {
+                this.simTime += dt;
+                if (this.sensorFlashB > 0) {
+                    this.sensorFlashB = Math.max(0, this.sensorFlashB - dt * 3);
+                }
+
+                // Calcola passaggio creste sul sensore fisso posto a x_sensor = 2.0 m
+                const xSensor = 2.0;
+                const lambdaB = this.speedB / this.freqB;
+                const phaseCycles = this.freqB * this.simTime - xSensor / lambdaB;
+                const currentInt = Math.floor(phaseCycles);
+                if (currentInt > this.lastSensorPhaseB && this.simTime > 0.05) {
+                    this.crestCountB++;
+                    this.sensorFlashB = 1.0;
+                }
+                this.lastSensorPhaseB = currentInt;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const marginX = 48;
+                const spanW = w - marginX * 2;
+                const domainMeters = 4.0; // Il canvas rappresenta 4,0 metri di spazio
+
+                const lambdaA = this.speedA / this.freqA;
+                const lambdaB = this.speedB / this.freqB;
+
+                // 1. Traccia superiore: ONDA A (Riferimento fisso)
+                this.drawWaveChannel({
+                    marginX,
+                    spanW,
+                    domainMeters,
+                    centerY: h * 0.25,
+                    ampPx: 36,
+                    freq: this.freqA,
+                    speed: this.speedA,
+                    lambda: lambdaA,
+                    color: '#94a3b8',
+                    markerColor: '#fbbf24',
+                    title: `ONDA A (Riferimento): f = ${formatIt(this.freqA, 1)} Hz · v = ${formatIt(this.speedA, 1)} m/s → λ = ${formatIt(lambdaA, 2)} m · T = ${formatIt(1 / this.freqA, 2)} s`,
+                    flash: 0
+                });
+
+                // Divisore centrale
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(24, h * 0.45);
+                ctx.lineTo(w - 24, h * 0.45);
+                ctx.stroke();
+
+                // 2. Traccia inferiore: ONDA B (Sperimentale regolabile)
+                this.drawWaveChannel({
+                    marginX,
+                    spanW,
+                    domainMeters,
+                    centerY: h * 0.63,
+                    ampPx: 38,
+                    freq: this.freqB,
+                    speed: this.speedB,
+                    lambda: lambdaB,
+                    color: '#38bdf8',
+                    markerColor: '#34d399',
+                    title: `ONDA B (Sperimentale): f = ${formatIt(this.freqB, 1)} Hz · v = ${formatIt(this.speedB, 1)} m/s → λ = ${formatIt(lambdaB, 2)} m · T = ${formatIt(1 / this.freqB, 2)} s`,
+                    flash: this.sensorFlashB
+                });
+
+                // 3. Scheda equazione fondamentale in basso
+                const boxW = Math.min(550, w * 0.92);
+                const boxH = 52;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 12px "JetBrains Mono", monospace';
+                ctx.fillText(
+                    `λ = v / f = ${formatIt(this.speedB, 1)} m/s / ${formatIt(this.freqB, 1)} Hz = ${formatIt(lambdaB, 2)} m   |   T = 1 / f = ${formatIt(1 / this.freqB, 2)} s`,
+                    w * 0.5,
+                    by + 20
+                );
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(
+                    'Il pallino luminoso segue una singola cresta alla velocità v; la linea verticale conta quante creste passano ogni secondo (f).',
+                    w * 0.5,
+                    by + 39
+                );
+            },
+            drawWaveChannel(cfg) {
+                const { marginX, spanW, domainMeters, centerY, ampPx, freq, speed, lambda, color, markerColor, title, flash } = cfg;
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = color === '#38bdf8' ? '#38bdf8' : '#cbd5e1';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText(title, marginX, centerY - ampPx - 14);
+
+                // Asse di equilibrio
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(marginX, centerY);
+                ctx.lineTo(marginX + spanW, centerY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Sensore fisso a x = 2.0 m
+                const sensorX = marginX + (2.0 / domainMeters) * spanW;
+                ctx.strokeStyle = flash > 0 ? `rgba(52, 211, 153, ${0.4 + flash * 0.6})` : 'rgba(148, 163, 184, 0.35)';
+                ctx.lineWidth = flash > 0 ? 2.2 : 1.2;
+                ctx.beginPath();
+                ctx.moveTo(sensorX, centerY - ampPx - 6);
+                ctx.lineTo(sensorX, centerY + ampPx + 6);
+                ctx.stroke();
+
+                // Profilo sinusoidale y(x, t) = A * sin(2*pi*(f*t - x/lambda))
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                const steps = 160;
+                for (let i = 0; i <= steps; i++) {
+                    const u = i / steps;
+                    const xMeters = u * domainMeters;
+                    const phase = Math.PI * 2 * (freq * this.simTime - xMeters / lambda);
+                    const px = marginX + u * spanW;
+                    const py = centerY - ampPx * Math.sin(phase);
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // Marcatore di cresta che viaggia continuamente alla velocità v = speed
+                // Una cresta si trova dove f*t - x/lambda = 0.25 + k
+                const xCrestMeters = ((speed * (this.simTime - 0.25 / freq)) % domainMeters + domainMeters) % domainMeters;
+                const crestPx = marginX + (xCrestMeters / domainMeters) * spanW;
+                const crestPy = centerY - ampPx;
+
+                ctx.fillStyle = markerColor;
+                ctx.beginPath();
+                ctx.arc(crestPx, crestPy, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+
+                // Barra di quota di una lunghezza d'onda lambda
+                const lambdaPx = (lambda / domainMeters) * spanW;
+                if (lambdaPx < spanW * 0.92) {
+                    const qX1 = marginX + 12;
+                    const qX2 = qX1 + lambdaPx;
+                    const qY = centerY + ampPx + 14;
+                    ctx.strokeStyle = markerColor;
+                    ctx.lineWidth = 1.3;
+                    ctx.beginPath();
+                    ctx.moveTo(qX1, qY);
+                    ctx.lineTo(qX2, qY);
+                    ctx.moveTo(qX1, qY - 3);
+                    ctx.lineTo(qX1, qY + 3);
+                    ctx.moveTo(qX2, qY - 3);
+                    ctx.lineTo(qX2, qY + 3);
+                    ctx.stroke();
+
+                    ctx.fillStyle = markerColor;
+                    ctx.font = '600 9px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`λ = ${formatIt(lambda, 2)} m`, (qX1 + qX2) * 0.5, qY + 11);
+                }
+            }
+        };
+
+        // --- TAB 4: ONDE PROGRESSIVE E STAZIONARIE ---
+        const simStanding = {
+            harmonicN: 2,         // 1, 2, 3, 4, 5
+            showComponents: true, // Mostra onda incidente (verde) + onda riflessa (rosa)
+            compareProg: false,   // Confronto diretto con onda progressiva in alto
+            simTime: 0,
+            stringLengthM: 2.0,   // L = 2,0 m
+            waveSpeedMs: 2.0,     // v = 2,0 m/s -> f1 = v / (2L) = 0,5 Hz
+            init() {
+                this.harmonicN = 2;
+                this.showComponents = true;
+                this.compareProg = false;
+                this.simTime = 0;
+            },
+            getHarmonicProps() {
+                const n = this.harmonicN;
+                const L = this.stringLengthM;
+                const v = this.waveSpeedMs;
+                const lambda = (2 * L) / n;
+                const freq = (n * v) / (2 * L);
+                return { n, L, v, lambda, freq, nodes: n + 1, antinodes: n };
+            },
+            update(dt) {
+                this.simTime += dt;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const props = this.getHarmonicProps();
+                const marginX = 52;
+                const spanW = w - marginX * 2;
+
+                if (this.compareProg) {
+                    // Vista divisa: sopra Onda Progressiva, sotto Onda Stazionaria
+                    this.drawProgressiveReference(marginX, spanW, h * 0.25, 36, props);
+
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(24, h * 0.44);
+                    ctx.lineTo(w - 24, h * 0.44);
+                    ctx.stroke();
+
+                    this.drawStandingChannel(marginX, spanW, h * 0.64, 44, props, true);
+                } else {
+                    this.drawStandingChannel(marginX, spanW, h * 0.43, 74, props, false);
+                }
+
+                // Scheda informativa inferiore
+                const boxW = Math.min(550, w * 0.92);
+                const boxH = 52;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 12px Inter, sans-serif';
+                const harmName = props.n === 1 ? '1ª Armonica (Fondamentale)' : `${props.n}ª Armonica`;
+                ctx.fillText(
+                    `${harmName} · Nodi = ${props.nodes} (fermi) · Ventri = ${props.antinodes} (oscillazione massima)`,
+                    w * 0.5,
+                    by + 20
+                );
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(
+                    `Lunghezza corda L = ${formatIt(props.L, 1)} m · Lunghezza d'onda λ_${props.n} = 2L/${props.n} = ${formatIt(props.lambda, 2)} m · f_${props.n} = ${formatIt(props.freq, 2)} Hz`,
+                    w * 0.5,
+                    by + 39
+                );
+            },
+            drawProgressiveReference(marginX, spanW, centerY, ampPx, props) {
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#34d399';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText('ONDA PROGRESSIVA (L\'energia avanza verso destra → nessun punto resta fermo)', marginX, centerY - ampPx - 12);
+
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(marginX, centerY);
+                ctx.lineTo(marginX + spanW, centerY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                const k = (props.n * Math.PI) / props.L;
+                const omega = Math.PI * 2 * props.freq;
+
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                for (let i = 0; i <= 140; i++) {
+                    const u = i / 140;
+                    const x = u * props.L;
+                    const px = marginX + u * spanW;
+                    const py = centerY - ampPx * Math.sin(k * x - omega * this.simTime);
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+            },
+            drawStandingChannel(marginX, spanW, centerY, maxAmpPx, props, compact) {
+                const { n, L, freq } = props;
+                const k = (n * Math.PI) / L;
+                const omega = Math.PI * 2 * freq;
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText(
+                    `ONDA STAZIONARIA (Sovrapposizione di incidente + riflessa · ${n === 1 ? 'Fondamentale' : n + 'ª Armonica'})`,
+                    marginX,
+                    centerY - maxAmpPx - 14
+                );
+
+                // Asse di equilibrio
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(marginX, centerY);
+                ctx.lineTo(marginX + spanW, centerY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Inviluppo stazionario tratteggiato ±2A * sin(kx)
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.24)';
+                ctx.lineWidth = 1.2;
+                ctx.setLineDash([4, 4]);
+                [1, -1].forEach((sign) => {
+                    ctx.beginPath();
+                    for (let i = 0; i <= 140; i++) {
+                        const u = i / 140;
+                        const x = u * L;
+                        const px = marginX + u * spanW;
+                        const py = centerY - sign * maxAmpPx * Math.sin(k * x);
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+                });
+                ctx.setLineDash([]);
+
+                // Se attivo, disegna le due onde progressive componenti:
+                // Incidente (verso destra): y1 = (A/2) * sin(kx - wt)
+                // Riflessa (verso sinistra): y2 = (A/2) * sin(kx + wt)
+                // Somma: y1 + y2 = A * sin(kx) * cos(wt)
+                if (this.showComponents) {
+                    const compAmp = maxAmpPx * 0.5;
+                    // Onda incidente (verde smeraldo)
+                    ctx.strokeStyle = 'rgba(52, 211, 153, 0.65)';
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    for (let i = 0; i <= 140; i++) {
+                        const u = i / 140;
+                        const x = u * L;
+                        const px = marginX + u * spanW;
+                        const py = centerY - compAmp * Math.sin(k * x - omega * this.simTime);
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+
+                    // Onda riflessa (rosa)
+                    ctx.strokeStyle = 'rgba(251, 113, 133, 0.65)';
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    for (let i = 0; i <= 140; i++) {
+                        const u = i / 140;
+                        const x = u * L;
+                        const px = marginX + u * spanW;
+                        const py = centerY - compAmp * Math.sin(k * x + omega * this.simTime);
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+                }
+
+                // Onda Stazionaria Risultante y(x, t) = A * sin(kx) * cos(wt)
+                const cosTime = Math.cos(omega * this.simTime);
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                for (let i = 0; i <= 160; i++) {
+                    const u = i / 160;
+                    const x = u * L;
+                    const px = marginX + u * spanW;
+                    const py = centerY - maxAmpPx * Math.sin(k * x) * cosTime;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // Evidenzia i VENTRI (massima oscillazione) in ambra
+                for (let m = 0; m < n; m++) {
+                    const uAnti = (m + 0.5) / n;
+                    const ax = marginX + uAnti * spanW;
+                    const ay = centerY - maxAmpPx * Math.sin((m + 0.5) * Math.PI) * cosTime;
+
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.beginPath();
+                    ctx.arc(ax, ay, 5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    if (!compact && m === 0) {
+                        ctx.fillStyle = '#fbbf24';
+                        ctx.font = '600 10px "JetBrains Mono", monospace';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('Ventre', ax, centerY - maxAmpPx - 4);
+                    }
+                }
+
+                // Evidenzia i NODI (sempre fermi) in rosa
+                for (let m = 0; m <= n; m++) {
+                    const uNode = m / n;
+                    const nx = marginX + uNode * spanW;
+
+                    ctx.fillStyle = '#fb7185';
+                    ctx.beginPath();
+                    ctx.arc(nx, centerY, 5.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 1.4;
+                    ctx.stroke();
+
+                    if (!compact && m === 1 && n >= 2) {
+                        ctx.fillStyle = '#fb7185';
+                        ctx.font = '600 10px "JetBrains Mono", monospace';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('Nodo', nx, centerY + 18);
+                    }
+                }
+
+                // Legenda componenti se attiva
+                if (this.showComponents && !compact) {
+                    ctx.font = '10px Inter, sans-serif';
+                    ctx.textAlign = 'right';
+                    ctx.fillStyle = '#34d399';
+                    ctx.fillText('— Onda Incidente (→)', marginX + spanW, centerY + maxAmpPx + 18);
+                    ctx.fillStyle = '#fb7185';
+                    ctx.fillText('— Onda Riflessa (←)', marginX + spanW - 145, centerY + maxAmpPx + 18);
+                }
+            }
+        };
+
+        // =========================================================================
+        // 4. CONTROLLI DINAMICI E TELEMETRIA PER CIASCUNA SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'translong') {
+                const modes = [
+                    { id: 'both', label: 'Entrambe a confronto' },
+                    { id: 'transverse', label: 'Solo Trasversale' },
+                    { id: 'longitudinal', label: 'Solo Longitudinale' }
+                ];
+
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Tipo di Visualizzazione</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            ${modes.map(m => `
+                                <button data-tlmode="${m.id}" class="tl-mode-btn px-2 py-2 rounded-lg text-[11px] font-medium border transition ${simTransLong.viewMode === m.id ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                    ${m.label}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="tl-freq-slider" class="font-medium text-slate-300">Frequenza Oscillazione (f)</label>
+                            <span id="tl-freq-val" class="font-mono text-accent-cyan">${formatIt(simTransLong.freqHz, 1)} Hz</span>
+                        </div>
+                        <input id="tl-freq-slider" type="range" min="0.3" max="2.0" step="0.1" value="${simTransLong.freqHz}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="tl-amp-slider" class="font-medium text-slate-300">Ampiezza Oscillazione (A)</label>
+                            <span id="tl-amp-val" class="font-mono text-accent-amber">${Math.round(simTransLong.ampNorm * 100)}%</span>
+                        </div>
+                        <input id="tl-amp-slider" type="range" min="0.25" max="1.00" step="0.05" value="${simTransLong.ampNorm}" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button id="tl-cont-btn" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simTransLong.waveType === 'continuous' ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                            Onda Continua
+                        </button>
+                        <button id="tl-pulse-btn" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simTransLong.waveType === 'pulse' ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                            Impulso Singolo
+                        </button>
+                    </div>
+                `;
+
+                document.querySelectorAll('.tl-mode-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simTransLong.viewMode = btn.dataset.tlmode;
+                        renderControlsForTab('translong');
+                    });
+                });
+
+                document.getElementById('tl-freq-slider').addEventListener('input', (e) => {
+                    simTransLong.freqHz = Number(e.target.value);
+                    document.getElementById('tl-freq-val').textContent = `${formatIt(simTransLong.freqHz, 1)} Hz`;
+                });
+
+                document.getElementById('tl-amp-slider').addEventListener('input', (e) => {
+                    simTransLong.ampNorm = Number(e.target.value);
+                    document.getElementById('tl-amp-val').textContent = `${Math.round(simTransLong.ampNorm * 100)}%`;
+                });
+
+                document.getElementById('tl-cont-btn').addEventListener('click', () => {
+                    simTransLong.waveType = 'continuous';
+                    renderControlsForTab('translong');
+                });
+
+                document.getElementById('tl-pulse-btn').addEventListener('click', () => {
+                    simTransLong.triggerPulse();
+                    renderControlsForTab('translong');
+                });
+            }
+
+            if (tab === 'stringgen') {
+                const ends = [
+                    { id: 'absorb', label: 'Senza riflessione' },
+                    { id: 'fixed', label: 'Estremo Fisso' },
+                    { id: 'free', label: 'Estremo Libero' }
+                ];
+
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Sorgente Oscillatore (Estremo Sinistro)</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button id="sg-sine-btn" class="px-2 py-2 rounded-lg text-xs font-medium border transition ${simStringGen.driverMode === 'sine' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Onda Continua
+                            </button>
+                            <button id="sg-pulse-btn" class="px-2 py-2 rounded-lg text-xs font-medium border transition ${simStringGen.driverMode === 'pulse' ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Impulso Singolo
+                            </button>
+                            <button id="sg-manual-btn" class="px-2 py-2 rounded-lg text-xs font-medium border transition ${simStringGen.driverMode === 'manual' ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Manuale (Mouse)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="sg-freq-slider" class="font-medium text-slate-300">Frequenza (f)</label>
+                            <span id="sg-freq-val" class="font-mono text-accent-cyan">${formatIt(simStringGen.freqHz, 1)} Hz</span>
+                        </div>
+                        <input id="sg-freq-slider" type="range" min="0.5" max="3.5" step="0.1" value="${simStringGen.freqHz}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="sg-amp-slider" class="font-medium text-slate-300">Ampiezza (A)</label>
+                            <span id="sg-amp-val" class="font-mono text-accent-amber">${formatIt(simStringGen.ampCm, 1)} cm</span>
+                        </div>
+                        <input id="sg-amp-slider" type="range" min="0.5" max="5.0" step="0.1" value="${simStringGen.ampCm}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Tensione della Corda (Velocità v)</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            ${[1, 2, 3].map(lvl => `
+                                <button data-tension="${lvl}" class="sg-ten-btn py-1.5 rounded-lg text-xs font-medium border transition ${simStringGen.tensionLevel === lvl ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                    ${lvl === 1 ? 'Bassa (1,6 m/s)' : (lvl === 2 ? 'Media (2,4 m/s)' : 'Alta (3,2 m/s)')}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Estremità Destra della Corda</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            ${ends.map(e => `
+                                <button data-end="${e.id}" class="sg-end-btn py-1.5 rounded-lg text-[11px] font-medium border transition ${simStringGen.endBoundary === e.id ? 'bg-rose-500/20 border-accent-rose text-rose-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                    ${e.label}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="pt-0.5">
+                        <button id="sg-ruler-btn" class="w-full py-2 rounded-lg text-xs font-medium border transition ${simStringGen.showRuler ? 'bg-sky-500/15 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                            Righello & Griglia Metrica: ${simStringGen.showRuler ? 'ATTIVI' : 'NASCOSTI'}
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('sg-sine-btn').addEventListener('click', () => {
+                    simStringGen.driverMode = 'sine';
+                    renderControlsForTab('stringgen');
+                });
+                document.getElementById('sg-pulse-btn').addEventListener('click', () => {
+                    simStringGen.triggerSinglePulse();
+                    renderControlsForTab('stringgen');
+                });
+                document.getElementById('sg-manual-btn').addEventListener('click', () => {
+                    simStringGen.driverMode = 'manual';
+                    renderControlsForTab('stringgen');
+                });
+
+                document.getElementById('sg-freq-slider').addEventListener('input', (e) => {
+                    simStringGen.freqHz = Number(e.target.value);
+                    document.getElementById('sg-freq-val').textContent = `${formatIt(simStringGen.freqHz, 1)} Hz`;
+                });
+
+                document.getElementById('sg-amp-slider').addEventListener('input', (e) => {
+                    simStringGen.ampCm = Number(e.target.value);
+                    document.getElementById('sg-amp-val').textContent = `${formatIt(simStringGen.ampCm, 1)} cm`;
+                });
+
+                document.querySelectorAll('.sg-ten-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simStringGen.tensionLevel = Number(btn.dataset.tension);
+                        renderControlsForTab('stringgen');
+                    });
+                });
+
+                document.querySelectorAll('.sg-end-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simStringGen.endBoundary = btn.dataset.end;
+                        renderControlsForTab('stringgen');
+                    });
+                });
+
+                document.getElementById('sg-ruler-btn').addEventListener('click', () => {
+                    simStringGen.showRuler = !simStringGen.showRuler;
+                    renderControlsForTab('stringgen');
+                });
+            }
+
+            if (tab === 'velperiod') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="vp-freq-slider" class="font-medium text-slate-300">Frequenza Onda B (f)</label>
+                            <span id="vp-freq-val" class="font-mono text-accent-cyan">${formatIt(simVelPeriod.freqB, 1)} Hz</span>
+                        </div>
+                        <input id="vp-freq-slider" type="range" min="0.5" max="3.0" step="0.1" value="${simVelPeriod.freqB}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="vp-speed-slider" class="font-medium text-slate-300">Velocità di Propagazione Onda B (v)</label>
+                            <span id="vp-speed-val" class="font-mono text-accent-emerald">${formatIt(simVelPeriod.speedB, 1)} m/s</span>
+                        </div>
+                        <input id="vp-speed-slider" type="range" min="1.0" max="4.0" step="0.2" value="${simVelPeriod.speedB}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Preset del Mezzo Elastico (Onda B)</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button data-med="slow_rope" class="vp-med-btn py-2 px-2 rounded-lg text-[11px] font-medium bg-space-800 hover:bg-space-700 border border-space-600 text-slate-200 transition">
+                                Corda Lenta
+                            </button>
+                            <button data-med="standard" class="vp-med-btn py-2 px-2 rounded-lg text-[11px] font-medium bg-space-800 hover:bg-space-700 border border-space-600 text-slate-200 transition">
+                                Mezzo Standard
+                            </button>
+                            <button data-med="taut_wire" class="vp-med-btn py-2 px-2 rounded-lg text-[11px] font-medium bg-space-800 hover:bg-space-700 border border-space-600 text-slate-200 transition">
+                                Cavo Molto Teso
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('vp-freq-slider').addEventListener('input', (e) => {
+                    simVelPeriod.freqB = Number(e.target.value);
+                    document.getElementById('vp-freq-val').textContent = `${formatIt(simVelPeriod.freqB, 1)} Hz`;
+                });
+
+                document.getElementById('vp-speed-slider').addEventListener('input', (e) => {
+                    simVelPeriod.speedB = Number(e.target.value);
+                    document.getElementById('vp-speed-val').textContent = `${formatIt(simVelPeriod.speedB, 1)} m/s`;
+                });
+
+                document.querySelectorAll('.vp-med-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simVelPeriod.applyMediumPreset(btn.dataset.med);
+                        renderControlsForTab('velperiod');
+                    });
+                });
+            }
+
+            if (tab === 'standing') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Seleziona Armonica (n)</label>
+                        <div class="grid grid-cols-5 gap-1.5">
+                            ${[1, 2, 3, 4, 5].map(n => `
+                                <button data-harm="${n}" class="st-harm-btn py-2 rounded-lg text-xs font-mono font-bold border transition ${simStanding.harmonicN === n ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                    n = ${n}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 pt-1">
+                        <button id="st-comp-btn" class="w-full py-2 px-3 rounded-lg text-xs font-medium border transition ${simStanding.showComponents ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                            Onde Progressive Componenti (Incidente + Riflessa): ${simStanding.showComponents ? 'VISIBILI' : 'NASCOSTE'}
+                        </button>
+
+                        <button id="st-prog-btn" class="w-full py-2 px-3 rounded-lg text-xs font-medium border transition ${simStanding.compareProg ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                            Confronta con Onda Progressiva Semplice: ${simStanding.compareProg ? 'ATTIVO' : 'DISATTIVO'}
+                        </button>
+                    </div>
+                `;
+
+                document.querySelectorAll('.st-harm-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simStanding.harmonicN = Number(btn.dataset.harm);
+                        renderControlsForTab('standing');
+                    });
+                });
+
+                document.getElementById('st-comp-btn').addEventListener('click', () => {
+                    simStanding.showComponents = !simStanding.showComponents;
+                    renderControlsForTab('standing');
+                });
+
+                document.getElementById('st-prog-btn').addEventListener('click', () => {
+                    simStanding.compareProg = !simStanding.compareProg;
+                    renderControlsForTab('standing');
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+
+            if (tab === 'translong') {
+                const modeLabel = simTransLong.viewMode === 'both'
+                    ? 'Trasversale + Longitudinale'
+                    : (simTransLong.viewMode === 'transverse' ? 'Trasversale (↕)' : 'Longitudinale (↔)');
+                ui.telemetryBar.innerHTML = `
+                    <span>Modalità: <strong class="text-sky-300">${modeLabel}</strong></span>
+                    <span>Frequenza: <strong class="text-amber-300">${formatIt(simTransLong.freqHz, 1)} Hz</strong></span>
+                    <span>Trasporto: <strong class="text-emerald-300">Solo Energia (Δx_medio = 0)</strong></span>
+                `;
+            } else if (tab === 'stringgen') {
+                const v = simStringGen.getWaveSpeedMs();
+                const lambda = simStringGen.getWavelengthM();
+                const period = simStringGen.getPeriodS();
+                ui.telemetryBar.innerHTML = `
+                    <span>Ampiezza A: <strong class="text-amber-300">${formatIt(simStringGen.ampCm, 1)} cm</strong></span>
+                    <span>Lunghezza d'onda λ: <strong class="text-violet-300">${formatIt(lambda, 2)} m</strong></span>
+                    <span>Freq. f: <strong class="text-sky-300">${formatIt(simStringGen.freqHz, 1)} Hz</strong></span>
+                    <span>Periodo T: <strong class="text-emerald-300">${formatIt(period, 2)} s</strong></span>
+                    <span>Velocità v: <strong class="text-rose-300">${formatIt(v, 1)} m/s</strong></span>
+                `;
+            } else if (tab === 'velperiod') {
+                const lambdaB = simVelPeriod.speedB / simVelPeriod.freqB;
+                const periodB = 1 / simVelPeriod.freqB;
+                ui.telemetryBar.innerHTML = `
+                    <span>Velocità v: <strong class="text-emerald-300">${formatIt(simVelPeriod.speedB, 1)} m/s</strong></span>
+                    <span>Frequenza f: <strong class="text-sky-300">${formatIt(simVelPeriod.freqB, 1)} Hz</strong></span>
+                    <span>Periodo T: <strong class="text-amber-300">${formatIt(periodB, 2)} s</strong></span>
+                    <span>Lunghezza d'onda λ: <strong class="text-violet-300">${formatIt(lambdaB, 2)} m</strong></span>
+                `;
+            } else if (tab === 'standing') {
+                const props = simStanding.getHarmonicProps();
+                ui.telemetryBar.innerHTML = `
+                    <span>Armonica: <strong class="text-sky-300">n = ${props.n}</strong></span>
+                    <span>Nodi: <strong class="text-rose-300">${props.nodes}</strong></span>
+                    <span>Ventri: <strong class="text-amber-300">${props.antinodes}</strong></span>
+                    <span>λ_${props.n}: <strong class="text-violet-300">${formatIt(props.lambda, 2)} m</strong></span>
+                    <span>f_${props.n}: <strong class="text-emerald-300">${formatIt(props.freq, 2)} Hz</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+
+            if (appState.activeTab === 'translong') simTransLong.init();
+            if (appState.activeTab === 'stringgen') simStringGen.init();
+            if (appState.activeTab === 'velperiod') simVelPeriod.init();
+            if (appState.activeTab === 'standing') simStanding.init();
+
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. INTERAZIONE SUL CANVAS, RIDIMENSIONAMENTO E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function getCanvasPoint(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        canvas.addEventListener('mousedown', (e) => {
+            if (appState.activeTab === 'stringgen') {
+                const pt = getCanvasPoint(e.clientX, e.clientY);
+                simStringGen.handlePointerDown(pt.x, pt.y);
+            }
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (appState.activeTab === 'stringgen' && simStringGen.isDragging) {
+                const pt = getCanvasPoint(e.clientX, e.clientY);
+                simStringGen.handlePointerMove(pt.x, pt.y);
+            }
+        });
+
+        window.addEventListener('mouseup', () => {
+            if (simStringGen.isDragging) {
+                simStringGen.handlePointerUp();
+            }
+        });
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (appState.activeTab === 'stringgen' && e.touches.length > 0) {
+                const pt = getCanvasPoint(e.touches[0].clientX, e.touches[0].clientY);
+                simStringGen.handlePointerDown(pt.x, pt.y);
+            }
+        }, { passive: true });
+
+        canvas.addEventListener('touchmove', (e) => {
+            if (appState.activeTab === 'stringgen' && simStringGen.isDragging && e.touches.length > 0) {
+                const pt = getCanvasPoint(e.touches[0].clientX, e.touches[0].clientY);
+                simStringGen.handlePointerMove(pt.x, pt.y);
+            }
+        }, { passive: true });
+
+        canvas.addEventListener('touchend', () => {
+            if (simStringGen.isDragging) {
+                simStringGen.handlePointerUp();
+            }
+        }, { passive: true });
+
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawSpaceBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            // Griglia sottile di laboratorio
+            ctx.strokeStyle = 'rgba(33, 43, 64, 0.25)';
+            ctx.lineWidth = 1;
+            const gridStep = 40;
+            for (let gx = gridStep; gx < appState.width; gx += gridStep) {
+                ctx.beginPath();
+                ctx.moveTo(gx, 0);
+                ctx.lineTo(gx, appState.height);
+                ctx.stroke();
+            }
+            for (let gy = gridStep; gy < appState.height; gy += gridStep) {
+                ctx.beginPath();
+                ctx.moveTo(0, gy);
+                ctx.lineTo(appState.width, gy);
+                ctx.stroke();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                appState.time += dt;
+                if (appState.activeTab === 'translong') simTransLong.update(dt);
+                if (appState.activeTab === 'stringgen') simStringGen.update(dt);
+                if (appState.activeTab === 'velperiod') simVelPeriod.update(dt);
+                if (appState.activeTab === 'standing') simStanding.update(dt);
+            }
+
+            drawSpaceBackground();
+
+            if (appState.activeTab === 'translong') simTransLong.draw();
+            if (appState.activeTab === 'stringgen') simStringGen.draw();
+            if (appState.activeTab === 'velperiod') simVelPeriod.draw();
+            if (appState.activeTab === 'standing') simStanding.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simTransLong.init();
+            simStringGen.init();
+            simVelPeriod.init();
+            simStanding.init();
+            switchTab('translong');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

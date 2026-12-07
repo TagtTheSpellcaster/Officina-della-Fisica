@@ -1,0 +1,2144 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entropia e Irreversibilità - Laboratorio Interattivo</title>
+    <!-- Caricamento di Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono via Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione Fissa con 4 Schede di Navigazione e Controlli Pausa/Reset -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-violet inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Entropia e Irreversibilità
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Microstati, Secondo Principio, processi reversibili e irreversibili, Freccia del Tempo
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (Mobile) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Moduli -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="expansion" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Espansione Spontanea
+                </button>
+                <button data-tab="microstates" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Microstati e Boltzmann
+                </button>
+                <button data-tab="rev_irrev" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Reversibile vs Irreversibile
+                </button>
+                <button data-tab="disorder_myth" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. L'Equivoco del Disordine
+                </button>
+            </nav>
+
+            <!-- Controlli globali (Desktop) -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale a 12 Colonne: Canvas + Telemetria (7-8 col) | Controlli + Teoria (4-5 col) -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Espansione Spontanea e Freccia del Tempo</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[60%] text-right">
+                        Apri la paratia per osservare la diffusione spontanea e la crescita di S / k_B
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[380px] sm:h-[470px] lg:h-[545px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa sta succedendo?" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa sta succedendo?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Curiosità scientifica reale -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * ENTROPIA E IRREVERSIBILITÀ - LABORATORIO INTERATTIVO
+     * Applicazione educativa interattiva a file singolo in lingua italiana.
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. COSTANTI FISICHE E RIFERIMENTI DOM
+        // =========================================================================
+        const PHYS = {
+            R: 8.314462618,         // Costante universale dei gas [J/(mol·K)]
+            KB: 1.380649e-23        // Costante di Boltzmann [J/K]
+        };
+
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'expansion', // 'expansion' | 'microstates' | 'rev_irrev' | 'disorder_myth'
+            paused: false,
+            width: 800,
+            height: 540,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            time: 0
+        };
+
+        function formatIt(num, decimals = 2) {
+            if (!Number.isFinite(num)) return '0';
+            return num.toFixed(decimals).replace('.', ',');
+        }
+
+        function formatSignedIt(num, decimals = 2) {
+            if (!Number.isFinite(num)) return '0';
+            const prefix = num > 0.0005 ? '+' : '';
+            return prefix + num.toFixed(decimals).replace('.', ',');
+        }
+
+        // Logaritmo naturale del coefficiente binomiale ln(C(n, k)) calcolato con precisione
+        function logBinomial(n, k) {
+            if (k < 0 || k > n) return -Infinity;
+            if (k === 0 || k === n) return 0;
+            const kk = Math.min(k, n - k);
+            let sum = 0;
+            for (let i = 1; i <= kk; i++) {
+                sum += Math.log(n - kk + i) - Math.log(i);
+            }
+            return sum;
+        }
+
+        // Coefficiente binomiale esatto (sicuro fino a N <= 30)
+        function exactBinomial(n, k) {
+            if (k < 0 || k > n) return 0;
+            if (k === 0 || k === n) return 1;
+            const kk = Math.min(k, n - k);
+            let res = 1;
+            for (let i = 1; i <= kk; i++) {
+                res = Math.round((res * (n - kk + i)) / i);
+            }
+            return res;
+        }
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO MODULI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            expansion: {
+                title: '1. Espansione Spontanea e Freccia del Tempo',
+                hint: 'Apri la paratia per osservare la diffusione spontanea e la crescita di S / k_B',
+                heading: 'Cosa sta succedendo? Perché i gas si espandono ma non tornano indietro',
+                body: `
+                    <p>Quando tutte le <strong>N particelle</strong> sono confinate nella metà sinistra del recipiente isolato, esiste un solo macrostato possibile (<em>N<sub>sin</sub> = N</em>) con un numero relativamente ridotto di configurazioni microscopiche accessibili. Appena si apre la paratia centrale, le particelle urtano le pareti e si diffondono spontaneamente fino a occupare uniformemente l'intero volume (<strong>N<sub>sin</sub> ≈ 50%</strong>).</p>
+                    <p>Il passaggio verso l'equilibrio non è spinto da alcuna forza misteriosa: accade perché gli stati in cui le particelle sono distribuite tra sinistra e destra sono astronomicamente più numerosi di quelli in cui restano tutte da un lato. L'entropia del sistema isolato cresce (<strong>ΔS<sub>isolato</sub> ≥ 0</strong>), definendo la <strong>Freccia del Tempo</strong> macroscopica.</p>
+                `,
+                didYouKnow: 'Le leggi della meccanica che governano gli urti tra singole molecole sono perfettamente simmetriche rispetto all\'inversione del tempo (t → −t): se potessimo invertire istantaneamente la velocità di tutte le 10²³ molecole di una stanza senza alcun errore, l\'aria si ricomprimerebbe in un angolo. Nella realtà, la minima perturbazione esterna o arrotondamento rende impossibile questa inversione.'
+            },
+            microstates: {
+                title: '2. Microstati e Formula di Boltzmann (S = k_B ln Ω)',
+                hint: 'Esplora i macrostati k e confronta le configurazioni equiprobabili nella scatola',
+                heading: 'Cosa sta succedendo? Macrostati, microstati e molteplicità Ω',
+                body: `
+                    <p>Un <strong>microstato</strong> specifica la posizione individuale di ciascuna particella (ad esempio: particella 1 a sinistra, 2 a destra, 3 a sinistra...). Un <strong>macrostato</strong> descrive invece solo la proprietà collettiva osservabile: quante particelle <strong>k</strong> si trovano a sinistra e quante <strong>N − k</strong> a destra.</p>
+                    <p>Poiché ogni singolo microstato ha la <strong>stessa identica probabilità</strong> 1 / 2<sup>N</sup> di verificarsi, il macrostato più probabile è quello con il maggior numero <strong>Ω(k)</strong> di microstati compatibili (<em>k = N/2</em>). Ludwig Boltzmann collegò direttamente questo conteggio all'entropia termodinamica tramite <strong>S = k<sub>B</sub> ln Ω</strong>.</p>
+                `,
+                didYouKnow: 'Se consideri N = 20 particelle, il macrostato "tutte a sinistra" (k = 20) ha Ω = 1 solo microstato, mentre il macrostato bilanciato (k = 10) ha Ω = 184.756 microstati. Per appena una mole di gas (N ≈ 6,02 × 10²³), il rapporto tra i microstati dell\'equilibrio e quelli confinati a metà volume supera 10^(10²³).'
+            },
+            rev_irrev: {
+                title: '3. Trasformazioni Reversibili e Irreversibili',
+                hint: 'Confronta l\'entropia prodotta nell\'universo tra processo quasistatico e irreversibile',
+                heading: 'Cosa sta succedendo? Entropia funzione di stato ed entropia generata',
+                body: `
+                    <p>In termodinamica classica, la variazione di entropia di un sistema tra due stati di equilibrio è definita lungo un percorso reversibile come <strong>ΔS = ∫ δQ<sub>rev</sub> / T</strong>. Poiché l'entropia è una <strong>funzione di stato</strong>, ΔS<sub>sistema</sub> dipende unicamente dagli stati iniziale e finale, indipendentemente da come avviene la trasformazione.</p>
+                    <p>La differenza fondamentale risiede nell'ambiente esterno: in una trasformazione <strong>reversibile</strong>, l'ambiente cede esattamente l'entropia acquisita dal sistema (<strong>ΔS<sub>universo</sub> = ΔS<sub>sis</sub> + ΔS<sub>amb</sub> = 0</strong>); in una trasformazione <strong>irreversibile</strong> (come un'espansione libera nel vuoto o uno scambio termico tra corpi a temperature diverse), si genera nuova entropia (<strong>ΔS<sub>universo</sub> = S<sub>gen</sub> &gt; 0</strong>).</p>
+                `,
+                didYouKnow: 'Quando un gas perfetto si espande liberamente nel vuoto raddoppiando il proprio volume, non compie lavoro (W = 0) e non scambia calore (Q = 0). L\'ambiente esterno resta completamente immutato (ΔS_ambiente = 0), eppure l\'entropia del gas aumenta di ΔS = n R ln 2 ≈ +5,76 J/K per ogni mole: tutto questo incremento è pura entropia generata dall\'irreversibilità.'
+            },
+            disorder_myth: {
+                title: '4. Entropia vs Disordine: Perché la Metafora Può Ingannare',
+                hint: 'Seleziona i tre casi studio per confrontare ordine visivo e microstati accessibili',
+                heading: 'Cosa sta succedendo? Perché "disordine" è una semplificazione fuorviante',
+                body: `
+                    <p>Spesso nei testi divulgativi l'entropia viene tradotta con "grado di disordine". Sebbene questa metafora funzioni per un gas che si espande, diventa <strong>fisicamente errata</strong> in moltissimi processi reali: l'ordine o il disordine sono giudizi estetici e soggettivi dell'occhio umano, mentre l'entropia misura esclusivamente <strong>quanti microstati energetici e posizionali sono accessibili</strong> al sistema.</p>
+                    <p>Esplora i tre casi studio: in ciascuno di essi una configurazione che appare visivamente più ordinata (un cristallo solido, una stella compatta) nasce spontaneamente in un sistema isolato perché la liberazione di energia aumenta enormemente il numero complessivo di microstati termici nello spazio delle fasi (<strong>ΔS<sub>totale</sub> &gt; 0</strong>).</p>
+                `,
+                didYouKnow: 'In una stanza che un essere umano giudica "in disordine" (libri sul pavimento, vestiti sulla sedia), ogni oggetto macroscopico occupa comunque una posizione precisa e ben determinata: dal punto di vista statistico non ha più microstati accessibili di una stanza "in ordine". L\'entropia fisica riguarda la dispersione dell\'energia tra gradi di libertà microscopici.'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO MODULI SPERIMENTALI
+        // =========================================================================
+
+        // --- TAB 1: ESPANSIONE SPONTANEA & FRECCIA DEL TEMPO ---
+        const simExpansion = {
+            numParticles: 80,       // 20 .. 160
+            gateOpen: false,        // Paratia centrale aperta o chiusa
+            gateGapRatio: 0.44,     // Ampiezza apertura centrale (0.15 .. 0.85)
+            reversedOnce: false,    // Flag informativo se è stata invocata l'inversione v -> -v
+            particles: [],
+            history: [],            // Storico { t, fracLeft, sNorm }
+            sampleTimer: 0,
+            init() {
+                this.gateOpen = false;
+                this.reversedOnce = false;
+                this.history = [];
+                this.sampleTimer = 0;
+                this.spawnLeft();
+            },
+            spawnLeft() {
+                this.particles = [];
+                for (let i = 0; i < this.numParticles; i++) {
+                    const ang = Math.random() * Math.PI * 2;
+                    const spd = 0.28 + Math.random() * 0.24; // Coordinate normalizzate [0..1]
+                    this.particles.push({
+                        x: 0.04 + Math.random() * 0.42, // Tutte a sinistra (x < 0.5)
+                        y: 0.06 + Math.random() * 0.88,
+                        vx: Math.cos(ang) * spd,
+                        vy: Math.sin(ang) * spd
+                    });
+                }
+                this.recordSample(true);
+            },
+            openGate() {
+                this.gateOpen = true;
+            },
+            closeAndConfineLeft() {
+                this.gateOpen = false;
+                this.reversedOnce = false;
+                this.history = [];
+                this.spawnLeft();
+            },
+            reverseVelocities() {
+                // Inversione temporale microscopica v -> -v con micro-perturbazione numerica realistica (1e-4)
+                for (let i = 0; i < this.particles.length; i++) {
+                    const p = this.particles[i];
+                    const jitter = (Math.random() - 0.5) * 0.0004;
+                    p.vx = -p.vx + jitter;
+                    p.vy = -p.vy - jitter;
+                }
+                this.reversedOnce = true;
+            },
+            getCounts() {
+                let left = 0;
+                for (let i = 0; i < this.particles.length; i++) {
+                    if (this.particles[i].x < 0.5) left++;
+                }
+                const right = this.particles.length - left;
+                const n = this.particles.length;
+                const lnOmega = logBinomial(n, left);
+                const lnOmegaMax = logBinomial(n, Math.floor(n / 2));
+                return { left, right, n, lnOmega, lnOmegaMax };
+            },
+            recordSample(force = false) {
+                const c = this.getCounts();
+                if (force || this.history.length === 0) {
+                    this.history.push({
+                        fracLeft: c.left / c.n,
+                        lnOmega: c.lnOmega
+                    });
+                    if (this.history.length > 180) this.history.shift();
+                }
+            },
+            update(dt) {
+                const gapHalf = this.gateGapRatio * 0.5;
+                const gapMin = 0.5 - gapHalf;
+                const gapMax = 0.5 + gapHalf;
+
+                for (let i = 0; i < this.particles.length; i++) {
+                    const p = this.particles[i];
+                    const prevX = p.x;
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+
+                    // Rimbalzi elastici sulle pareti esterne del recipiente
+                    if (p.x < 0.018) { p.x = 0.018; p.vx = Math.abs(p.vx); }
+                    if (p.x > 0.982) { p.x = 0.982; p.vx = -Math.abs(p.vx); }
+                    if (p.y < 0.03) { p.y = 0.03; p.vy = Math.abs(p.vy); }
+                    if (p.y > 0.97) { p.y = 0.97; p.vy = -Math.abs(p.vy); }
+
+                    // Interazione con la paratia centrale x = 0.5
+                    const crossedCenter = (prevX < 0.5 && p.x >= 0.5) || (prevX >= 0.5 && p.x < 0.5);
+                    if (crossedCenter) {
+                        const passesThroughGap = this.gateOpen && (p.y >= gapMin && p.y <= gapMax);
+                        if (!passesThroughGap) {
+                            if (prevX < 0.5) {
+                                p.x = 0.495;
+                                p.vx = -Math.abs(p.vx);
+                            } else {
+                                p.x = 0.505;
+                                p.vx = Math.abs(p.vx);
+                            }
+                        }
+                    }
+                }
+
+                // Urti elastici binari leggeri per mescolamento termico realistico
+                const rCol = 0.016;
+                const rColSq = rCol * rCol;
+                for (let i = 0; i < this.particles.length; i++) {
+                    for (let j = i + 1; j < this.particles.length; j++) {
+                        const a = this.particles[i];
+                        const b = this.particles[j];
+                        const dx = b.x - a.x;
+                        const dy = b.y - a.y;
+                        const d2 = dx * dx + dy * dy;
+                        if (d2 > 0 && d2 < rColSq) {
+                            const d = Math.sqrt(d2);
+                            const nx = dx / d;
+                            const ny = dy / d;
+                            const dvx = b.vx - a.vx;
+                            const dvy = b.vy - a.vy;
+                            const vn = dvx * nx + dvy * ny;
+                            if (vn < 0) {
+                                a.vx += vn * nx;
+                                a.vy += vn * ny;
+                                b.vx -= vn * nx;
+                                b.vy -= vn * ny;
+                            }
+                        }
+                    }
+                }
+
+                this.sampleTimer += dt;
+                if (this.sampleTimer >= 0.12) {
+                    this.sampleTimer = 0;
+                    this.recordSample(true);
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const c = this.getCounts();
+
+                const boxX = 22;
+                const boxW = w - 44;
+                const boxTop = 28;
+                const boxH = Math.floor((h - 115) * 0.54);
+
+                // 1. Recipiente Isolato Diviso in Due Camere
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.72)';
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.roundRect(boxX, boxTop, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                // Sottile ombreggiatura camera sinistra vs destra
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.04)';
+                ctx.fillRect(boxX + 2, boxTop + 2, boxW * 0.5 - 2, boxH - 4);
+                ctx.fillStyle = 'rgba(167, 139, 250, 0.04)';
+                ctx.fillRect(boxX + boxW * 0.5, boxTop + 2, boxW * 0.5 - 2, boxH - 4);
+
+                // Etichette delle camere
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText(`Camera Sinistra: ${c.left} (${Math.round((c.left / c.n) * 100)}%)`, boxX + 12, boxTop + 18);
+
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#a78bfa';
+                ctx.fillText(`Camera Destra: ${c.right} (${Math.round((c.right / c.n) * 100)}%)`, boxX + boxW - 12, boxTop + 18);
+
+                // Paratia centrale con valvola/apertura regolabile
+                const midX = boxX + boxW * 0.5;
+                const gapHalf = this.gateGapRatio * 0.5;
+                const yGapTop = boxTop + (0.5 - gapHalf) * boxH;
+                const yGapBot = boxTop + (0.5 + gapHalf) * boxH;
+
+                ctx.strokeStyle = this.gateOpen ? '#34d399' : '#fbbf24';
+                ctx.lineWidth = 3.2;
+                ctx.beginPath();
+                if (!this.gateOpen) {
+                    ctx.moveTo(midX, boxTop);
+                    ctx.lineTo(midX, boxTop + boxH);
+                } else {
+                    ctx.moveTo(midX, boxTop);
+                    ctx.lineTo(midX, yGapTop);
+                    ctx.moveTo(midX, yGapBot);
+                    ctx.lineTo(midX, boxTop + boxH);
+                }
+                ctx.stroke();
+
+                // Particelle in moto
+                for (let i = 0; i < this.particles.length; i++) {
+                    const p = this.particles[i];
+                    const px = boxX + p.x * boxW;
+                    const py = boxTop + p.y * boxH;
+                    ctx.fillStyle = p.x < 0.5 ? '#38bdf8' : '#a78bfa';
+                    ctx.beginPath();
+                    ctx.arc(px, py, 3.6, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // 2. Grafico Cartesiano Inferiore: Evoluzione di S / k_B = ln(Omega) nel tempo
+                const chartTop = boxTop + boxH + 14;
+                const chartBot = h - 76;
+                const chartH = chartBot - chartTop;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.72)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.85)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(boxX, chartTop, boxW, chartH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                const pLeft = boxX + 46;
+                const pRight = boxX + boxW - 18;
+                const pTop = chartTop + 24;
+                const pBot = chartBot - 16;
+                const plotW = pRight - pLeft;
+                const plotH = pBot - pTop;
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText('Evoluzione Entropia Adimensionale S / k_B = ln Ω(t)', boxX + 12, chartTop + 15);
+
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#34d399';
+                ctx.fillText(`Equilibrio (50%): ln Ω_max = ${formatIt(c.lnOmegaMax, 1)}`, pRight, chartTop + 15);
+
+                // Linea tratteggiata del massimo entropico ln(Omega_max)
+                ctx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(pLeft, pTop + 4);
+                ctx.lineTo(pRight, pTop + 4);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Assi grafico
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(pLeft, pTop);
+                ctx.lineTo(pLeft, pBot);
+                ctx.lineTo(pRight, pBot);
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                ctx.fillText(`${formatIt(c.lnOmegaMax, 0)}`, pLeft - 5, pTop + 7);
+                ctx.fillText('0', pLeft - 5, pBot + 3);
+
+                // Curva temporale S / k_B
+                if (this.history.length > 1) {
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    const denom = Math.max(1, c.lnOmegaMax);
+                    this.history.forEach((pt, idx) => {
+                        const x = pLeft + (idx / Math.max(1, this.history.length - 1)) * plotW;
+                        const norm = Math.max(0, Math.min(1, pt.lnOmega / denom));
+                        const y = pBot - norm * (plotH - 4);
+                        if (idx === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    });
+                    ctx.stroke();
+                }
+
+                // 3. Scheda informativa inferiore
+                const cardW = Math.min(590, w * 0.94);
+                const cardH = 52;
+                const cx = w * 0.5 - cardW / 2;
+                const cy = h - cardH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = this.gateOpen ? '#34d399' : '#fbbf24';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(cx, cy, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = this.gateOpen ? '#34d399' : '#fbbf24';
+                ctx.font = '600 11.5px "JetBrains Mono", monospace';
+                ctx.fillText(
+                    `N_sin = ${c.left}  |  N_des = ${c.right}  |  S / k_B = ln Ω = ${formatIt(c.lnOmega, 2)} (Max: ${formatIt(c.lnOmegaMax, 2)})`,
+                    w * 0.5,
+                    cy + 20
+                );
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                const statusMsg = !this.gateOpen
+                    ? 'Paratia chiusa: il sistema è confinato in un singolo macrostato a bassa entropia (S = 0).'
+                    : (this.reversedOnce
+                        ? 'Velocità invertite (v → −v): la minima perturbazione impedisce il ritorno al confinamento iniziale.'
+                        : 'Paratia aperta: il sistema evolve spontaneamente verso il macrostato con il massimo numero di microstati.');
+                ctx.fillText(statusMsg, w * 0.5, cy + 39);
+            }
+        };
+
+        // --- TAB 2: MICROSTATI E FORMULA DI BOLTZMANN ---
+        const simMicrostates = {
+            n: 12,                  // Numero particelle (4 .. 20, step 2)
+            kLeft: 6,               // Macrostato attivo: particelle a sinistra (0 .. n)
+            showDisorderInsight: false, // Confronto 2 microstati equiprobabili 1 / 2^N
+            assignments: [],        // Array booleano di lunghezza n: true = sinistra, false = destra
+            init() {
+                this.n = 12;
+                this.kLeft = 6;
+                this.showDisorderInsight = false;
+                this.generateAssignmentForK(this.kLeft);
+            },
+            generateAssignmentForK(k) {
+                const clampedK = Math.max(0, Math.min(this.n, k));
+                this.kLeft = clampedK;
+                const indices = Array.from({ length: this.n }, (_, i) => i);
+                // Mescolamento di Fisher-Yates per estrarre uno dei C(n, k) microstati equiprobabili
+                for (let i = indices.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [indices[i], indices[j]] = [indices[j], indices[i]];
+                }
+                const arr = new Array(this.n).fill(false);
+                for (let i = 0; i < clampedK; i++) {
+                    arr[indices[i]] = true;
+                }
+                this.assignments = arr;
+            },
+            sampleRandomMicrostate() {
+                // Estrae uno dei 2^N microstati equiprobabili lanciando una moneta equa per ogni particella
+                const arr = [];
+                let countLeft = 0;
+                for (let i = 0; i < this.n; i++) {
+                    const isLeft = Math.random() < 0.5;
+                    arr.push(isLeft);
+                    if (isLeft) countLeft++;
+                }
+                this.assignments = arr;
+                this.kLeft = countLeft;
+            },
+            update() {
+                // Modulo discreto combinatorio: nessun avanzamento continuo necessario
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const topY = 28;
+                const botY = h - 78;
+                const gap = 14;
+
+                const leftW = Math.floor((w - 40 - gap) * 0.44);
+                const rightW = w - 40 - gap - leftW;
+                const leftX = 20;
+                const rightX = leftX + leftW + gap;
+
+                if (this.showDisorderInsight) {
+                    this.drawEquiprobableComparison(leftX, topY, leftW, botY - topY);
+                } else {
+                    this.drawMicrostateBox(leftX, topY, leftW, botY - topY);
+                }
+
+                this.drawHistogramPanel(rightX, topY, rightW, botY - topY);
+
+                // Scheda informativa inferiore
+                const omegaK = exactBinomial(this.n, this.kLeft);
+                const totalMicro = Math.pow(2, this.n);
+                const sOverKb = Math.log(omegaK);
+                const probMacro = (omegaK / totalMicro) * 100;
+
+                const cardW = Math.min(600, w * 0.94);
+                const cardH = 52;
+                const cx = w * 0.5 - cardW / 2;
+                const cy = h - cardH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#a78bfa';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(cx, cy, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#a78bfa';
+                ctx.font = '600 11.5px "JetBrains Mono", monospace';
+                ctx.fillText(
+                    `Macrostato k = ${this.kLeft} a sinistra:  Ω(k) = ${omegaK.toLocaleString('it-IT')} microstati  |  S / k_B = ln Ω = ${formatIt(sOverKb, 2)}`,
+                    w * 0.5,
+                    cy + 20
+                );
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(
+                    `Probabilità del macrostato: Ω(k) / 2^${this.n} = ${formatIt(probMacro, 2)}%  (ogni singolo microstato ha probabilità 1 / ${totalMicro.toLocaleString('it-IT')})`,
+                    w * 0.5,
+                    cy + 39
+                );
+            },
+            drawMicrostateBox(px, py, pw, ph) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.68)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.8)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`Microstato Specifico (N = ${this.n})`, px + pw * 0.5, py + 18);
+
+                const boxX = px + 14;
+                const boxW = pw - 28;
+                const boxY = py + 34;
+                const boxH = ph - 76;
+
+                // Due scomparti: Sinistra e Destra
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.06)';
+                ctx.fillRect(boxX, boxY, boxW * 0.5, boxH);
+                ctx.fillStyle = 'rgba(167, 139, 250, 0.06)';
+                ctx.fillRect(boxX + boxW * 0.5, boxY, boxW * 0.5, boxH);
+
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.6;
+                ctx.strokeRect(boxX, boxY, boxW, boxH);
+
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(boxX + boxW * 0.5, boxY);
+                ctx.lineTo(boxX + boxW * 0.5, boxY + boxH);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText(`Sinistra (${this.kLeft})`, boxX + boxW * 0.25, boxY + 16);
+                ctx.fillStyle = '#a78bfa';
+                ctx.fillText(`Destra (${this.n - this.kLeft})`, boxX + boxW * 0.75, boxY + 16);
+
+                // Disposizione ordinata delle particelle numerate 1..N nei due scomparti
+                const leftIds = [];
+                const rightIds = [];
+                this.assignments.forEach((isLeft, idx) => {
+                    if (isLeft) leftIds.push(idx + 1);
+                    else rightIds.push(idx + 1);
+                });
+
+                const drawGridTokens = (ids, regionX, regionW, color) => {
+                    const cols = 2;
+                    const rows = Math.max(5, Math.ceil(this.n / 4));
+                    const cellW = (regionW - 16) / cols;
+                    const cellH = (boxH - 34) / rows;
+                    const rad = Math.min(13, Math.min(cellW, cellH) * 0.36);
+
+                    ids.forEach((id, i) => {
+                        const col = i % cols;
+                        const row = Math.floor(i / cols);
+                        const cx = regionX + 8 + cellW * (col + 0.5);
+                        const cy = boxY + 28 + cellH * (row + 0.5);
+
+                        ctx.fillStyle = color;
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.fillStyle = '#07090e';
+                        ctx.font = `700 ${Math.max(8, Math.floor(rad * 0.85))}px "JetBrains Mono", monospace`;
+                        ctx.textAlign = 'center';
+                        ctx.fillText(`${id}`, cx, cy + rad * 0.32);
+                    });
+                };
+
+                drawGridTokens(leftIds, boxX, boxW * 0.5, '#38bdf8');
+                drawGridTokens(rightIds, boxX + boxW * 0.5, boxW * 0.5, '#a78bfa');
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Ogni particella è distinguibile ed etichettata 1…N', px + pw * 0.5, py + ph - 16);
+            },
+            drawEquiprobableComparison(px, py, pw, ph) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.78)';
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 1.3;
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Confronto Microstati Equiprobabili', px + pw * 0.5, py + 18);
+
+                const totalMicro = Math.pow(2, this.n);
+                const subH = (ph - 52) * 0.5;
+                const drawMiniCase = (top, title, badge, leftCount) => {
+                    const bx = px + 12;
+                    const bw = pw - 24;
+                    ctx.fillStyle = 'rgba(21, 28, 42, 0.85)';
+                    ctx.strokeStyle = 'rgba(100, 116, 139, 0.55)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.roundRect(bx, top, bw, subH - 6, 6);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = '600 9.5px Inter, sans-serif';
+                    ctx.fillText(title, bx + 8, top + 15);
+
+                    ctx.fillStyle = '#34d399';
+                    ctx.font = '600 9px "JetBrains Mono", monospace';
+                    ctx.fillText(badge, bx + 8, top + 29);
+
+                    // Mini-scatola
+                    const mBoxY = top + 36;
+                    const mBoxH = subH - 48;
+                    const mBoxW = bw - 16;
+                    const mBoxX = bx + 8;
+                    ctx.strokeStyle = '#475569';
+                    ctx.strokeRect(mBoxX, mBoxY, mBoxW, mBoxH);
+                    ctx.beginPath();
+                    ctx.moveTo(mBoxX + mBoxW * 0.5, mBoxY);
+                    ctx.lineTo(mBoxX + mBoxW * 0.5, mBoxY + mBoxH);
+                    ctx.stroke();
+
+                    for (let i = 0; i < this.n; i++) {
+                        const isL = i < leftCount;
+                        const idxInSide = isL ? i : (i - leftCount);
+                        const sideCount = isL ? leftCount : (this.n - leftCount);
+                        const cx = mBoxX + (isL ? 0 : mBoxW * 0.5) + ((idxInSide + 0.5) / Math.max(1, sideCount)) * (mBoxW * 0.5);
+                        const cy = mBoxY + mBoxH * 0.5;
+                        ctx.fillStyle = isL ? '#38bdf8' : '#a78bfa';
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                };
+
+                drawMiniCase(
+                    py + 28,
+                    `A) Microstato #1: tutte le ${this.n} a sinistra`,
+                    `Probabilità singola = 1 / ${totalMicro.toLocaleString('it-IT')}`,
+                    this.n
+                );
+
+                drawMiniCase(
+                    py + 28 + subH,
+                    `B) Microstato #2: prime ${this.n / 2} a sinistra, restanti a destra`,
+                    `Identica probabilità = 1 / ${totalMicro.toLocaleString('it-IT')}`,
+                    this.n / 2
+                );
+            },
+            drawHistogramPanel(px, py, pw, ph) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.68)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.8)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#34d399';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Molteplicità Ω(k) dei Macrostati', px + pw * 0.5, py + 18);
+
+                const left = px + 36;
+                const right = px + pw - 14;
+                const top = py + 36;
+                const bot = py + ph - 36;
+                const plotW = right - left;
+                const plotH = bot - top;
+
+                const omegaMax = exactBinomial(this.n, Math.floor(this.n / 2));
+                const numBars = this.n + 1;
+                const slotW = plotW / numBars;
+                const barW = Math.max(4, slotW * 0.72);
+
+                // Assi
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(left, top);
+                ctx.lineTo(left, bot);
+                ctx.lineTo(right, bot);
+                ctx.stroke();
+
+                for (let k = 0; k <= this.n; k++) {
+                    const om = exactBinomial(this.n, k);
+                    const bh = (om / omegaMax) * (plotH - 6);
+                    const bx = left + slotW * (k + 0.5) - barW * 0.5;
+                    const by = bot - bh;
+
+                    const isSelected = k === this.kLeft;
+                    ctx.fillStyle = isSelected ? '#fbbf24' : 'rgba(56, 189, 248, 0.55)';
+                    ctx.beginPath();
+                    ctx.roundRect(bx, by, barW, Math.max(2, bh), [3, 3, 0, 0]);
+                    ctx.fill();
+
+                    if (isSelected) {
+                        ctx.strokeStyle = '#fde68a';
+                        ctx.lineWidth = 1.5;
+                        ctx.stroke();
+                    }
+
+                    // Etichette asse k
+                    if (this.n <= 12 || k % 2 === 0) {
+                        ctx.fillStyle = isSelected ? '#fbbf24' : '#94a3b8';
+                        ctx.font = '9px "JetBrains Mono", monospace';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(`${k}`, bx + barW * 0.5, bot + 13);
+                    }
+                }
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Numero di particelle nella camera sinistra (k)', left + plotW * 0.5, bot + 27);
+            }
+        };
+
+        // --- TAB 3: TRASFORMAZIONI REVERSIBILI VS IRREVERSIBILI ---
+        const simRevIrrev = {
+            scenario: 'gas_expansion', // 'gas_expansion' | 'thermal_contact'
+            // Parametri Scenario A: Espansione Isoterma Reversibile vs Espansione Libera Irreversibile
+            volRatio: 2.0,          // V_f / V_i (1.2 .. 3.0)
+            tempK: 300,             // T = 300 K
+            moles: 1.0,             // n = 1,0 mol
+            expProgress: 1.0,
+            expAnimating: false,
+            // Parametri Scenario B: Scambio Termico Irreversibile tra due blocchi isolati
+            t1Init: 500,            // Blocco caldo iniziale [K] (350 .. 600)
+            t2Init: 250,            // Blocco freddo iniziale [K] (200 .. 320)
+            heatCap: 100,           // Capacità termica C di ciascun blocco [J/K]
+            contactProgress: 0.0,   // Avanzamento verso l'equilibrio termico [0 .. 1]
+            contactRunning: false,
+            particlesL: [],
+            particlesR: [],
+            init() {
+                this.scenario = 'gas_expansion';
+                this.volRatio = 2.0;
+                this.tempK = 300;
+                this.moles = 1.0;
+                this.expProgress = 1.0;
+                this.expAnimating = false;
+
+                this.t1Init = 500;
+                this.t2Init = 250;
+                this.heatCap = 100;
+                this.contactProgress = 0.0;
+                this.contactRunning = false;
+                this.buildGasParticles();
+            },
+            buildGasParticles() {
+                this.particlesL = [];
+                this.particlesR = [];
+                for (let i = 0; i < 28; i++) {
+                    const a1 = Math.random() * Math.PI * 2;
+                    const a2 = Math.random() * Math.PI * 2;
+                    this.particlesL.push({ u: Math.random(), v: Math.random(), vx: Math.cos(a1) * 0.35, vy: Math.sin(a1) * 0.35 });
+                    this.particlesR.push({ u: Math.random(), v: Math.random(), vx: Math.cos(a2) * 0.35, vy: Math.sin(a2) * 0.35 });
+                }
+            },
+            triggerExpansion() {
+                this.expProgress = 0;
+                this.expAnimating = true;
+            },
+            triggerThermalContact() {
+                this.contactProgress = 0;
+                this.contactRunning = true;
+            },
+            getGasMetrics() {
+                const curRatio = 1 + (this.volRatio - 1) * this.expProgress;
+                const dSGas = this.moles * PHYS.R * Math.log(curRatio); // J/K
+                const qRev = this.tempK * dSGas; // J
+                return {
+                    curRatio,
+                    dSGas,
+                    qRev,
+                    dSAmbRev: -dSGas,
+                    dSUnivRev: 0,
+                    dSAmbIrrev: 0,
+                    dSUnivIrrev: dSGas
+                };
+            },
+            getThermalMetrics() {
+                // Evoluzione verso T_eq = (T1_i + T2_i) / 2
+                const s = this.contactProgress;
+                const tEq = 0.5 * (this.t1Init + this.t2Init);
+                const t1 = this.t1Init + (tEq - this.t1Init) * s;
+                const t2 = this.t2Init + (tEq - this.t2Init) * s;
+                // Delta S_1 = C ln(T1 / T1_i) < 0, Delta S_2 = C ln(T2 / T2_i) > 0
+                const dS1 = this.heatCap * Math.log(t1 / this.t1Init);
+                const dS2 = this.heatCap * Math.log(t2 / this.t2Init);
+                const dSTot = dS1 + dS2;
+                const dSTotMax = this.heatCap * Math.log((tEq * tEq) / (this.t1Init * this.t2Init));
+                return { t1, t2, tEq, dS1, dS2, dSTot, dSTotMax };
+            },
+            update(dt) {
+                if (this.scenario === 'gas_expansion') {
+                    if (this.expAnimating) {
+                        this.expProgress += dt * 0.7;
+                        if (this.expProgress >= 1.0) {
+                            this.expProgress = 1.0;
+                            this.expAnimating = false;
+                        }
+                    }
+                    const moveList = (arr) => {
+                        for (let i = 0; i < arr.length; i++) {
+                            const p = arr[i];
+                            p.u += p.vx * dt;
+                            p.v += p.vy * dt;
+                            if (p.u < 0.05) { p.u = 0.05; p.vx = Math.abs(p.vx); }
+                            if (p.u > 0.95) { p.u = 0.95; p.vx = -Math.abs(p.vx); }
+                            if (p.v < 0.05) { p.v = 0.05; p.vy = Math.abs(p.vy); }
+                            if (p.v > 0.95) { p.v = 0.95; p.vy = -Math.abs(p.vy); }
+                        }
+                    };
+                    moveList(this.particlesL);
+                    moveList(this.particlesR);
+                } else {
+                    if (this.contactRunning) {
+                        this.contactProgress += dt * 0.42;
+                        if (this.contactProgress >= 1.0) {
+                            this.contactProgress = 1.0;
+                            this.contactRunning = false;
+                        }
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const topY = 28;
+                const botY = h - 78;
+
+                if (this.scenario === 'gas_expansion') {
+                    this.drawGasExpansionComparison(w, h, topY, botY);
+                } else {
+                    this.drawThermalContactComparison(w, h, topY, botY);
+                }
+            },
+            drawGasExpansionComparison(w, h, topY, botY) {
+                const gap = 14;
+                const colW = Math.floor((w - 40 - gap) * 0.5);
+                const leftX = 20;
+                const rightX = leftX + colW + gap;
+                const panelH = botY - topY;
+                const gm = this.getGasMetrics();
+
+                const drawCylinderColumn = (px, title, accentCol, isRev) => {
+                    ctx.fillStyle = 'rgba(13, 17, 26, 0.72)';
+                    ctx.strokeStyle = isRev ? 'rgba(52, 211, 153, 0.65)' : 'rgba(251, 113, 133, 0.65)';
+                    ctx.lineWidth = 1.3;
+                    ctx.beginPath();
+                    ctx.roundRect(px, topY, colW, panelH, 8);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = accentCol;
+                    ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(title, px + colW * 0.5, topY + 18);
+
+                    const cylW = Math.min(115, colW * 0.44);
+                    const cylX = px + colW * 0.5 - cylW * 0.5;
+                    const cylBot = topY + panelH - 102;
+                    const cylMaxH = panelH - 138;
+                    const cylTop = cylBot - cylMaxH;
+
+                    const frac = gm.curRatio / 3.0;
+                    const activeH = Math.max(32, cylMaxH * frac);
+                    const pistonY = cylBot - activeH;
+
+                    // Contorno cilindro
+                    ctx.strokeStyle = '#64748b';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(cylX, cylTop, cylW, cylMaxH);
+
+                    // Gas attivo
+                    ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
+                    ctx.fillRect(cylX, pistonY, cylW, activeH);
+
+                    if (isRev) {
+                        // Pistone mobile lento
+                        ctx.fillStyle = '#33415c';
+                        ctx.strokeStyle = '#34d399';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.roundRect(cylX - 2, pistonY - 10, cylW + 4, 10, 2);
+                        ctx.fill();
+                        ctx.stroke();
+                    } else {
+                        // Espansione libera nel vuoto: setto rimosso
+                        ctx.strokeStyle = 'rgba(251, 113, 133, 0.5)';
+                        ctx.setLineDash([4, 4]);
+                        ctx.beginPath();
+                        ctx.moveTo(cylX, pistonY);
+                        ctx.lineTo(cylX + cylW, pistonY);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+                    }
+
+                    // Particelle
+                    const plist = isRev ? this.particlesL : this.particlesR;
+                    ctx.fillStyle = '#38bdf8';
+                    plist.forEach(p => {
+                        const x = cylX + 4 + p.u * (cylW - 8);
+                        const y = pistonY + 4 + p.v * (activeH - 8);
+                        ctx.beginPath();
+                        ctx.arc(x, y, 3, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+
+                    // Bilancio entropico della colonna
+                    const yText = cylBot + 20;
+                    ctx.textAlign = 'left';
+                    ctx.font = '600 10px "JetBrains Mono", monospace';
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.fillText(isRev ? `Q_rev = +${formatIt(gm.qRev, 0)} J, W = +${formatIt(gm.qRev, 0)} J` : 'Q = 0 J,  W = 0 J (nel vuoto)', px + 14, yText);
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.fillText(`ΔS_gas:      ${formatSignedIt(gm.dSGas, 2)} J/K`, px + 14, yText + 18);
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.fillText(`ΔS_ambiente: ${formatSignedIt(isRev ? gm.dSAmbRev : gm.dSAmbIrrev, 2)} J/K`, px + 14, yText + 35);
+                    ctx.fillStyle = isRev ? '#34d399' : '#fb7185';
+                    ctx.fillText(`ΔS_universo: ${formatSignedIt(isRev ? gm.dSUnivRev : gm.dSUnivIrrev, 2)} J/K`, px + 14, yText + 52);
+                };
+
+                drawCylinderColumn(leftX, 'A) Isoterma Reversibile (T = 300 K)', '#34d399', true);
+                drawCylinderColumn(rightX, 'B) Espansione Libera Irreversibile', '#fb7185', false);
+
+                // Scheda informativa inferiore
+                const cardW = Math.min(600, w * 0.94);
+                const cardH = 52;
+                const cx = w * 0.5 - cardW / 2;
+                const cy = h - cardH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(cx, cy, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 11.5px "JetBrains Mono", monospace';
+                ctx.fillText(
+                    `Stesso stato finale (V_f / V_i = ${formatIt(gm.curRatio, 2)}×):  ΔS_gas = +${formatIt(gm.dSGas, 2)} J/K in ENTRAMBI i casi`,
+                    w * 0.5,
+                    cy + 20
+                );
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(
+                    `Ma ΔS_universo = 0,00 J/K nel processo reversibile vs S_gen = +${formatIt(gm.dSUnivIrrev, 2)} J/K nell'espansione libera.`,
+                    w * 0.5,
+                    cy + 39
+                );
+            },
+            drawThermalContactComparison(w, h, topY, botY) {
+                const tm = this.getThermalMetrics();
+                const stageH = botY - topY;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.68)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.8)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(20, topY, w - 40, stageH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Contatto Termico Isolato tra Due Corpi (C = 100 J/K ciascuno)', w * 0.5, topY + 20);
+
+                // Due blocchi affiancati al centro
+                const blockW = Math.min(150, w * 0.28);
+                const blockH = 82;
+                const centerX = w * 0.5;
+                const blockY = topY + 38;
+
+                // Blocco 1 (Caldo -> Equilibrio)
+                ctx.fillStyle = 'rgba(251, 191, 36, 0.18)';
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(centerX - blockW - 6, blockY, blockW, blockH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '700 12px "JetBrains Mono", monospace';
+                ctx.fillText(`Corpo 1: ${formatIt(tm.t1, 1)} K`, centerX - blockW * 0.5 - 6, blockY + 32);
+                ctx.fillStyle = '#fde68a';
+                ctx.font = '10.5px "JetBrains Mono", monospace';
+                ctx.fillText(`ΔS₁ = ${formatSignedIt(tm.dS1, 2)} J/K`, centerX - blockW * 0.5 - 6, blockY + 54);
+
+                // Blocco 2 (Freddo -> Equilibrio)
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(centerX + 6, blockY, blockW, blockH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '700 12px "JetBrains Mono", monospace';
+                ctx.fillText(`Corpo 2: ${formatIt(tm.t2, 1)} K`, centerX + blockW * 0.5 + 6, blockY + 32);
+                ctx.fillStyle = '#bae6fd';
+                ctx.font = '10.5px "JetBrains Mono", monospace';
+                ctx.fillText(`ΔS₂ = ${formatSignedIt(tm.dS2, 2)} J/K`, centerX + blockW * 0.5 + 6, blockY + 54);
+
+                // Barre comparative di Delta S_1 (< 0), Delta S_2 (> 0) e Delta S_tot (> 0)
+                const chartTop = blockY + blockH + 26;
+                const chartBot = topY + stageH - 28;
+                const zeroY = (chartTop + chartBot) * 0.5;
+                const maxH = (chartBot - chartTop) * 0.44;
+                const scale = Math.max(40, Math.abs(tm.dS1), Math.abs(tm.dS2), tm.dSTotMax);
+
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(46, zeroY);
+                ctx.lineTo(w - 46, zeroY);
+                ctx.stroke();
+
+                const bars = [
+                    { label: 'ΔS₁ (Corpo Caldo)', val: tm.dS1, col: '#fb7185' },
+                    { label: 'ΔS₂ (Corpo Freddo)', val: tm.dS2, col: '#38bdf8' },
+                    { label: 'ΔS_tot = ΔS₁ + ΔS₂', val: tm.dSTot, col: '#34d399' }
+                ];
+                const colStep = (w - 110) / 3;
+                bars.forEach((b, idx) => {
+                    const bx = 55 + colStep * (idx + 0.5);
+                    const bh = (Math.abs(b.val) / scale) * maxH;
+                    ctx.fillStyle = b.col;
+                    ctx.beginPath();
+                    if (b.val >= 0) ctx.roundRect(bx - 22, zeroY - bh, 44, Math.max(2, bh), [4, 4, 0, 0]);
+                    else ctx.roundRect(bx - 22, zeroY, 44, Math.max(2, bh), [0, 0, 4, 4]);
+                    ctx.fill();
+
+                    ctx.font = '700 10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`${formatSignedIt(b.val, 2)} J/K`, bx, b.val >= 0 ? zeroY - bh - 5 : zeroY + bh + 12);
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '10px Inter, sans-serif';
+                    ctx.fillText(b.label, bx, chartBot + 15);
+                });
+
+                // Scheda informativa inferiore
+                const cardW = Math.min(600, w * 0.94);
+                const cardH = 52;
+                const cx = w * 0.5 - cardW / 2;
+                const cy = h - cardH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(cx, cy, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#34d399';
+                ctx.font = '600 11.5px "JetBrains Mono", monospace';
+                ctx.fillText(
+                    `Entropia Totale Generata:  ΔS_tot = ΔS₁ + ΔS₂ = ${formatSignedIt(tm.dSTot, 2)} J/K  (Equilibrio a T_eq = ${formatIt(tm.tEq, 1)} K)`,
+                    w * 0.5,
+                    cy + 20
+                );
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(
+                    'Poiché |δQ|/T₂ > |δQ|/T₁ quando T₁ > T₂, l\'entropia guadagnata dal corpo freddo supera sempre quella persa dal caldo.',
+                    w * 0.5,
+                    cy + 39
+                );
+            }
+        };
+
+        // --- TAB 4: L'EQUIVOCO DEL DISORDINE (3 CASI STUDIO) ---
+        const simDisorderMyth = {
+            caseId: 'crystallization', // 'crystallization' | 'gravity' | 'room'
+            progress: 1.0,
+            animating: false,
+            solventParticles: [],
+            gasParticles: [],
+            init() {
+                this.caseId = 'crystallization';
+                this.progress = 1.0;
+                this.animating = false;
+                this.buildParticles();
+            },
+            buildParticles() {
+                this.solventParticles = [];
+                for (let i = 0; i < 34; i++) {
+                    const a = Math.random() * Math.PI * 2;
+                    this.solventParticles.push({
+                        x: Math.random(),
+                        y: Math.random(),
+                        vx: Math.cos(a) * 0.25,
+                        vy: Math.sin(a) * 0.25
+                    });
+                }
+                this.gasParticles = [];
+                for (let i = 0; i < 55; i++) {
+                    const ang = Math.random() * Math.PI * 2;
+                    const rad = 0.1 + Math.random() * 0.85;
+                    this.gasParticles.push({
+                        ang,
+                        rad,
+                        omega: (0.4 + Math.random() * 0.6) * (Math.random() < 0.5 ? 1 : -1)
+                    });
+                }
+            },
+            triggerCaseAnimation() {
+                this.progress = 0;
+                this.animating = true;
+            },
+            update(dt) {
+                if (this.animating) {
+                    this.progress += dt * 0.55;
+                    if (this.progress >= 1.0) {
+                        this.progress = 1.0;
+                        this.animating = false;
+                    }
+                }
+
+                // Agitazione termica del solvente aumenta con il calore latente rilasciato (this.progress)
+                const thermalBoost = 1.0 + this.progress * 1.45;
+                for (let i = 0; i < this.solventParticles.length; i++) {
+                    const p = this.solventParticles[i];
+                    p.x += p.vx * thermalBoost * dt;
+                    p.y += p.vy * thermalBoost * dt;
+                    if (p.x < 0.04) { p.x = 0.04; p.vx = Math.abs(p.vx); }
+                    if (p.x > 0.96) { p.x = 0.96; p.vx = -Math.abs(p.vx); }
+                    if (p.y < 0.04) { p.y = 0.04; p.vy = Math.abs(p.vy); }
+                    if (p.y > 0.96) { p.y = 0.96; p.vy = -Math.abs(p.vy); }
+                }
+
+                for (let i = 0; i < this.gasParticles.length; i++) {
+                    const g = this.gasParticles[i];
+                    g.ang += g.omega * (1 + this.progress * 1.8) * dt;
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const topY = 28;
+                const botY = h - 78;
+                const gap = 14;
+
+                const leftW = Math.floor((w - 40 - gap) * 0.52);
+                const rightW = w - 40 - gap - leftW;
+                const leftX = 20;
+                const rightX = leftX + leftW + gap;
+
+                if (this.caseId === 'crystallization') {
+                    this.drawCrystallizationCase(leftX, topY, leftW, botY - topY, rightX, rightW);
+                } else if (this.caseId === 'gravity') {
+                    this.drawGravityCase(leftX, topY, leftW, botY - topY, rightX, rightW);
+                } else {
+                    this.drawRoomCase(leftX, topY, leftW, botY - topY, rightX, rightW);
+                }
+            },
+            drawEntropyBreakdownBars(px, py, pw, ph, items, footerTitle, footerSub) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.68)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.8)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#34d399';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Bilancio dei Microstati (ΔS)', px + pw * 0.5, py + 18);
+
+                const cTop = py + 38;
+                const cBot = py + ph - 34;
+                const zeroY = (cTop + cBot) * 0.5;
+                const maxBarH = (cBot - cTop) * 0.43;
+
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(px + 16, zeroY);
+                ctx.lineTo(px + pw - 16, zeroY);
+                ctx.stroke();
+
+                const step = (pw - 32) / items.length;
+                items.forEach((it, idx) => {
+                    const cx = px + 16 + step * (idx + 0.5);
+                    const bh = Math.abs(it.normVal) * maxBarH;
+                    ctx.fillStyle = it.color;
+                    ctx.beginPath();
+                    if (it.normVal >= 0) ctx.roundRect(cx - 18, zeroY - bh, 36, Math.max(2, bh), [4, 4, 0, 0]);
+                    else ctx.roundRect(cx - 18, zeroY, 36, Math.max(2, bh), [0, 0, 4, 4]);
+                    ctx.fill();
+
+                    ctx.font = '700 9.5px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(it.valLabel, cx, it.normVal >= 0 ? zeroY - bh - 5 : zeroY + bh + 12);
+
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '9.5px Inter, sans-serif';
+                    ctx.fillText(it.label, cx, cBot + 15);
+                });
+
+                // Scheda informativa inferiore
+                const w = appState.width;
+                const h = appState.height;
+                const cardW = Math.min(600, w * 0.94);
+                const cardH = 52;
+                const cx = w * 0.5 - cardW / 2;
+                const cy = h - cardH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(cx, cy, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.fillText(footerTitle, w * 0.5, cy + 20);
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(footerSub, w * 0.5, cy + 39);
+            },
+            drawCrystallizationCase(lx, py, lw, ph, rx, rw) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.68)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.8)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(lx, py, lw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('1. Cristallizzazione Soluzione Sovrassatura Isolata', lx + lw * 0.5, py + 18);
+
+                const bx = lx + 16;
+                const by = py + 34;
+                const bw = lw - 32;
+                const bh = ph - 72;
+
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.06)';
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.6;
+                ctx.strokeRect(bx, by, bw, bh);
+                ctx.fillRect(bx, by, bw, bh);
+
+                // Molecole del solvente (più calde ed agitate quando cristallizza)
+                ctx.fillStyle = this.progress > 0.5 ? '#fbbf24' : '#38bdf8';
+                this.solventParticles.forEach(p => {
+                    ctx.beginPath();
+                    ctx.arc(bx + p.x * bw, by + p.y * bh, 2.8, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                // 16 ioni di soluto che si organizzano da posizioni sparse in un reticolo cristallino 4x4
+                const cols = 4, rows = 4;
+                const gridW = bw * 0.44;
+                const gridH = bh * 0.44;
+                const gx0 = bx + bw * 0.5 - gridW * 0.5;
+                const gy0 = by + bh * 0.5 - gridH * 0.5;
+
+                for (let idx = 0; idx < 16; idx++) {
+                    const col = idx % cols;
+                    const row = Math.floor(idx / cols);
+                    const targetX = gx0 + (col + 0.5) * (gridW / cols);
+                    const targetY = gy0 + (row + 0.5) * (gridH / rows);
+                    const startX = bx + 20 + ((idx * 53) % (bw - 40));
+                    const startY = by + 20 + ((idx * 37) % (bh - 40));
+
+                    const curX = startX + (targetX - startX) * this.progress;
+                    const curY = startY + (targetY - startY) * this.progress;
+
+                    ctx.fillStyle = '#a78bfa';
+                    ctx.strokeStyle = '#e2e8f0';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.arc(curX, curY, 5.2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '10px Inter, sans-serif';
+                ctx.fillText(
+                    `Cristallizzazione: ${Math.round(this.progress * 100)}% (Reticolo ordinato + calore latente rilasciato)`,
+                    lx + lw * 0.5,
+                    py + ph - 14
+                );
+
+                const p = this.progress;
+                this.drawEntropyBreakdownBars(
+                    rx, py, rw, ph,
+                    [
+                        { label: 'ΔS_soluto', normVal: -0.42 * p, valLabel: `${formatSignedIt(-12.4 * p, 1)} J/K`, color: '#fb7185' },
+                        { label: 'ΔS_solvente', normVal: 0.88 * p, valLabel: `${formatSignedIt(26.1 * p, 1)} J/K`, color: '#fbbf24' },
+                        { label: 'ΔS_totale', normVal: 0.46 * p, valLabel: `${formatSignedIt(13.7 * p, 1)} J/K`, color: '#34d399' }
+                    ],
+                    'Apparenza: cristallo "ordinato"  |  Realtà fisica: ΔS_totale = ΔS_soluto + ΔS_solvente > 0',
+                    'Il calore latente di cristallizzazione riscalda il solvente, aumentando i microstati energetici accessibili.'
+                );
+            },
+            drawGravityCase(lx, py, lw, ph, rx, rw) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.68)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.8)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(lx, py, lw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('2. Collasso Gravitazionale di una Nube di Gas', lx + lw * 0.5, py + 18);
+
+                const cx = lx + lw * 0.5;
+                const cy = py + ph * 0.5 - 6;
+                const maxR = Math.min(lw, ph) * 0.36;
+                const minR = maxR * 0.24;
+                const curScale = 1 - this.progress * 0.76;
+
+                // Alone gravitazionale e radiazione emessa
+                if (this.progress > 0.25) {
+                    const grad = ctx.createRadialGradient(cx, cy, minR * 0.3, cx, cy, maxR * 1.15);
+                    grad.addColorStop(0, `rgba(251, 191, 36, ${0.42 * this.progress})`);
+                    grad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, maxR * 1.15, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                this.gasParticles.forEach(g => {
+                    const r = g.rad * maxR * curScale;
+                    const px = cx + Math.cos(g.ang) * r;
+                    const pyy = cy + Math.sin(g.ang) * r;
+                    ctx.fillStyle = this.progress > 0.5 ? '#fbbf24' : '#38bdf8';
+                    ctx.beginPath();
+                    ctx.arc(px, pyy, 3.2, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '10px Inter, sans-serif';
+                ctx.fillText(
+                    `Contrazione gravitazionale: ${Math.round(this.progress * 100)}% (Nube diffusa → Nucleo stellare caldo)`,
+                    lx + lw * 0.5,
+                    py + ph - 14
+                );
+
+                const p = this.progress;
+                this.drawEntropyBreakdownBars(
+                    rx, py, rw, ph,
+                    [
+                        { label: 'ΔS_volume', normVal: -0.38 * p, valLabel: '−ΔS_pos', color: '#fb7185' },
+                        { label: 'ΔS_termica/rad', normVal: 0.92 * p, valLabel: '+ΔS_energia', color: '#fbbf24' },
+                        { label: 'ΔS_universo', normVal: 0.54 * p, valLabel: '+ΔS_tot > 0', color: '#34d399' }
+                    ],
+                    'Apparenza: stella compatta "ordinata"  |  Realtà fisica: ΔS_spazio-fasi > 0',
+                    'Con la gravità, aggregarsi libera energia potenziale in calore e fotoni con moltissimi microstati.'
+                );
+            },
+            drawRoomCase(lx, py, lw, ph, rx, rw) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.68)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.8)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(lx, py, lw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#a78bfa';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('3. Oggetti Macroscopici vs Microstati Quantistici', lx + lw * 0.5, py + 18);
+
+                const subW = (lw - 36) * 0.5;
+                const subH = ph - 76;
+                const y0 = py + 34;
+
+                const drawRoomBox = (bx, title, ordered) => {
+                    ctx.fillStyle = 'rgba(21, 28, 42, 0.78)';
+                    ctx.strokeStyle = '#64748b';
+                    ctx.lineWidth = 1.3;
+                    ctx.beginPath();
+                    ctx.roundRect(bx, y0, subW, subH, 6);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = '600 9.5px Inter, sans-serif';
+                    ctx.fillText(title, bx + subW * 0.5, y0 + 16);
+
+                    // 6 oggetti macroscopici con coordinate fissate (1 solo macrostato specifico)
+                    const coords = ordered
+                        ? [[0.28, 0.35], [0.50, 0.35], [0.72, 0.35], [0.28, 0.62], [0.50, 0.62], [0.72, 0.62]]
+                        : [[0.22, 0.42], [0.68, 0.31], [0.41, 0.71], [0.76, 0.66], [0.31, 0.55], [0.58, 0.49]];
+
+                    coords.forEach(([ux, uy], i) => {
+                        ctx.fillStyle = i % 2 === 0 ? '#38bdf8' : '#a78bfa';
+                        ctx.beginPath();
+                        ctx.roundRect(bx + ux * subW - 8, y0 + uy * subH - 6, 16, 12, 3);
+                        ctx.fill();
+                    });
+
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '9px "JetBrains Mono", monospace';
+                    ctx.fillText('Stato macro: 1 definito', bx + subW * 0.5, y0 + subH - 12);
+                };
+
+                drawRoomBox(lx + 12, 'Stanza "Ordinata"', true);
+                drawRoomBox(lx + 24 + subW, 'Stanza "Disordinata"', false);
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '10px Inter, sans-serif';
+                ctx.fillText('L\'entropia termodinamica non dipende da etichette estetiche umane', lx + lw * 0.5, py + ph - 14);
+
+                this.drawEntropyBreakdownBars(
+                    rx, py, rw, ph,
+                    [
+                        { label: 'Stanza Ordinata', normVal: 0.15, valLabel: 'S_termica', color: '#38bdf8' },
+                        { label: 'Stanza Disordinata', normVal: 0.15, valLabel: 'Identica S', color: '#a78bfa' },
+                        { label: 'Gas caldo (1 mol)', normVal: 0.92, valLabel: '~10²³ microstati', color: '#34d399' }
+                    ],
+                    'L\'entropia misura i microstati energetici, non il giudizio visivo di "ordine"',
+                    'A parità di temperatura e composizione, oggetti macroscopici fermi hanno la stessa entropia termodinamica.'
+                );
+            }
+        };
+
+        // =========================================================================
+        // 4. CONTROLLI DINAMICI E TELEMETRIA PER CIASCUNA SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'expansion') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="ex-n-slider" class="font-medium text-slate-300">Numero di Particelle (N)</label>
+                            <span id="ex-n-val" class="font-mono text-accent-cyan">${simExpansion.numParticles}</span>
+                        </div>
+                        <input id="ex-n-slider" type="range" min="20" max="160" step="10" value="${simExpansion.numParticles}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="ex-gap-slider" class="font-medium text-slate-300">Ampiezza Apertura Paratia</label>
+                            <span id="ex-gap-val" class="font-mono text-accent-amber">${Math.round(simExpansion.gateGapRatio * 100)}%</span>
+                        </div>
+                        <input id="ex-gap-slider" type="range" min="15" max="85" step="5" value="${Math.round(simExpansion.gateGapRatio * 100)}" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-2 pt-1">
+                        <button id="ex-open-btn" class="py-2 px-3 rounded-lg text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 border border-accent-emerald text-emerald-200 transition">
+                            Apri Paratia (Espansione Spontanea)
+                        </button>
+                        <button id="ex-close-btn" class="py-2 px-3 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 border border-space-600 text-slate-200 transition">
+                            Richiudi e Riconfina a Sinistra
+                        </button>
+                        <button id="ex-rev-btn" class="py-2 px-3 rounded-lg text-xs font-medium bg-violet-500/20 hover:bg-violet-500/30 border border-accent-violet text-violet-200 transition">
+                            Inverti Velocità (Test Freccia del Tempo: v → −v)
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('ex-n-slider').addEventListener('input', (e) => {
+                    simExpansion.numParticles = Number(e.target.value);
+                    document.getElementById('ex-n-val').textContent = simExpansion.numParticles;
+                    simExpansion.closeAndConfineLeft();
+                });
+
+                document.getElementById('ex-gap-slider').addEventListener('input', (e) => {
+                    simExpansion.gateGapRatio = Number(e.target.value) / 100;
+                    document.getElementById('ex-gap-val').textContent = `${Math.round(simExpansion.gateGapRatio * 100)}%`;
+                });
+
+                document.getElementById('ex-open-btn').addEventListener('click', () => {
+                    simExpansion.openGate();
+                });
+
+                document.getElementById('ex-close-btn').addEventListener('click', () => {
+                    simExpansion.closeAndConfineLeft();
+                });
+
+                document.getElementById('ex-rev-btn').addEventListener('click', () => {
+                    simExpansion.reverseVelocities();
+                });
+            }
+
+            if (tab === 'microstates') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="ms-n-slider" class="font-medium text-slate-300">Particelle nella Scatola (N)</label>
+                            <span id="ms-n-val" class="font-mono text-accent-cyan">${simMicrostates.n}</span>
+                        </div>
+                        <input id="ms-n-slider" type="range" min="4" max="20" step="2" value="${simMicrostates.n}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="ms-k-slider" class="font-medium text-slate-300">Macrostato: Particelle a Sinistra (k)</label>
+                            <span id="ms-k-val" class="font-mono text-accent-amber">${simMicrostates.kLeft} / ${simMicrostates.n}</span>
+                        </div>
+                        <input id="ms-k-slider" type="range" min="0" max="${simMicrostates.n}" step="1" value="${simMicrostates.kLeft}" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-2 pt-1">
+                        <button id="ms-sample-btn" class="py-2 px-3 rounded-lg text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 border border-accent-cyan text-sky-200 transition">
+                            Campiona Microstato Casuale (1 / 2^N)
+                        </button>
+                        <button id="ms-myth-btn" class="py-2 px-3 rounded-lg text-xs font-medium border transition ${simMicrostates.showDisorderInsight ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-200'}">
+                            ${simMicrostates.showDisorderInsight ? 'Torna alla Scatola delle N Particelle' : 'Mostra Perché "Disordine" è Fuorviante'}
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('ms-n-slider').addEventListener('input', (e) => {
+                    simMicrostates.n = Number(e.target.value);
+                    simMicrostates.kLeft = Math.floor(simMicrostates.n / 2);
+                    simMicrostates.generateAssignmentForK(simMicrostates.kLeft);
+                    renderControlsForTab('microstates');
+                });
+
+                document.getElementById('ms-k-slider').addEventListener('input', (e) => {
+                    simMicrostates.showDisorderInsight = false;
+                    simMicrostates.generateAssignmentForK(Number(e.target.value));
+                    document.getElementById('ms-k-val').textContent = `${simMicrostates.kLeft} / ${simMicrostates.n}`;
+                });
+
+                document.getElementById('ms-sample-btn').addEventListener('click', () => {
+                    simMicrostates.showDisorderInsight = false;
+                    simMicrostates.sampleRandomMicrostate();
+                    renderControlsForTab('microstates');
+                });
+
+                document.getElementById('ms-myth-btn').addEventListener('click', () => {
+                    simMicrostates.showDisorderInsight = !simMicrostates.showDisorderInsight;
+                    renderControlsForTab('microstates');
+                });
+            }
+
+            if (tab === 'rev_irrev') {
+                const isGas = simRevIrrev.scenario === 'gas_expansion';
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Esperimento Comparativo</label>
+                        <div class="grid grid-cols-1 gap-1.5">
+                            <button data-sc="gas_expansion" class="ri-sc-btn py-2 px-3 rounded-lg text-xs font-medium border transition text-left ${isGas ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                Espansione Isoterma Reversibile vs Libera Irreversibile
+                            </button>
+                            <button data-sc="thermal_contact" class="ri-sc-btn py-2 px-3 rounded-lg text-xs font-medium border transition text-left ${!isGas ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                Scambio Termico Irreversibile tra Due Corpi
+                            </button>
+                        </div>
+                    </div>
+
+                    ${isGas ? `
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="ri-vol-slider" class="font-medium text-slate-300">Rapporto di Espansione (V_f / V_i)</label>
+                                <span id="ri-vol-val" class="font-mono text-accent-emerald">${formatIt(simRevIrrev.volRatio, 1)}×</span>
+                            </div>
+                            <input id="ri-vol-slider" type="range" min="1.2" max="3.0" step="0.1" value="${simRevIrrev.volRatio}" class="w-full">
+                        </div>
+
+                        <button id="ri-run-exp" class="w-full py-2 px-3 rounded-lg text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 border border-accent-emerald text-emerald-200 transition">
+                            Avvia Espansione Comparativa
+                        </button>
+                    ` : `
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="ri-t1-slider" class="font-medium text-slate-300">Temperatura Iniziale Corpo 1 (T₁)</label>
+                                <span id="ri-t1-val" class="font-mono text-accent-amber">${simRevIrrev.t1Init} K</span>
+                            </div>
+                            <input id="ri-t1-slider" type="range" min="350" max="600" step="10" value="${simRevIrrev.t1Init}" class="w-full">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="ri-t2-slider" class="font-medium text-slate-300">Temperatura Iniziale Corpo 2 (T₂)</label>
+                                <span id="ri-t2-val" class="font-mono text-accent-cyan">${simRevIrrev.t2Init} K</span>
+                            </div>
+                            <input id="ri-t2-slider" type="range" min="200" max="320" step="10" value="${simRevIrrev.t2Init}" class="w-full">
+                        </div>
+
+                        <button id="ri-run-th" class="w-full py-2 px-3 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 border border-accent-amber text-amber-200 transition">
+                            Metti a Contatto Termico fino all'Equilibrio
+                        </button>
+                    `}
+                `;
+
+                document.querySelectorAll('.ri-sc-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simRevIrrev.scenario = btn.dataset.sc;
+                        renderControlsForTab('rev_irrev');
+                    });
+                });
+
+                if (isGas) {
+                    document.getElementById('ri-vol-slider').addEventListener('input', (e) => {
+                        simRevIrrev.volRatio = Number(e.target.value);
+                        simRevIrrev.expAnimating = false;
+                        simRevIrrev.expProgress = 1.0;
+                        document.getElementById('ri-vol-val').textContent = `${formatIt(simRevIrrev.volRatio, 1)}×`;
+                    });
+                    document.getElementById('ri-run-exp').addEventListener('click', () => {
+                        simRevIrrev.triggerExpansion();
+                    });
+                } else {
+                    document.getElementById('ri-t1-slider').addEventListener('input', (e) => {
+                        simRevIrrev.t1Init = Number(e.target.value);
+                        simRevIrrev.contactProgress = 0;
+                        simRevIrrev.contactRunning = false;
+                        document.getElementById('ri-t1-val').textContent = `${simRevIrrev.t1Init} K`;
+                    });
+                    document.getElementById('ri-t2-slider').addEventListener('input', (e) => {
+                        simRevIrrev.t2Init = Number(e.target.value);
+                        simRevIrrev.contactProgress = 0;
+                        simRevIrrev.contactRunning = false;
+                        document.getElementById('ri-t2-val').textContent = `${simRevIrrev.t2Init} K`;
+                    });
+                    document.getElementById('ri-run-th').addEventListener('click', () => {
+                        simRevIrrev.triggerThermalContact();
+                    });
+                }
+            }
+
+            if (tab === 'disorder_myth') {
+                const cases = [
+                    { id: 'crystallization', label: '1. Soluzione Sovrassatura che Cristallizza' },
+                    { id: 'gravity', label: '2. Collasso Gravitazionale di una Nube di Gas' },
+                    { id: 'room', label: '3. Stanza in Disordine vs Stato Microscopico' }
+                ];
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Seleziona Caso Studio</label>
+                        <div class="grid grid-cols-1 gap-1.5">
+                            ${cases.map(c => `
+                                <button data-cs="${c.id}" class="dm-case-btn py-2 px-3 rounded-lg text-xs font-medium border transition text-left ${simDisorderMyth.caseId === c.id ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                    ${c.label}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    ${simDisorderMyth.caseId !== 'room' ? `
+                        <button id="dm-replay-btn" class="w-full py-2 px-3 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 border border-accent-amber text-amber-200 transition">
+                            Riproduci Evoluzione Spontanea
+                        </button>
+                    ` : ''}
+                `;
+
+                document.querySelectorAll('.dm-case-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simDisorderMyth.caseId = btn.dataset.cs;
+                        simDisorderMyth.triggerCaseAnimation();
+                        renderControlsForTab('disorder_myth');
+                    });
+                });
+
+                const replayBtn = document.getElementById('dm-replay-btn');
+                if (replayBtn) {
+                    replayBtn.addEventListener('click', () => {
+                        simDisorderMyth.triggerCaseAnimation();
+                    });
+                }
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+
+            if (tab === 'expansion') {
+                const c = simExpansion.getCounts();
+                ui.telemetryBar.innerHTML = `
+                    <span>Sinistra / Destra: <strong class="text-sky-300">${c.left} / ${c.right}</strong></span>
+                    <span>S / k_B = ln Ω: <strong class="text-amber-300">${formatIt(c.lnOmega, 2)}</strong></span>
+                    <span>Equilibrio: <strong class="text-emerald-300">${formatIt(c.lnOmegaMax, 2)}</strong></span>
+                `;
+            } else if (tab === 'microstates') {
+                const om = exactBinomial(simMicrostates.n, simMicrostates.kLeft);
+                ui.telemetryBar.innerHTML = `
+                    <span>Macrostato k: <strong class="text-amber-300">${simMicrostates.kLeft} / ${simMicrostates.n}</strong></span>
+                    <span>Microstati Ω(k): <strong class="text-sky-300">${om.toLocaleString('it-IT')}</strong></span>
+                    <span>S / k_B: <strong class="text-violet-300">${formatIt(Math.log(om), 2)}</strong></span>
+                `;
+            } else if (tab === 'rev_irrev') {
+                if (simRevIrrev.scenario === 'gas_expansion') {
+                    const gm = simRevIrrev.getGasMetrics();
+                    ui.telemetryBar.innerHTML = `
+                        <span>ΔS_gas: <strong class="text-sky-300">+${formatIt(gm.dSGas, 2)} J/K</strong></span>
+                        <span>ΔS_univ (Rev): <strong class="text-emerald-300">0,00 J/K</strong></span>
+                        <span>ΔS_univ (Irrev): <strong class="text-rose-300">+${formatIt(gm.dSUnivIrrev, 2)} J/K</strong></span>
+                    `;
+                } else {
+                    const tm = simRevIrrev.getThermalMetrics();
+                    ui.telemetryBar.innerHTML = `
+                        <span>T₁ / T₂: <strong class="text-amber-300">${formatIt(tm.t1, 0)} K / ${formatIt(tm.t2, 0)} K</strong></span>
+                        <span>ΔS_totale: <strong class="text-emerald-300">${formatSignedIt(tm.dSTot, 2)} J/K</strong></span>
+                        <span>T_equilibrio: <strong class="text-sky-300">${formatIt(tm.tEq, 1)} K</strong></span>
+                    `;
+                }
+            } else if (tab === 'disorder_myth') {
+                const labels = {
+                    crystallization: ['Ordine locale: +', 'Calore latente: Rilasciato', 'ΔS_totale: > 0'],
+                    gravity: ['Volume nube: Riduce', 'Energia termica: +', 'ΔS_universo: > 0'],
+                    room: ['Stato macro: 1 definito', 'ΔS_estetica: Non fisica', 'Microstati: Invariati']
+                };
+                const l = labels[simDisorderMyth.caseId];
+                ui.telemetryBar.innerHTML = `
+                    <span class="text-sky-300">${l[0]}</span>
+                    <span class="text-amber-300">${l[1]}</span>
+                    <span class="text-emerald-300">${l[2]}</span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-violet-500/15 border-accent-violet text-violet-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+
+            if (appState.activeTab === 'expansion') simExpansion.init();
+            if (appState.activeTab === 'microstates') simMicrostates.init();
+            if (appState.activeTab === 'rev_irrev') simRevIrrev.init();
+            if (appState.activeTab === 'disorder_myth') simDisorderMyth.init();
+
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawSpaceBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            // Griglia sottile di laboratorio
+            ctx.strokeStyle = 'rgba(33, 43, 64, 0.25)';
+            ctx.lineWidth = 1;
+            const gridStep = 40;
+            for (let gx = gridStep; gx < appState.width; gx += gridStep) {
+                ctx.beginPath();
+                ctx.moveTo(gx, 0);
+                ctx.lineTo(gx, appState.height);
+                ctx.stroke();
+            }
+            for (let gy = gridStep; gy < appState.height; gy += gridStep) {
+                ctx.beginPath();
+                ctx.moveTo(0, gy);
+                ctx.lineTo(appState.width, gy);
+                ctx.stroke();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                appState.time += dt;
+                if (appState.activeTab === 'expansion') simExpansion.update(dt);
+                if (appState.activeTab === 'microstates') simMicrostates.update(dt);
+                if (appState.activeTab === 'rev_irrev') simRevIrrev.update(dt);
+                if (appState.activeTab === 'disorder_myth') simDisorderMyth.update(dt);
+            }
+
+            drawSpaceBackground();
+
+            if (appState.activeTab === 'expansion') simExpansion.draw();
+            if (appState.activeTab === 'microstates') simMicrostates.draw();
+            if (appState.activeTab === 'rev_irrev') simRevIrrev.draw();
+            if (appState.activeTab === 'disorder_myth') simDisorderMyth.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simExpansion.init();
+            simMicrostates.init();
+            simRevIrrev.init();
+            simDisorderMyth.init();
+            switchTab('expansion');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

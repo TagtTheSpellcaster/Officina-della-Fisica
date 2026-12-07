@@ -1,0 +1,1853 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio: Onde Gravitazionali e Buchi Neri</title>
+    <!-- Caricamento di Tailwind CSS per la struttura responsive e il design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+            font-variant-numeric: tabular-nums;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Laboratorio: Onde Gravitazionali e Buchi Neri
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Relatività Generale &amp; Astrofisica
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Orizzonte degli eventi, raggio di Schwarzschild, coalescenza binaria, polarizzazioni +/&times; e interferometri LIGO/Virgo
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (visibili su mobile in alto) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Moduli Sperimentali -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="horizon" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Orizzonte degli Eventi &amp; R<sub>s</sub>
+                </button>
+                <button data-tab="binary" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Sorgenti di Onde Gravitazionali
+                </button>
+                <button data-tab="polarization" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Propagazione &amp; Polarizzazioni (+ e &times;)
+                </button>
+                <button data-tab="ligo" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Rilevatori LIGO e Virgo
+                </button>
+            </nav>
+
+            <!-- Controlli globali Desktop -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Teoria -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Orizzonte degli Eventi &amp; Raggio di Schwarzschild R<sub>s</sub></span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[60%] text-right">
+                        Clicca o trascina sul canvas per lanciare sonde/fotoni con diverso parametro d'impatto
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[380px] sm:h-[470px] lg:h-[540px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS per ciascun modulo -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente per il modulo attivo -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione Teorica ("Cosa succede?") -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa succede? Curvatura Estrema dello Spaziotempo e Orizzonte degli Eventi
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo tecnico e formule -->
+                </div>
+            </div>
+
+            <!-- Riquadro Approfondimento / "Nota Tecnica & Applicazioni" -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Nota Tecnica &amp; Applicazioni
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Collegamento storico e osservativo -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LABORATORIO: ONDE GRAVITAZIONALI E BUCHI NERI
+     * Applicazione educativa interattiva a file singolo con 4 moduli sperimentali:
+     * 1. Orizzonte degli Eventi & R_s: buco nero di Schwarzschild, sfera fotonica (1.5 R_s), traiettorie sonde/fotoni e curva v_fuga(r)
+     * 2. Sorgenti di Onde Gravitazionali: sistema binario (M1 + M2) attraverso Inspiral ("chirp"), Merger e Ringdown
+     * 3. Propagazione & Polarizzazioni (+ e ×): deformazione quadrupolare di un anello di particelle libere e onda h(t)
+     * 4. Rilevatori LIGO e Virgo: interferometro laser da 4 km, frangia oscura, signal GW150914 e tracciato Hanford/Livingston
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. COSTANTI FISICHE E FUNZIONI DI UTILITÀ
+        // =========================================================================
+        const RS_SOLAR_KM = 2.95325; // Raggio di Schwarzschild per 1 massa solare: 2 G M_sun / c^2 ≈ 2.95 km
+
+        // =========================================================================
+        // 2. STATO GLOBALE E RIFERIMENTI DOM
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'horizon', // 'horizon' | 'binary' | 'polarization' | 'ligo'
+            paused: false,
+            width: 800,
+            height: 520,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            pointer: {
+                isDown: false,
+                startX: 0,
+                startY: 0,
+                currX: 0,
+                currY: 0
+            }
+        };
+
+        // =========================================================================
+        // 3. CONTENUTI TEORICI DEI QUATTRO MODULI ("Cosa succede?" e "Nota Tecnica")
+        // =========================================================================
+        const MODULES_CONTENT = {
+            horizon: {
+                title: '1. Orizzonte degli Eventi & Raggio di Schwarzschild R_s',
+                hint: 'Clicca o trascina sul canvas per lanciare sonde/fotoni con diverso parametro d\'impatto',
+                heading: 'Cosa succede? Curvatura Estrema dello Spaziotempo e Orizzonte degli Eventi',
+                body: `
+                    <p>Nella Relatività Generale di <strong>Albert Einstein (1915)</strong>, una massa concentrata entro il proprio <strong>raggio di Schwarzschild R<sub>s</sub></strong> incurva lo spaziotempo al punto da impedire a qualsiasi particella o raggio luminoso di allontanarsi verso l'esterno:</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        R<sub>s</sub> = 2GM / c&sup2; &approx; 2,95 km &middot; (M / M<sub>&odot;</sub>) &nbsp;&nbsp;|&nbsp;&nbsp; v<sub>fuga</sub>(r) = &radic;(2GM / r)
+                    </p>
+                    <p>La superficie sferica a raggio <strong>r = R<sub>s</sub></strong> costituisce l'<strong>orizzonte degli eventi</strong> (dove v<sub>fuga</sub> = c). Poco più all'esterno, a <strong>r = 1,5 R<sub>s</sub></strong>, si trova la <strong>sfera fotonica</strong>, dove la gravità è così intensa da costringere i fotoni a percorrere orbite circolari instabili attorno al buco nero.</p>
+                `,
+                didYouKnow: 'La soluzione esatta delle equazioni di Einstein per un buco nero sferico e non rotante fu ricavata dall\'astrofisico tedesco Karl Schwarzschild nel 1916, mentre prestava servizio al fronte. Per comprimere la Terra fino a trasformarla in un buco nero occorrerebbe ridurne il raggio a soli 8,87 millimetri!'
+            },
+            binary: {
+                title: '2. Sorgenti di Onde Gravitazionali — Coalescenza Binaria (Inspiral, Merger, Ringdown)',
+                hint: 'Varia le masse M₁ e M₂ oppure seleziona direttamente Inspiral, Merger o Ringdown',
+                heading: 'Cosa succede? Perdita di Energia Orbitale e Segnale "Chirp"',
+                body: `
+                    <p>Due oggetti compatti in orbita stretta (buchi neri o stelle di neutroni) possiedono un momento di quadrupolo di massa rapidamente variabile nel tempo. Secondo la Relatività Generale, questo sistema irradia <strong>onde gravitazionali</strong> alla velocità della luce <strong>c</strong> a frequenza doppia rispetto alla frequenza orbitale (<strong>f<sub>GW</sub> = 2 f<sub>orb</sub></strong>):</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        f<sub>GW</sub> = 2 f<sub>orb</sub> &nbsp;&nbsp;|&nbsp;&nbsp; &Delta;E<sub>GW</sub> = (M<sub>1</sub> + M<sub>2</sub> &minus; M<sub>finale</sub>) &middot; c&sup2;
+                    </p>
+                    <p>Poiché l'onda porta via energia e momento angolare, le due masse spiraleggiano l'una verso l'altra (<strong>Inspiral</strong>) accelerando e generando un segnale crescente in frequenza e ampiezza (<em>chirp</em>), fino alla fusione dei due orizzonti (<strong>Merger</strong>) e al successivo assestamento smorzato del buco nero finale (<strong>Ringdown</strong>).</p>
+                `,
+                didYouKnow: 'Il 14 settembre 2015 i rilevatori LIGO registrarono per la prima volta direttamente le onde gravitazionali dell\'evento GW150914: la fusione di due buchi neri da 36 e 29 masse solari a 1,3 miliardi di anni luce di distanza, che convertì istantaneamente ben 3 masse solari in pura energia di onde gravitazionali.'
+            },
+            polarization: {
+                title: '3. Propagazione & Polarizzazioni (+ e ×) delle Onde Gravitazionali',
+                hint: 'Confronta polarizzazione Plus (+), Cross (×) e Circolare su un anello di particelle libere',
+                heading: 'Cosa succede? Deformazione Quadrupolare dello Spaziotempo',
+                body: `
+                    <p>A differenza delle onde elettromagnetiche (di natura dipolare), le onde gravitazionali sono <strong>onde trasversali quadrupolari</strong> che propagano una variazione metrica adimensionale <strong>h = &Delta;L / L</strong> (detta <em>strain</em>) perpendicolarmente alla direzione di propagazione:</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        h(t) = h<sub>0</sub> &middot; sin(&omega;t) &nbsp;&nbsp;|&nbsp;&nbsp; &Delta;x / x = +&frac12; h(t), &nbsp; &Delta;y / y = &minus;&frac12; h(t)
+                    </p>
+                    <p>Esistono due stati indipendenti di polarizzazione lineare ruotati di <strong>45&deg;</strong> l'uno rispetto all'altro: la <strong>polarizzazione + (Plus)</strong>, che dilata lo spazio lungo l'asse verticale mentre lo contrae lungo l'asse orizzontale, e la <strong>polarizzazione &times; (Cross)</strong>, che agisce lungo le bisettrici diagonali conservando l'area complessiva.</p>
+                `,
+                didYouKnow: 'La rotazione di 45° tra le due polarizzazioni + e × (invece dei 90° delle onde elettromagnetiche) riflette la natura tensoriale del campo gravitazionale e implica che l\'ipotetico quanto della gravità, il gravitone, debba avere spin 2.'
+            },
+            ligo: {
+                title: '4. Rilevatori LIGO e Virgo — Interferometria Laser di Alta Precisione',
+                hint: 'Invia il segnale GW150914 o un impulso continuo per osservare la rottura della frangia oscura',
+                heading: 'Cosa succede? Misurare Variazioni Inferiori a un Millesimo di Protone',
+                body: `
+                    <p>Un interferometro gravitazionale come <strong>LIGO</strong> (bracci perpendicolari di <strong>L = 4 km</strong>) o <strong>Virgo</strong> (L = 3 km) divide un fascio laser ad alta potenza mediante uno specchio semiriflettente (<em>beam splitter</em>) lungo due tunnel a vuoto ortogonali:</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        &Delta;L(t) = h(t) &middot; L &nbsp;&nbsp;|&nbsp;&nbsp; Per h &approx; 10<sup>&minus;21</sup> e L = 4 km &rArr; &Delta;L &approx; 4 &times; 10<sup>&minus;18</sup> m
+                    </p>
+                    <p>In assenza di onde gravitazionali, i due fasci riflessi tornano al beam splitter in <strong>controfase</strong>, producendo <strong>interferenza distruttiva</strong> (buio sul fotorivelatore). Quando un'onda gravitazionale attraversa il rilevatore, allunga un braccio e accorcia l'altro, rompendo la cancellazione di fase e generando un impulso luminoso proporzionale a <strong>h(t)</strong>.</p>
+                `,
+                didYouKnow: 'La rete globale LIGO (Hanford e Livingston negli USA), Virgo (a Cascina, vicino Pisa, in Italia) e KAGRA (in Giappone) utilizza la triangolazione dei tempi di arrivo del segnale (differenze dell\'ordine dei millisecondi) per localizzare la sorgente astrofisica nel cielo.'
+            }
+        };
+
+        // =========================================================================
+        // 4. STATO E LOGICA DEI QUATTRO MODULI DI SIMULAZIONE
+        // =========================================================================
+
+        // -------------------------------------------------------------------------
+        // MODULO 1: ORIZZONTE DEGLI EVENTI & RAGGIO DI SCHWARZSCHILD R_s
+        // -------------------------------------------------------------------------
+        const BH_PRESETS = {
+            earth:  { label: 'Terra compressa', massSolar: 3.00e-6, customRsLabel: '8,87 mm', displayMass: '3,0×10⁻⁶ M☉ (Terra)' },
+            cygnus: { label: 'Cygnus X-1 (21 M☉)', massSolar: 21.0, customRsLabel: null, displayMass: '21,0 M☉' },
+            gw1509: { label: 'Remnant GW150914 (62 M☉)', massSolar: 62.0, customRsLabel: null, displayMass: '62,0 M☉' },
+            sgra:   { label: 'Sagittarius A* (4,3×10⁶ M☉)', massSolar: 4.3e6, customRsLabel: '1,27×10⁷ km', displayMass: '4,3×10⁶ M☉' }
+        };
+
+        const simHorizon = {
+            massSolar: 21.0,         // Massa in M_sun [3 .. 65 M_sun] (oppure preset specializzati)
+            presetKey: 'cygnus',     // 'custom' | 'earth' | 'cygnus' | 'gw1509' | 'sgra'
+            impactParamB: 2.35,      // Parametro d'impatto normalizzato in unità di R_s [0.4 .. 4.2]
+            probes: [],              // Particelle/fotoni lanciati attorno al buco nero
+            lastOutcome: 'Orbita deflessa (Fuga nello spazio)',
+            diskPhase: 0.0,
+
+            init() {
+                this.massSolar = 21.0;
+                this.presetKey = 'cygnus';
+                this.impactParamB = 2.35;
+                this.probes = [];
+                this.diskPhase = 0.0;
+                this.launchProbe(2.35);
+            },
+
+            getRsKm() {
+                return RS_SOLAR_KM * this.massSolar;
+            },
+
+            getRsFormatted() {
+                if (this.presetKey === 'earth') return '8,87 mm';
+                const rs = this.getRsKm();
+                if (rs >= 1e6) return `${(rs / 1e6).toFixed(2)} × 10⁶ km`;
+                return `${rs.toFixed(1)} km`;
+            },
+
+            getMassFormatted() {
+                if (this.presetKey === 'earth') return '3,0 × 10⁻⁶ M☉ (Terra)';
+                if (this.presetKey === 'sgra') return '4,3 × 10⁶ M☉ (Sgr A*)';
+                return `${this.massSolar.toFixed(1)} M☉`;
+            },
+
+            // Lancia un raggio luminoso/sonda relativistica con parametro d'impatto b (in unità di R_s)
+            launchProbe(bParam) {
+                const b = Math.max(0.35, Math.min(4.2, bParam));
+                this.impactParamB = b;
+
+                // Il parametro d'impatto critico di cattura per un fotone in metrica di Schwarzschild è b_crit = (3*sqrt(3)/2) R_s ≈ 2.598 R_s
+                // Sotto b_crit il fotone/sonda precipita oltre l'orizzonte degli eventi r <= R_s
+                let outcome = '';
+                if (b < 2.45) {
+                    outcome = 'CATTURA oltre R_s (v_fuga > c, nessun ritorno)';
+                } else if (b <= 2.75) {
+                    outcome = 'SFERA FOTONICA (r ≈ 1,5 R_s — deflessione estrema)';
+                } else {
+                    outcome = 'DEFLESSIONE GRAVITAZIONALE (Fuga verso l\'infinito)';
+                }
+                this.lastOutcome = outcome;
+
+                this.probes.push({
+                    x: -4.6,                // Coordinate normalizzate rispetto a R_s
+                    y: -b,
+                    vx: 2.35,
+                    vy: 0.0,
+                    trail: [],
+                    captured: false,
+                    escaped: false,
+                    color: b < 2.45 ? '#fb7185' : (b <= 2.75 ? '#fbbf24' : '#38bdf8')
+                });
+
+                if (this.probes.length > 5) {
+                    this.probes.shift();
+                }
+            },
+
+            update(dt) {
+                this.diskPhase += dt * 1.4;
+
+                // Integrazione geodetica relativistica efficace (potenziale di Schwarzschild con termine -3 M L^2 / r^4)
+                const subSteps = 6;
+                const hStep = dt / subSteps;
+
+                for (const p of this.probes) {
+                    if (p.captured || p.escaped) continue;
+
+                    for (let s = 0; s < subSteps; s++) {
+                        const r2 = p.x * p.x + p.y * p.y;
+                        const r = Math.sqrt(r2);
+
+                        // Cattura irreversibile al raggiungimento dell'orizzonte degli eventi r <= 1.0 R_s
+                        if (r <= 1.0) {
+                            p.captured = true;
+                            break;
+                        }
+                        if (r > 6.5) {
+                            p.escaped = true;
+                            break;
+                        }
+
+                        // Momento angolare specifico L = |x vy - y vx|
+                        const L = Math.abs(p.x * p.vy - p.y * p.vx);
+                        // Accelerazione effettiva relativistica normalizzata (R_s = 1, c = 2.35)
+                        const cSim2 = 2.35 * 2.35;
+                        const aMag = (0.5 * cSim2) / r2 + (1.5 * L * L) / (r2 * r2);
+
+                        p.vx -= aMag * (p.x / r) * hStep;
+                        p.vy -= aMag * (p.y / r) * hStep;
+                        p.x += p.vx * hStep;
+                        p.y += p.vy * hStep;
+                    }
+
+                    p.trail.push({ x: p.x, y: p.y });
+                    if (p.trail.length > 140) p.trail.shift();
+                }
+            },
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const midX = w * 0.56;
+
+                // --- LATO SINISTRO: BUCO NERO DI SCHWARZSCHILD, SFERA FOTONICA E TRAIETTORIE ---
+                const cx = midX * 0.50;
+                const cy = h * 0.50;
+                // Scala visiva del raggio di Schwarzschild R_s in pixel (proporzionale alla radice della massa per leggibilità)
+                const massFactor = this.presetKey === 'earth' ? 0.65 : (this.presetKey === 'sgra' ? 1.32 : 0.72 + (this.massSolar / 65) * 0.58);
+                const rsPx = Math.min(midX, h) * 0.125 * massFactor;
+                const photonSpherePx = rsPx * 1.5;
+
+                // Disco di accrescimento luminoso (ellisse inclinazione prospettica)
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(-0.24);
+                const accGrad = ctx.createRadialGradient(0, 0, rsPx * 1.15, 0, 0, rsPx * 3.4);
+                accGrad.addColorStop(0.0, 'rgba(251, 191, 36, 0.42)');
+                accGrad.addColorStop(0.45, 'rgba(251, 113, 133, 0.22)');
+                accGrad.addColorStop(1.0, 'rgba(7, 9, 14, 0)');
+                ctx.fillStyle = accGrad;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, rsPx * 3.4, rsPx * 1.05, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                // Sfera fotonica (r = 1.5 R_s)
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.arc(cx, cy, photonSpherePx, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Sfera fotonica (1,5 R_s)', cx, cy - photonSpherePx - 6);
+
+                // Orizzonte degli Eventi (r = R_s): regione nera assoluta
+                ctx.fillStyle = '#020306';
+                ctx.strokeStyle = '#fb7185';
+                ctx.lineWidth = 2.0;
+                ctx.beginPath();
+                ctx.arc(cx, cy, rsPx, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#fb7185';
+                ctx.font = '700 9.5px "JetBrains Mono", monospace';
+                ctx.fillText('R_s', cx, cy + 3);
+
+                // Disegno delle traiettorie delle sonde / raggi luminosi
+                for (const p of this.probes) {
+                    if (p.trail.length > 1) {
+                        ctx.strokeStyle = p.color;
+                        ctx.lineWidth = 2.0;
+                        ctx.beginPath();
+                        p.trail.forEach((pt, i) => {
+                            const px = cx + pt.x * rsPx;
+                            const py = cy + pt.y * rsPx;
+                            if (i === 0) ctx.moveTo(px, py);
+                            else ctx.lineTo(px, py);
+                        });
+                        ctx.stroke();
+                    }
+
+                    if (!p.captured && !p.escaped) {
+                        const px = cx + p.x * rsPx;
+                        const py = cy + p.y * rsPx;
+                        ctx.fillStyle = p.color;
+                        ctx.beginPath();
+                        ctx.arc(px, py, 4.2, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                // Linea indicatrice del parametro d'impatto b corrente a sinistra
+                const guideY = cy - this.impactParamB * rsPx;
+                if (guideY > 24 && guideY < h - 24) {
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+                    ctx.setLineDash([3, 3]);
+                    ctx.beginPath();
+                    ctx.moveTo(20, guideY);
+                    ctx.lineTo(cx, guideY);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.font = '9.5px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(`b = ${this.impactParamB.toFixed(2)} R_s`, 22, guideY - 5);
+                }
+
+                // --- LATO DESTRO: PROFILO VELOCITÀ DI FUGA v_fuga(r) = sqrt(2GM / r) ---
+                const gX = midX + 2;
+                const gY = 16;
+                const gW = w - gX - 16;
+                const gH = h - 32;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(gX, gY, gW, gH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Velocità di Fuga v_fuga(r) e Limite Relativistico c', gX + 14, gY + 20);
+
+                const pL = gX + 42;
+                const pR = gX + gW - 18;
+                const pT = gY + 46;
+                const pB = gY + gH - 64;
+                const pW = pR - pL;
+                const pH = pB - pT;
+
+                // r ∈ [0.5 R_s .. 5.0 R_s], v_fuga / c ∈ [0 .. 1.3]
+                const rMin = 0.5;
+                const rMax = 5.0;
+                const vMax = 1.3;
+                const rToX = (r) => pL + ((r - rMin) / (rMax - rMin)) * pW;
+                const vToY = (vRatio) => pB - Math.min(1.0, Math.max(0.0, vRatio / vMax)) * pH;
+
+                // Zona interna all'orizzonte degli eventi r <= 1.0 R_s ombreggiata in rosso
+                const horX = rToX(1.0);
+                ctx.fillStyle = 'rgba(251, 113, 133, 0.14)';
+                ctx.fillRect(pL, pT, horX - pL, pH);
+
+                // Linea orizzontale limite velocità della luce v = c
+                const cY = vToY(1.0);
+                ctx.strokeStyle = '#fb7185';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.moveTo(pL, cY);
+                ctx.lineTo(pR, cY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#fb7185';
+                ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                ctx.fillText('v = c (Limite luce)', pR - 4, cY - 5);
+
+                // Assi
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.moveTo(pL, pT);
+                ctx.lineTo(pL, pB);
+                ctx.lineTo(pR, pB);
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.textAlign = 'right';
+                ctx.fillText('1,0 c', pL - 5, cY + 3);
+                ctx.fillText('0,5 c', pL - 5, vToY(0.5) + 3);
+                ctx.fillText('0', pL - 5, pB);
+
+                ctx.textAlign = 'center';
+                [1, 2, 3, 4, 5].forEach(rTick => {
+                    ctx.fillText(`${rTick}R_s`, rToX(rTick), pB + 13);
+                });
+
+                // Curva v_fuga(r) / c = sqrt(R_s / r)
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                for (let i = 0; i <= 70; i++) {
+                    const rVal = 0.62 + (i / 70) * (rMax - 0.62);
+                    const vRatio = Math.sqrt(1.0 / rVal);
+                    const px = rToX(rVal);
+                    const py = vToY(vRatio);
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // Punto critico sull'orizzonte (r = R_s, v = c)
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(horX, cY, 5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Riepilogo parametri in basso a destra
+                ctx.textAlign = 'left';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText(`R_s = ${this.getRsFormatted()}  |  Sfera fotonica = 1,5 R_s`, gX + 14, gY + gH - 26);
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillText(this.lastOutcome, gX + 14, gY + gH - 10);
+            }
+        };
+
+        // -------------------------------------------------------------------------
+        // MODULO 2: SORGENTI DI ONDE GRAVITAZIONALI (SISTEMI BINARI & FUSIONE)
+        // -------------------------------------------------------------------------
+        const simBinary = {
+            mass1: 36.0,            // Massa 1 in M_sun [10 .. 50]
+            mass2: 29.0,            // Massa 2 in M_sun [10 .. 50]
+            phaseMode: 'auto',      // 'auto' | 'inspiral' | 'merger' | 'ringdown'
+            progress: 0.0,          // Progresso coalescenza [0.0 .. 1.0]
+            orbitalAngle: 0.0,
+            waveRings: [],          // Fronti d'onda quadrupolari emessi radialmente
+            ringSpawnAcc: 0.0,
+
+            init() {
+                this.mass1 = 36.0;
+                this.mass2 = 29.0;
+                this.phaseMode = 'auto';
+                this.progress = 0.0;
+                this.orbitalAngle = 0.0;
+                this.waveRings = [];
+                this.ringSpawnAcc = 0.0;
+            },
+
+            getCurrentStage() {
+                if (this.phaseMode !== 'auto') return this.phaseMode;
+                if (this.progress < 0.72) return 'inspiral';
+                if (this.progress < 0.86) return 'merger';
+                return 'ringdown';
+            },
+
+            getCurrentStageLabel() {
+                const st = this.getCurrentStage();
+                if (st === 'inspiral') return 'Inspiral (Avvicinamento a spirale / Chirp)';
+                if (st === 'merger') return 'Merger (Fusione degli orizzonti)';
+                return 'Ringdown (Rilassamento del buco nero finale)';
+            },
+
+            // Frequenza f_GW in Hz (scalata realisticamente su GW150914: ~35 Hz -> 250 Hz)
+            getFrequencyGwHz() {
+                const totalM = this.mass1 + this.mass2;
+                const massScale = 65.0 / totalM;
+                const st = this.getCurrentStage();
+                if (st === 'inspiral') {
+                    const p = this.phaseMode === 'auto' ? (this.progress / 0.72) : 0.45;
+                    return (32 + Math.pow(p, 2.2) * 145) * massScale;
+                }
+                if (st === 'merger') {
+                    return 215 * massScale;
+                }
+                return 250 * massScale;
+            },
+
+            // Energia totale irradiata in M_sun * c^2 (circa 4.5% della massa totale per buchi neri simili)
+            getRadiatedEnergySolar() {
+                const q = Math.min(this.mass1, this.mass2) / Math.max(this.mass1, this.mass2);
+                const symEta = q / Math.pow(1 + q, 2);
+                const efficiency = 0.18 * symEta; // ~4.5% per masse uguali
+                return (this.mass1 + this.mass2) * efficiency;
+            },
+
+            update(dt) {
+                if (this.phaseMode === 'auto') {
+                    this.progress += dt * 0.085;
+                    if (this.progress >= 1.08) {
+                        this.progress = 0.0;
+                        this.waveRings = [];
+                    }
+                } else if (this.phaseMode === 'inspiral') {
+                    this.progress = 0.38;
+                } else if (this.phaseMode === 'merger') {
+                    this.progress = 0.79;
+                } else {
+                    this.progress = 0.94;
+                }
+
+                const fGw = this.getFrequencyGwHz();
+                const omegaVisual = 1.6 + (fGw / 45.0) * 2.2;
+                this.orbitalAngle += omegaVisual * dt;
+
+                // Emissione periodica di creste d'onda quadrupolari (2 creste per orbita: f_GW = 2 f_orb)
+                const st = this.getCurrentStage();
+                const emitRate = st === 'ringdown' ? 1.8 : (1.5 + (fGw / 50.0) * 2.4);
+                this.ringSpawnAcc += dt * emitRate;
+                if (this.ringSpawnAcc >= 1.0) {
+                    this.ringSpawnAcc -= 1.0;
+                    const amp = st === 'merger' ? 1.0 : (st === 'ringdown' ? 0.35 : 0.45 + this.progress * 0.65);
+                    this.waveRings.push({
+                        r: 18,
+                        angle: this.orbitalAngle,
+                        amp
+                    });
+                }
+
+                for (let i = this.waveRings.length - 1; i >= 0; i--) {
+                    this.waveRings[i].r += 85 * dt;
+                    if (this.waveRings[i].r > 360) {
+                        this.waveRings.splice(i, 1);
+                    }
+                }
+            },
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const cx = w * 0.50;
+                const cy = h * 0.46;
+
+                const st = this.getCurrentStage();
+                const totalM = this.mass1 + this.mass2;
+
+                // Propagazione delle increspature quadrupolari nello spaziotempo (lobi a m=2)
+                for (const ring of this.waveRings) {
+                    const fade = Math.max(0, 1.0 - ring.r / 350);
+                    ctx.strokeStyle = `rgba(56, 189, 248, ${fade * ring.amp * 0.55})`;
+                    ctx.lineWidth = 1.6 + ring.amp * 1.4;
+                    ctx.beginPath();
+                    for (let i = 0; i <= 72; i++) {
+                        const theta = (i / 72) * Math.PI * 2;
+                        // Modulazione quadrupolare cos(2*(theta - phi_0)) tipica delle onde gravitazionali
+                        const quadMod = 1.0 + 0.14 * ring.amp * Math.cos(2 * (theta - ring.angle));
+                        const rad = ring.r * quadMod;
+                        const px = cx + Math.cos(theta) * rad;
+                        const py = cy + Math.sin(theta) * rad;
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.closePath();
+                    ctx.stroke();
+                }
+
+                // Disegno dei due buchi neri in orbita (Inspiral) oppure del buco nero fuso (Merger/Ringdown)
+                const r1 = 10 + (this.mass1 / 50) * 10;
+                const r2 = 10 + (this.mass2 / 50) * 10;
+
+                if (st === 'inspiral') {
+                    const pNorm = this.phaseMode === 'auto' ? (this.progress / 0.72) : 0.45;
+                    const sep = 105 * (1.0 - pNorm * 0.74) + (r1 + r2) * 0.55;
+                    const d1 = sep * (this.mass2 / totalM);
+                    const d2 = sep * (this.mass1 / totalM);
+
+                    const x1 = cx + Math.cos(this.orbitalAngle) * d1;
+                    const y1 = cy + Math.sin(this.orbitalAngle) * d1;
+                    const x2 = cx - Math.cos(this.orbitalAngle) * d2;
+                    const y2 = cy - Math.sin(this.orbitalAngle) * d2;
+
+                    // Orbita tratteggiata attorno al centro di massa
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                    ctx.setLineDash([3, 3]);
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, d1, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // Buco nero 1
+                    ctx.fillStyle = '#04060a';
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(x1, y1, r1, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.font = '700 9px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`M₁=${this.mass1}M☉`, x1, y1 - r1 - 5);
+
+                    // Buco nero 2
+                    ctx.fillStyle = '#04060a';
+                    ctx.strokeStyle = '#fb7185';
+                    ctx.beginPath();
+                    ctx.arc(x2, y2, r2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#fb7185';
+                    ctx.fillText(`M₂=${this.mass2}M☉`, x2, y2 + r2 + 12);
+                } else {
+                    // Merger / Ringdown: orizzonte degli eventi unico con oscillazione quadrupolare smorzata
+                    const finalR = Math.sqrt(r1 * r1 + r2 * r2) * 1.08;
+                    const wobble = st === 'merger'
+                        ? 0.24 * Math.cos(this.orbitalAngle * 2.2)
+                        : 0.08 * Math.exp(-(this.progress - 0.86) * 8) * Math.cos(this.orbitalAngle * 2.5);
+
+                    ctx.save();
+                    ctx.translate(cx, cy);
+                    ctx.rotate(this.orbitalAngle * 0.5);
+                    ctx.fillStyle = '#04060a';
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, finalR * (1 + wobble), finalR * (1 - wobble), 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.restore();
+
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = '700 10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    const mFin = (totalM - this.getRadiatedEnergySolar()).toFixed(1);
+                    ctx.fillText(`Buco Nero Finale: M_f = ${mFin} M☉`, cx, cy - finalR - 12);
+                }
+
+                // Barra inferiore con profilo dell'onda "Chirp" nelle tre fasi
+                const bX = 16;
+                const bY = h - 94;
+                const bW = w - 32;
+                const bH = 80;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bX, bY, bW, bH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                const waveL = bX + 16;
+                const waveR = bX + bW - 16;
+                const waveW = waveR - waveL;
+                const waveMidY = bY + 42;
+
+                // Tracciato della forma d'onda Chirp (Inspiral -> Merger -> Ringdown)
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                for (let i = 0; i <= 180; i++) {
+                    const u = i / 180; // u ∈ [0 .. 1]
+                    let env = 0;
+                    let phase = 0;
+                    if (u < 0.72) {
+                        const s = u / 0.72;
+                        env = 0.14 + Math.pow(s, 1.8) * 0.75;
+                        phase = 24 * Math.pow(s, 2.3);
+                    } else if (u < 0.86) {
+                        const s = (u - 0.72) / 0.14;
+                        env = 0.89 + Math.sin(s * Math.PI) * 0.11;
+                        phase = 24 + s * 11.5;
+                    } else {
+                        const s = (u - 0.86) / 0.14;
+                        env = 0.89 * Math.exp(-s * 4.2);
+                        phase = 35.5 + s * 12.0;
+                    }
+                    const px = waveL + u * waveW;
+                    const py = waveMidY - env * 22 * Math.sin(phase);
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // Cursore fase corrente
+                const curU = Math.min(1.0, this.progress);
+                const curX = waveL + curU * waveW;
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(curX, bY + 18);
+                ctx.lineTo(curX, bY + bH - 12);
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('1. INSPIRAL (Chirp)', waveL + waveW * 0.36, bY + 14);
+                ctx.fillText('2. MERGER', waveL + waveW * 0.79, bY + 14);
+                ctx.fillText('3. RINGDOWN', waveL + waveW * 0.93, bY + 14);
+            }
+        };
+
+        // -------------------------------------------------------------------------
+        // MODULO 3: PROPAGAZIONE & POLARIZZAZIONI (+ E ×)
+        // -------------------------------------------------------------------------
+        const simPolarization = {
+            polMode: 'plus',        // 'plus' | 'cross' | 'circular'
+            strainAmp: 0.28,        // Ampiezza visiva didattica [0.05 .. 0.42] (rappresenta h ~ 10^-21)
+            freqHz: 1.2,            // Frequenza visualizzazione [0.4 .. 2.5 Hz]
+            phaseOmegaT: 0.0,
+
+            init() {
+                this.polMode = 'plus';
+                this.strainAmp = 0.28;
+                this.freqHz = 1.2;
+                this.phaseOmegaT = 0.0;
+            },
+
+            update(dt) {
+                this.phaseOmegaT = (this.phaseOmegaT + dt * this.freqHz * Math.PI * 2) % (Math.PI * 200);
+            },
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const midX = w * 0.54;
+
+                // --- LATO SINISTRO: ANELLO DI 16 PARTICELLE DI PROVA LIBERE ---
+                const cx = midX * 0.50;
+                const cy = h * 0.50;
+                const baseR = Math.min(midX * 0.36, h * 0.34);
+
+                // Calcolo dei due coefficienti h_+ (t) e h_× (t)
+                let hPlus = 0.0;
+                let hCross = 0.0;
+                if (this.polMode === 'plus') {
+                    hPlus = this.strainAmp * Math.sin(this.phaseOmegaT);
+                } else if (this.polMode === 'cross') {
+                    hCross = this.strainAmp * Math.sin(this.phaseOmegaT);
+                } else {
+                    hPlus = this.strainAmp * 0.85 * Math.sin(this.phaseOmegaT);
+                    hCross = this.strainAmp * 0.85 * Math.cos(this.phaseOmegaT);
+                }
+
+                // Assi di riferimento fissi
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(cx - baseR * 1.45, cy);
+                ctx.lineTo(cx + baseR * 1.45, cy);
+                ctx.moveTo(cx, cy - baseR * 1.45);
+                ctx.lineTo(cx, cy + baseR * 1.45);
+                ctx.stroke();
+
+                // Cerchio indeformato di riferimento
+                ctx.beginPath();
+                ctx.arc(cx, cy, baseR, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Anello deformato e 16 particelle di prova libere
+                const numParticles = 16;
+                ctx.strokeStyle = this.polMode === 'plus' ? '#38bdf8' : (this.polMode === 'cross' ? '#a78bfa' : '#34d399');
+                ctx.lineWidth = 2.0;
+                ctx.beginPath();
+
+                const pts = [];
+                for (let i = 0; i < numParticles; i++) {
+                    const theta = (i / numParticles) * Math.PI * 2;
+                    const x0 = baseR * Math.cos(theta);
+                    const y0 = baseR * Math.sin(theta);
+
+                    // Trasformazione metrica lineare quadrupolare:
+                    // dx = +0.5 h_+ x0 + 0.5 h_× y0
+                    // dy = +0.5 h_× x0 - 0.5 h_+ y0
+                    const xDef = x0 + 0.5 * (hPlus * x0 + hCross * y0);
+                    const yDef = y0 + 0.5 * (hCross * x0 - hPlus * y0);
+                    const px = cx + xDef;
+                    const py = cy + yDef;
+                    pts.push({ px, py, idx: i });
+
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.closePath();
+                ctx.stroke();
+
+                // Disegno particelle
+                pts.forEach(pt => {
+                    const isCardinal = pt.idx % 4 === 0;
+                    const isDiagonal = pt.idx % 4 === 2;
+                    ctx.fillStyle = isCardinal ? '#fbbf24' : (isDiagonal ? '#fb7185' : '#e2e8f0');
+                    ctx.beginPath();
+                    ctx.arc(pt.px, pt.py, isCardinal || isDiagonal ? 5.0 : 3.8, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Direzione propagazione onda k: perpendicolare allo schermo', cx, h - 16);
+
+                // --- LATO DESTRO: FORMA D'ONDA h(t) = h₀ sin(ωt) ---
+                const gX = midX + 2;
+                const gY = 16;
+                const gW = w - gX - 16;
+                const gH = h - 32;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(gX, gY, gW, gH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Deformazione Spaziotemporale h(t) = ΔL / L', gX + 14, gY + 20);
+
+                const pL = gX + 38;
+                const pR = gX + gW - 18;
+                const pT = gY + 46;
+                const pB = gY + gH - 64;
+                const pW = pR - pL;
+                const pH = pB - pT;
+                const midY = (pT + pB) * 0.5;
+
+                // Assi
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(pL, pT);
+                ctx.lineTo(pL, pB);
+                ctx.moveTo(pL, midY);
+                ctx.lineTo(pR, midY);
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                ctx.fillText('+h₀', pL - 5, pT + 8);
+                ctx.fillText('0', pL - 5, midY + 3);
+                ctx.fillText('−h₀', pL - 5, pB);
+
+                // Tracciato onda h_+(t) e/o h_×(t)
+                if (this.polMode === 'plus' || this.polMode === 'circular') {
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    for (let i = 0; i <= 80; i++) {
+                        const u = i / 80;
+                        const ph = this.phaseOmegaT - (1 - u) * Math.PI * 3;
+                        const val = (this.strainAmp / 0.42) * Math.sin(ph);
+                        const px = pL + u * pW;
+                        const py = midY - val * (pH * 0.42);
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+                }
+
+                if (this.polMode === 'cross' || this.polMode === 'circular') {
+                    ctx.strokeStyle = '#a78bfa';
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    for (let i = 0; i <= 80; i++) {
+                        const u = i / 80;
+                        const ph = this.phaseOmegaT - (1 - u) * Math.PI * 3;
+                        const val = this.polMode === 'circular'
+                            ? (this.strainAmp / 0.42) * Math.cos(ph)
+                            : (this.strainAmp / 0.42) * Math.sin(ph);
+                        const px = pL + u * pW;
+                        const py = midY - val * (pH * 0.42);
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+                }
+
+                // Nota didattica in basso a destra
+                ctx.textAlign = 'left';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText('Area anello conservata: ΔA / A = 0', gX + 14, gY + gH - 26);
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillText('Angolo tra polarizzazioni + e ×: 45° (Spin 2)', gX + 14, gY + gH - 10);
+            }
+        };
+
+        // -------------------------------------------------------------------------
+        // MODULO 4: RILEVATORI LIGO E VIRGO (INTERFEROMETRIA LASER)
+        // -------------------------------------------------------------------------
+        const simLigo = {
+            signalMode: 'gw150914', // 'none' | 'continuous' | 'gw150914'
+            strainScale: 1.0,       // Fattore scala ampiezza h_0 [0.4 .. 2.0] (1.0 => h_peak = 1.0 × 10^-21)
+            simTime: 0.0,
+            chirpProgress: 0.0,     // Progresso impulso GW150914 [0 .. 1]
+            laserPhase: 0.0,
+
+            init() {
+                this.signalMode = 'gw150914';
+                this.strainScale = 1.0;
+                this.simTime = 0.0;
+                this.chirpProgress = 0.0;
+                this.laserPhase = 0.0;
+            },
+
+            triggerGw150914() {
+                this.signalMode = 'gw150914';
+                this.chirpProgress = 0.0;
+            },
+
+            // Calcola il valore istantaneo di strain h(t) in unità di 10^-21
+            getInstantStrain1e21(uOverride = null) {
+                if (this.signalMode === 'none') return 0.0;
+
+                if (this.signalMode === 'continuous') {
+                    return 0.85 * this.strainScale * Math.sin(this.simTime * 11.0);
+                }
+
+                // Forma d'onda realistica dell'evento GW150914 (picco h ≈ 1.0 × 10^-21)
+                const u = uOverride !== null ? uOverride : this.chirpProgress;
+                if (u < 0.05 || u > 0.96) return 0.0;
+
+                let env = 0.0;
+                let phase = 0.0;
+                if (u < 0.68) {
+                    const s = (u - 0.05) / 0.63;
+                    env = 0.08 + Math.pow(s, 2.1) * 0.92;
+                    phase = 22.0 * Math.pow(s, 2.2);
+                } else if (u < 0.80) {
+                    const s = (u - 0.68) / 0.12;
+                    env = 1.0;
+                    phase = 22.0 + s * 10.5;
+                } else {
+                    const s = (u - 0.80) / 0.16;
+                    env = Math.exp(-s * 4.5);
+                    phase = 32.5 + s * 11.0;
+                }
+                return env * this.strainScale * Math.sin(phase);
+            },
+
+            update(dt) {
+                this.simTime += dt;
+                this.laserPhase += dt * 16.0;
+
+                if (this.signalMode === 'gw150914') {
+                    this.chirpProgress += dt * 0.24;
+                    if (this.chirpProgress >= 1.05) {
+                        this.chirpProgress = 0.0;
+                    }
+                }
+            },
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                const hInst1e21 = this.getInstantStrain1e21(); // In unità di 10^-21
+                // Variazione di lunghezza del braccio L = 4000 m: ΔL = h * L = h_21 * 4 × 10^-18 m = h_21 * 4 attometri
+                const deltaLAttometers = hInst1e21 * 4.0;
+                // Potenza ottica normalizzata sul fotorivelatore in frangia oscura: I_det ∝ sin²(Δφ/2) ∝ h²
+                const detSignalPct = Math.min(100, Math.pow(hInst1e21 / 1.5, 2) * 100);
+
+                // --- PARTE SUPERIORE (58%): INTERFEROMETRO LASER A L (L_x = L_y = 4 km) ---
+                const topH = h * 0.58;
+                const iX = 16;
+                const iY = 14;
+                const iW = w - 32;
+                const iH = topH - 20;
+
+                ctx.fillStyle = '#090d16';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(iX, iY, iW, iH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                // Geometria a L dell'interferometro
+                const bsX = iX + iW * 0.34;
+                const bsY = iY + iH * 0.68;
+                const armBaseLen = Math.min(iW * 0.48, iH * 0.54);
+
+                // Amplificazione visiva dell'allungamento/accorciamento in controfase dei due bracci
+                const visualStretch = hInst1e21 * 14.0;
+                const endX = bsX + armBaseLen + visualStretch;
+                const endY = bsY - armBaseLen + visualStretch;
+
+                // Tunnel a vuoto dei due bracci
+                ctx.strokeStyle = 'rgba(71, 85, 105, 0.45)';
+                ctx.lineWidth = 14;
+                ctx.beginPath();
+                ctx.moveTo(bsX, bsY);
+                ctx.lineTo(endX, bsY); // Braccio X (4 km)
+                ctx.moveTo(bsX, bsY);
+                ctx.lineTo(bsX, endY); // Braccio Y (4 km)
+                ctx.stroke();
+
+                // 1. Sorgente Laser infrarosso (1064 nm) a sinistra del Beam Splitter
+                const laserX = iX + 46;
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = '#fb7185';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.roundRect(laserX - 30, bsY - 12, 60, 24, 6);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#fb7185';
+                ctx.font = '700 9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('LASER', laserX, bsY + 3);
+
+                // Fascio principale Laser -> Beam Splitter
+                ctx.strokeStyle = '#fb7185';
+                ctx.lineWidth = 2.6;
+                ctx.beginPath();
+                ctx.moveTo(laserX + 30, bsY);
+                ctx.lineTo(bsX, bsY);
+                ctx.stroke();
+
+                // 2. Fasci nei due bracci X e Y
+                ctx.strokeStyle = 'rgba(251, 113, 133, 0.9)';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.moveTo(bsX, bsY);
+                ctx.lineTo(endX, bsY);
+                ctx.moveTo(bsX, bsY);
+                ctx.lineTo(bsX, endY);
+                ctx.stroke();
+
+                // 3. Specchi terminali sospesi (Test Masses)
+                // Specchio X
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillRect(endX - 3, bsY - 14, 6, 28);
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText('Specchio X (4 km)', endX + 10, bsY + 3);
+
+                // Specchio Y
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillRect(bsX - 14, endY - 3, 28, 6);
+                ctx.textAlign = 'center';
+                ctx.fillText('Specchio Y (4 km)', bsX, endY - 10);
+
+                // 4. Beam Splitter semiriflettente a 45°
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(bsX - 12, bsY + 12);
+                ctx.lineTo(bsX + 12, bsY - 12);
+                ctx.stroke();
+
+                // 5. Fotorivelatore (Dark Port) in basso sotto al Beam Splitter
+                const detY = iY + iH - 22;
+                const isDark = detSignalPct < 2.0;
+                ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.25)' : `rgba(251, 191, 36, ${0.35 + (detSignalPct / 100) * 0.65})`;
+                ctx.lineWidth = 2.6;
+                ctx.beginPath();
+                ctx.moveTo(bsX, bsY);
+                ctx.lineTo(bsX, detY - 10);
+                ctx.stroke();
+
+                ctx.fillStyle = isDark ? '#0f172a' : '#fbbf24';
+                ctx.strokeStyle = isDark ? '#475569' : '#fbbf24';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.roundRect(bsX - 48, detY - 10, 96, 20, 5);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = isDark ? '#94a3b8' : '#07090e';
+                ctx.font = '700 9px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(isDark ? 'FRANGIA OSCURA' : `SEGNALE: ${detSignalPct.toFixed(0)}%`, bsX, detY + 3);
+
+                // Riquadro esplicativo rapido in alto a destra dentro al box interferometro
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.fillText(`ΔL = h · L = ${deltaLAttometers >= 0 ? '+' : ''}${deltaLAttometers.toFixed(2)} am (10⁻¹⁸ m)`, iX + iW - 14, iY + 20);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9.5px Inter, sans-serif';
+                ctx.fillText('1 attometro = 10⁻¹⁸ m (1/1000 del raggio di un protone)', iX + iW - 14, iY + 35);
+
+                // --- PARTE INFERIORE (42%): OSCILLOSCOPIO STRAIN h(t) HANFORD + LIVINGSTON ---
+                const oX = 16;
+                const oY = topH + 2;
+                const oW = w - 32;
+                const oH = h - oY - 14;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.94)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(oX, oY, oW, oH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 10.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Tracciato Oscilloscopico Strain h(t) [× 10⁻²¹] — Rilevatori LIGO Hanford & Livingston', oX + 14, oY + 18);
+
+                const pL = oX + 42;
+                const pR = oX + oW - 18;
+                const pT = oY + 32;
+                const pB = oY + oH - 20;
+                const pW = pR - pL;
+                const pH = pB - pT;
+                const midY = (pT + pB) * 0.5;
+
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(pL, pT);
+                ctx.lineTo(pL, pB);
+                ctx.moveTo(pL, midY);
+                ctx.lineTo(pR, midY);
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                ctx.fillText('+1,5', pL - 5, pT + 7);
+                ctx.fillText('0,0', pL - 5, midY + 3);
+                ctx.fillText('−1,5', pL - 5, pB);
+
+                // Tracciato LIGO Hanford (ciano)
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2.0;
+                ctx.beginPath();
+                for (let i = 0; i <= 160; i++) {
+                    const u = i / 160;
+                    let val = 0;
+                    if (this.signalMode === 'continuous') {
+                        val = 0.85 * this.strainScale * Math.sin((this.simTime - (1 - u) * 1.8) * 11.0);
+                    } else if (this.signalMode === 'gw150914') {
+                        val = this.getInstantStrain1e21(u);
+                    }
+                    const px = pL + u * pW;
+                    const py = midY - (val / 1.6) * (pH * 0.45);
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // Tracciato LIGO Livingston sovrapposto (ambra leggermente traslato di 6.9 ms)
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.78)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                for (let i = 0; i <= 160; i++) {
+                    const u = i / 160;
+                    let val = 0;
+                    if (this.signalMode === 'continuous') {
+                        val = 0.85 * this.strainScale * Math.sin((this.simTime - (1 - u) * 1.8 - 0.03) * 11.0);
+                    } else if (this.signalMode === 'gw150914') {
+                        val = this.getInstantStrain1e21(Math.max(0, u - 0.015));
+                    }
+                    const px = pL + u * pW;
+                    const py = midY - (val / 1.6) * (pH * 0.45);
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // Cursore temporale se in modalità GW150914
+                if (this.signalMode === 'gw150914') {
+                    const curX = pL + Math.min(1.0, this.chirpProgress) * pW;
+                    ctx.strokeStyle = '#fb7185';
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.moveTo(curX, pT);
+                    ctx.lineTo(curX, pB);
+                    ctx.stroke();
+                }
+
+                // Legenda in basso
+                ctx.font = '9px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText('— LIGO Hanford (H1)', pL + 8, pB + 12);
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillText('— LIGO Livingston (L1, Δt = 6,9 ms)', pL + 145, pB + 12);
+            }
+        };
+
+        // =========================================================================
+        // 5. GESTIONE INTERFACCIA E CONTROLLI DINAMICI PER SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'horizon') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="hz-mass-slider" class="font-medium text-slate-300">Massa del Buco Nero (M)</label>
+                            <span id="hz-mass-val" class="font-mono text-accent-cyan">${simHorizon.getMassFormatted()}</span>
+                        </div>
+                        <input id="hz-mass-slider" type="range" min="3" max="65" step="1" value="${Math.min(65, Math.max(3, simHorizon.massSolar))}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Oggetti Astrofisici (Preset)</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            ${Object.keys(BH_PRESETS).map(k => {
+                                const pr = BH_PRESETS[k];
+                                const active = simHorizon.presetKey === k;
+                                return `
+                                    <button data-preset="${k}" class="hz-preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border transition text-left ${active ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300 hover:bg-space-700'}">
+                                        ${pr.label}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="hz-b-slider" class="font-medium text-slate-300">Parametro d'Impatto Sonda (b)</label>
+                            <span id="hz-b-val" class="font-mono text-accent-amber">${simHorizon.impactParamB.toFixed(2)} R<sub>s</sub></span>
+                        </div>
+                        <input id="hz-b-slider" type="range" min="0.5" max="4.0" step="0.05" value="${simHorizon.impactParamB}" class="w-full">
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="hz-launch-btn" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-accent-amber transition">
+                            Lancia Sonda / Fotone (b = ${simHorizon.impactParamB.toFixed(2)} R<sub>s</sub>)
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('hz-mass-slider').addEventListener('input', (e) => {
+                    simHorizon.presetKey = 'custom';
+                    simHorizon.massSolar = Number(e.target.value);
+                    renderControlsForTab('horizon');
+                });
+                document.querySelectorAll('.hz-preset-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const k = btn.dataset.preset;
+                        simHorizon.presetKey = k;
+                        simHorizon.massSolar = BH_PRESETS[k].massSolar;
+                        renderControlsForTab('horizon');
+                    });
+                });
+                document.getElementById('hz-b-slider').addEventListener('input', (e) => {
+                    simHorizon.impactParamB = Number(e.target.value);
+                    document.getElementById('hz-b-val').innerHTML = `${simHorizon.impactParamB.toFixed(2)} R<sub>s</sub>`;
+                    document.getElementById('hz-launch-btn').innerHTML = `Lancia Sonda / Fotone (b = ${simHorizon.impactParamB.toFixed(2)} R<sub>s</sub>)`;
+                });
+                document.getElementById('hz-launch-btn').addEventListener('click', () => {
+                    simHorizon.launchProbe(simHorizon.impactParamB);
+                });
+            }
+
+            if (tab === 'binary') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="bn-m1-slider" class="font-medium text-slate-300">Massa Buco Nero 1 (M<sub>1</sub>)</label>
+                            <span id="bn-m1-val" class="font-mono text-accent-cyan">${simBinary.mass1} M<sub>&odot;</sub></span>
+                        </div>
+                        <input id="bn-m1-slider" type="range" min="10" max="50" step="1" value="${simBinary.mass1}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="bn-m2-slider" class="font-medium text-slate-300">Massa Buco Nero 2 (M<sub>2</sub>)</label>
+                            <span id="bn-m2-val" class="font-mono text-accent-rose">${simBinary.mass2} M<sub>&odot;</sub></span>
+                        </div>
+                        <input id="bn-m2-slider" type="range" min="10" max="50" step="1" value="${simBinary.mass2}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Fase della Coalescenza</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button data-phase="auto" class="bn-phase-btn px-2.5 py-2 rounded-lg text-xs font-semibold border transition ${simBinary.phaseMode === 'auto' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Ciclo Completo (Auto)
+                            </button>
+                            <button data-phase="inspiral" class="bn-phase-btn px-2.5 py-2 rounded-lg text-xs font-semibold border transition ${simBinary.phaseMode === 'inspiral' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                1. Inspiral (Chirp)
+                            </button>
+                            <button data-phase="merger" class="bn-phase-btn px-2.5 py-2 rounded-lg text-xs font-semibold border transition ${simBinary.phaseMode === 'merger' ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                2. Merger (Fusione)
+                            </button>
+                            <button data-phase="ringdown" class="bn-phase-btn px-2.5 py-2 rounded-lg text-xs font-semibold border transition ${simBinary.phaseMode === 'ringdown' ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                3. Ringdown
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('bn-m1-slider').addEventListener('input', (e) => {
+                    simBinary.mass1 = Number(e.target.value);
+                    document.getElementById('bn-m1-val').innerHTML = `${simBinary.mass1} M<sub>&odot;</sub>`;
+                });
+                document.getElementById('bn-m2-slider').addEventListener('input', (e) => {
+                    simBinary.mass2 = Number(e.target.value);
+                    document.getElementById('bn-m2-val').innerHTML = `${simBinary.mass2} M<sub>&odot;</sub>`;
+                });
+                document.querySelectorAll('.bn-phase-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simBinary.phaseMode = btn.dataset.phase;
+                        if (simBinary.phaseMode === 'auto') simBinary.progress = 0.0;
+                        renderControlsForTab('binary');
+                    });
+                });
+            }
+
+            if (tab === 'polarization') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Stato di Polarizzazione dell'Onda Gravitazionale</label>
+                        <div class="grid grid-cols-1 gap-1.5">
+                            <button data-pol="plus" class="pl-pol-btn px-3 py-2 rounded-lg text-xs font-semibold border transition text-left ${simPolarization.polMode === 'plus' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Polarizzazione + (Plus) &mdash; Assi verticale e orizzontale
+                            </button>
+                            <button data-pol="cross" class="pl-pol-btn px-3 py-2 rounded-lg text-xs font-semibold border transition text-left ${simPolarization.polMode === 'cross' ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Polarizzazione &times; (Cross) &mdash; Assi diagonali (ruotati di 45&deg;)
+                            </button>
+                            <button data-pol="circular" class="pl-pol-btn px-3 py-2 rounded-lg text-xs font-semibold border transition text-left ${simPolarization.polMode === 'circular' ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Onda Circolare / Combinata (+ e &times; in quadratura)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="pl-amp-slider" class="font-medium text-slate-300">Ampiezza Deformazione (Strain h amplificato)</label>
+                            <span id="pl-amp-val" class="font-mono text-accent-amber">${Math.round((simPolarization.strainAmp / 0.42) * 100)}%</span>
+                        </div>
+                        <input id="pl-amp-slider" type="range" min="0.06" max="0.42" step="0.02" value="${simPolarization.strainAmp}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="pl-freq-slider" class="font-medium text-slate-300">Frequenza dell'Onda</label>
+                            <span id="pl-freq-val" class="font-mono text-accent-cyan">${simPolarization.freqHz.toFixed(1)} Hz</span>
+                        </div>
+                        <input id="pl-freq-slider" type="range" min="0.4" max="2.4" step="0.1" value="${simPolarization.freqHz}" class="w-full">
+                    </div>
+                `;
+
+                document.querySelectorAll('.pl-pol-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simPolarization.polMode = btn.dataset.pol;
+                        renderControlsForTab('polarization');
+                    });
+                });
+                document.getElementById('pl-amp-slider').addEventListener('input', (e) => {
+                    simPolarization.strainAmp = Number(e.target.value);
+                    document.getElementById('pl-amp-val').textContent = `${Math.round((simPolarization.strainAmp / 0.42) * 100)}%`;
+                });
+                document.getElementById('pl-freq-slider').addEventListener('input', (e) => {
+                    simPolarization.freqHz = Number(e.target.value);
+                    document.getElementById('pl-freq-val').textContent = `${simPolarization.freqHz.toFixed(1)} Hz`;
+                });
+            }
+
+            if (tab === 'ligo') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Segnale Gravitazionale Incidente</label>
+                        <div class="grid grid-cols-1 gap-1.5">
+                            <button data-sig="none" class="lg-sig-btn px-3 py-2 rounded-lg text-xs font-semibold border transition text-left ${simLigo.signalMode === 'none' ? 'bg-slate-600/30 border-slate-400 text-slate-100' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Nessun Segnale (Calibrazione Frangia Oscura)
+                            </button>
+                            <button data-sig="gw150914" class="lg-sig-btn px-3 py-2 rounded-lg text-xs font-semibold border transition text-left ${simLigo.signalMode === 'gw150914' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Evento Storico GW150914 (Chirp Binario)
+                            </button>
+                            <button data-sig="continuous" class="lg-sig-btn px-3 py-2 rounded-lg text-xs font-semibold border transition text-left ${simLigo.signalMode === 'continuous' ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Onda Gravitazionale Periodica (Pulsar)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="lg-scale-slider" class="font-medium text-slate-300">Ampiezza di Picco Strain (h<sub>0</sub>)</label>
+                            <span id="lg-scale-val" class="font-mono text-accent-amber">${simLigo.strainScale.toFixed(1)} &times; 10<sup>&minus;21</sup></span>
+                        </div>
+                        <input id="lg-scale-slider" type="range" min="0.4" max="1.6" step="0.1" value="${simLigo.strainScale}" class="w-full">
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="lg-replay-btn" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-accent-cyan transition">
+                            Invia Impulso GW150914 nei Bracci LIGO
+                        </button>
+                    </div>
+                `;
+
+                document.querySelectorAll('.lg-sig-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simLigo.signalMode = btn.dataset.sig;
+                        if (simLigo.signalMode === 'gw150914') simLigo.chirpProgress = 0.0;
+                        renderControlsForTab('ligo');
+                    });
+                });
+                document.getElementById('lg-scale-slider').addEventListener('input', (e) => {
+                    simLigo.strainScale = Number(e.target.value);
+                    document.getElementById('lg-scale-val').innerHTML = `${simLigo.strainScale.toFixed(1)} &times; 10<sup>&minus;21</sup>`;
+                });
+                document.getElementById('lg-replay-btn').addEventListener('click', () => {
+                    simLigo.triggerGw150914();
+                    renderControlsForTab('ligo');
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+            if (tab === 'horizon') {
+                ui.telemetryBar.innerHTML = `
+                    <span>Massa: <strong class="text-sky-300">${simHorizon.getMassFormatted()}</strong> &nbsp;|&nbsp; R<sub>s</sub> = <strong class="text-rose-300">${simHorizon.getRsFormatted()}</strong></span>
+                    <span>Sfera fotonica: <strong class="text-amber-300">1,5 R<sub>s</sub></strong> &nbsp;|&nbsp; Sonda: <strong class="text-emerald-300">${simHorizon.lastOutcome.split('(')[0]}</strong></span>
+                `;
+            } else if (tab === 'binary') {
+                const fGw = simBinary.getFrequencyGwHz();
+                const eRad = simBinary.getRadiatedEnergySolar();
+                ui.telemetryBar.innerHTML = `
+                    <span>Sistema: <strong class="text-sky-300">${simBinary.mass1} M<sub>&odot;</sub> + ${simBinary.mass2} M<sub>&odot;</sub></strong> &nbsp;|&nbsp; Fase: <strong class="text-amber-300">${simBinary.getCurrentStage().toUpperCase()}</strong></span>
+                    <span>Frequenza f<sub>GW</sub> = <strong class="text-emerald-300">${fGw.toFixed(0)} Hz</strong> &nbsp;|&nbsp; Energia irradiata: <strong class="text-rose-300">${eRad.toFixed(2)} M<sub>&odot;</sub>c&sup2;</strong></span>
+                `;
+            } else if (tab === 'polarization') {
+                const polNames = { plus: 'Plus (+)', cross: 'Cross (×)', circular: 'Circolare (+ / ×)' };
+                const phaseDeg = Math.round(((simPolarization.phaseOmegaT % (Math.PI * 2)) * 180) / Math.PI);
+                ui.telemetryBar.innerHTML = `
+                    <span>Polarizzazione: <strong class="text-sky-300">${polNames[simPolarization.polMode]}</strong> &nbsp;|&nbsp; Fase &omega;t: <strong class="text-amber-300">${phaseDeg}&deg;</strong></span>
+                    <span>Natura onda: <strong class="text-emerald-300">Trasversale Quadrupolare (Spin 2, Area conservata)</strong></span>
+                `;
+            } else if (tab === 'ligo') {
+                const h1e21 = simLigo.getInstantStrain1e21();
+                const dlAm = h1e21 * 4.0;
+                const isDark = Math.abs(h1e21) < 0.08;
+                ui.telemetryBar.innerHTML = `
+                    <span>Bracci L = <strong class="text-sky-300">4,0 km</strong> &nbsp;|&nbsp; Variazione &Delta;L = <strong class="text-amber-300">${dlAm >= 0 ? '+' : ''}${dlAm.toFixed(2)} am (10<sup>&minus;18</sup> m)</strong></span>
+                    <span>Interferenza: <strong class="${isDark ? 'text-slate-300' : 'text-emerald-300'}">${isDark ? 'Distruttiva (Frangia Oscura)' : 'Rottura di Fase — Impulso Rilevato'}</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.innerHTML = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+            if (appState.activeTab === 'horizon') simHorizon.init();
+            if (appState.activeTab === 'binary') simBinary.init();
+            if (appState.activeTab === 'polarization') simPolarization.init();
+            if (appState.activeTab === 'ligo') simLigo.init();
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 6. INTERAZIONI DIRETTE MOUSE / TOUCH SUL CANVAS
+        // =========================================================================
+        function getCanvasCoords(evt) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function onPointerDown(evt) {
+            const pos = getCanvasCoords(evt);
+            appState.pointer.isDown = true;
+
+            if (appState.activeTab === 'horizon') {
+                const midX = appState.width * 0.56;
+                if (pos.x < midX) {
+                    const cy = appState.height * 0.50;
+                    const massFactor = simHorizon.presetKey === 'earth' ? 0.65 : (simHorizon.presetKey === 'sgra' ? 1.32 : 0.72 + (simHorizon.massSolar / 65) * 0.58);
+                    const rsPx = Math.min(midX, appState.height) * 0.125 * massFactor;
+                    const clickedB = Math.abs(cy - pos.y) / rsPx;
+                    simHorizon.launchProbe(clickedB);
+                    renderControlsForTab('horizon');
+                }
+            } else if (appState.activeTab === 'ligo') {
+                simLigo.triggerGw150914();
+                renderControlsForTab('ligo');
+            }
+        }
+
+        function onPointerUp() {
+            appState.pointer.isDown = false;
+        }
+
+        canvas.addEventListener('mousedown', onPointerDown);
+        window.addEventListener('mouseup', onPointerUp);
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.target === canvas) e.preventDefault();
+            onPointerDown(e);
+        }, { passive: false });
+        window.addEventListener('touchend', onPointerUp);
+
+        // =========================================================================
+        // 7. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawLabBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            // Griglia millimetrata tecnica discreta
+            ctx.strokeStyle = 'rgba(33, 43, 64, 0.28)';
+            ctx.lineWidth = 1;
+            const step = 36;
+            for (let x = step; x < appState.width; x += step) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, appState.height);
+                ctx.stroke();
+            }
+            for (let y = step; y < appState.height; y += step) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(appState.width, y);
+                ctx.stroke();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                if (appState.activeTab === 'horizon') simHorizon.update(dt);
+                if (appState.activeTab === 'binary') simBinary.update(dt);
+                if (appState.activeTab === 'polarization') simPolarization.update(dt);
+                if (appState.activeTab === 'ligo') simLigo.update(dt);
+            }
+
+            drawLabBackground();
+
+            if (appState.activeTab === 'horizon') simHorizon.draw();
+            if (appState.activeTab === 'binary') simBinary.draw();
+            if (appState.activeTab === 'polarization') simPolarization.draw();
+            if (appState.activeTab === 'ligo') simLigo.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simHorizon.init();
+            simBinary.init();
+            simPolarization.init();
+            simLigo.init();
+            switchTab('horizon');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

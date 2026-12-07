@@ -1,0 +1,2059 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Distribuzione di Maxwell-Boltzmann - Laboratorio Interattivo</title>
+    <!-- Caricamento di Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono via Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione Fissa con 4 Moduli Sperimentali e Controlli Pausa/Reset -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Distribuzione di Maxwell-Boltzmann
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Dalla meccanica delle singole particelle alla descrizione statistica di un gas all'equilibrio termico
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (Mobile) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Moduli -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="velocita" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Velocità e Istogramma
+                </button>
+                <button data-tab="temperatura" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Effetto Temperatura
+                </button>
+                <button data-tab="massa" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Masse a Confronto
+                </button>
+                <button data-tab="energia" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Energia Cinetica e Statistica
+                </button>
+            </nav>
+
+            <!-- Controlli globali (Desktop) -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale a 12 Colonne: Canvas + Telemetria (7-8 col) | Controlli + Teoria (4-5 col) -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Velocità e Istogramma</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[60%] text-right">
+                        180 particelle con urti elastici, istogramma live e indicatori v_p, &lt;v&gt;, v_rms
+                    </span>
+                </div>
+
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[430px] sm:h-[510px] lg:h-[575px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa sta succedendo?" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa sta succedendo?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Curiosità scientifica reale -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * DISTRIBUZIONE DI MAXWELL-BOLTZMANN - LABORATORIO INTERATTIVO
+     * Applicazione educativa interattiva a file singolo in lingua italiana.
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. COSTANTI FISICHE E CATALOGO GAS
+        // =========================================================================
+        // Costante di Boltzmann in J/K e unità di massa atomica in kg
+        const K_B = 1.380649e-23;
+        const U_KG = 1.66053906660e-27;
+        const EV_TO_J = 1.602176634e-19;
+
+        const GASES = {
+            h2: {
+                id: 'h2',
+                name: 'Idrogeno (H₂ · 2 u)',
+                shortName: 'H₂ (2 u)',
+                massU: 2.016,
+                color: '#38bdf8',
+                radius: 4.5
+            },
+            he: {
+                id: 'he',
+                name: 'Elio (He · 4 u)',
+                shortName: 'He (4 u)',
+                massU: 4.0026,
+                color: '#34d399',
+                radius: 5.2
+            },
+            ne: {
+                id: 'ne',
+                name: 'Neon (Ne · 20 u)',
+                shortName: 'Ne (20 u)',
+                massU: 20.180,
+                color: '#a78bfa',
+                radius: 6.4
+            },
+            ar: {
+                id: 'ar',
+                name: 'Argon (Ar · 40 u)',
+                shortName: 'Ar (40 u)',
+                massU: 39.948,
+                color: '#fbbf24',
+                radius: 7.4
+            },
+            xe: {
+                id: 'xe',
+                name: 'Xeno (Xe · 131 u)',
+                shortName: 'Xe (131 u)',
+                massU: 131.29,
+                color: '#fb7185',
+                radius: 8.6
+            }
+        };
+
+        /**
+         * Calcola i tre indicatori caratteristici (in m/s) della distribuzione 3D di Maxwell-Boltzmann:
+         * - Velocità più probabile: v_p = sqrt(2 * k_B * T / m)
+         * - Velocità media: <v> = sqrt(8 * k_B * T / (pi * m))
+         * - Velocità quadratica media: v_rms = sqrt(3 * k_B * T / m)
+         */
+        function computeSpeedIndicators(massU, tempK) {
+            const m = massU * U_KG;
+            const thermalFactor = (K_B * tempK) / m;
+            const vp = Math.sqrt(2 * thermalFactor);
+            const vMean = Math.sqrt((8 / Math.PI) * thermalFactor);
+            const vRms = Math.sqrt(3 * thermalFactor);
+            return { vp, vMean, vRms };
+        }
+
+        /**
+         * Densità di probabilità 3D delle velocità:
+         * f(v) = 4 * pi * (m / (2 * pi * k_B * T))^(3/2) * v^2 * exp(-m * v^2 / (2 * k_B * T))
+         * (ritorna unità s/m affinché integrale di f(v) dv su [0, inf) sia pari a 1).
+         */
+        function maxwellBoltzmann3D(v, massU, tempK) {
+            if (v < 0) return 0;
+            const m = massU * U_KG;
+            const a = m / (2 * K_B * tempK);
+            const norm = 4 * Math.PI * Math.pow(a / Math.PI, 1.5);
+            return norm * v * v * Math.exp(-a * v * v);
+        }
+
+        /**
+         * Genera una velocità casuale estratta dalla distribuzione 3D di Maxwell-Boltzmann
+         * tramite composizione di tre componenti gaussiane indipendenti (v_x, v_y, v_z ~ N(0, sqrt(k_B T / m))).
+         */
+        function sampleMaxwellSpeed(massU, tempK) {
+            const m = massU * U_KG;
+            const sigma = Math.sqrt((K_B * tempK) / m);
+            const gaussian = () => {
+                let u1 = 0;
+                let u2 = 0;
+                while (u1 === 0) u1 = Math.random();
+                while (u2 === 0) u2 = Math.random();
+                return Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+            };
+            const vx = sigma * gaussian();
+            const vy = sigma * gaussian();
+            const vz = sigma * gaussian();
+            return Math.hypot(vx, vy, vz);
+        }
+
+        function formatIt(num, decimals = 0) {
+            if (!Number.isFinite(num)) return '0';
+            return num.toFixed(decimals).replace('.', ',');
+        }
+
+        function formatSciIt(num, decimals = 2) {
+            if (!Number.isFinite(num) || num === 0) return '0';
+            return num.toExponential(decimals).replace('.', ',');
+        }
+
+        // =========================================================================
+        // 2. RIFERIMENTI DOM E STATO GLOBALE
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'velocita', // 'velocita' | 'temperatura' | 'massa' | 'energia'
+            paused: false,
+            width: 800,
+            height: 575,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            time: 0
+        };
+
+        // =========================================================================
+        // 3. CONTENUTI DIDATTICI DEI QUATTRO MODULI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            velocita: {
+                title: '1. Velocità e Istogramma',
+                hint: '180 particelle con urti elastici, istogramma live e indicatori v_p, <v>, v_rms',
+                heading: 'Cosa sta succedendo? Perché le molecole non hanno tutte la stessa velocità',
+                body: `
+                    <p>In un gas anche a temperatura costante, le molecole non si muovono tutte alla stessa velocità: gli urti continui scambiano impulso in modo casuale e producono una distribuzione caratteristica, descritta dalla legge tridimensionale di Maxwell-Boltzmann:
+                    <span class="block font-mono text-xs text-sky-300 bg-space-950/90 border border-space-700 rounded px-2.5 py-1.5 my-1.5">
+                        f(v) = 4π (m / (2π k_B T))^(3/2) · v² · exp(−m v² / (2 k_B T))
+                    </span></p>
+                    <p>Tre velocità riassumono la distribuzione rispettando sempre la gerarchia <strong>v<sub>p</sub> &lt; &lt;v&gt; &lt; v<sub>rms</sub></strong>: la <strong>velocità più probabile</strong> v<sub>p</sub> = √(2k<sub>B</sub>T/m) corrisponde al massimo della curva; la <strong>velocità media</strong> &lt;v&gt; = √(8k<sub>B</sub>T/(πm)) è leggermente superiore per la coda veloce; la <strong>velocità quadratica media</strong> v<sub>rms</sub> = √(3k<sub>B</sub>T/m) è legata all'energia cinetica media.</p>
+                `,
+                didYouKnow: 'James Clerk Maxwell ricavò la distribuzione delle velocità molecolari nel 1860 usando argomenti di simmetria e probabilità su un gas di sfere rigide, e Ludwig Boltzmann la generalizzò nel 1872 estendendola ai sistemi in equilibrio termico sotto l\'azione di forze.'
+            },
+            temperatura: {
+                title: '2. Effetto Temperatura',
+                hint: 'Confronto tra Temperatura A (T₁) e Temperatura B (T₂) con soglia di velocità evidenziata',
+                heading: 'Cosa sta succedendo? Come cambia la curva al crescere della temperatura',
+                body: `
+                    <p>Aumentando la temperatura assoluta <strong>T</strong>, l'energia termica media cresce e la distribuzione si trasforma in tre modi ben visibili:
+                    <strong>(a)</strong> la curva si <strong>appiattisce e si allarga</strong> verso destra (l'area totale resta sempre uguale a 1);
+                    <strong>(b)</strong> il picco (v<sub>p</sub>) si <strong>abbassa e si sposta a velocità maggiori</strong>;
+                    <strong>(c)</strong> cresce rapidamente la <strong>frazione di particelle oltre v<sub>soglia</sub></strong>.</p>
+                    <p>Questa coda ad alta velocità spiega perché molte reazioni chimiche accelerano bruscamente con la temperatura e perché un liquido evapora anche ben al di sotto del punto di ebollizione: solo le molecole più rapide superano la soglia di fuga.</p>
+                `,
+                didYouKnow: 'La regola empirica di Van \'t Hoff, secondo cui la velocità di molte reazioni chimiche raddoppia o triplica per ogni aumento di circa 10 °C, nasce proprio dalla crescita esponenziale della coda di particelle oltre l\'energia di attivazione descritta dal fattore di Boltzmann.'
+            },
+            massa: {
+                title: '3. Masse a Confronto',
+                hint: 'Confronto tra due gas alla stessa temperatura T: energia media uguale, velocità diverse',
+                heading: 'Cosa sta succedendo? Stessa temperatura, ma molecole leggere più veloci',
+                body: `
+                    <p>La temperatura misura l'energia cinetica media traslazionale per molecola: <strong>&lt;E<sub>k</sub>&gt; = (3/2) k<sub>B</sub> T</strong>. Se due gas diversi si trovano alla <strong>stessa temperatura T</strong>, hanno la stessa energia cinetica media, ma non la stessa velocità media.</p>
+                    <p>Poiché E<sub>k</sub> = ½ m v², a parità di energia una molecola più leggera (come l'<strong>idrogeno H₂</strong> o l'<strong>elio He</strong>) deve muoversi più velocemente (<strong>v ∝ 1/√m</strong>) con curva più larga e picco più basso, mentre un gas pesante (come l'<strong>argon Ar</strong> o lo <strong>xeno Xe</strong>) è in media più lento con picco più alto e stretto.</p>
+                `,
+                didYouKnow: 'Proprio perché gli atomi di idrogeno e di elio a una data temperatura hanno velocità medie molto più elevate rispetto a ossigeno o azoto, la gravità terrestre non è riuscita a trattenere l\'idrogeno e l\'elio primordiali nell\'atmosfera, che si sono dispersi nello spazio nel corso di miliardi di anni.'
+            },
+            energia: {
+                title: '4. Energia Cinetica e Statistica',
+                hint: 'Dalla traiettoria caotica delle singole particelle alla stabilità della statistica macroscopica',
+                heading: 'Cosa sta succedendo? Dal microstato variabile alla statistica stabile',
+                body: `
+                    <p>Se osservi una <strong>singola particella</strong> (il microstato), la sua velocità v(t) e la sua energia cinetica E<sub>k</sub>(t) = ½ m v² saltano continuamente su e giù ad ogni urto: il moto individuale è imprevedibile e caotico.</p>
+                    <p>Tuttavia, l'insieme di centinaia di particelle all'equilibrio termico mantiene una <strong>distribuzione statistica stabile</strong> e un valore medio costante <strong>&lt;E<sub>k</sub>&gt; = (3/2) k<sub>B</sub> T</strong>. È questo il cuore della meccanica statistica: dall'incertezza del singolo evento nasce la regolarità delle grandezze macroscopiche.</p>
+                `,
+                didYouKnow: 'La distribuzione dell\'energia cinetica f(E_k) ha una forma leggermente diversa da f(v): per l\'energia in 3D vale f(E_k) = 2 √(E_k / π) · (k_B T)^(-3/2) · exp(−E_k / (k_B T)), con energia cinetica più probabile pari a (1/2) k_B T ed energia media pari a (3/2) k_B T.'
+            }
+        };
+
+        // =========================================================================
+        // 4. MOTORE DI SIMULAZIONE FISICA 2D (URTI ELASTICI E CAMPIONE STATISTICO)
+        // =========================================================================
+
+        /**
+         * Mappa una velocità fisica v (in m/s) su una scala visiva (px/s) comoda per l'animazione,
+         * calibrata in modo che a 300 K le particelle si muovano fluidamente senza attraversare pareti.
+         */
+        function speedToVisualPxPerSec(speedMs, massU) {
+            // Normalizziamo rispetto alla velocità termica di riferimento (He a 300 K ~ 1368 m/s)
+            const refSpeed = Math.sqrt((3 * K_B * 300) / (4.0 * U_KG));
+            const basePxPerSec = 135;
+            return Math.min(620, Math.max(12, (speedMs / refSpeed) * basePxPerSec * Math.sqrt(4.0 / Math.max(1.5, massU))));
+        }
+
+        function colorForNormalizedSpeed(ratio) {
+            // ratio ~ 0 -> azzurro/ciano (#38bdf8); ratio ~ 1 -> verde/ambra (#34d399 / #fbbf24); ratio > 1.6 -> rosa/corallo (#fb7185)
+            const clamped = Math.max(0, Math.min(2.0, ratio));
+            if (clamped < 0.65) {
+                return '#38bdf8';
+            } else if (clamped < 1.15) {
+                return '#34d399';
+            } else if (clamped < 1.6) {
+                return '#fbbf24';
+            }
+            return '#fb7185';
+        }
+
+        function createParticlePopulation(count, massU, tempK, bounds) {
+            const list = [];
+            const gas = Object.values(GASES).find(g => Math.abs(g.massU - massU) < 0.05) || GASES.he;
+            const r = gas.radius;
+            const pad = r + 3;
+            const w = Math.max(40, bounds.w - pad * 2);
+            const h = Math.max(40, bounds.h - pad * 2);
+
+            for (let i = 0; i < count; i++) {
+                const vMs = sampleMaxwellSpeed(massU, tempK);
+                const angle = Math.random() * Math.PI * 2;
+                const vVis = speedToVisualPxPerSec(vMs, massU);
+                list.push({
+                    x: pad + Math.random() * w,
+                    y: pad + Math.random() * h,
+                    vx: Math.cos(angle) * vVis,
+                    vy: Math.sin(angle) * vVis,
+                    speedMs: vMs,
+                    massU,
+                    r,
+                    color: gas.color
+                });
+            }
+            return list;
+        }
+
+        /**
+         * Riscala le velocità delle particelle esistenti quando cambia T o m,
+         * mantenendo posizioni e direzioni casuali/attuali ma allineando lo spettro delle velocità
+         * alla nuova temperatura e massa.
+         */
+        function rescalePopulationToMaxwell(particles, massU, tempK) {
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+                const newSpeedMs = sampleMaxwellSpeed(massU, tempK);
+                const currentMag = Math.hypot(p.vx, p.vy);
+                const angle = currentMag > 1e-4 ? Math.atan2(p.vy, p.vx) : (Math.random() * Math.PI * 2);
+                const newVis = speedToVisualPxPerSec(newSpeedMs, massU);
+                p.speedMs = newSpeedMs;
+                p.massU = massU;
+                p.vx = Math.cos(angle) * newVis;
+                p.vy = Math.sin(angle) * newVis;
+            }
+        }
+
+        /**
+         * Integra il moto rettilineo uniforme e gli urti elastici contro le pareti
+         * e tra coppie di particelle dentro un rettangolo [0, w] x [0, h].
+         * Ad ogni urto inter-particella, aggiorna la velocità fisica vMs in modo coerente
+         * con la variazione di energia cinetica visiva (riscalando attorno alla media termica).
+         */
+        function stepElasticParticles(particles, dt, w, h, tempK, massU, colorBySpeed = false) {
+            const ind = computeSpeedIndicators(massU, tempK);
+            const refVis = speedToVisualPxPerSec(ind.vRms, massU);
+
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+
+                if (p.x - p.r < 0) {
+                    p.x = p.r;
+                    p.vx = Math.abs(p.vx);
+                } else if (p.x + p.r > w) {
+                    p.x = w - p.r;
+                    p.vx = -Math.abs(p.vx);
+                }
+
+                if (p.y - p.r < 0) {
+                    p.y = p.r;
+                    p.vy = Math.abs(p.vy);
+                } else if (p.y + p.r > h) {
+                    p.y = h - p.r;
+                    p.vy = -Math.abs(p.vy);
+                }
+            }
+
+            // Urti elastici 2D tra particelle (masse uguali nel singolo insieme)
+            for (let i = 0; i < particles.length; i++) {
+                const a = particles[i];
+                for (let j = i + 1; j < particles.length; j++) {
+                    const b = particles[j];
+                    const dx = b.x - a.x;
+                    const dy = b.y - a.y;
+                    const minDist = a.r + b.r;
+                    const distSq = dx * dx + dy * dy;
+
+                    if (distSq > 0 && distSq < minDist * minDist) {
+                        const dist = Math.sqrt(distSq);
+                        const nx = dx / dist;
+                        const ny = dy / dist;
+
+                        // Separazione per evitare sovrapposizioni
+                        const overlap = 0.5 * (minDist - dist);
+                        a.x -= nx * overlap;
+                        a.y -= ny * overlap;
+                        b.x += nx * overlap;
+                        b.y += ny * overlap;
+
+                        // Proiezione velocità relativa lungo la normale
+                        const dvx = b.vx - a.vx;
+                        const dvy = b.vy - a.vy;
+                        const vn = dvx * nx + dvy * ny;
+
+                        if (vn < 0) {
+                            const imp = vn;
+                            a.vx += imp * nx;
+                            a.vy += imp * ny;
+                            b.vx -= imp * nx;
+                            b.vy -= imp * ny;
+
+                            // Aggiorna la velocità fisica in m/s proporzionalmente al modulo visivo
+                            const magA = Math.hypot(a.vx, a.vy);
+                            const magB = Math.hypot(b.vx, b.vy);
+                            a.speedMs = (magA / Math.max(1, refVis)) * ind.vRms;
+                            b.speedMs = (magB / Math.max(1, refVis)) * ind.vRms;
+                        }
+                    }
+                }
+            }
+
+            if (colorBySpeed) {
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    p.color = colorForNormalizedSpeed(p.speedMs / Math.max(1, ind.vRms));
+                }
+            }
+        }
+
+        // =========================================================================
+        // 5. STATO E LOGICA DEI QUATTRO MODULI SPERIMENTALI
+        // =========================================================================
+
+        // --- MODULO 1 ("velocita"): VELOCITÀ E ISTOGRAMMA ---
+        const simVelocita = {
+            tempK: 300,             // 100 K .. 1200 K
+            gasId: 'he',            // 'he' | 'ne' | 'ar' | 'h2'
+            showVectors: true,
+            showMarkers: true,
+            particles: [],
+            spyIndex: 0,
+            spyTrail: [],
+            spyStartX: 0,
+            spyStartY: 0,
+            init() {
+                this.tempK = 300;
+                this.gasId = 'he';
+                this.showVectors = true;
+                this.showMarkers = true;
+                this.rebuildParticles(true);
+            },
+            getBounds() {
+                const w = appState.width;
+                const h = appState.height;
+                const topY = 24;
+                const botY = h - 16;
+                const boxH = botY - topY;
+                const leftW = Math.max(220, Math.floor((w - 52) * 0.48));
+                return { x: 20, y: topY, w: leftW, h: boxH };
+            },
+            rebuildParticles(freshSample = true) {
+                const gas = GASES[this.gasId];
+                const b = this.getBounds();
+                if (freshSample || this.particles.length === 0) {
+                    this.particles = createParticlePopulation(180, gas.massU, this.tempK, b);
+                } else {
+                    rescalePopulationToMaxwell(this.particles, gas.massU, this.tempK);
+                }
+                this.spyIndex = 0;
+                const spy = this.particles[0];
+                this.spyStartX = spy ? spy.x : 0;
+                this.spyStartY = spy ? spy.y : 0;
+                this.spyTrail = spy ? [{ x: spy.x, y: spy.y }] : [];
+            },
+            injectHotPulse() {
+                const gas = GASES[this.gasId];
+                const ind = computeSpeedIndicators(gas.massU, this.tempK);
+                const refVis = speedToVisualPxPerSec(ind.vRms, gas.massU);
+                // Rimescola e aggiunge un impulso energetico a ~25% delle particelle per mostrare il rimescolamento
+                for (let i = 0; i < this.particles.length; i++) {
+                    const p = this.particles[i];
+                    const boost = (i % 4 === 0) ? 1.55 : (0.85 + Math.random() * 0.35);
+                    const newMs = p.speedMs * boost;
+                    const ang = Math.random() * Math.PI * 2;
+                    const newVis = (newMs / Math.max(1, ind.vRms)) * refVis;
+                    p.speedMs = newMs;
+                    p.vx = Math.cos(ang) * newVis;
+                    p.vy = Math.sin(ang) * newVis;
+                }
+            },
+            update(dt) {
+                const gas = GASES[this.gasId];
+                const b = this.getBounds();
+                if (this.particles.length === 0) {
+                    this.rebuildParticles(true);
+                }
+                stepElasticParticles(this.particles, dt, b.w, b.h, this.tempK, gas.massU, true);
+
+                const spy = this.particles[this.spyIndex];
+                if (spy) {
+                    this.spyTrail.push({ x: spy.x, y: spy.y });
+                    if (this.spyTrail.length > 45) {
+                        this.spyTrail.shift();
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const gas = GASES[this.gasId];
+                const b = this.getBounds();
+
+                // 1. Recipiente rettangolare con 180 particelle animate
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.85)';
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.roundRect(b.x, b.y, b.w, b.h, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Recipiente (N = 180 · ${gas.shortName} · ${this.tempK} K)`, b.x + 10, b.y + 16);
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.roundRect(b.x + 1, b.y + 1, b.w - 2, b.h - 2, 7);
+                ctx.clip();
+
+                // Scia della particella spia
+                const spy = this.particles[this.spyIndex];
+                if (spy && this.spyTrail.length > 1) {
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    for (let i = 0; i < this.spyTrail.length; i++) {
+                        const px = b.x + this.spyTrail[i].x;
+                        const py = b.y + this.spyTrail[i].y;
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+                }
+
+                // Particelle e vettori velocità opzionali
+                for (let i = 0; i < this.particles.length; i++) {
+                    const p = this.particles[i];
+                    const px = b.x + p.x;
+                    const py = b.y + p.y;
+
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(px, py, p.r, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    if (this.showVectors && i % 4 === 0) {
+                        ctx.strokeStyle = 'rgba(226, 232, 240, 0.45)';
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(px, py);
+                        ctx.lineTo(px + p.vx * 0.055, py + p.vy * 0.055);
+                        ctx.stroke();
+                    }
+                }
+
+                // Evidenziazione particella spia
+                if (spy) {
+                    const sx = b.x + spy.x;
+                    const sy = b.y + spy.y;
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, spy.r + 3.5, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                ctx.restore();
+
+                // Scheda telemetria compatta della particella spia in basso dentro il recipiente
+                if (spy) {
+                    const dispPx = Math.hypot(spy.x - this.spyStartX, spy.y - this.spyStartY);
+                    ctx.fillStyle = 'rgba(7, 9, 14, 0.88)';
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.roundRect(b.x + 8, b.y + b.h - 36, b.w - 16, 28, 6);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#fde68a';
+                    ctx.font = '600 10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(
+                        `Particella spia: v = ${formatIt(spy.speedMs, 0)} m/s  |  spostamento netto = ${formatIt(dispPx, 0)} px`,
+                        b.x + 14,
+                        b.y + b.h - 18
+                    );
+                }
+
+                // 2. Istogramma delle velocità + curva teorica 3D di Maxwell-Boltzmann
+                const histX = b.x + b.w + 14;
+                const histW = w - histX - 20;
+                const histY = b.y;
+                const histH = b.h;
+
+                this.drawVelocityHistogramPanel(histX, histY, histW, histH, gas);
+            },
+            drawVelocityHistogramPanel(px, py, pw, ph, gas) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.85)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Distribuzione Velocità f(v) · ${gas.name}`, px + 12, py + 18);
+
+                const plotLeft = px + 44;
+                const plotRight = px + pw - 14;
+                const plotTop = py + 44;
+                const plotBot = py + ph - 34;
+                const plotW = Math.max(40, plotRight - plotLeft);
+                const plotH = Math.max(40, plotBot - plotTop);
+
+                // Massimo velocità dell'asse orizzontale adattato al range termico (fino a ~5500 m/s per H2 a 1200 K)
+                const ind = computeSpeedIndicators(gas.massU, this.tempK);
+                const vMax = Math.max(2200, Math.ceil((ind.vRms * 2.4) / 500) * 500);
+
+                // Costruzione istogramma su 22 classi (bin)
+                const numBins = 22;
+                const binWidth = vMax / numBins;
+                const counts = new Array(numBins).fill(0);
+                for (let i = 0; i < this.particles.length; i++) {
+                    const v = this.particles[i].speedMs;
+                    const idx = Math.min(numBins - 1, Math.max(0, Math.floor(v / binWidth)));
+                    counts[idx] += 1;
+                }
+
+                // Densità empirica in ogni bin: f_emp = count / (N * binWidth)
+                const empDensity = counts.map(c => c / (Math.max(1, this.particles.length) * binWidth));
+
+                // Massimo teorico di f(v) in v = v_p = sqrt(2 k_B T / m)
+                const fPeakTheory = maxwellBoltzmann3D(ind.vp, gas.massU, this.tempK);
+                const maxEmp = Math.max(...empDensity);
+                const fMaxPlot = Math.max(fPeakTheory * 1.18, maxEmp * 1.15, 1e-6);
+
+                const vToX = (v) => plotLeft + Math.min(1, Math.max(0, v / vMax)) * plotW;
+                const fToY = (f) => plotBot - Math.min(1.05, Math.max(0, f / fMaxPlot)) * plotH;
+
+                // Barre dell'istogramma
+                const barW = Math.max(2, (plotW / numBins) - 2);
+                for (let bIdx = 0; bIdx < numBins; bIdx++) {
+                    const bx = vToX(bIdx * binWidth) + 1;
+                    const by = fToY(empDensity[bIdx]);
+                    const bh = Math.max(0, plotBot - by);
+                    ctx.fillStyle = 'rgba(56, 189, 248, 0.32)';
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+                    ctx.lineWidth = 1;
+                    ctx.fillRect(bx, by, barW, bh);
+                    ctx.strokeRect(bx, by, barW, bh);
+                }
+
+                // Curva teorica continua di Maxwell-Boltzmann
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                const steps = 120;
+                for (let s = 0; s <= steps; s++) {
+                    const v = (s / steps) * vMax;
+                    const f = maxwellBoltzmann3D(v, gas.massU, this.tempK);
+                    const x = vToX(v);
+                    const y = fToY(f);
+                    if (s === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+
+                // Indicatori v_p, <v>, v_rms
+                if (this.showMarkers) {
+                    const markers = [
+                        { label: 'v_p', val: ind.vp, color: '#34d399', yOff: 0 },
+                        { label: '<v>', val: ind.vMean, color: '#fbbf24', yOff: 12 },
+                        { label: 'v_rms', val: ind.vRms, color: '#fb7185', yOff: 24 }
+                    ];
+                    markers.forEach(m => {
+                        const mx = vToX(m.val);
+                        if (mx >= plotLeft && mx <= plotRight) {
+                            ctx.strokeStyle = m.color;
+                            ctx.setLineDash([4, 3]);
+                            ctx.lineWidth = 1.4;
+                            ctx.beginPath();
+                            ctx.moveTo(mx, plotTop - 8);
+                            ctx.lineTo(mx, plotBot);
+                            ctx.stroke();
+                            ctx.setLineDash([]);
+
+                            ctx.fillStyle = m.color;
+                            ctx.font = '700 9.5px "JetBrains Mono", monospace';
+                            ctx.textAlign = 'center';
+                            ctx.fillText(m.label, mx, plotTop - 11);
+                        }
+                    });
+                }
+
+                // Assi cartesiani
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(plotLeft, plotTop);
+                ctx.lineTo(plotLeft, plotBot);
+                ctx.lineTo(plotRight, plotBot);
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('0', plotLeft, plotBot + 14);
+                ctx.fillText(`${formatIt(vMax * 0.5, 0)}`, plotLeft + plotW * 0.5, plotBot + 14);
+                ctx.fillText(`${formatIt(vMax, 0)} m/s`, plotRight, plotBot + 14);
+                ctx.fillText('Velocità molecolare v (m/s)', plotLeft + plotW * 0.5, plotBot + 27);
+            }
+        };
+
+        // --- MODULO 2 ("temperatura"): EFFETTO TEMPERATURA ---
+        const simTemperatura = {
+            tempA: 200,             // K
+            tempB: 800,             // K
+            gasId: 'he',
+            vThreshold: 1600,       // m/s
+            init() {
+                this.tempA = 200;
+                this.tempB = 800;
+                this.gasId = 'he';
+                this.vThreshold = 1600;
+            },
+            computeFractionAboveThreshold(massU, tempK, vThresh) {
+                // Integrazione numerica di f(v) da vThresh a vMax con regola dei trapezi
+                const vMax = vThresh + 8000;
+                const steps = 600;
+                const dv = (vMax - vThresh) / steps;
+                let sum = 0.5 * (maxwellBoltzmann3D(vThresh, massU, tempK) + maxwellBoltzmann3D(vMax, massU, tempK));
+                for (let i = 1; i < steps; i++) {
+                    sum += maxwellBoltzmann3D(vThresh + i * dv, massU, tempK);
+                }
+                return Math.max(0, Math.min(1, sum * dv));
+            },
+            update() {
+                // Grafico analitico continuo reattivo; manteniamo l'orologio vivo per animazioni sottili
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const gas = GASES[this.gasId];
+
+                const topY = 24;
+                const botY = h - 16;
+                const mainW = Math.max(240, Math.floor((w - 52) * 0.66));
+                const sideX = 20 + mainW + 14;
+                const sideW = w - sideX - 20;
+                const boxH = botY - topY;
+
+                // 1. Grafico comparativo f(v) per T_A e T_B con area oltre v_soglia evidenziata
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.85)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.roundRect(20, topY, mainW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Confronto Curve f(v) · ${gas.name} (Area normalizzata = 1)`, 32, topY + 18);
+
+                const pLeft = 64;
+                const pRight = 20 + mainW - 18;
+                const pTop = topY + 38;
+                const pBot = topY + boxH - 36;
+                const pW = Math.max(40, pRight - pLeft);
+                const pH = Math.max(40, pBot - pTop);
+
+                const indA = computeSpeedIndicators(gas.massU, this.tempA);
+                const indB = computeSpeedIndicators(gas.massU, this.tempB);
+                const maxVp = Math.max(indA.vp, indB.vp);
+                const vMax = Math.max(2600, Math.ceil((maxVp * 2.5) / 500) * 500);
+
+                // Clamp vThreshold entro vMax
+                const vThreshClamped = Math.min(this.vThreshold, vMax * 0.95);
+
+                const fPeakA = maxwellBoltzmann3D(indA.vp, gas.massU, this.tempA);
+                const fPeakB = maxwellBoltzmann3D(indB.vp, gas.massU, this.tempB);
+                const fMax = Math.max(fPeakA, fPeakB) * 1.18;
+
+                const vToX = (v) => pLeft + Math.min(1, Math.max(0, v / vMax)) * pW;
+                const fToY = (f) => pBot - Math.min(1.05, Math.max(0, f / fMax)) * pH;
+
+                // Area colorata oltre v_soglia per Stato B (ambra) e Stato A (ciano)
+                const drawTailArea = (tempK, fillRgba) => {
+                    ctx.fillStyle = fillRgba;
+                    ctx.beginPath();
+                    ctx.moveTo(vToX(vThreshClamped), pBot);
+                    const tailSteps = 80;
+                    for (let i = 0; i <= tailSteps; i++) {
+                        const v = vThreshClamped + (i / tailSteps) * (vMax - vThreshClamped);
+                        ctx.lineTo(vToX(v), fToY(maxwellBoltzmann3D(v, gas.massU, tempK)));
+                    }
+                    ctx.lineTo(vToX(vMax), pBot);
+                    ctx.closePath();
+                    ctx.fill();
+                };
+
+                drawTailArea(this.tempA, 'rgba(56, 189, 248, 0.22)');
+                drawTailArea(this.tempB, 'rgba(251, 191, 36, 0.24)');
+
+                const drawCurve = (tempK, strokeColor) => {
+                    ctx.strokeStyle = strokeColor;
+                    ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    const steps = 140;
+                    for (let i = 0; i <= steps; i++) {
+                        const v = (i / steps) * vMax;
+                        const x = vToX(v);
+                        const y = fToY(maxwellBoltzmann3D(v, gas.massU, tempK));
+                        if (i === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.stroke();
+                };
+
+                drawCurve(this.tempA, '#38bdf8');
+                drawCurve(this.tempB, '#fbbf24');
+
+                // Linea verticale v_soglia
+                const xTh = vToX(vThreshClamped);
+                ctx.strokeStyle = '#fb7185';
+                ctx.setLineDash([5, 4]);
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(xTh, pTop - 6);
+                ctx.lineTo(xTh, pBot);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#fb7185';
+                ctx.font = '700 9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`v_soglia (${formatIt(vThreshClamped, 0)})`, xTh, pTop - 9);
+
+                // Assi
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(pLeft, pTop);
+                ctx.lineTo(pLeft, pBot);
+                ctx.lineTo(pRight, pBot);
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('0', pLeft, pBot + 14);
+                ctx.fillText(`${formatIt(vMax * 0.5, 0)}`, pLeft + pW * 0.5, pBot + 14);
+                ctx.fillText(`${formatIt(vMax, 0)} m/s`, pRight, pBot + 14);
+                ctx.fillText('Velocità v (m/s)', pLeft + pW * 0.5, pBot + 27);
+
+                // 2. Pannello laterale con i tre effetti chiave (a), (b), (c)
+                this.drawTempEffectsSidePanel(sideX, topY, sideW, boxH, gas, indA, indB, fPeakA, fPeakB, vThreshClamped);
+            },
+            drawTempEffectsSidePanel(px, py, pw, ph, gas, indA, indB, fPeakA, fPeakB, vThresh) {
+                const fracA = this.computeFractionAboveThreshold(gas.massU, this.tempA, vThresh) * 100;
+                const fracB = this.computeFractionAboveThreshold(gas.massU, this.tempB, vThresh) * 100;
+
+                const cardGap = 10;
+                const cardH = Math.floor((ph - cardGap * 2) / 3);
+
+                const drawCard = (idx, title, accent, line1, line2) => {
+                    const cy = py + idx * (cardH + cardGap);
+                    ctx.fillStyle = 'rgba(13, 17, 26, 0.85)';
+                    ctx.strokeStyle = accent;
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.roundRect(px, cy, pw, cardH, 8);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = accent;
+                    ctx.font = '700 10px "JetBrains Mono", monospace';
+                    ctx.fillText(title, px + 10, cy + 18);
+
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = '600 10px "JetBrains Mono", monospace';
+                    ctx.fillText(line1, px + 10, cy + 38);
+
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '10px Inter, sans-serif';
+                    ctx.fillText(line2, px + 10, cy + 56);
+                };
+
+                drawCard(
+                    0,
+                    '(a) Appiattimento e allargamento',
+                    '#38bdf8',
+                    `Picco A (${this.tempA} K): ${formatSciIt(fPeakA, 2)} s/m`,
+                    `Picco B (${this.tempB} K): ${formatSciIt(fPeakB, 2)} s/m`
+                );
+
+                drawCard(
+                    1,
+                    '(b) Spostamento di v_p',
+                    '#34d399',
+                    `v_p(A): ${formatIt(indA.vp, 0)} m/s`,
+                    `v_p(B): ${formatIt(indB.vp, 0)} m/s`
+                );
+
+                drawCard(
+                    2,
+                    '(c) Frazione oltre v_soglia',
+                    '#fbbf24',
+                    `Stato A: ${formatIt(fracA, 1)}%   |   Stato B: ${formatIt(fracB, 1)}%`,
+                    'Cresce la quota di particelle energetiche'
+                );
+            }
+        };
+
+        // --- MODULO 3 ("massa"): MASSE A CONFRONTO ---
+        const simMassa = {
+            gas1Id: 'he',           // Leggero (es. H2 o He)
+            gas2Id: 'ar',           // Pesante (es. Ar o Xe)
+            tempK: 300,
+            particles1: [],
+            particles2: [],
+            init() {
+                this.gas1Id = 'he';
+                this.gas2Id = 'ar';
+                this.tempK = 300;
+                this.rebuildParticles(true);
+            },
+            getBoxBounds() {
+                const w = appState.width;
+                const h = appState.height;
+                const topY = 24;
+                const botY = h - 16;
+                const leftW = Math.max(200, Math.floor((w - 52) * 0.42));
+                return { x: 20, y: topY, w: leftW, h: botY - topY };
+            },
+            rebuildParticles(freshSample = true) {
+                const g1 = GASES[this.gas1Id];
+                const g2 = GASES[this.gas2Id];
+                const b = this.getBoxBounds();
+                if (freshSample || this.particles1.length === 0 || this.particles2.length === 0) {
+                    this.particles1 = createParticlePopulation(90, g1.massU, this.tempK, b);
+                    this.particles2 = createParticlePopulation(90, g2.massU, this.tempK, b);
+                } else {
+                    rescalePopulationToMaxwell(this.particles1, g1.massU, this.tempK);
+                    rescalePopulationToMaxwell(this.particles2, g2.massU, this.tempK);
+                }
+            },
+            update(dt) {
+                const g1 = GASES[this.gas1Id];
+                const g2 = GASES[this.gas2Id];
+                const b = this.getBoxBounds();
+                if (this.particles1.length === 0 || this.particles2.length === 0) {
+                    this.rebuildParticles(true);
+                }
+                stepElasticParticles(this.particles1, dt, b.w, b.h, this.tempK, g1.massU, false);
+                stepElasticParticles(this.particles2, dt, b.w, b.h, this.tempK, g2.massU, false);
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const g1 = GASES[this.gas1Id];
+                const g2 = GASES[this.gas2Id];
+                const b = this.getBoxBounds();
+
+                // 1. Recipiente condiviso con due popolazioni distinte alla stessa temperatura T
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.85)';
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.roundRect(b.x, b.y, b.w, b.h, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Miscela a T = ${this.tempK} K · <E_k> = (3/2) k_B T uguale`, b.x + 10, b.y + 16);
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.roundRect(b.x + 1, b.y + 1, b.w - 2, b.h - 2, 7);
+                ctx.clip();
+
+                // Particelle Gas 2 (pesanti, cerchi pieni con bordo)
+                for (let i = 0; i < this.particles2.length; i++) {
+                    const p = this.particles2[i];
+                    ctx.fillStyle = g2.color;
+                    ctx.beginPath();
+                    ctx.arc(b.x + p.x, b.y + p.y, p.r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Particelle Gas 1 (leggere, cerchi più piccoli e vivaci)
+                for (let i = 0; i < this.particles1.length; i++) {
+                    const p = this.particles1[i];
+                    ctx.fillStyle = g1.color;
+                    ctx.beginPath();
+                    ctx.arc(b.x + p.x, b.y + p.y, p.r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+
+                // Legenda in basso nel recipiente
+                ctx.fillStyle = 'rgba(7, 9, 14, 0.88)';
+                ctx.beginPath();
+                ctx.roundRect(b.x + 8, b.y + b.h - 34, b.w - 16, 26, 6);
+                ctx.fill();
+
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillStyle = g1.color;
+                ctx.fillText(`● ${g1.shortName}`, b.x + 14, b.y + b.h - 17);
+                ctx.fillStyle = g2.color;
+                ctx.fillText(`● ${g2.shortName}`, b.x + 14 + b.w * 0.46, b.y + b.h - 17);
+
+                // 2. Grafico sovrapposto delle due curve f(v) a parità di temperatura T
+                const cX = b.x + b.w + 14;
+                const cW = w - cX - 20;
+                const cY = b.y;
+                const cH = b.h;
+
+                this.drawMassCurvesPanel(cX, cY, cW, cH, g1, g2);
+            },
+            drawMassCurvesPanel(px, py, pw, ph, g1, g2) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.85)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                const ind1 = computeSpeedIndicators(g1.massU, this.tempK);
+                const ind2 = computeSpeedIndicators(g2.massU, this.tempK);
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Curve f(v) a T = ${this.tempK} K · <v>₁ / <v>₂ = ${formatIt(ind1.vMean / Math.max(1, ind2.vMean), 2)}`, px + 12, py + 18);
+
+                const pLeft = px + 46;
+                const pRight = px + pw - 16;
+                const pTop = py + 38;
+                const pBot = py + ph - 52;
+                const pW = Math.max(40, pRight - pLeft);
+                const pH = Math.max(40, pBot - pTop);
+
+                const vMax = Math.max(2400, Math.ceil((Math.max(ind1.vp, ind2.vp) * 2.5) / 500) * 500);
+                const fPeak1 = maxwellBoltzmann3D(ind1.vp, g1.massU, this.tempK);
+                const fPeak2 = maxwellBoltzmann3D(ind2.vp, g2.massU, this.tempK);
+                const fMax = Math.max(fPeak1, fPeak2) * 1.18;
+
+                const vToX = (v) => pLeft + Math.min(1, Math.max(0, v / vMax)) * pW;
+                const fToY = (f) => pBot - Math.min(1.05, Math.max(0, f / fMax)) * pH;
+
+                const plotGasCurve = (gas, ind) => {
+                    ctx.strokeStyle = gas.color;
+                    ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    const steps = 130;
+                    for (let i = 0; i <= steps; i++) {
+                        const v = (i / steps) * vMax;
+                        const x = vToX(v);
+                        const y = fToY(maxwellBoltzmann3D(v, gas.massU, this.tempK));
+                        if (i === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.stroke();
+
+                    // Marcatore v_p
+                    const mx = vToX(ind.vp);
+                    ctx.strokeStyle = gas.color;
+                    ctx.setLineDash([3, 3]);
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.moveTo(mx, pTop);
+                    ctx.lineTo(mx, pBot);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                };
+
+                plotGasCurve(g1, ind1);
+                plotGasCurve(g2, ind2);
+
+                // Assi
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(pLeft, pTop);
+                ctx.lineTo(pLeft, pBot);
+                ctx.lineTo(pRight, pBot);
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('0', pLeft, pBot + 14);
+                ctx.fillText(`${formatIt(vMax * 0.5, 0)}`, pLeft + pW * 0.5, pBot + 14);
+                ctx.fillText(`${formatIt(vMax, 0)} m/s`, pRight, pBot + 14);
+
+                // Confronto numerico sintesi in basso
+                ctx.textAlign = 'left';
+                ctx.fillStyle = g1.color;
+                ctx.fillText(`${g1.shortName}: <v> = ${formatIt(ind1.vMean, 0)} m/s`, px + 14, py + ph - 22);
+                ctx.fillStyle = g2.color;
+                ctx.fillText(`${g2.shortName}: <v> = ${formatIt(ind2.vMean, 0)} m/s`, px + 14, py + ph - 8);
+            }
+        };
+
+        // --- MODULO 4 ("energia"): ENERGIA CINETICA E STATISTICA ---
+        const simEnergia = {
+            tempK: 300,
+            gasId: 'he',
+            energyUnit: 'kbt',      // 'kbt' | 'mev'
+            particles: [],
+            trackedIndices: [0, 1, 2],
+            histories: [[], [], []], // Storico temporale di E_k per le 3 particelle seguite
+            sumMeanEk: 0,
+            sampleCount: 0,
+            init() {
+                this.tempK = 300;
+                this.gasId = 'he';
+                this.energyUnit = 'kbt';
+                this.rebuildAll();
+            },
+            getBoxBounds() {
+                const w = appState.width;
+                const h = appState.height;
+                const topY = 24;
+                const botY = h - 16;
+                const leftW = Math.max(210, Math.floor((w - 52) * 0.45));
+                return { x: 20, y: topY, w: leftW, h: botY - topY };
+            },
+            rebuildAll() {
+                const gas = GASES[this.gasId];
+                const b = this.getBoxBounds();
+                this.particles = createParticlePopulation(160, gas.massU, this.tempK, b);
+                this.pickNewTrackedParticles();
+                this.resetTimeAverage();
+            },
+            pickNewTrackedParticles() {
+                const n = this.particles.length;
+                if (n < 3) return;
+                const i0 = Math.floor(Math.random() * n);
+                const i1 = (i0 + Math.floor(n / 3)) % n;
+                const i2 = (i0 + Math.floor((2 * n) / 3)) % n;
+                this.trackedIndices = [i0, i1, i2];
+                this.histories = [[], [], []];
+            },
+            resetTimeAverage() {
+                this.sumMeanEk = 0;
+                this.sampleCount = 0;
+                this.histories = [[], [], []];
+            },
+            ekInDisplayUnits(speedMs, massU) {
+                const ekJ = 0.5 * (massU * U_KG) * speedMs * speedMs;
+                if (this.energyUnit === 'mev') {
+                    return ekJ / (EV_TO_J * 1e-3); // in meV
+                }
+                return ekJ / (K_B * this.tempK); // in unità adimensionali di k_B * T
+            },
+            update(dt) {
+                const gas = GASES[this.gasId];
+                const b = this.getBoxBounds();
+                if (this.particles.length === 0) {
+                    this.rebuildAll();
+                }
+                stepElasticParticles(this.particles, dt, b.w, b.h, this.tempK, gas.massU, true);
+
+                // Calcola energia cinetica media istantanea dell'insieme per verificare la stabilità macroscopica
+                let sumEkEnsemble = 0;
+                for (let i = 0; i < this.particles.length; i++) {
+                    sumEkEnsemble += this.ekInDisplayUnits(this.particles[i].speedMs, gas.massU);
+                }
+                const meanEkEnsemble = sumEkEnsemble / Math.max(1, this.particles.length);
+                this.sumMeanEk += meanEkEnsemble;
+                this.sampleCount += 1;
+
+                // Registra E_k(t) per ciascuna delle 3 particelle seguite
+                for (let k = 0; k < 3; k++) {
+                    const p = this.particles[this.trackedIndices[k]];
+                    if (p) {
+                        const val = this.ekInDisplayUnits(p.speedMs, gas.massU);
+                        this.histories[k].push(val);
+                        if (this.histories[k].length > 90) {
+                            this.histories[k].shift();
+                        }
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const gas = GASES[this.gasId];
+                const b = this.getBoxBounds();
+
+                // 1. Recipiente con 3 particelle seguite evidenziate
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.85)';
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.roundRect(b.x, b.y, b.w, b.h, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Microstato (3 Particelle Seguite) · ${gas.shortName}`, b.x + 10, b.y + 16);
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.roundRect(b.x + 1, b.y + 1, b.w - 2, b.h - 2, 7);
+                ctx.clip();
+
+                for (let i = 0; i < this.particles.length; i++) {
+                    const p = this.particles[i];
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(b.x + p.x, b.y + p.y, p.r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                const spyColors = ['#fbbf24', '#a78bfa', '#fb7185'];
+                for (let k = 0; k < 3; k++) {
+                    const p = this.particles[this.trackedIndices[k]];
+                    if (p) {
+                        const px = b.x + p.x;
+                        const py = b.y + p.y;
+                        ctx.strokeStyle = spyColors[k];
+                        ctx.lineWidth = 2.2;
+                        ctx.beginPath();
+                        ctx.arc(px, py, p.r + 4, 0, Math.PI * 2);
+                        ctx.stroke();
+
+                        ctx.fillStyle = spyColors[k];
+                        ctx.font = '700 10px "JetBrains Mono", monospace';
+                        ctx.fillText(`P${k + 1}`, px + 8, py - 6);
+                    }
+                }
+                ctx.restore();
+
+                // Valore medio macroscopico misurato
+                const avgEnsemble = this.sampleCount > 0 ? (this.sumMeanEk / this.sampleCount) : (1.5);
+                const unitLabel = this.energyUnit === 'mev' ? 'meV' : 'k_B·T';
+                const theoryMean = this.energyUnit === 'mev'
+                    ? (1.5 * K_B * this.tempK) / (EV_TO_J * 1e-3)
+                    : 1.5;
+
+                ctx.fillStyle = 'rgba(7, 9, 14, 0.9)';
+                ctx.strokeStyle = 'rgba(52, 211, 153, 0.5)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(b.x + 8, b.y + b.h - 36, b.w - 16, 28, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#6ee7b7';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(
+                    `<E_k> misurata = ${formatIt(avgEnsemble, 2)} ${unitLabel} (teoria: ${formatIt(theoryMean, 2)})`,
+                    b.x + 14,
+                    b.y + b.h - 18
+                );
+
+                // 2. Pannello destro diviso in alto (Distribuzione E_k) e in basso (E_k(t) delle 3 particelle)
+                const rightX = b.x + b.w + 14;
+                const rightW = w - rightX - 20;
+                const halfGap = 12;
+                const topCardH = Math.floor((b.h - halfGap) * 0.52);
+                const botCardH = b.h - halfGap - topCardH;
+
+                this.drawEnergyDistributionCard(rightX, b.y, rightW, topCardH, gas, unitLabel, theoryMean);
+                this.drawTrackedEnergiesCard(rightX, b.y + topCardH + halfGap, rightW, botCardH, gas, unitLabel, theoryMean, spyColors);
+            },
+            drawEnergyDistributionCard(px, py, pw, ph, gas, unitLabel, theoryMean) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.85)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Distribuzione Energia Cinetica E_k (${unitLabel})`, px + 12, py + 17);
+
+                const pLeft = px + 36;
+                const pRight = px + pw - 14;
+                const pTop = py + 28;
+                const pBot = py + ph - 26;
+                const pW = Math.max(40, pRight - pLeft);
+                const pH = Math.max(30, pBot - pTop);
+
+                const xMaxUnits = this.energyUnit === 'mev' ? Math.max(30, theoryMean * 4.2) : 6.0;
+
+                // Istogramma di E_k su 18 classi
+                const bins = 18;
+                const binW = xMaxUnits / bins;
+                const counts = new Array(bins).fill(0);
+                for (let i = 0; i < this.particles.length; i++) {
+                    const ek = this.ekInDisplayUnits(this.particles[i].speedMs, gas.massU);
+                    const idx = Math.min(bins - 1, Math.max(0, Math.floor(ek / binW)));
+                    counts[idx] += 1;
+                }
+                const maxCount = Math.max(1, ...counts);
+
+                for (let i = 0; i < bins; i++) {
+                    const bx = pLeft + (i / bins) * pW + 1;
+                    const bw = Math.max(2, (pW / bins) - 2);
+                    const bh = (counts[i] / maxCount) * pH;
+                    ctx.fillStyle = 'rgba(167, 139, 250, 0.35)';
+                    ctx.strokeStyle = '#a78bfa';
+                    ctx.lineWidth = 1;
+                    ctx.fillRect(bx, pBot - bh, bw, bh);
+                    ctx.strokeRect(bx, pBot - bh, bw, bh);
+                }
+
+                // Linea verticale media teorica <E_k> = (3/2) k_B T
+                const xMean = pLeft + Math.min(1, theoryMean / xMaxUnits) * pW;
+                ctx.strokeStyle = '#34d399';
+                ctx.setLineDash([4, 3]);
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(xMean, pTop);
+                ctx.lineTo(xMean, pBot);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#34d399';
+                ctx.font = '700 9px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('<E_k>', xMean, pTop - 2);
+
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(pLeft, pTop);
+                ctx.lineTo(pLeft, pBot);
+                ctx.lineTo(pRight, pBot);
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9.5px "JetBrains Mono", monospace';
+                ctx.fillText('0', pLeft, pBot + 13);
+                ctx.fillText(`${formatIt(xMaxUnits * 0.5, 1)}`, pLeft + pW * 0.5, pBot + 13);
+                ctx.fillText(`${formatIt(xMaxUnits, 1)} ${unitLabel}`, pRight, pBot + 13);
+            },
+            drawTrackedEnergiesCard(px, py, pw, ph, gas, unitLabel, theoryMean, spyColors) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.85)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText('Dalla Particella alla Statistica: E_k(t) delle 3 particelle', px + 12, py + 17);
+
+                const pLeft = px + 36;
+                const pRight = px + pw - 14;
+                const pTop = py + 28;
+                const pBot = py + ph - 24;
+                const pW = Math.max(40, pRight - pLeft);
+                const pH = Math.max(30, pBot - pTop);
+
+                const yMaxUnits = this.energyUnit === 'mev' ? Math.max(35, theoryMean * 4.5) : 6.5;
+                const eToY = (e) => pBot - Math.min(1.05, Math.max(0, e / yMaxUnits)) * pH;
+
+                // Linea orizzontale media stabile <E_k>
+                const yMean = eToY(theoryMean);
+                ctx.strokeStyle = 'rgba(52, 211, 153, 0.65)';
+                ctx.setLineDash([4, 3]);
+                ctx.lineWidth = 1.3;
+                ctx.beginPath();
+                ctx.moveTo(pLeft, yMean);
+                ctx.lineTo(pRight, yMean);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Serie temporali oscillanti delle 3 particelle
+                for (let k = 0; k < 3; k++) {
+                    const series = this.histories[k];
+                    if (!series || series.length < 2) continue;
+                    ctx.strokeStyle = spyColors[k];
+                    ctx.lineWidth = 1.8;
+                    ctx.beginPath();
+                    for (let i = 0; i < series.length; i++) {
+                        const x = pLeft + (i / Math.max(1, series.length - 1)) * pW;
+                        const y = eToY(series[i]);
+                        if (i === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.stroke();
+                }
+
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(pLeft, pTop);
+                ctx.lineTo(pLeft, pBot);
+                ctx.lineTo(pRight, pBot);
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(`0 .. ${formatIt(yMaxUnits, 1)} ${unitLabel}  |  Tratteggio verde = <E_k> stabile`, pLeft, pBot + 14);
+            }
+        };
+
+        // =========================================================================
+        // 6. CONTROLLI DINAMICI, TELEMETRIA E GESTIONE SCHEDE
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'velocita') {
+                const gasList = ['he', 'ne', 'ar', 'h2'];
+                const presets = [200, 300, 800];
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="vel-t-slider" class="font-medium text-slate-300">Temperatura Assoluta (T)</label>
+                            <span id="vel-t-val" class="font-mono text-accent-cyan">${simVelocita.tempK} K</span>
+                        </div>
+                        <input id="vel-t-slider" type="range" min="100" max="1200" step="20" value="${simVelocita.tempK}" class="w-full">
+                        <div class="grid grid-cols-3 gap-1.5 mt-2">
+                            ${presets.map(pr => `
+                                <button data-preset="${pr}" class="vel-preset-btn py-1 px-2 rounded-lg text-xs font-mono border transition ${simVelocita.tempK === pr ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                    ${pr} K
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Gas Simulato</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            ${gasList.map(gid => {
+                                const g = GASES[gid];
+                                const active = simVelocita.gasId === gid;
+                                return `
+                                    <button data-gid="${gid}" class="vel-gas-btn py-1.5 px-2.5 rounded-lg text-xs font-medium border transition text-left ${active ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                        ${g.name}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-2 pt-1">
+                        <button id="vel-pulse-btn" class="py-2 px-3 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 border border-accent-amber text-amber-200 transition">
+                            Inietta Impulso Caldo
+                        </button>
+                        <button id="vel-markers-btn" class="py-2 px-3 rounded-lg text-xs font-medium border transition ${simVelocita.showMarkers ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                            Marcatori v_p, &lt;v&gt;, v_rms: ${simVelocita.showMarkers ? 'Visibili' : 'Nascosti'}
+                        </button>
+                        <button id="vel-vec-btn" class="py-2 px-3 rounded-lg text-xs font-medium border transition ${simVelocita.showVectors ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                            Vettori Velocità: ${simVelocita.showVectors ? 'Visibili' : 'Nascosti'}
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('vel-t-slider').addEventListener('input', (e) => {
+                    simVelocita.tempK = Number(e.target.value);
+                    document.getElementById('vel-t-val').textContent = `${simVelocita.tempK} K`;
+                    simVelocita.rebuildParticles(false);
+                });
+
+                document.querySelectorAll('.vel-preset-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simVelocita.tempK = Number(btn.dataset.preset);
+                        simVelocita.rebuildParticles(false);
+                        renderControlsForTab('velocita');
+                    });
+                });
+
+                document.querySelectorAll('.vel-gas-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simVelocita.gasId = btn.dataset.gid;
+                        simVelocita.rebuildParticles(true);
+                        renderControlsForTab('velocita');
+                    });
+                });
+
+                document.getElementById('vel-pulse-btn').addEventListener('click', () => {
+                    simVelocita.injectHotPulse();
+                });
+
+                document.getElementById('vel-markers-btn').addEventListener('click', () => {
+                    simVelocita.showMarkers = !simVelocita.showMarkers;
+                    renderControlsForTab('velocita');
+                });
+
+                document.getElementById('vel-vec-btn').addEventListener('click', () => {
+                    simVelocita.showVectors = !simVelocita.showVectors;
+                    renderControlsForTab('velocita');
+                });
+            }
+
+            if (tab === 'temperatura') {
+                const gasList = ['he', 'ne', 'ar', 'h2'];
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="tmp-a-slider" class="font-medium text-sky-300">Temperatura A (T₁)</label>
+                            <span id="tmp-a-val" class="font-mono text-sky-300">${simTemperatura.tempA} K</span>
+                        </div>
+                        <input id="tmp-a-slider" type="range" min="100" max="1200" step="20" value="${simTemperatura.tempA}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="tmp-b-slider" class="font-medium text-amber-300">Temperatura B (T₂)</label>
+                            <span id="tmp-b-val" class="font-mono text-amber-300">${simTemperatura.tempB} K</span>
+                        </div>
+                        <input id="tmp-b-slider" type="range" min="100" max="1200" step="20" value="${simTemperatura.tempB}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="tmp-th-slider" class="font-medium text-rose-300">Soglia di Velocità (v_soglia)</label>
+                            <span id="tmp-th-val" class="font-mono text-rose-300">${simTemperatura.vThreshold} m/s</span>
+                        </div>
+                        <input id="tmp-th-slider" type="range" min="400" max="4200" step="100" value="${simTemperatura.vThreshold}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Gas</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            ${gasList.map(gid => {
+                                const g = GASES[gid];
+                                const active = simTemperatura.gasId === gid;
+                                return `
+                                    <button data-gid="${gid}" class="tmp-gas-btn py-1.5 px-2.5 rounded-lg text-xs font-medium border transition text-left ${active ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                        ${g.name}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('tmp-a-slider').addEventListener('input', (e) => {
+                    simTemperatura.tempA = Number(e.target.value);
+                    document.getElementById('tmp-a-val').textContent = `${simTemperatura.tempA} K`;
+                });
+                document.getElementById('tmp-b-slider').addEventListener('input', (e) => {
+                    simTemperatura.tempB = Number(e.target.value);
+                    document.getElementById('tmp-b-val').textContent = `${simTemperatura.tempB} K`;
+                });
+                document.getElementById('tmp-th-slider').addEventListener('input', (e) => {
+                    simTemperatura.vThreshold = Number(e.target.value);
+                    document.getElementById('tmp-th-val').textContent = `${simTemperatura.vThreshold} m/s`;
+                });
+                document.querySelectorAll('.tmp-gas-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simTemperatura.gasId = btn.dataset.gid;
+                        renderControlsForTab('temperatura');
+                    });
+                });
+            }
+
+            if (tab === 'massa') {
+                const gasKeys = ['h2', 'he', 'ne', 'ar', 'xe'];
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Gas 1 (es. Leggero)</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            ${gasKeys.map(k => {
+                                const g = GASES[k];
+                                const active = simMassa.gas1Id === k;
+                                return `
+                                    <button data-g1="${k}" class="ms-g1-btn py-1.5 px-2 rounded-lg text-xs font-medium border transition text-left ${active ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                        ${g.shortName}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Gas 2 (es. Pesante)</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            ${gasKeys.map(k => {
+                                const g = GASES[k];
+                                const active = simMassa.gas2Id === k;
+                                return `
+                                    <button data-g2="${k}" class="ms-g2-btn py-1.5 px-2 rounded-lg text-xs font-medium border transition text-left ${active ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                        ${g.shortName}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="ms-t-slider" class="font-medium text-slate-300">Temperatura Comune (T)</label>
+                            <span id="ms-t-val" class="font-mono text-emerald-300">${simMassa.tempK} K</span>
+                        </div>
+                        <input id="ms-t-slider" type="range" min="100" max="1200" step="20" value="${simMassa.tempK}" class="w-full">
+                    </div>
+                `;
+
+                document.querySelectorAll('.ms-g1-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simMassa.gas1Id = btn.dataset.g1;
+                        simMassa.rebuildParticles(true);
+                        renderControlsForTab('massa');
+                    });
+                });
+
+                document.querySelectorAll('.ms-g2-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simMassa.gas2Id = btn.dataset.g2;
+                        simMassa.rebuildParticles(true);
+                        renderControlsForTab('massa');
+                    });
+                });
+
+                document.getElementById('ms-t-slider').addEventListener('input', (e) => {
+                    simMassa.tempK = Number(e.target.value);
+                    document.getElementById('ms-t-val').textContent = `${simMassa.tempK} K`;
+                    simMassa.rebuildParticles(false);
+                });
+            }
+
+            if (tab === 'energia') {
+                const gasList = ['he', 'ne', 'ar', 'h2'];
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="en-t-slider" class="font-medium text-slate-300">Temperatura Assoluta (T)</label>
+                            <span id="en-t-val" class="font-mono text-accent-cyan">${simEnergia.tempK} K</span>
+                        </div>
+                        <input id="en-t-slider" type="range" min="100" max="1200" step="20" value="${simEnergia.tempK}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Gas</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            ${gasList.map(gid => {
+                                const g = GASES[gid];
+                                const active = simEnergia.gasId === gid;
+                                return `
+                                    <button data-gid="${gid}" class="en-gas-btn py-1.5 px-2.5 rounded-lg text-xs font-medium border transition text-left ${active ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                        ${g.name}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-2 pt-1">
+                        <button id="en-pick-btn" class="py-2 px-3 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 border border-accent-amber text-amber-200 transition">
+                            Segui Nuova Particella
+                        </button>
+                        <button id="en-avg-btn" class="py-2 px-3 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 border border-space-600 text-slate-200 transition">
+                            Azzera Medie Temporali
+                        </button>
+                        <button id="en-unit-btn" class="py-2 px-3 rounded-lg text-xs font-medium border transition bg-violet-500/20 border-accent-violet text-violet-200">
+                            Scala Energia: ${simEnergia.energyUnit === 'kbt' ? 'E_k / (k_B·T)' : 'meV'}
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('en-t-slider').addEventListener('input', (e) => {
+                    simEnergia.tempK = Number(e.target.value);
+                    document.getElementById('en-t-val').textContent = `${simEnergia.tempK} K`;
+                    rescalePopulationToMaxwell(simEnergia.particles, GASES[simEnergia.gasId].massU, simEnergia.tempK);
+                    simEnergia.resetTimeAverage();
+                });
+
+                document.querySelectorAll('.en-gas-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simEnergia.gasId = btn.dataset.gid;
+                        simEnergia.rebuildAll();
+                        renderControlsForTab('energia');
+                    });
+                });
+
+                document.getElementById('en-pick-btn').addEventListener('click', () => {
+                    simEnergia.pickNewTrackedParticles();
+                });
+
+                document.getElementById('en-avg-btn').addEventListener('click', () => {
+                    simEnergia.resetTimeAverage();
+                });
+
+                document.getElementById('en-unit-btn').addEventListener('click', () => {
+                    simEnergia.energyUnit = simEnergia.energyUnit === 'kbt' ? 'mev' : 'kbt';
+                    simEnergia.resetTimeAverage();
+                    renderControlsForTab('energia');
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+
+            if (tab === 'velocita') {
+                const gas = GASES[simVelocita.gasId];
+                const ind = computeSpeedIndicators(gas.massU, simVelocita.tempK);
+                ui.telemetryBar.innerHTML = `
+                    <span>v_p: <strong class="text-emerald-300">${formatIt(ind.vp, 0)} m/s</strong></span>
+                    <span>&lt;v&gt;: <strong class="text-amber-300">${formatIt(ind.vMean, 0)} m/s</strong></span>
+                    <span>v_rms: <strong class="text-rose-300">${formatIt(ind.vRms, 0)} m/s</strong></span>
+                `;
+            } else if (tab === 'temperatura') {
+                const gas = GASES[simTemperatura.gasId];
+                const indA = computeSpeedIndicators(gas.massU, simTemperatura.tempA);
+                const indB = computeSpeedIndicators(gas.massU, simTemperatura.tempB);
+                ui.telemetryBar.innerHTML = `
+                    <span>T₁ = ${simTemperatura.tempA} K (v_p = <strong class="text-sky-300">${formatIt(indA.vp, 0)} m/s</strong>)</span>
+                    <span>T₂ = ${simTemperatura.tempB} K (v_p = <strong class="text-amber-300">${formatIt(indB.vp, 0)} m/s</strong>)</span>
+                    <span>v_soglia: <strong class="text-rose-300">${formatIt(simTemperatura.vThreshold, 0)} m/s</strong></span>
+                `;
+            } else if (tab === 'massa') {
+                const g1 = GASES[simMassa.gas1Id];
+                const g2 = GASES[simMassa.gas2Id];
+                const ind1 = computeSpeedIndicators(g1.massU, simMassa.tempK);
+                const ind2 = computeSpeedIndicators(g2.massU, simMassa.tempK);
+                ui.telemetryBar.innerHTML = `
+                    <span>${g1.shortName} &lt;v&gt;: <strong class="text-sky-300">${formatIt(ind1.vMean, 0)} m/s</strong></span>
+                    <span>${g2.shortName} &lt;v&gt;: <strong class="text-amber-300">${formatIt(ind2.vMean, 0)} m/s</strong></span>
+                    <span>T comune: <strong class="text-emerald-300">${simMassa.tempK} K</strong></span>
+                `;
+            } else if (tab === 'energia') {
+                const unit = simEnergia.energyUnit === 'mev' ? 'meV' : 'k_B·T';
+                const val = simEnergia.energyUnit === 'mev'
+                    ? (1.5 * K_B * simEnergia.tempK) / (EV_TO_J * 1e-3)
+                    : 1.5;
+                ui.telemetryBar.innerHTML = `
+                    <span>&lt;E_k&gt; teorica: <strong class="text-emerald-300">${formatIt(val, 2)} ${unit}</strong></span>
+                    <span>Particelle seguite: <strong class="text-amber-300">3 / 160</strong></span>
+                    <span>Temperatura: <strong class="text-sky-300">${simEnergia.tempK} K</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+
+            if (appState.activeTab === 'velocita') simVelocita.init();
+            if (appState.activeTab === 'temperatura') simTemperatura.init();
+            if (appState.activeTab === 'massa') simMassa.init();
+            if (appState.activeTab === 'energia') simEnergia.init();
+
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 7. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawSpaceBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            // Griglia sottile di laboratorio
+            ctx.strokeStyle = 'rgba(33, 43, 64, 0.25)';
+            ctx.lineWidth = 1;
+            const gridStep = 40;
+            for (let gx = gridStep; gx < appState.width; gx += gridStep) {
+                ctx.beginPath();
+                ctx.moveTo(gx, 0);
+                ctx.lineTo(gx, appState.height);
+                ctx.stroke();
+            }
+            for (let gy = gridStep; gy < appState.height; gy += gridStep) {
+                ctx.beginPath();
+                ctx.moveTo(0, gy);
+                ctx.lineTo(appState.width, gy);
+                ctx.stroke();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                appState.time += dt;
+                if (appState.activeTab === 'velocita') simVelocita.update(dt);
+                if (appState.activeTab === 'temperatura') simTemperatura.update(dt);
+                if (appState.activeTab === 'massa') simMassa.update(dt);
+                if (appState.activeTab === 'energia') simEnergia.update(dt);
+            }
+
+            drawSpaceBackground();
+
+            if (appState.activeTab === 'velocita') simVelocita.draw();
+            if (appState.activeTab === 'temperatura') simTemperatura.draw();
+            if (appState.activeTab === 'massa') simMassa.draw();
+            if (appState.activeTab === 'energia') simEnergia.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simVelocita.init();
+            simTemperatura.init();
+            simMassa.init();
+            simEnergia.init();
+            switchTab('velocita');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

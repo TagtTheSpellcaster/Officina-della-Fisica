@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantità di Moto e Urti — Laboratorio Interattivo</title>
+    <!-- Caricamento di Tailwind CSS per la struttura responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Quantità di Moto e Urti
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Impulso, conservazione della quantità di moto, urti elastici e anelastici, centro di massa
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (Mobile) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Esperimenti -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="impulse" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Impulso e Quantità di Moto
+                </button>
+                <button data-tab="conservation_p" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Conservazione di p
+                </button>
+                <button data-tab="collisions" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Urti Elastici e Anelastici
+                </button>
+                <button data-tab="center_of_mass" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Centro di Massa
+                </button>
+            </nav>
+
+            <!-- Controlli globali (Desktop) -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Spiegazioni -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Impulso e Quantità di Moto</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[55%] text-right">
+                        Regola massa, velocità iniziale, forza media F e durata Δt
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[390px] sm:h-[470px] lg:h-[540px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa sta succedendo?" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa sta succedendo?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Curiosità scientifica reale -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LABORATORIO INTERATTIVO: QUANTITÀ DI MOTO E URTI
+     * Applicazione didattica a file singolo in italiano con calcoli fisici rigorosi
+     * nelle unità del Sistema Internazionale (kg, m/s, N, s, N·s, J).
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. RIFERIMENTI DOM E FUNZIONI DI UTILITÀ
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'impulse', // 'impulse' | 'conservation_p' | 'collisions' | 'center_of_mass'
+            paused: false,
+            width: 800,
+            height: 530,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0
+        };
+
+        // Formattazione numerica italiana con virgola decimale e segno opzionale
+        function fmtIt(num, decimals = 1, showPlus = false) {
+            if (!Number.isFinite(num)) return '0';
+            const clean = Math.abs(num) < Math.pow(10, -decimals - 1) ? 0 : num;
+            const prefix = showPlus && clean > 0 ? '+' : '';
+            return prefix + clean.toFixed(decimals).replace('.', ',');
+        }
+
+        // Disegna un vettore con punta a freccia ed etichetta
+        function drawVector(x1, y1, x2, y2, color, label, labelOffset = { x: 0, y: -11 }, dashed = false) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            if (len < 3) return;
+
+            const angle = Math.atan2(dy, dx);
+            const headLen = Math.min(11, Math.max(7, len * 0.24));
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = dashed ? 2.4 : 2.2;
+            if (dashed) ctx.setLineDash([5, 4]);
+
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2 - Math.cos(angle) * (headLen * 0.65), y2 - Math.sin(angle) * (headLen * 0.65));
+            ctx.stroke();
+
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(
+                x2 - headLen * Math.cos(angle - Math.PI / 6),
+                y2 - headLen * Math.sin(angle - Math.PI / 6)
+            );
+            ctx.lineTo(
+                x2 - headLen * Math.cos(angle + Math.PI / 6),
+                y2 - headLen * Math.sin(angle + Math.PI / 6)
+            );
+            ctx.closePath();
+            ctx.fill();
+
+            if (label) {
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                const mx = (x1 + x2) / 2 + labelOffset.x;
+                const my = (y1 + y2) / 2 + labelOffset.y;
+                ctx.fillText(label, mx, my);
+            }
+            ctx.restore();
+        }
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO LABORATORI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            impulse: {
+                title: '1. Impulso e Quantità di Moto',
+                hint: 'Confronta Airbag e Muro rigido a parità di impulso J = F_media · Δt',
+                heading: 'Cosa sta succedendo? Il Teorema dell\'Impulso e il ruolo del tempo d\'urto',
+                body: `
+                    <p>La <strong>quantità di moto p = m · v</strong> misura lo stato di moto di un corpo tenendo conto sia della sua massa sia della sua velocità. Per variarla occorre applicare un <strong>impulso J = F_media · Δt</strong> (misurato in N·s), pari all'<strong>area sottesa al grafico Forza-Tempo F(t)</strong>.</p>
+                    <p>Per il <strong>Teorema dell'Impulso</strong>, vale <strong>J = Δp = m·v_f − m·v_i</strong>. Confronta i preset <em>Airbag</em> e <em>Muro rigido</em>: a parità di variazione di quantità di moto Δp, allungare la durata dell'impatto Δt riduce drasticamente la forza media F_media subita dal corpo!</p>
+                `,
+                didYouKnow: 'Gli airbag, i caschi protettivi e le zone a deformazione programmata delle automobili non riducono l\'impulso totale necessario per fermare il passeggero (che dipende solo da massa e velocità iniziale), ma allungano il tempo di collisione Δt da pochi millesimi di secondo a oltre un decimo di secondo, abbattendo di oltre 20 volte il picco di forza!'
+            },
+            conservation_p: {
+                title: '2. Conservazione della Quantità di Moto',
+                hint: 'Imposta m₁, m₂ e l\'energia della molla, poi premi Sgancia Molla',
+                heading: 'Cosa sta succedendo? In un sistema isolato la quantità di moto totale non cambia',
+                body: `
+                    <p>Quando su un sistema di più corpi non agiscono forze esterne risultanti (rotaia orizzontale a cuscino d'aria senza attrito), la <strong>quantità di moto totale p_tot = p₁ + p₂</strong> si conserva in ogni istante.</p>
+                    <p>Prima dello sgancio entrambi i carrelli sono fermi (<strong>p_tot = 0</strong>). Quando la molla si distende esercita forze interne uguali e contrarie (3ª Legge di Newton): i due carrelli rinculano in versi opposti con quantità di moto uguali in modulo (<strong>p₁ = −p₂</strong>). Di conseguenza, il carrello più leggero acquisisce una velocità maggiore in proporzione inversa alle masse: <strong>|v₁| / |v₂| = m₂ / m₁</strong>.</p>
+                `,
+                didYouKnow: 'È esattamente questo principio a permettere la propulsione dei razzi nello spazio vuoto: non essendoci aria su cui "spingere", il razzo espelle gas ad altissima velocità all\'indietro (quantità di moto negativa) e per conservazione della quantità di moto totale acquisisce una spinta uguale e contraria in avanti.'
+            },
+            collisions: {
+                title: '3. Urti Elastici e Anelastici',
+                hint: 'Varia il coefficiente di restituzione e tra 0 (anelastico) e 1 (elastico)',
+                heading: 'Cosa sta succedendo? Quantità di moto sempre conservata, energia cinetica no',
+                body: `
+                    <p>In qualsiasi urto tra due corpi isolati la <strong>quantità di moto totale p_tot = m₁v₁ + m₂v₂</strong> si conserva sempre. Il comportamento dell'<strong>energia cinetica totale K_tot</strong> dipende invece dal <strong>coefficiente di restituzione e</strong> (compreso tra 0 e 1):</p>
+                    <p>Se <strong>e = 1 (Urto Elastico)</strong>, si conserva anche l'energia cinetica totale (K_f = K_i). Se <strong>e = 0 (Urto Completamente Anelastico)</strong>, i due carrelli restano agganciati procedendo alla stessa velocità comune <strong>v_f = (m₁v₁i + m₂v₂i)/(m₁ + m₂)</strong>, e la massima frazione possibile di energia cinetica si trasforma in calore e deformazione.</p>
+                `,
+                didYouKnow: 'In un urto frontale perfettamente elastico (e = 1) tra due sfere di identica massa (m₁ = m₂), come nel pendolo di Newton o nel gioco del biliardo, i due corpi si scambiano esattamente le proprie velocità: se la seconda sfera era ferma, la prima si arresta di colpo e la seconda parte con la velocità della prima!'
+            },
+            center_of_mass: {
+                title: '4. Centro di Massa',
+                hint: 'Attiva l\'esplosione interna durante il moto e osserva la traiettoria del CM',
+                heading: 'Cosa sta succedendo? Le forze interne non alterano il moto del Centro di Massa',
+                body: `
+                    <p>Il <strong>Centro di Massa (CM)</strong> è la media pesata delle posizioni dei corpi che compongono il sistema: <strong>x_CM = (m₁x₁ + m₂x₂) / (m₁ + m₂)</strong>. Si trova sempre più vicino al corpo di massa maggiore e si muove con velocità <strong>v_CM = p_tot / (m₁ + m₂)</strong>.</p>
+                    <p>Premi <strong>Attiva Esplosione Interna</strong> mentre il sistema si sposta: i due frammenti vengono scagliati in direzioni opposte da forze puramente interne, ma poiché la forza esterna risultante è nulla, il <strong>Centro di Massa prosegue indisturbato lungo la retta iniziale a velocità v_CM costante</strong>!</p>
+                `,
+                didYouKnow: 'Se un fuoco d\'artificio esplode a mezz\'aria, i singoli frammenti luminosi si disperdono in tutte le direzioni, ma il loro Centro di Massa continua a seguire esattamente l\'arco di parabola che il razzo intatto avrebbe percorso se non fosse mai esploso (finché i frammenti non toccano il suolo).'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO LABORATORI
+        // =========================================================================
+
+        // --- LABORATORIO 1: IMPULSO E QUANTITÀ DI MOTO ---
+        const simImpulse = {
+            mass: 2.0,           // Massa carrello (kg) [0.5 .. 5.0]
+            v0: 6.0,             // Velocità iniziale (m/s) [-10 .. +10]
+            fAvg: -40,           // Forza media d'interazione (N) [-80 .. +80]
+            deltaT: 0.30,        // Durata dell'impulso (s) [0.05 .. 0.50]
+            t: 0,                // Tempo simulazione (s)
+            x: 0,                // Posizione carrello (m)
+            v: 6.0,              // Velocità istantanea (m/s)
+            tStartImpact: 0.55,  // Istante inizio azione della forza
+            running: true,
+            forceHistory: [],    // Campioni { t, f } per il grafico F(t)
+            init() {
+                this.t = 0;
+                this.v = this.v0;
+                // Posiziona il carrello in modo che al momento tStartImpact sia ben centrato sulla pista
+                this.x = -this.v0 * this.tStartImpact;
+                this.running = true;
+                this.forceHistory = [{ t: 0, f: 0 }];
+            },
+            getMetrics() {
+                const pInit = this.mass * this.v0;
+                const impulseJ = this.fAvg * this.deltaT;
+                const pFinal = pInit + impulseJ;
+                const vFinal = pFinal / this.mass;
+                const pCurrent = this.mass * this.v;
+                return { pInit, impulseJ, pFinal, vFinal, pCurrent };
+            },
+            applyPreset(type) {
+                if (type === 'airbag') {
+                    // Impulso J = -12 N*s: F = -24 N, Delta_t = 0.50 s
+                    this.mass = 2.0;
+                    this.v0 = 6.0;
+                    this.fAvg = -24;
+                    this.deltaT = 0.50;
+                } else if (type === 'wall') {
+                    // Stesso identico impulso J = -12 N*s: F = -80 N, Delta_t = 0.15 s
+                    this.mass = 2.0;
+                    this.v0 = 6.0;
+                    this.fAvg = -80;
+                    this.deltaT = 0.15;
+                } else if (type === 'rebound') {
+                    // Rimbalzo elastico contro respingente: J = -24 N*s (inversione completa da +6 a -6 m/s)
+                    this.mass = 2.0;
+                    this.v0 = 6.0;
+                    this.fAvg = -80;
+                    this.deltaT = 0.30;
+                }
+                this.init();
+            },
+            getInstantForce(timeSec) {
+                const tEnd = this.tStartImpact + this.deltaT;
+                if (timeSec >= this.tStartImpact && timeSec <= tEnd) {
+                    return this.fAvg;
+                }
+                return 0;
+            },
+            update(dt) {
+                if (!this.running) return;
+                const maxSimTime = 1.65;
+                const subSteps = 10;
+                const subDt = dt / subSteps;
+
+                for (let i = 0; i < subSteps; i++) {
+                    if (this.t >= maxSimTime) {
+                        this.running = false;
+                        break;
+                    }
+                    const fCur = this.getInstantForce(this.t);
+                    const aCur = fCur / this.mass;
+                    this.v += aCur * subDt;
+                    this.x += this.v * subDt;
+                    this.t += subDt;
+                }
+
+                this.forceHistory.push({ t: Math.min(this.t, maxSimTime), f: this.getInstantForce(this.t) });
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const m = this.getMetrics();
+
+                // Sezione superiore (44%): pista 1D e zona d'impulso
+                const trackY = h * 0.25;
+                const leftX = w * 0.08;
+                const rightX = w * 0.92;
+                const centerX = (leftX + rightX) / 2;
+                const pxPerMeter = (rightX - leftX) / 16.0;
+
+                // Titolo pista
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Rotaia senza attrito · Zona di applicazione impulso J = F_media · Δt', leftX, 24);
+
+                // Rotaia
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(leftX, trackY + 22);
+                ctx.lineTo(rightX, trackY + 22);
+                ctx.stroke();
+
+                // Segnaposto origine x = 0 (punto di contatto/interazione)
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(centerX, trackY - 38);
+                ctx.lineTo(centerX, trackY + 22);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Stato attivo dell'impulso
+                const fNow = this.getInstantForce(this.t);
+                const isImpacting = Math.abs(fNow) > 0.01;
+
+                // Carrello
+                const clampedX = Math.max(-7.5, Math.min(7.5, this.x));
+                const cartX = centerX + clampedX * pxPerMeter;
+                const cartW = 54;
+                const cartH = 34;
+
+                ctx.fillStyle = isImpacting ? 'rgba(251, 191, 36, 0.16)' : '#151c2a';
+                ctx.strokeStyle = isImpacting ? '#fbbf24' : '#38bdf8';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.roundRect(cartX - cartW / 2, trackY - 14, cartW, cartH, 7);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`${fmtIt(this.mass, 1)}kg`, cartX, trackY + 6);
+
+                // Vettore Quantità di Moto istantanea p = m*v sopra il carrello
+                const pScale = 3.2;
+                if (Math.abs(m.pCurrent) > 0.2) {
+                    drawVector(
+                        cartX,
+                        trackY - 28,
+                        cartX + m.pCurrent * pScale,
+                        trackY - 28,
+                        '#38bdf8',
+                        `p = ${fmtIt(m.pCurrent, 1)} N·s`,
+                        { x: 0, y: -11 }
+                    );
+                }
+
+                // Vettore Forza Impulsiva F_media durante Δt
+                if (isImpacting) {
+                    const fScale = 1.1;
+                    drawVector(
+                        cartX,
+                        trackY + 3,
+                        cartX + fNow * fScale,
+                        trackY + 3,
+                        '#fbbf24',
+                        `F = ${fNow} N`,
+                        { x: 0, y: -14 }
+                    );
+                }
+
+                // --- SEZIONE INFERIORE SINISTRA: GRAFICO F(t) CON AREA SOTTESA J ---
+                const botTop = h * 0.45;
+                const botBot = h - 18;
+                const botH = botBot - botTop;
+                const gLeft = leftX;
+                const gW = (rightX - leftX) * 0.54;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.9)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(gLeft, botTop, gW, botH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Grafico Forza-Tempo F(t) · Area = Impulso J', gLeft + 12, botTop + 18);
+
+                const pLeft = gLeft + 38;
+                const pRight = gLeft + gW - 14;
+                const pTop = botTop + 32;
+                const pBot = botBot - 22;
+                const pMidY = (pTop + pBot) / 2;
+                const pW = pRight - pLeft;
+                const halfH = (pBot - pTop) / 2;
+                const maxTimePlot = 1.65;
+                const maxForcePlot = 85;
+
+                // Assi del grafico F(t)
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(pLeft, pMidY);
+                ctx.lineTo(pRight, pMidY);
+                ctx.moveTo(pLeft, pTop);
+                ctx.lineTo(pLeft, pBot);
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                ctx.fillText('+80N', pLeft - 5, pTop + 4);
+                ctx.fillText('0', pLeft - 5, pMidY + 3);
+                ctx.fillText('-80N', pLeft - 5, pBot);
+
+                // Rettangolo teorico dell'impulso completo (tratteggiato)
+                const xImpStart = pLeft + (this.tStartImpact / maxTimePlot) * pW;
+                const xImpEnd = pLeft + ((this.tStartImpact + this.deltaT) / maxTimePlot) * pW;
+                const yForce = pMidY - (this.fAvg / maxForcePlot) * halfH;
+
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.4)';
+                ctx.setLineDash([3, 3]);
+                ctx.strokeRect(xImpStart, Math.min(pMidY, yForce), xImpEnd - xImpStart, Math.abs(yForce - pMidY));
+                ctx.setLineDash([]);
+
+                // Area riempita progressivamente fino al tempo t corrente
+                const curImpEnd = Math.min(xImpEnd, pLeft + (this.t / maxTimePlot) * pW);
+                if (curImpEnd > xImpStart && Math.abs(this.fAvg) > 0) {
+                    ctx.fillStyle = 'rgba(251, 191, 36, 0.28)';
+                    ctx.fillRect(xImpStart, Math.min(pMidY, yForce), curImpEnd - xImpStart, Math.abs(yForce - pMidY));
+                }
+
+                // Curva F(t) percorsa
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                const curPlotX = pLeft + (Math.min(this.t, maxTimePlot) / maxTimePlot) * pW;
+                ctx.moveTo(pLeft, pMidY);
+                if (curPlotX <= xImpStart) {
+                    ctx.lineTo(curPlotX, pMidY);
+                } else if (curPlotX <= xImpEnd) {
+                    ctx.lineTo(xImpStart, pMidY);
+                    ctx.lineTo(xImpStart, yForce);
+                    ctx.lineTo(curPlotX, yForce);
+                } else {
+                    ctx.lineTo(xImpStart, pMidY);
+                    ctx.lineTo(xImpStart, yForce);
+                    ctx.lineTo(xImpEnd, yForce);
+                    ctx.lineTo(xImpEnd, pMidY);
+                    ctx.lineTo(curPlotX, pMidY);
+                }
+                ctx.stroke();
+
+                ctx.fillStyle = '#fde68a';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`Area J = ${fmtIt(m.impulseJ, 2, true)} N·s`, (pLeft + pRight) / 2, botBot - 7);
+
+                // --- SEZIONE INFERIORE DESTRA: BILANCIO VETTORIALE p_i + J = p_f ---
+                const bLeft = gLeft + gW + 14;
+                const bW = rightX - bLeft;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.9)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bLeft, botTop, bW, botH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Bilancio: p_i + J = p_f', bLeft + bW / 2, botTop + 18);
+
+                const rows = [
+                    { label: 'p_iniziale', val: m.pInit, color: '#38bdf8' },
+                    { label: 'Impulso J', val: m.impulseJ, color: '#fbbf24' },
+                    { label: 'p_finale', val: m.pFinal, color: '#34d399' }
+                ];
+                const maxBarVal = 60;
+                const midBarX = bLeft + bW * 0.52;
+                const halfBarW = bW * 0.38;
+
+                rows.forEach((r, idx) => {
+                    const ry = botTop + 48 + idx * ((botH - 64) / 2.2);
+
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(r.label, bLeft + 10, ry - 11);
+
+                    ctx.fillStyle = r.color;
+                    ctx.textAlign = 'right';
+                    ctx.fillText(`${fmtIt(r.val, 1, true)} N·s`, bLeft + bW - 10, ry - 11);
+
+                    // Asse zero centrale
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                    ctx.beginPath();
+                    ctx.moveTo(midBarX, ry - 4);
+                    ctx.lineTo(midBarX, ry + 10);
+                    ctx.stroke();
+
+                    // Barra orientata
+                    const norm = Math.max(-1, Math.min(1, r.val / maxBarVal));
+                    const bw = norm * halfBarW;
+                    ctx.fillStyle = r.color;
+                    ctx.fillRect(bw >= 0 ? midBarX : midBarX + bw, ry - 2, Math.abs(bw), 10);
+                });
+            }
+        };
+
+        // --- LABORATORIO 2: CONSERVAZIONE DELLA QUANTITÀ DI MOTO (RINCULO) ---
+        const simConservationP = {
+            m1: 2.0,             // Massa carrello 1 a sinistra (kg) [1 .. 10]
+            m2: 6.0,             // Massa carrello 2 a destra (kg) [1 .. 10]
+            springEnergy: 48,    // Energia potenziale elastica della molla compressa (J) [10 .. 120]
+            released: false,
+            x1: -0.9,            // Posizione centro carrello 1 (m)
+            x2: 0.9,             // Posizione centro carrello 2 (m)
+            v1: 0,               // Velocità carrello 1 (m/s, negativa)
+            v2: 0,               // Velocità carrello 2 (m/s, positiva)
+            init() {
+                this.released = false;
+                this.x1 = -0.95;
+                this.x2 = 0.95;
+                this.v1 = 0;
+                this.v2 = 0;
+            },
+            getRecoilVelocities() {
+                // Conservazione quantità di moto: m1*v1 + m2*v2 = 0 => v1 = -(m2/m1)*v2
+                // Conservazione energia meccanica della molla: ½ m1 v1^2 + ½ m2 v2^2 = E_molla
+                // Sostituendo: ½ m2 v2^2 (m2/m1 + 1) = E_molla => v2 = sqrt( (2 * E_molla * m1) / (m2 * (m1 + m2)) )
+                const v2Mag = Math.sqrt((2 * this.springEnergy * this.m1) / (this.m2 * (this.m1 + this.m2)));
+                const v1Mag = (this.m2 / this.m1) * v2Mag;
+                const pMag = this.m2 * v2Mag; // Identico a m1 * v1Mag
+                return { v1: -v1Mag, v2: v2Mag, pMag };
+            },
+            releaseSpring() {
+                const rec = this.getRecoilVelocities();
+                this.x1 = -0.95;
+                this.x2 = 0.95;
+                this.v1 = rec.v1;
+                this.v2 = rec.v2;
+                this.released = true;
+            },
+            update(dt) {
+                if (!this.released) return;
+                this.x1 += this.v1 * dt;
+                this.x2 += this.v2 * dt;
+
+                // Arresta ai paraurti estremi della rotaia (-9.5 m e +9.5 m)
+                if (this.x1 <= -9.2) {
+                    this.x1 = -9.2;
+                    this.v1 = 0;
+                }
+                if (this.x2 >= 9.2) {
+                    this.x2 = 9.2;
+                    this.v2 = 0;
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const rec = this.getRecoilVelocities();
+
+                const trackY = h * 0.44;
+                const leftX = w * 0.07;
+                const rightX = w * 0.93;
+                const centerX = (leftX + rightX) / 2;
+                const pxPerMeter = (rightX - leftX) / 20.0;
+
+                // Intestazione stato sistema isolato
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Rotaia orizzontale senza attrito (Sistema Isolato: F_ext = 0 → p_tot = 0 costante)', w * 0.5, 28);
+
+                // Rotaia e paraurti laterali
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(leftX, trackY + 26);
+                ctx.lineTo(rightX, trackY + 26);
+                ctx.moveTo(leftX, trackY - 12);
+                ctx.lineTo(leftX, trackY + 26);
+                ctx.moveTo(rightX, trackY - 12);
+                ctx.lineTo(rightX, trackY + 26);
+                ctx.stroke();
+
+                // Origine O = 0 m
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(centerX, trackY - 56);
+                ctx.lineTo(centerX, trackY + 42);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillText('O (0 m)', centerX, trackY + 54);
+
+                // Posizioni e dimensioni proporzionali alla massa
+                const c1X = centerX + this.x1 * pxPerMeter;
+                const c2X = centerX + this.x2 * pxPerMeter;
+                const w1 = 46 + this.m1 * 3.5;
+                const w2 = 46 + this.m2 * 3.5;
+                const boxH = 38;
+
+                // Molla tra i due carrelli (compressa prima dello sgancio, distesa appena sganciata)
+                const gapLeft = c1X + w1 / 2;
+                const gapRight = c2X - w2 / 2;
+                if (gapRight - gapLeft < 110) {
+                    const coils = 7;
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    ctx.moveTo(gapLeft, trackY + 5);
+                    for (let i = 1; i < coils; i++) {
+                        const sx = gapLeft + (i / coils) * (gapRight - gapLeft);
+                        const sy = trackY + 5 + (i % 2 === 0 ? -9 : 9);
+                        ctx.lineTo(sx, sy);
+                    }
+                    ctx.lineTo(gapRight, trackY + 5);
+                    ctx.stroke();
+                }
+
+                // Carrello 1 (Sinistra - Ciano)
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.roundRect(c1X - w1 / 2, trackY - 14, w1, boxH, 7);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`m₁=${fmtIt(this.m1, 0)}kg`, c1X, trackY + 8);
+
+                // Carrello 2 (Destra - Viola)
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = '#a78bfa';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.roundRect(c2X - w2 / 2, trackY - 14, w2, boxH, 7);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#a78bfa';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`m₂=${fmtIt(this.m2, 0)}kg`, c2X, trackY + 8);
+
+                // Vettori Quantità di Moto p1 e p2 e Velocità v1 e v2
+                const pScale = 4.2;
+                const vScale = 9.0;
+
+                if (Math.abs(this.v1) > 0.01) {
+                    const p1 = this.m1 * this.v1;
+                    drawVector(c1X, trackY - 30, c1X + p1 * pScale, trackY - 30, '#38bdf8', `p₁ = ${fmtIt(p1, 1)} N·s`, { x: 0, y: -11 });
+                    drawVector(c1X, trackY + 42, c1X + this.v1 * vScale, trackY + 42, '#34d399', `v₁ = ${fmtIt(this.v1, 2)} m/s`, { x: 0, y: 13 });
+                }
+
+                if (Math.abs(this.v2) > 0.01) {
+                    const p2 = this.m2 * this.v2;
+                    drawVector(c2X, trackY - 30, c2X + p2 * pScale, trackY - 30, '#a78bfa', `p₂ = +${fmtIt(p2, 1)} N·s`, { x: 0, y: -11 });
+                    drawVector(c2X, trackY + 42, c2X + this.v2 * vScale, trackY + 42, '#34d399', `v₂ = +${fmtIt(this.v2, 2)} m/s`, { x: 0, y: 13 });
+                }
+
+                // --- RIQUADRO INFERIORE: BILANCIO VETTORIALE p1 + p2 = 0 ---
+                const cardW = Math.min(540, w * 0.90);
+                const cardH = 88;
+                const cx = w * 0.5 - cardW / 2;
+                const cy = h - cardH - 14;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(cx, cy, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                const p1Cur = this.m1 * this.v1;
+                const p2Cur = this.m2 * this.v2;
+                const pTotCur = p1Cur + p2Cur;
+
+                // Barra simmetrica p1 (a sinistra dello zero) e p2 (a destra dello zero)
+                const zeroBarX = cx + cardW / 2;
+                const barY = cy + 36;
+                const maxPScale = 45;
+                const maxHalfPx = cardW * 0.42;
+
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(zeroBarX, barY - 12);
+                ctx.lineTo(zeroBarX, barY + 16);
+                ctx.stroke();
+
+                const p1W = Math.min(maxHalfPx, (Math.abs(p1Cur) / maxPScale) * maxHalfPx);
+                const p2W = Math.min(maxHalfPx, (Math.abs(p2Cur) / maxPScale) * maxHalfPx);
+
+                if (p1W > 1) {
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.fillRect(zeroBarX - p1W, barY - 4, p1W, 12);
+                }
+                if (p2W > 1) {
+                    ctx.fillStyle = '#a78bfa';
+                    ctx.fillRect(zeroBarX, barY - 4, p2W, 12);
+                }
+
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillText(
+                    `p₁ (${fmtIt(p1Cur, 1)} N·s)  +  p₂ (+${fmtIt(p2Cur, 1)} N·s)  =  p_tot (${fmtIt(pTotCur, 1)} N·s)`,
+                    w * 0.5,
+                    cy + 16
+                );
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10.5px "JetBrains Mono", monospace';
+                ctx.fillText(
+                    `Rapporto velocità: |v₁| / |v₂| = ${fmtIt(Math.abs(rec.v1 / rec.v2), 2)}  =  m₂ / m₁ (${fmtIt(this.m2 / this.m1, 2)})`,
+                    w * 0.5,
+                    cy + 71
+                );
+            }
+        };
+
+        // --- LABORATORIO 3: URTI ELASTICI E ANELASTICI ---
+        const simCollisions = {
+            m1: 3.0,             // Massa 1 (kg) [1 .. 10]
+            m2: 3.0,             // Massa 2 (kg) [1 .. 10]
+            v1i: 6.0,            // Velocità iniziale 1 (m/s) [-10 .. +10]
+            v2i: 0.0,            // Velocità iniziale 2 (m/s) [-10 .. +10]
+            restitutionE: 1.00,  // Coefficiente di restituzione e [0.00 .. 1.00]
+            x1: -4.0,
+            x2: 2.0,
+            v1: 6.0,
+            v2: 0.0,
+            collided: false,
+            running: true,
+            init() {
+                this.collided = false;
+                this.running = true;
+                this.v1 = this.v1i;
+                this.v2 = this.v2i;
+
+                // Posiziona i carrelli in modo sensato in base alle velocità iniziali
+                if (this.v1i > 0 && this.v2i <= 0) {
+                    this.x1 = -4.5;
+                    this.x2 = 2.5;
+                } else if (this.v1i >= 0 && this.v2i > 0) {
+                    this.x1 = -6.5;
+                    this.x2 = -1.5;
+                } else {
+                    this.x1 = 1.5;
+                    this.x2 = 6.5;
+                }
+            },
+            computePostCollision() {
+                const m1 = this.m1;
+                const m2 = this.m2;
+                const v1i = this.v1i;
+                const v2i = this.v2i;
+                const e = this.restitutionE;
+
+                const v1f = (m1 * v1i + m2 * v2i - m2 * e * (v1i - v2i)) / (m1 + m2);
+                const v2f = (m1 * v1i + m2 * v2i + m1 * e * (v1i - v2i)) / (m1 + m2);
+
+                const pInit = m1 * v1i + m2 * v2i;
+                const pFinal = m1 * v1f + m2 * v2f;
+
+                const kInit = 0.5 * m1 * v1i * v1i + 0.5 * m2 * v2i * v2i;
+                const kFinal = 0.5 * m1 * v1f * v1f + 0.5 * m2 * v2f * v2f;
+                const kLost = Math.max(0, kInit - kFinal);
+
+                return { v1f, v2f, pInit, pFinal, kInit, kFinal, kLost };
+            },
+            applyPreset(name) {
+                if (name === 'equal_elastic') {
+                    this.m1 = 4.0;
+                    this.m2 = 4.0;
+                    this.v1i = 6.0;
+                    this.v2i = 0.0;
+                    this.restitutionE = 1.00;
+                } else if (name === 'inelastic_stick') {
+                    this.m1 = 4.0;
+                    this.m2 = 4.0;
+                    this.v1i = 6.0;
+                    this.v2i = 0.0;
+                    this.restitutionE = 0.00;
+                } else if (name === 'light_heavy') {
+                    this.m1 = 1.0;
+                    this.m2 = 9.0;
+                    this.v1i = 8.0;
+                    this.v2i = 0.0;
+                    this.restitutionE = 1.00;
+                }
+                this.init();
+            },
+            update(dt) {
+                if (!this.running) return;
+                const subSteps = 10;
+                const subDt = dt / subSteps;
+
+                // Semilunghezza fisica dei carrelli in metri
+                const halfLen1 = 0.72;
+                const halfLen2 = 0.72;
+                const minDist = halfLen1 + halfLen2;
+
+                for (let i = 0; i < subSteps; i++) {
+                    this.x1 += this.v1 * subDt;
+                    this.x2 += this.v2 * subDt;
+
+                    // Rilevamento collisione (solo se si stanno avvicinando: v1 > v2)
+                    if (!this.collided && (this.x2 - this.x1) <= minDist && (this.v1 - this.v2) > 0) {
+                        const res = this.computePostCollision();
+                        // Allinea esattamente al contatto
+                        const mid = (this.x1 + this.x2) / 2;
+                        this.x1 = mid - halfLen1;
+                        this.x2 = mid + halfLen2;
+                        this.v1 = res.v1f;
+                        this.v2 = res.v2f;
+                        this.collided = true;
+                    }
+                }
+
+                // Ferma se entrambi escono dalla pista visibile (-10 m .. +10 m)
+                if ((this.x1 < -10.5 && this.x2 < -10.5) || (this.x1 > 10.5 && this.x2 > 10.5)) {
+                    this.running = false;
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const res = this.computePostCollision();
+
+                const trackY = h * 0.34;
+                const leftX = w * 0.07;
+                const rightX = w * 0.93;
+                const centerX = (leftX + rightX) / 2;
+                const pxPerMeter = (rightX - leftX) / 20.0;
+
+                // Intestazione regime d'urto
+                let regimeLabel = 'URTO PARZIALMENTE ANELASTICO (0 < e < 1)';
+                let regimeColor = '#fbbf24';
+                if (this.restitutionE >= 0.99) {
+                    regimeLabel = 'URTO PERFETTAMENTE ELASTICO (e = 1,00 · K_tot conservata)';
+                    regimeColor = '#34d399';
+                } else if (this.restitutionE <= 0.01) {
+                    regimeLabel = 'URTO COMPLETAMENTE ANELASTICO (e = 0,00 · Aggancio dopo l\'urto)';
+                    regimeColor = '#fb7185';
+                }
+
+                ctx.fillStyle = regimeColor;
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(regimeLabel, w * 0.5, 26);
+
+                // Rotaia
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(leftX, trackY + 24);
+                ctx.lineTo(rightX, trackY + 24);
+                ctx.stroke();
+
+                // Posizioni e larghezze visive carrelli
+                const c1X = centerX + this.x1 * pxPerMeter;
+                const c2X = centerX + this.x2 * pxPerMeter;
+                const w1 = 0.72 * pxPerMeter * 2;
+                const w2 = 0.72 * pxPerMeter * 2;
+                const boxH = 38;
+
+                // Carrello 1 (Ciano)
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.roundRect(c1X - w1 / 2, trackY - 14, w1, boxH, 7);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`${fmtIt(this.m1, 0)}kg`, c1X, trackY + 8);
+
+                // Carrello 2 (Viola)
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = '#a78bfa';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.roundRect(c2X - w2 / 2, trackY - 14, w2, boxH, 7);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#a78bfa';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`${fmtIt(this.m2, 0)}kg`, c2X, trackY + 8);
+
+                // Aggancio visivo se urto completamente anelastico avvenuto
+                if (this.collided && this.restitutionE <= 0.01) {
+                    ctx.fillStyle = '#fb7185';
+                    ctx.fillRect((c1X + c2X) / 2 - 6, trackY - 3, 12, 14);
+                }
+
+                // Vettori velocità istantanee sopra i carrelli
+                const vScale = 8.5;
+                if (Math.abs(this.v1) > 0.05) {
+                    drawVector(c1X, trackY - 28, c1X + this.v1 * vScale, trackY - 28, '#38bdf8', `v₁=${fmtIt(this.v1, 1)}m/s`, { x: 0, y: -11 });
+                } else {
+                    ctx.fillStyle = '#64748b';
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.fillText('v₁=0', c1X, trackY - 26);
+                }
+
+                if (Math.abs(this.v2) > 0.05) {
+                    drawVector(c2X, trackY - 28, c2X + this.v2 * vScale, trackY - 28, '#a78bfa', `v₂=${fmtIt(this.v2, 1)}m/s`, { x: 0, y: -11 });
+                } else {
+                    ctx.fillStyle = '#64748b';
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.fillText('v₂=0', c2X, trackY - 26);
+                }
+
+                // --- DUE PANNELLI COMPARATIVI IN BASSO: p_tot (sempre uguale) vs K_tot ---
+                const panelTop = h * 0.52;
+                const panelBot = h - 16;
+                const panelH = panelBot - panelTop;
+                const gap = 14;
+                const subW = (rightX - leftX - gap) / 2;
+
+                // Pannello 1: Quantità di moto totale Prima vs Dopo
+                this.drawBeforeAfterCard(
+                    leftX,
+                    panelTop,
+                    subW,
+                    panelH,
+                    'Quantità di Moto Totale p_tot [N·s]',
+                    res.pInit,
+                    res.pFinal,
+                    120,
+                    '#38bdf8',
+                    'SEMPRE CONSERVATA (p_f = p_i)'
+                );
+
+                // Pannello 2: Energia Cinetica Totale Prima vs Dopo
+                const kSubtitle = res.kLost < 0.05
+                    ? 'CONSERVATA (K_f = K_i)'
+                    : `Dissipata in calore: ΔK = −${fmtIt(res.kLost, 1)} J`;
+                this.drawBeforeAfterCard(
+                    leftX + subW + gap,
+                    panelTop,
+                    subW,
+                    panelH,
+                    'Energia Cinetica Totale K_tot [J]',
+                    res.kInit,
+                    res.kFinal,
+                    400,
+                    '#34d399',
+                    kSubtitle,
+                    true
+                );
+            },
+            drawBeforeAfterCard(bx, by, bw, bh, title, valBefore, valAfter, maxScale, color, footerText, nonNegative = false) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, bw, bh, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(title, bx + bw / 2, by + 18);
+
+                const items = [
+                    { label: 'Prima dell\'urto', val: valBefore, barColor: color },
+                    { label: 'Dopo l\'urto', val: valAfter, barColor: this.collided ? color : 'rgba(148, 163, 184, 0.45)' }
+                ];
+
+                const barLeft = bx + 14;
+                const barW = bw - 28;
+                const midX = nonNegative ? barLeft : barLeft + barW / 2;
+                const spanX = nonNegative ? barW : barW / 2;
+
+                items.forEach((it, idx) => {
+                    const ry = by + 48 + idx * 46;
+
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(it.label, barLeft, ry - 9);
+
+                    ctx.fillStyle = color;
+                    ctx.textAlign = 'right';
+                    ctx.fillText(`${fmtIt(it.val, 1, !nonNegative)}`, barLeft + barW, ry - 9);
+
+                    // Binario barra
+                    ctx.fillStyle = '#151c2a';
+                    ctx.fillRect(barLeft, ry - 2, barW, 12);
+
+                    if (!nonNegative) {
+                        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                        ctx.beginPath();
+                        ctx.moveTo(midX, ry - 4);
+                        ctx.lineTo(midX, ry + 12);
+                        ctx.stroke();
+                    }
+
+                    const norm = Math.max(-1, Math.min(1, it.val / maxScale));
+                    const fillW = norm * spanX;
+                    ctx.fillStyle = it.barColor;
+                    ctx.fillRect(fillW >= 0 ? midX : midX + fillW, ry - 2, Math.abs(fillW), 12);
+                });
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(footerText, bx + bw / 2, by + bh - 10);
+            }
+        };
+
+        // --- LABORATORIO 4: CENTRO DI MASSA ---
+        const simCenterOfMass = {
+            m1: 3.0,             // Massa 1 (kg) [1 .. 10]
+            m2: 7.0,             // Massa 2 (kg) [1 .. 10]
+            vSystem: 2.2,        // Velocità iniziale traslazione del sistema (m/s) [-4 .. +4]
+            exploded: false,
+            x1: -2.0,
+            x2: 2.0,
+            v1: 2.2,
+            v2: 2.2,
+            cmTrail: [],         // Traccia posizione centro di massa
+            init() {
+                this.exploded = false;
+                this.x1 = -2.2;
+                this.x2 = 1.8;
+                this.v1 = this.vSystem;
+                this.v2 = this.vSystem;
+                this.cmTrail = [];
+            },
+            getCMState() {
+                const mTot = this.m1 + this.m2;
+                const xCM = (this.m1 * this.x1 + this.m2 * this.x2) / mTot;
+                const vCM = (this.m1 * this.v1 + this.m2 * this.v2) / mTot;
+                return { mTot, xCM, vCM };
+            },
+            triggerInternalExplosion() {
+                if (this.exploded) {
+                    this.init();
+                }
+                // Impulso interno J_int = 14 N*s che allontana m1 verso sinistra e m2 verso destra
+                // Conserva rigorosamente v_CM: m1 * dv1 + m2 * dv2 = 0
+                const jInternal = 14.0;
+                this.v1 -= jInternal / this.m1;
+                this.v2 += jInternal / this.m2;
+                this.exploded = true;
+            },
+            update(dt) {
+                const cmBefore = this.getCMState();
+                this.x1 += this.v1 * dt;
+                this.x2 += this.v2 * dt;
+
+                // Avvolgimento periodico sullo schermo (-11 m .. +11 m) quando il sistema intero esce da un lato
+                const span = 22.0;
+                if (cmBefore.xCM > 11.0) {
+                    this.x1 -= span;
+                    this.x2 -= span;
+                    this.cmTrail = [];
+                } else if (cmBefore.xCM < -11.0) {
+                    this.x1 += span;
+                    this.x2 += span;
+                    this.cmTrail = [];
+                }
+
+                const cmNow = this.getCMState();
+                this.cmTrail.push(cmNow.xCM);
+                if (this.cmTrail.length > 90) this.cmTrail.shift();
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const cm = this.getCMState();
+
+                const trackY = h * 0.44;
+                const leftX = w * 0.06;
+                const rightX = w * 0.94;
+                const centerX = (leftX + rightX) / 2;
+                const pxPerMeter = (rightX - leftX) / 22.0;
+
+                // Titolo esplicativo
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                const statusTitle = this.exploded
+                    ? 'ESPLOSIONE INTERNA AVVENUTA: i frammenti si separano, ma il Centro di Massa prosegue invariato!'
+                    : 'Sistema a due corpi in moto libero: il mirino indica il Centro di Massa x_CM';
+                ctx.fillText(statusTitle, w * 0.5, 28);
+
+                // Asse di riferimento del moto
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(leftX, trackY);
+                ctx.lineTo(rightX, trackY);
+                ctx.stroke();
+
+                // Tacche metriche lungo l'asse (-10 m .. +10 m)
+                for (let xm = -10; xm <= 10; xm += 2) {
+                    const px = centerX + xm * pxPerMeter;
+                    ctx.strokeStyle = xm === 0 ? '#38bdf8' : 'rgba(148, 163, 184, 0.25)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(px, trackY - 6);
+                    ctx.lineTo(px, trackY + 6);
+                    ctx.stroke();
+
+                    if (xm % 4 === 0) {
+                        ctx.fillStyle = '#64748b';
+                        ctx.font = '9.5px "JetBrains Mono", monospace';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(`${xm}m`, px, trackY + 20);
+                    }
+                }
+
+                // Posizioni pixel di m1, m2 e CM
+                const p1X = centerX + this.x1 * pxPerMeter;
+                const p2X = centerX + this.x2 * pxPerMeter;
+                const cmX = centerX + cm.xCM * pxPerMeter;
+
+                // Barra di collegamento (prima dell'esplosione) o linea tratteggiata di congiunzione (dopo)
+                ctx.strokeStyle = this.exploded ? 'rgba(148, 163, 184, 0.3)' : '#64748b';
+                ctx.lineWidth = this.exploded ? 1.5 : 3.5;
+                if (this.exploded) ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(p1X, trackY);
+                ctx.lineTo(p2X, trackY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Raggi delle sfere proporzionali alla radice della massa
+                const r1 = 14 + Math.sqrt(this.m1) * 5.2;
+                const r2 = 14 + Math.sqrt(this.m2) * 5.2;
+
+                // Massa 1 (Ciano)
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(p1X, trackY, r1, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`m₁=${fmtIt(this.m1, 0)}kg`, p1X, trackY + 4);
+
+                // Massa 2 (Viola)
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = '#a78bfa';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(p2X, trackY, r2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#a78bfa';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`m₂=${fmtIt(this.m2, 0)}kg`, p2X, trackY + 4);
+
+                // Vettori velocità dei due corpi (sotto l'asse)
+                const vScale = 11.0;
+                if (Math.abs(this.v1) > 0.05) {
+                    drawVector(p1X, trackY + r1 + 16, p1X + this.v1 * vScale, trackY + r1 + 16, '#38bdf8', `v₁=${fmtIt(this.v1, 1)}`, { x: 0, y: 12 });
+                }
+                if (Math.abs(this.v2) > 0.05) {
+                    drawVector(p2X, trackY + r2 + 16, p2X + this.v2 * vScale, trackY + r2 + 16, '#a78bfa', `v₂=${fmtIt(this.v2, 1)}`, { x: 0, y: 12 });
+                }
+
+                // --- MIRINO DEDICATO DEL CENTRO DI MASSA (AMBRA) ---
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.arc(cmX, trackY, 11, 0, Math.PI * 2);
+                ctx.moveTo(cmX - 16, trackY);
+                ctx.lineTo(cmX + 16, trackY);
+                ctx.moveTo(cmX, trackY - 16);
+                ctx.lineTo(cmX, trackY + 16);
+                ctx.stroke();
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(cmX, trackY, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.font = '700 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`CM (${fmtIt(cm.xCM, 2)} m)`, cmX, trackY - 24);
+
+                // Vettore velocità costante del Centro di Massa v_CM (sopra il mirino)
+                if (Math.abs(cm.vCM) > 0.05) {
+                    drawVector(
+                        cmX,
+                        trackY - 46,
+                        cmX + cm.vCM * vScale * 1.4,
+                        trackY - 46,
+                        '#34d399',
+                        `v_CM = ${fmtIt(cm.vCM, 2)} m/s (Costante)`,
+                        { x: 0, y: -12 }
+                    );
+                }
+
+                // --- RIQUADRO FORMULA E DISTANZE RELATIVE DAL CM IN BASSO ---
+                const cardW = Math.min(540, w * 0.90);
+                const cardH = 62;
+                const cx = w * 0.5 - cardW / 2;
+                const cy = h - cardH - 14;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(cx, cy, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                const d1 = Math.abs(this.x1 - cm.xCM);
+                const d2 = Math.abs(this.x2 - cm.xCM);
+
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillText(
+                    `x_CM = (m₁·x₁ + m₂·x₂) / (m₁ + m₂) = ${fmtIt(cm.xCM, 2)} m`,
+                    w * 0.5,
+                    cy + 23
+                );
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '10.5px "JetBrains Mono", monospace';
+                ctx.fillText(
+                    `Distanze dal CM: d₁ = ${fmtIt(d1, 2)} m  |  d₂ = ${fmtIt(d2, 2)} m  (m₁·d₁ = m₂·d₂ = ${fmtIt(this.m1 * d1, 1)} kg·m)`,
+                    w * 0.5,
+                    cy + 45
+                );
+            }
+        };
+
+        // =========================================================================
+        // 4. CONTROLLI DINAMICI E TELEMETRIA PER CIASCUNA SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'impulse') {
+                ui.controlsContainer.innerHTML = `
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="imp-mass" class="font-medium text-slate-300">Massa (m)</label>
+                                <span id="imp-mass-val" class="font-mono text-accent-cyan">${fmtIt(simImpulse.mass, 1)} kg</span>
+                            </div>
+                            <input id="imp-mass" type="range" min="0.5" max="5.0" step="0.5" value="${simImpulse.mass}" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="imp-v0" class="font-medium text-slate-300">Velocità v₀</label>
+                                <span id="imp-v0-val" class="font-mono text-slate-200">${fmtIt(simImpulse.v0, 1, true)} m/s</span>
+                            </div>
+                            <input id="imp-v0" type="range" min="-10" max="10" step="1" value="${simImpulse.v0}" class="w-full">
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="imp-force" class="font-medium text-slate-300">Forza media d'interazione (F_media)</label>
+                            <span id="imp-force-val" class="font-mono text-accent-amber">${simImpulse.fAvg} N</span>
+                        </div>
+                        <input id="imp-force" type="range" min="-80" max="80" step="4" value="${simImpulse.fAvg}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="imp-dt" class="font-medium text-slate-300">Durata dell'impulso (Δt)</label>
+                            <span id="imp-dt-val" class="font-mono text-accent-violet">${fmtIt(simImpulse.deltaT, 2)} s</span>
+                        </div>
+                        <input id="imp-dt" type="range" min="0.05" max="0.50" step="0.05" value="${simImpulse.deltaT}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Confronto a parità di impulso (J = −12 N·s)</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button data-preset="airbag" class="imp-preset px-2 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-emerald-300 border border-space-600 transition">Airbag (Δt lungo)</button>
+                            <button data-preset="wall" class="imp-preset px-2 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-rose-300 border border-space-600 transition">Muro (Δt breve)</button>
+                            <button data-preset="rebound" class="imp-preset px-2 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-amber-300 border border-space-600 transition">Rimbalzo</button>
+                        </div>
+                    </div>
+
+                    <button id="imp-launch" class="w-full px-4 py-2.5 rounded-lg text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-accent-cyan transition">
+                        Avvia Simulazione Impulso
+                    </button>
+                `;
+
+                document.getElementById('imp-mass').addEventListener('input', (e) => {
+                    simImpulse.mass = Number(e.target.value);
+                    document.getElementById('imp-mass-val').textContent = `${fmtIt(simImpulse.mass, 1)} kg`;
+                    simImpulse.init();
+                });
+                document.getElementById('imp-v0').addEventListener('input', (e) => {
+                    simImpulse.v0 = Number(e.target.value);
+                    document.getElementById('imp-v0-val').textContent = `${fmtIt(simImpulse.v0, 1, true)} m/s`;
+                    simImpulse.init();
+                });
+                document.getElementById('imp-force').addEventListener('input', (e) => {
+                    simImpulse.fAvg = Number(e.target.value);
+                    document.getElementById('imp-force-val').textContent = `${simImpulse.fAvg} N`;
+                    simImpulse.init();
+                });
+                document.getElementById('imp-dt').addEventListener('input', (e) => {
+                    simImpulse.deltaT = Number(e.target.value);
+                    document.getElementById('imp-dt-val').textContent = `${fmtIt(simImpulse.deltaT, 2)} s`;
+                    simImpulse.init();
+                });
+                document.querySelectorAll('.imp-preset').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simImpulse.applyPreset(btn.dataset.preset);
+                        renderControlsForTab('impulse');
+                    });
+                });
+                document.getElementById('imp-launch').addEventListener('click', () => {
+                    simImpulse.init();
+                });
+            }
+
+            if (tab === 'conservation_p') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="cp-m1" class="font-medium text-slate-300">Massa Carrello 1 (m₁ - Sinistra)</label>
+                            <span id="cp-m1-val" class="font-mono text-accent-cyan">${fmtIt(simConservationP.m1, 0)} kg</span>
+                        </div>
+                        <input id="cp-m1" type="range" min="1" max="10" step="1" value="${simConservationP.m1}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="cp-m2" class="font-medium text-slate-300">Massa Carrello 2 (m₂ - Destra)</label>
+                            <span id="cp-m2-val" class="font-mono text-accent-violet">${fmtIt(simConservationP.m2, 0)} kg</span>
+                        </div>
+                        <input id="cp-m2" type="range" min="1" max="10" step="1" value="${simConservationP.m2}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="cp-energy" class="font-medium text-slate-300">Energia elastica della molla (E_el)</label>
+                            <span id="cp-energy-val" class="font-mono text-accent-amber">${simConservationP.springEnergy} J</span>
+                        </div>
+                        <input id="cp-energy" type="range" min="10" max="120" step="5" value="${simConservationP.springEnergy}" class="w-full">
+                    </div>
+
+                    <button id="cp-release-btn" class="w-full px-4 py-2.5 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-accent-amber transition">
+                        Sgancia Molla (Rinculo Reciproco)
+                    </button>
+                `;
+
+                document.getElementById('cp-m1').addEventListener('input', (e) => {
+                    simConservationP.m1 = Number(e.target.value);
+                    document.getElementById('cp-m1-val').textContent = `${simConservationP.m1} kg`;
+                    simConservationP.init();
+                });
+                document.getElementById('cp-m2').addEventListener('input', (e) => {
+                    simConservationP.m2 = Number(e.target.value);
+                    document.getElementById('cp-m2-val').textContent = `${simConservationP.m2} kg`;
+                    simConservationP.init();
+                });
+                document.getElementById('cp-energy').addEventListener('input', (e) => {
+                    simConservationP.springEnergy = Number(e.target.value);
+                    document.getElementById('cp-energy-val').textContent = `${simConservationP.springEnergy} J`;
+                    simConservationP.init();
+                });
+                document.getElementById('cp-release-btn').addEventListener('click', () => {
+                    simConservationP.releaseSpring();
+                });
+            }
+
+            if (tab === 'collisions') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="col-e" class="font-medium text-slate-300">Coefficiente di restituzione (e)</label>
+                            <span id="col-e-val" class="font-mono text-accent-emerald">${fmtIt(simCollisions.restitutionE, 2)} ${simCollisions.restitutionE === 1 ? '(Elastico)' : (simCollisions.restitutionE === 0 ? '(Anelastico)' : '')}</span>
+                        </div>
+                        <input id="col-e" type="range" min="0" max="1" step="0.05" value="${simCollisions.restitutionE}" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="col-m1" class="font-medium text-slate-300">Massa m₁</label>
+                                <span id="col-m1-val" class="font-mono text-accent-cyan">${simCollisions.m1} kg</span>
+                            </div>
+                            <input id="col-m1" type="range" min="1" max="10" step="1" value="${simCollisions.m1}" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="col-v1i" class="font-medium text-slate-300">Velocità v₁i</label>
+                                <span id="col-v1i-val" class="font-mono text-accent-cyan">${fmtIt(simCollisions.v1i, 1, true)} m/s</span>
+                            </div>
+                            <input id="col-v1i" type="range" min="-10" max="10" step="1" value="${simCollisions.v1i}" class="w-full">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="col-m2" class="font-medium text-slate-300">Massa m₂</label>
+                                <span id="col-m2-val" class="font-mono text-accent-violet">${simCollisions.m2} kg</span>
+                            </div>
+                            <input id="col-m2" type="range" min="1" max="10" step="1" value="${simCollisions.m2}" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="col-v2i" class="font-medium text-slate-300">Velocità v₂i</label>
+                                <span id="col-v2i-val" class="font-mono text-accent-violet">${fmtIt(simCollisions.v2i, 1, true)} m/s</span>
+                            </div>
+                            <input id="col-v2i" type="range" min="-10" max="10" step="1" value="${simCollisions.v2i}" class="w-full">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Scenari tipici d'urto</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button data-cpreset="equal_elastic" class="col-preset px-2 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-emerald-300 border border-space-600 transition">Biglie uguali</button>
+                            <button data-cpreset="inelastic_stick" class="col-preset px-2 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-rose-300 border border-space-600 transition">Aggancio e=0</button>
+                            <button data-cpreset="light_heavy" class="col-preset px-2 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-sky-300 border border-space-600 transition">Leggera/Pesante</button>
+                        </div>
+                    </div>
+
+                    <button id="col-launch" class="w-full px-4 py-2.5 rounded-lg text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-accent-cyan transition">
+                        Avvia Collisione
+                    </button>
+                `;
+
+                document.getElementById('col-e').addEventListener('input', (e) => {
+                    simCollisions.restitutionE = Number(e.target.value);
+                    const suffix = simCollisions.restitutionE === 1 ? '(Elastico)' : (simCollisions.restitutionE === 0 ? '(Anelastico)' : '');
+                    document.getElementById('col-e-val').textContent = `${fmtIt(simCollisions.restitutionE, 2)} ${suffix}`;
+                    simCollisions.init();
+                });
+                document.getElementById('col-m1').addEventListener('input', (e) => {
+                    simCollisions.m1 = Number(e.target.value);
+                    document.getElementById('col-m1-val').textContent = `${simCollisions.m1} kg`;
+                    simCollisions.init();
+                });
+                document.getElementById('col-v1i').addEventListener('input', (e) => {
+                    simCollisions.v1i = Number(e.target.value);
+                    document.getElementById('col-v1i-val').textContent = `${fmtIt(simCollisions.v1i, 1, true)} m/s`;
+                    simCollisions.init();
+                });
+                document.getElementById('col-m2').addEventListener('input', (e) => {
+                    simCollisions.m2 = Number(e.target.value);
+                    document.getElementById('col-m2-val').textContent = `${simCollisions.m2} kg`;
+                    simCollisions.init();
+                });
+                document.getElementById('col-v2i').addEventListener('input', (e) => {
+                    simCollisions.v2i = Number(e.target.value);
+                    document.getElementById('col-v2i-val').textContent = `${fmtIt(simCollisions.v2i, 1, true)} m/s`;
+                    simCollisions.init();
+                });
+                document.querySelectorAll('.col-preset').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simCollisions.applyPreset(btn.dataset.cpreset);
+                        renderControlsForTab('collisions');
+                    });
+                });
+                document.getElementById('col-launch').addEventListener('click', () => {
+                    simCollisions.init();
+                });
+            }
+
+            if (tab === 'center_of_mass') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="cm-m1" class="font-medium text-slate-300">Massa Corpo 1 (m₁)</label>
+                            <span id="cm-m1-val" class="font-mono text-accent-cyan">${simCenterOfMass.m1} kg</span>
+                        </div>
+                        <input id="cm-m1" type="range" min="1" max="10" step="1" value="${simCenterOfMass.m1}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="cm-m2" class="font-medium text-slate-300">Massa Corpo 2 (m₂)</label>
+                            <span id="cm-m2-val" class="font-mono text-accent-violet">${simCenterOfMass.m2} kg</span>
+                        </div>
+                        <input id="cm-m2" type="range" min="1" max="10" step="1" value="${simCenterOfMass.m2}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="cm-vsys" class="font-medium text-slate-300">Velocità iniziale del sistema (v_CM)</label>
+                            <span id="cm-vsys-val" class="font-mono text-accent-emerald">${fmtIt(simCenterOfMass.vSystem, 1, true)} m/s</span>
+                        </div>
+                        <input id="cm-vsys" type="range" min="-4" max="4" step="0.2" value="${simCenterOfMass.vSystem}" class="w-full">
+                    </div>
+
+                    <button id="cm-explode-btn" class="w-full px-4 py-2.5 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-accent-amber transition">
+                        ${simCenterOfMass.exploded ? 'Ricomponi e Ripeti Esplosione Interna' : 'Attiva Esplosione Interna (Forze Interne)'}
+                    </button>
+                `;
+
+                document.getElementById('cm-m1').addEventListener('input', (e) => {
+                    simCenterOfMass.m1 = Number(e.target.value);
+                    document.getElementById('cm-m1-val').textContent = `${simCenterOfMass.m1} kg`;
+                    simCenterOfMass.init();
+                    renderControlsForTab('center_of_mass');
+                });
+                document.getElementById('cm-m2').addEventListener('input', (e) => {
+                    simCenterOfMass.m2 = Number(e.target.value);
+                    document.getElementById('cm-m2-val').textContent = `${simCenterOfMass.m2} kg`;
+                    simCenterOfMass.init();
+                    renderControlsForTab('center_of_mass');
+                });
+                document.getElementById('cm-vsys').addEventListener('input', (e) => {
+                    simCenterOfMass.vSystem = Number(e.target.value);
+                    document.getElementById('cm-vsys-val').textContent = `${fmtIt(simCenterOfMass.vSystem, 1, true)} m/s`;
+                    simCenterOfMass.init();
+                    renderControlsForTab('center_of_mass');
+                });
+                document.getElementById('cm-explode-btn').addEventListener('click', () => {
+                    simCenterOfMass.triggerInternalExplosion();
+                    renderControlsForTab('center_of_mass');
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+
+            if (tab === 'impulse') {
+                const m = simImpulse.getMetrics();
+                ui.telemetryBar.innerHTML = `
+                    <span>p_i = <strong class="text-sky-300">${fmtIt(m.pInit, 1, true)} N·s</strong></span>
+                    <span>J = <strong class="text-amber-300">${fmtIt(m.impulseJ, 2, true)} N·s</strong></span>
+                    <span>p_f = <strong class="text-emerald-300">${fmtIt(m.pFinal, 1, true)} N·s</strong></span>
+                    <span>v_f = <strong class="text-slate-100">${fmtIt(m.vFinal, 2, true)} m/s</strong></span>
+                `;
+            } else if (tab === 'conservation_p') {
+                const p1 = simConservationP.m1 * simConservationP.v1;
+                const p2 = simConservationP.m2 * simConservationP.v2;
+                const pTot = p1 + p2;
+                ui.telemetryBar.innerHTML = `
+                    <span>p₁ = <strong class="text-sky-300">${fmtIt(p1, 2)} N·s</strong></span>
+                    <span>p₂ = <strong class="text-violet-300">${fmtIt(p2, 2, true)} N·s</strong></span>
+                    <span>p_tot = <strong class="text-emerald-300">${fmtIt(pTot, 2)} N·s</strong></span>
+                `;
+            } else if (tab === 'collisions') {
+                const res = simCollisions.computePostCollision();
+                ui.telemetryBar.innerHTML = `
+                    <span>v₁f = <strong class="text-sky-300">${fmtIt(res.v1f, 2, true)} m/s</strong></span>
+                    <span>v₂f = <strong class="text-violet-300">${fmtIt(res.v2f, 2, true)} m/s</strong></span>
+                    <span>p_tot = <strong class="text-amber-300">${fmtIt(res.pFinal, 1, true)} N·s</strong></span>
+                    <span>K_f / K_i = <strong class="text-emerald-300">${res.kInit > 0.01 ? fmtIt((res.kFinal / res.kInit) * 100, 0) : '100'}%</strong></span>
+                `;
+            } else if (tab === 'center_of_mass') {
+                const cm = simCenterOfMass.getCMState();
+                ui.telemetryBar.innerHTML = `
+                    <span>M_tot = <strong class="text-slate-100">${cm.mTot} kg</strong></span>
+                    <span>x_CM = <strong class="text-amber-300">${fmtIt(cm.xCM, 2, true)} m</strong></span>
+                    <span>v_CM = <strong class="text-emerald-300">${fmtIt(cm.vCM, 2, true)} m/s</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            if (tabName === 'impulse') simImpulse.init();
+            if (tabName === 'conservation_p') simConservationP.init();
+            if (tabName === 'collisions') simCollisions.init();
+            if (tabName === 'center_of_mass') simCenterOfMass.init();
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+            if (appState.activeTab === 'impulse') simImpulse.init();
+            if (appState.activeTab === 'conservation_p') simConservationP.init();
+            if (appState.activeTab === 'collisions') simCollisions.init();
+            if (appState.activeTab === 'center_of_mass') simCenterOfMass.init();
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawLabGridBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            // Griglia cartesiana millimetrata sobria
+            ctx.strokeStyle = 'rgba(33, 43, 64, 0.35)';
+            ctx.lineWidth = 1;
+            const step = 36;
+            for (let x = 0; x < appState.width; x += step) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, appState.height);
+                ctx.stroke();
+            }
+            for (let y = 0; y < appState.height; y += step) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(appState.width, y);
+                ctx.stroke();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                if (appState.activeTab === 'impulse') simImpulse.update(dt);
+                if (appState.activeTab === 'conservation_p') simConservationP.update(dt);
+                if (appState.activeTab === 'collisions') simCollisions.update(dt);
+                if (appState.activeTab === 'center_of_mass') simCenterOfMass.update(dt);
+            }
+
+            drawLabGridBackground();
+
+            if (appState.activeTab === 'impulse') simImpulse.draw();
+            if (appState.activeTab === 'conservation_p') simConservationP.draw();
+            if (appState.activeTab === 'collisions') simCollisions.draw();
+            if (appState.activeTab === 'center_of_mass') simCenterOfMass.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simImpulse.init();
+            simConservationP.init();
+            simCollisions.init();
+            simCenterOfMass.init();
+            switchTab('impulse');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

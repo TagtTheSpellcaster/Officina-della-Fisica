@@ -1,0 +1,1658 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio: Teoria del Multiverso e Interpretazione a Molti Mondi</title>
+    <!-- Caricamento di Tailwind CSS per la struttura responsive e il design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Stili essenziali per slider, scrollbar e canvas senza sbavature */
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        /* Scrollbar sobria per il pannello laterale */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Teoria del Multiverso e Interpretazione a Molti Mondi
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Esplora la ramificazione quantistica di Everett, la decoerenza, l'inflazione eterna e i 4 livelli di Tegmark
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (visibili su mobile in alto) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Esperimenti -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="everett" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Molti Mondi (Everett)
+                </button>
+                <button data-tab="decoherence" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Decoerenza Quantistica
+                </button>
+                <button data-tab="inflation" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Inflazione Eterna (Universi Bolla)
+                </button>
+                <button data-tab="tegmark" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Classificazione di Tegmark
+                </button>
+            </nav>
+
+            <!-- Controlli globali Desktop -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Spiegazioni -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7/8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Molti Mondi (Everett)</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[60%] text-right">
+                        Esegui misure quantistiche successive e confronta Everett con Copenaghen
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[350px] sm:h-[440px] lg:h-[520px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300 tabular-nums">
+                    <!-- Popolato dinamicamente da JS per ciascun modulo -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (5/4 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente per il modulo attivo -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa succede" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa succede?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico chiaro -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Collegamento alla realtà -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LABORATORIO: TEORIA DEL MULTIVERSO E INTERPRETAZIONE A MOLTI MONDI
+     * Applicazione educativa interattiva a file singolo.
+     * Gestisce 4 simulazioni fisiche su Canvas HTML5 con supporto mouse e touch.
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. STATO GLOBALE E RIFERIMENTI DOM
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'everett', // 'everett' | 'decoherence' | 'inflation' | 'tegmark'
+            paused: false,
+            width: 800,
+            height: 500,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            pointer: {
+                isDown: false,
+                startX: 0,
+                startY: 0,
+                currX: 0,
+                currY: 0
+            }
+        };
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO MODULI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            everett: {
+                title: '1. Molti Mondi (Everett) — Ramificazione Quantistica',
+                hint: 'Esegui misure successive o confronta Everett con il Collasso di Copenaghen',
+                heading: 'Cosa succede? L\'equazione di Schrödinger non collassa mai',
+                body: `
+                    <p>Nella meccanica quantistica standard (<em>Interpretazione di Copenaghen</em>), una particella prima della misura esiste in una <strong>sovrapposizione di stati</strong> (es. Spin Su + Spin Giù), ma all'istante dell'osservazione la funzione d'onda "collassa" casualmente in un solo risultato, cancellando l'altro.</p>
+                    <p>Nel 1957 il fisico <strong>Hugh Everett III</strong> propose una soluzione radicalmente più semplice: <strong>la funzione d'onda universale non collassa mai</strong>. Quando un osservatore misura un sistema in sovrapposizione, entra egli stesso in <em>entanglement</em> con esso: la realtà si <strong>ramifica (branching)</strong> in due storie ortogonali ugualmente reali — in un ramo una versione dell'osservatore registra "Spin Su", nell'altro una sua copia registra "Spin Giù".</p>
+                `,
+                didYouKnow: 'Everett chiamò originariamente la sua idea "Formulazione dello Stato Relativo" (Relative State Formulation), perché lo stato di ogni oggetto ha senso solo in relazione allo stato dell\'osservatore nel medesimo ramo. Fu il fisico Bryce DeWitt negli anni \'70 a renderla celebre con il nome di "Interpretazione a Molti Mondi" (Many-Worlds Interpretation).'
+            },
+            decoherence: {
+                title: '2. Decoerenza Quantistica — Perché i Mondi Non Interferiscono',
+                hint: 'Aumenta l\'interazione con l\'ambiente da 0% a 100% e osserva le frange',
+                heading: 'Cosa succede? Il ruolo dell\'ambiente nel separare i rami',
+                body: `
+                    <p>Se esistessero davvero altri rami paralleli in cui sono accaduti esiti diversi, perché non li vediamo né possiamo comunicare con essi? La risposta fisica si chiama <strong>decoerenza quantistica</strong>, formulata da H. Dieter Zeh e Wojciech Zurek.</p>
+                    <p>In un sistema perfettamente isolato (<strong>0% di interazione</strong>), i due percorsi della funzione d'onda si sovrappongono producendo chiare <strong>frange di interferenza</strong>. Appena anche pochi fotoni o molecole d'aria urtano il sistema, l'ambiente registra "quale percorso" è stato seguito: le relazioni di fase tra i due rami vengono disperse nell'ambiente, le frange svaniscono e <strong>i due rami diventano matematicamente ortogonali e indipendenti</strong>.</p>
+                `,
+                didYouKnow: 'La decoerenza avviene con una rapidità vertiginosa: per un granello di polvere di 10 micrometri immerso nell\'aria a temperatura ambiente (o perfino nella sola radiazione cosmica di fondo dello spazio profondo), la sovrapposizione quantistica si decodifica in rami classici separati in meno di 10⁻³¹ secondi!'
+            },
+            inflation: {
+                title: '3. Inflazione Eterna e Universi Bolla (Multiverso di Livello II)',
+                hint: 'Clicca sul campo inflatonico per nucleare una bolla o clicca una bolla per ispezionarla',
+                heading: 'Cosa succede? Un oceano in espansione che genera infiniti Big Bang',
+                body: `
+                    <p>Secondo la teoria dell'<strong>inflazione cosmologica</strong> (Alan Guth, Andrei Linde, Alexander Vilenkin), nei primissimi istanti l'universo era permeato da un campo ad altissima energia detto <strong>falso vuoto inflatonico</strong>, che provocava un'espansione esponenziale dello spazio.</p>
+                    <p>In alcune regioni, una fluttuazione quantistica fa decadere localmente il falso vuoto in un vuoto a bassa energia: lì l'inflazione si arresta, l'energia si converte in particelle e radiazione dando vita a un <strong>Big Bang locale</strong> (un <em>universo bolla</em> o <em>pocket universe</em>). Poiché lo spazio esterno in falso vuoto si espande molto più velocemente di quanto le bolle possano espandersi e fondersi, <strong>l'inflazione non termina mai ovunque</strong> e continua a generare nuove bolle all'infinito.</p>
+                `,
+                didYouKnow: 'All\'interno di ciascun universo bolla, la rottura spontanea della simmetria dei campi quantistici può avvenire in modi differenti (il cosiddetto "Paesaggio della Teoria delle Stringhe"): bolle diverse possono quindi avere masse diverse per l\'elettrone, una diversa costante cosmologica (energia oscura) o persino un diverso numero di dimensioni macroscopiche.'
+            },
+            tegmark: {
+                title: '4. Classificazione di Tegmark — I 4 Livelli del Multiverso',
+                hint: 'Seleziona ciascuno dei 4 livelli per esplorare struttura, leggi fisiche e portata',
+                heading: 'Cosa succede? Quattro significati fisici diversi della parola "Multiverso"',
+                body: `
+                    <p>Nel dibattito scientifico il termine "multiverso" non indica una singola ipotesi, ma una gerarchia di conseguenze di teorie fisiche già note. Il cosmologo <strong>Max Tegmark</strong> ha ordinato queste possibilità in <strong>4 livelli crescenti di generalità</strong>:</p>
+                    <p><strong>Livello I</strong>: regioni oltre il nostro orizzonte cosmico nello stesso spazio infinito, con identiche leggi e costanti. <strong>Livello II</strong>: universi bolla dell'inflazione eterna con le stesse leggi fondamentali ma diverse costanti effettive. <strong>Livello III</strong>: i rami quantistici di Everett nello spazio di Hilbert. <strong>Livello IV</strong>: l'insieme di tutte le strutture matematiche coerenti, ciascuna con proprie leggi fisiche fondamentali.</p>
+                `,
+                didYouKnow: 'La differenza tra Livello I e Livello III non riguarda "quali" universi esistono, ma "dove" si trovano: nel Livello I gli universi paralleli sono lontani nello spazio tridimensionale ordinario (oltre 46 miliardi di anni luce), mentre nel Livello III sono separati nella fase quantistica nello spazio astratto di Hilbert, proprio qui attorno a noi.'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO MODULI DI SIMULAZIONE
+        // =========================================================================
+
+        // --- Modulo 1: Molti Mondi (Everett) vs Collasso di Copenaghen ---
+        const simEverett = {
+            interpretation: 'everett', // 'everett' | 'copenhagen'
+            probA: 0.50,               // |alpha|^2 (probabilità ramo Spin Su / Atomo Integro)
+            depth: 0,                  // Numero di misure eseguite (0 .. 4 -> 1, 2, 4, 8, 16 rami)
+            branches: [],              // Albero dei rami generati
+            animProgress: 1,           // 0 .. 1 animazione dell'ultima misura
+            phase: 0,
+            init() {
+                this.interpretation = 'everett';
+                this.probA = 0.50;
+                this.resetTree();
+            },
+            resetTree() {
+                this.depth = 0;
+                this.animProgress = 1;
+                this.branches = [
+                    {
+                        id: '0',
+                        level: 0,
+                        parentIdx: -1,
+                        weight: 1.0,
+                        outcome: 'Sovrapposizione |ψ⟩',
+                        alive: true, // Per Copenaghen: solo 1 ramo resta vivo dopo il collasso
+                        history: []
+                    }
+                ];
+            },
+            performMeasurement() {
+                if (this.depth >= 4) {
+                    this.resetTree();
+                }
+                const nextLevel = this.depth + 1;
+                const prevLeaves = this.branches.filter(b => b.level === this.depth);
+                const newNodes = [];
+
+                prevLeaves.forEach((leaf, idx) => {
+                    const globalLeafIdx = this.branches.indexOf(leaf);
+                    const pA = this.probA;
+                    const pB = 1 - this.probA;
+
+                    if (this.interpretation === 'everett') {
+                        // In Everett ENTRAMBI i rami esistono e continuano a evolversi
+                        newNodes.push({
+                            id: `${leaf.id}U`,
+                            level: nextLevel,
+                            parentIdx: globalLeafIdx,
+                            weight: leaf.weight * pA,
+                            outcome: '↑ Su',
+                            alive: true,
+                            history: [...leaf.history, '↑']
+                        });
+                        newNodes.push({
+                            id: `${leaf.id}D`,
+                            level: nextLevel,
+                            parentIdx: globalLeafIdx,
+                            weight: leaf.weight * pB,
+                            outcome: '↓ Giù',
+                            alive: true,
+                            history: [...leaf.history, '↓']
+                        });
+                    } else {
+                        // In Copenaghen solo il ramo rimasto vivo colpisce il rivelatore e collassa casualmente
+                        const roll = Math.random();
+                        const chooseA = leaf.alive && (roll < pA);
+                        const chooseB = leaf.alive && !chooseA;
+
+                        newNodes.push({
+                            id: `${leaf.id}U`,
+                            level: nextLevel,
+                            parentIdx: globalLeafIdx,
+                            weight: chooseA ? 1.0 : 0,
+                            outcome: '↑ Su',
+                            alive: chooseA,
+                            history: [...leaf.history, '↑']
+                        });
+                        newNodes.push({
+                            id: `${leaf.id}D`,
+                            level: nextLevel,
+                            parentIdx: globalLeafIdx,
+                            weight: chooseB ? 1.0 : 0,
+                            outcome: '↓ Giù',
+                            alive: chooseB,
+                            history: [...leaf.history, '↓']
+                        });
+                    }
+                });
+
+                this.branches.push(...newNodes);
+                this.depth = nextLevel;
+                this.animProgress = 0;
+            },
+            update(dt) {
+                this.phase += dt * 4.2;
+                if (this.animProgress < 1) {
+                    this.animProgress = Math.min(1, this.animProgress + dt * 2.2);
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                // Layout: Sinistra Apparato di Misura (35%), Destra Albero dei Rami Universali (65%)
+                const splitX = w * 0.35;
+                const leftCx = splitX * 0.5;
+                const cy = h * 0.48;
+
+                // Separatore centrale
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.5)';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(splitX, 24);
+                ctx.lineTo(splitX, h - 24);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // --- LATO SINISTRO: STATO QUANTISTICO E OSSERVATORE ---
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText('Sistema Quantistico |ψ⟩', leftCx, 30);
+
+                // Disegna le due componenti della funzione d'onda |ψ⟩ = α|↑⟩ + β|↓⟩
+                const rA = 14 + Math.sqrt(this.probA) * 24;
+                const rB = 14 + Math.sqrt(1 - this.probA) * 24;
+                const waveY = cy - 42;
+
+                // Componente Spin Su (Cyan)
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(leftCx - 36, waveY + Math.sin(this.phase) * 4, rA, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '700 12px "JetBrains Mono", monospace';
+                ctx.fillText('|↑⟩', leftCx - 36, waveY + 4 + Math.sin(this.phase) * 4);
+
+                // Segno '+' di sovrapposizione coerente
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 14px "JetBrains Mono", monospace';
+                ctx.fillText('+', leftCx, waveY + 4);
+
+                // Componente Spin Giù (Amber)
+                ctx.fillStyle = 'rgba(251, 191, 36, 0.22)';
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(leftCx + 36, waveY - Math.sin(this.phase) * 4, rB, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '700 12px "JetBrains Mono", monospace';
+                ctx.fillText('|↓⟩', leftCx + 36, waveY + 4 - Math.sin(this.phase) * 4);
+
+                // Scheda Stato dell'Osservatore (Entanglement con il sistema)
+                const obsY = cy + 44;
+                const cardW = Math.min(splitX - 28, 210);
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = this.interpretation === 'everett' ? '#a78bfa' : '#fb7185';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.roundRect(leftCx - cardW * 0.5, obsY, cardW, 74, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText('Osservatore + Rivelatore', leftCx, obsY + 20);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                if (this.depth === 0) {
+                    ctx.fillText('In attesa di misura', leftCx, obsY + 40);
+                    ctx.fillText('1 ramo attivo', leftCx, obsY + 56);
+                } else if (this.interpretation === 'everett') {
+                    const count = Math.pow(2, this.depth);
+                    ctx.fillStyle = '#c4b5fd';
+                    ctx.fillText(`${count} copie dell'osservatore`, leftCx, obsY + 40);
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.fillText('Ogni copia vede 1 esito', leftCx, obsY + 56);
+                } else {
+                    ctx.fillStyle = '#fb7185';
+                    ctx.fillText('Collasso della funzione d\'onda', leftCx, obsY + 40);
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.fillText('Solo 1 esito sopravvive', leftCx, obsY + 56);
+                }
+
+                // --- LATO DESTRO: ALBERO DELLE RAMIFICAZIONI (BRANCHING) ---
+                const treeLeft = splitX + 34;
+                const treeRight = w - 34;
+                const treeTop = 54;
+                const treeBot = h - 42;
+                const maxCols = Math.max(1, this.depth);
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(
+                    this.interpretation === 'everett'
+                        ? 'Albero di Ramificazione Universale (Tutti i rami reali)'
+                        : 'Storia Unica con Collasso (Rami alternativi cancellati)',
+                    (treeLeft + treeRight) * 0.5,
+                    30
+                );
+
+                // Calcola coordinate (x, y) di ciascun nodo nell'albero
+                const coords = new Map();
+                for (let lvl = 0; lvl <= this.depth; lvl++) {
+                    const nodesAtLevel = this.branches.filter(b => b.level === lvl);
+                    const x = this.depth === 0
+                        ? (treeLeft + treeRight) * 0.5
+                        : treeLeft + (lvl / maxCols) * (treeRight - treeLeft);
+
+                    nodesAtLevel.forEach((node, idx) => {
+                        const y = treeTop + ((idx + 0.5) / nodesAtLevel.length) * (treeBot - treeTop);
+                        coords.set(node, { x, y });
+                    });
+                }
+
+                // Disegna i collegamenti (rami) tra livello padre e livello figlio
+                for (const node of this.branches) {
+                    if (node.parentIdx < 0) continue;
+                    const parent = this.branches[node.parentIdx];
+                    const pPos = coords.get(parent);
+                    const cPos = coords.get(node);
+                    if (!pPos || !cPos) continue;
+
+                    const t = node.level === this.depth ? this.animProgress : 1;
+                    const endX = pPos.x + (cPos.x - pPos.x) * t;
+                    const endY = pPos.y + (cPos.y - pPos.y) * t;
+
+                    const isUp = node.outcome.includes('↑');
+                    if (node.alive) {
+                        ctx.strokeStyle = isUp ? '#38bdf8' : '#fbbf24';
+                        ctx.lineWidth = Math.max(1.5, 1.2 + node.weight * 3.5);
+                        ctx.setLineDash([]);
+                    } else {
+                        // In Copenaghen i rami non scelti sono tratteggiati e sbiaditi
+                        ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+                        ctx.lineWidth = 1;
+                        ctx.setLineDash([3, 3]);
+                    }
+
+                    ctx.beginPath();
+                    ctx.moveTo(pPos.x, pPos.y);
+                    const midX = (pPos.x + endX) * 0.5;
+                    ctx.bezierCurveTo(midX, pPos.y, midX, endY, endX, endY);
+                    ctx.stroke();
+                }
+                ctx.setLineDash([]);
+
+                // Disegna i nodi (stati dell'universo ad ogni passo)
+                for (const node of this.branches) {
+                    const pos = coords.get(node);
+                    if (!pos) continue;
+                    const isUp = node.outcome.includes('↑');
+                    const radius = node.level === 0 ? 9 : Math.max(4.5, 5 + node.weight * 6);
+
+                    if (node.alive) {
+                        ctx.fillStyle = node.level === 0 ? '#a78bfa' : (isUp ? '#38bdf8' : '#fbbf24');
+                    } else {
+                        ctx.fillStyle = '#1e293b';
+                    }
+
+                    ctx.beginPath();
+                    ctx.arc(pos.x, pos.y, radius, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Etichetta sulle foglie finali (se <= 8 rami per leggibilità)
+                    if (node.level === this.depth && this.depth > 0 && this.depth <= 3 && node.alive) {
+                        ctx.fillStyle = isUp ? '#bae6fd' : '#fde68a';
+                        ctx.font = '10px "JetBrains Mono", monospace';
+                        ctx.textAlign = 'left';
+                        const pct = Math.round(node.weight * 100);
+                        ctx.fillText(
+                            this.interpretation === 'everett' ? `${node.history.join('')} (${pct}%)` : `${node.history.join('')}`,
+                            pos.x + radius + 5,
+                            pos.y + 3.5
+                        );
+                    }
+                }
+
+                // Didascalia inferiore
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.fillText(
+                    this.interpretation === 'everett'
+                        ? 'Spessore del ramo ∝ |cᵢ|² (Misura di Born conservata tra i rami)'
+                        : 'In Copenaghen la misura distrugge la sovrapposizione con un salto non unitario',
+                    (treeLeft + treeRight) * 0.5,
+                    h - 16
+                );
+            }
+        };
+
+        // --- Modulo 2: Decoerenza Quantistica ---
+        const simDecoherence = {
+            envCoupling: 0.25, // 0.0 (Vuoto perfetto) .. 1.0 (Ambiente macroscopico denso)
+            envParticles: [],
+            phase: 0,
+            init() {
+                this.envCoupling = 0.25;
+                this.envParticles = [];
+                for (let i = 0; i < 42; i++) {
+                    this.envParticles.push({
+                        x: Math.random(),
+                        y: Math.random(),
+                        vx: (Math.random() - 0.5) * 0.55,
+                        vy: (Math.random() - 0.5) * 0.55,
+                        scattered: false
+                    });
+                }
+            },
+            update(dt) {
+                this.phase += dt * 4.5;
+                const activeCount = Math.round(this.envCoupling * this.envParticles.length);
+
+                for (let i = 0; i < this.envParticles.length; i++) {
+                    const p = this.envParticles[i];
+                    if (i >= activeCount) continue;
+
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+
+                    if (p.x < 0.05) { p.x = 0.05; p.vx = Math.abs(p.vx); p.scattered = false; }
+                    if (p.x > 0.95) { p.x = 0.95; p.vx = -Math.abs(p.vx); p.scattered = false; }
+                    if (p.y < 0.08) { p.y = 0.08; p.vy = Math.abs(p.vy); }
+                    if (p.y > 0.92) { p.y = 0.92; p.vy = -Math.abs(p.vy); }
+
+                    // Se urta la zona centrale dei due rami quantistici (x ~ 0.48), la particella ambientale acquisisce informazione "which-path"
+                    if (Math.abs(p.x - 0.48) < 0.05 && (Math.abs(p.y - 0.34) < 0.08 || Math.abs(p.y - 0.66) < 0.08)) {
+                        p.scattered = true;
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                // Layout: Sinistra/Centro Interferometro con particelle ambientali (68%), Destra Profilo sullo Schermo (32%)
+                const chamberLeft = w * 0.07;
+                const chamberRight = w * 0.66;
+                const chamberW = chamberRight - chamberLeft;
+                const topY = h * 0.14;
+                const botY = h * 0.84;
+                const chamberH = botY - topY;
+                const cy = (topY + botY) * 0.5;
+
+                // Riquadro camera sperimentale
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.roundRect(chamberLeft, topY, chamberW, chamberH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                // Sorgente a sinistra
+                const srcX = chamberLeft + 26;
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(srcX, cy, 7, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Due percorsi quantistici in sovrapposizione: Ramo A (alto, cyan) e Ramo B (basso, amber)
+                const pathAY = topY + chamberH * 0.30;
+                const pathBY = topY + chamberH * 0.70;
+                const screenX = chamberRight - 14;
+
+                // Onde di probabilità lungo i due rami
+                const coherence = Math.max(0, 1 - this.envCoupling); // 1 = coerente, 0 = decoerente
+
+                // Ramo A
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                for (let i = 0; i <= 45; i++) {
+                    const u = i / 45;
+                    const px = srcX + u * (screenX - srcX);
+                    const base = cy + (pathAY - cy) * Math.sin(u * Math.PI * 0.85);
+                    const wave = Math.sin(u * 26 - this.phase * 2) * (5 + coherence * 4);
+                    if (i === 0) ctx.moveTo(px, base + wave);
+                    else ctx.lineTo(px, base + wave);
+                }
+                ctx.stroke();
+
+                // Ramo B
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.75)';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                for (let i = 0; i <= 45; i++) {
+                    const u = i / 45;
+                    const px = srcX + u * (screenX - srcX);
+                    const base = cy + (pathBY - cy) * Math.sin(u * Math.PI * 0.85);
+                    const wave = Math.sin(u * 26 - this.phase * 2) * (5 + coherence * 4);
+                    if (i === 0) ctx.moveTo(px, base + wave);
+                    else ctx.lineTo(px, base + wave);
+                }
+                ctx.stroke();
+
+                // Etichette dei due rami
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText('Ramo A (|ψ₁⟩)', chamberLeft + chamberW * 0.48, pathAY - 18);
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillText('Ramo B (|ψ₂⟩)', chamberLeft + chamberW * 0.48, pathBY + 26);
+
+                // Particelle dell'ambiente (fotoni / molecole d'aria) che urtano e portano via la fase
+                const activeCount = Math.round(this.envCoupling * this.envParticles.length);
+                for (let i = 0; i < activeCount; i++) {
+                    const p = this.envParticles[i];
+                    const ex = chamberLeft + p.x * chamberW;
+                    const ey = topY + p.y * chamberH;
+                    ctx.fillStyle = p.scattered ? '#fb7185' : 'rgba(148, 163, 184, 0.55)';
+                    ctx.beginPath();
+                    ctx.arc(ex, ey, p.scattered ? 3.5 : 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // --- LATO DESTRO: INTENSITÀ RILEVATA SULLO SCHERMO (INTERFERENZA VS SOMMA CLASSICA) ---
+                const plotLeft = chamberRight + 24;
+                const plotRight = w - 24;
+                const plotW = plotRight - plotLeft;
+
+                if (plotW > 60) {
+                    // Asse verticale dello schermo
+                    ctx.strokeStyle = '#475569';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(plotLeft, topY);
+                    ctx.lineTo(plotLeft, botY);
+                    ctx.stroke();
+
+                    // Disegna curva di densità di probabilità P(y) = |ψ₁|² + |ψ₂|² + 2·V·Re(ψ₁*ψ₂)
+                    // Dove V = visibility = coherence = (1 - envCoupling)
+                    ctx.fillStyle = coherence > 0.4 ? 'rgba(56, 189, 248, 0.18)' : 'rgba(167, 139, 250, 0.18)';
+                    ctx.strokeStyle = coherence > 0.4 ? '#38bdf8' : '#a78bfa';
+                    ctx.lineWidth = 2.2;
+
+                    ctx.beginPath();
+                    ctx.moveTo(plotLeft, topY);
+                    const steps = 100;
+                    for (let s = 0; s <= steps; s++) {
+                        const u = s / steps; // 0 .. 1 lungo lo schermo
+                        const y = topY + u * chamberH;
+                        const normY = (u - 0.5) * 2; // -1 .. +1
+
+                        // Inviluppo gaussiano dei due fasci + termine di interferenza modulato dalla coerenza V
+                        const envA = Math.exp(-Math.pow((normY + 0.22) / 0.45, 2));
+                        const envB = Math.exp(-Math.pow((normY - 0.22) / 0.45, 2));
+                        const classicalSum = 0.5 * (envA + envB);
+                        const interferenceTerm = coherence * Math.sqrt(envA * envB) * Math.cos(normY * 22);
+                        const intensity = Math.max(0, classicalSum + interferenceTerm);
+
+                        const px = plotLeft + Math.min(1, intensity * 0.85) * (plotW - 8);
+                        ctx.lineTo(px, y);
+                    }
+                    ctx.lineTo(plotLeft, botY);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = '600 11px Inter, sans-serif';
+                    ctx.fillText('Schermo Rivelatore', plotLeft + plotW * 0.5, topY - 10);
+
+                    ctx.fillStyle = coherence > 0.4 ? '#38bdf8' : '#c4b5fd';
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.fillText(
+                        coherence > 0.4 ? 'Frange di Interferenza' : '2 Rami Classici Separati',
+                        plotLeft + plotW * 0.5,
+                        botY + 18
+                    );
+                }
+
+                // Titolo camera
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(
+                    this.envCoupling < 0.15
+                        ? 'Vuoto Isolato: Sovrapposizione Coerente (Rami sovrapposti)'
+                        : 'Ambiente Attivo: Entanglement Ambientale e Separazione dei Rami',
+                    chamberLeft + chamberW * 0.5,
+                    topY - 10
+                );
+            }
+        };
+
+        // --- Modulo 3: Inflazione Eterna (Universi Bolla) ---
+        const simInflation = {
+            expansionRate: 0.45,   // Velocità espansione spazio falso vuoto
+            nucleationRate: 0.45,  // Probabilità nucleazione spontanea nuove bolle
+            bubbles: [],
+            selectedBubbleId: null,
+            totalCreated: 0,
+            spawnTimer: 0,
+            init() {
+                this.expansionRate = 0.45;
+                this.nucleationRate = 0.45;
+                this.bubbles = [];
+                this.selectedBubbleId = null;
+                this.totalCreated = 0;
+                this.spawnTimer = 0;
+
+                // Genera 3 universi bolla iniziali ben distanziati
+                this.spawnBubble(0.32, 0.42, true);
+                this.spawnBubble(0.68, 0.56, false);
+                this.spawnBubble(0.48, 0.26, false);
+            },
+            spawnBubble(nx, ny, isOurUniverse) {
+                this.totalCreated += 1;
+                const id = this.totalCreated;
+
+                // Genera costanti fisiche locali leggermente diverse per ogni universo bolla
+                const palettes = [
+                    { hex: '#38bdf8', name: 'Azzurro-Elettrodebole' },
+                    { hex: '#34d399', name: 'Smeraldo-Barionico' },
+                    { hex: '#fbbf24', name: 'Ambra-Stellare' },
+                    { hex: '#a78bfa', name: 'Violetto-Supersimmetrico' },
+                    { hex: '#fb7185', name: 'Rubino-Caldo' }
+                ];
+                const pal = isOurUniverse ? palettes[0] : palettes[id % palettes.length];
+
+                const alphaEM = isOurUniverse ? '1 / 137.04' : `1 / ${(110 + (id * 19) % 55).toFixed(1)}`;
+                const darkEnergy = isOurUniverse ? '1.00 × Λ₀ (Abitabile)' : `${(0.15 + ((id * 37) % 180) / 100).toFixed(2)} × Λ₀`;
+                const dims = isOurUniverse ? '3 + 1' : (id % 5 === 0 ? '4 + 1' : '3 + 1');
+
+                const bubble = {
+                    id,
+                    x: nx, // Coordinate relative al centro [0..1]
+                    y: ny,
+                    r: 0.025,
+                    color: pal.hex,
+                    isOurs: isOurUniverse,
+                    alphaEM,
+                    darkEnergy,
+                    dims
+                };
+                this.bubbles.push(bubble);
+                if (isOurUniverse || this.selectedBubbleId === null) {
+                    this.selectedBubbleId = id;
+                }
+            },
+            update(dt) {
+                // Espansione esponenziale dello spazio in falso vuoto dal centro (0.5, 0.5):
+                // Le bolle vengono trascinate lontano tra loro più velocemente di quanto cresca il loro raggio!
+                const hubbleH = 0.08 + this.expansionRate * 0.24;
+                const wallGrowth = 0.014 + (1 - this.expansionRate) * 0.012;
+
+                for (let i = this.bubbles.length - 1; i >= 0; i--) {
+                    const b = this.bubbles[i];
+                    const dx = b.x - 0.5;
+                    const dy = b.y - 0.5;
+                    b.x = 0.5 + dx * (1 + hubbleH * dt);
+                    b.y = 0.5 + dy * (1 + hubbleH * dt);
+                    b.r += wallGrowth * dt * (1 - Math.min(0.7, b.r * 2.2));
+
+                    // Rimuove bolle uscite ampiamente fuori dall'orizzonte visivo
+                    if (Math.hypot(b.x - 0.5, b.y - 0.5) > 0.85) {
+                        if (this.selectedBubbleId === b.id) this.selectedBubbleId = null;
+                        this.bubbles.splice(i, 1);
+                    }
+                }
+
+                // Nucleazione quantistica spontanea di nuove bolle nelle regioni di falso vuoto
+                if (this.nucleationRate > 0.02) {
+                    this.spawnTimer += dt * (0.25 + this.nucleationRate * 1.6);
+                    if (this.spawnTimer >= 1.0 && this.bubbles.length < 22) {
+                        this.spawnTimer = 0;
+                        // Cerca una posizione libera nel falso vuoto vicino alla zona centrale in espansione
+                        for (let attempt = 0; attempt < 8; attempt++) {
+                            const candX = 0.22 + Math.random() * 0.56;
+                            const candY = 0.22 + Math.random() * 0.56;
+                            const overlaps = this.bubbles.some(b => Math.hypot(b.x - candX, b.y - candY) < b.r + 0.05);
+                            if (!overlaps) {
+                                this.spawnBubble(candX, candY, false);
+                                break;
+                            }
+                        }
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                // Sfondo energetico del Falso Vuoto Inflatonico (reticolo spaziale in espansione)
+                const grad = ctx.createRadialGradient(w * 0.5, h * 0.5, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.65);
+                grad.addColorStop(0, 'rgba(167, 139, 250, 0.14)');
+                grad.addColorStop(0.6, 'rgba(56, 189, 248, 0.06)');
+                grad.addColorStop(1, 'rgba(7, 9, 14, 0)');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, w, h);
+
+                // Griglia comovente del falso vuoto
+                ctx.strokeStyle = 'rgba(167, 139, 250, 0.12)';
+                ctx.lineWidth = 1;
+                const gridStep = 44;
+                for (let gx = (w * 0.5) % gridStep; gx < w; gx += gridStep) {
+                    ctx.beginPath();
+                    ctx.moveTo(gx, 0);
+                    ctx.lineTo(gx, h);
+                    ctx.stroke();
+                }
+                for (let gy = (h * 0.5) % gridStep; gy < h; gy += gridStep) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, gy);
+                    ctx.lineTo(w, gy);
+                    ctx.stroke();
+                }
+
+                // Disegna gli Universi Bolla (Pocket Universes)
+                const minDim = Math.min(w, h);
+                for (const b of this.bubbles) {
+                    const bx = b.x * w;
+                    const by = b.y * h;
+                    const br = Math.max(10, b.r * minDim);
+                    const isSelected = b.id === this.selectedBubbleId;
+
+                    // Interno della bolla (falso vuoto decaduto -> Big Bang locale e galassie)
+                    ctx.fillStyle = '#0d111a';
+                    ctx.beginPath();
+                    ctx.arc(bx, by, br, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Alone parete di dominio della bolla
+                    ctx.strokeStyle = isSelected ? '#f8fafc' : b.color;
+                    ctx.lineWidth = isSelected ? 2.6 : 1.8;
+                    ctx.beginPath();
+                    ctx.arc(bx, by, br, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    // Struttura interna stilizzata (galassie / radiazione nella bolla)
+                    ctx.fillStyle = b.color;
+                    for (let k = 0; k < 5; k++) {
+                        const ang = (k * 2.1) + b.id;
+                        const dist = br * 0.45 * ((k % 3 + 1) / 3);
+                        ctx.beginPath();
+                        ctx.arc(bx + Math.cos(ang) * dist, by + Math.sin(ang) * dist, 1.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    // Etichetta bolla
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = isSelected ? '#f8fafc' : b.color;
+                    ctx.font = '600 10px "JetBrains Mono", monospace';
+                    ctx.fillText(b.isOurs ? 'Bolla #1 (Noi)' : `Bolla #${b.id}`, bx, by - br - 6);
+                }
+
+                // Riquadro ispezione costanti fisiche della bolla selezionata
+                const sel = this.bubbles.find(b => b.id === this.selectedBubbleId) || this.bubbles[0];
+                if (sel) {
+                    const cardW = Math.min(275, w - 32);
+                    const cardH = 82;
+                    const cardX = 16;
+                    const cardY = h - cardH - 16;
+
+                    ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                    ctx.strokeStyle = sel.color;
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.roundRect(cardX, cardY, cardW, cardH, 8);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = sel.color;
+                    ctx.font = '600 11px Inter, sans-serif';
+                    ctx.fillText(
+                        sel.isOurs ? `Ispezione: Bolla #${sel.id} (Il Nostro Universo)` : `Ispezione: Universo Bolla #${sel.id}`,
+                        cardX + 12,
+                        cardY + 19
+                    );
+
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.fillText(`Costante struttura fine α: ${sel.alphaEM}`, cardX + 12, cardY + 37);
+                    ctx.fillText(`Energia oscura locale Λ:   ${sel.darkEnergy}`, cardX + 12, cardY + 52);
+                    ctx.fillText(`Dimensioni spaziotempo:    ${sel.dims}`, cardX + 12, cardY + 67);
+                }
+
+                // Legenda superiore
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#c4b5fd';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText('Sfondo: Falso Vuoto Inflatonico in Espansione Esponenziale', w * 0.5, 24);
+            }
+        };
+
+        // --- Modulo 4: Classificazione di Tegmark (I 4 Livelli del Multiverso) ---
+        const simTegmark = {
+            level: 1, // 1, 2, 3, 4
+            phase: 0,
+            init() {
+                this.level = 1;
+            },
+            getLevelMetadata(lvl) {
+                const catalog = {
+                    1: {
+                        name: 'Livello I: Oltre l\'Orizzonte Cosmico',
+                        badge: 'Stesso Spazio Infinito · Stesse Leggi e Costanti',
+                        space: 'Spazio 3D infinito piatto',
+                        laws: 'Identiche alle nostre',
+                        constants: 'Identiche (c, ħ, G, α)',
+                        origin: 'Volume di Hubble finito (46,5 Mld a.l.) in uno spazio infinito',
+                        color: '#38bdf8'
+                    },
+                    2: {
+                        name: 'Livello II: Universi Bolla Post-Inflazione',
+                        badge: 'Inflazione Eterna · Diverse Costanti Effettive',
+                        space: 'Bolle separate dal falso vuoto',
+                        laws: 'Stesse leggi fondamentali',
+                        constants: 'Diverse da bolla a bolla',
+                        origin: 'Rottura spontanea di simmetria dopo l\'inflazione eterna',
+                        color: '#34d399'
+                    },
+                    3: {
+                        name: 'Livello III: Molti Mondi di Everett (Spazio di Hilbert)',
+                        badge: 'Meccanica Quantistica · Ramificazione Unitaria',
+                        space: 'Spazio di Hilbert quantistico',
+                        laws: 'Identiche (Eq. Schrödinger)',
+                        constants: 'Identiche',
+                        origin: 'Decoerenza e ramificazione della funzione d\'onda universale',
+                        color: '#a78bfa'
+                    },
+                    4: {
+                        name: 'Livello IV: Multiverso Matematico Ultimo',
+                        badge: 'Ipotesi Matematica · Diverse Leggi Fondamentali',
+                        space: 'Insieme delle strutture matematiche',
+                        laws: 'Diverse in ogni struttura',
+                        constants: 'Diverse o non definite',
+                        origin: 'Esistenza fisica equivalente all\'esistenza matematica',
+                        color: '#fbbf24'
+                    }
+                };
+                return catalog[lvl];
+            },
+            update(dt) {
+                this.phase += dt * 1.8;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const meta = this.getLevelMetadata(this.level);
+
+                // Area principale di visualizzazione grafica del livello selezionato (sopra) + Scheda comparativa (sotto)
+                const vizCy = h * 0.39;
+                const vizCx = w * 0.50;
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = meta.color;
+                ctx.font = '700 14px Inter, sans-serif';
+                ctx.fillText(meta.name, vizCx, 28);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.fillText(meta.badge, vizCx, 46);
+
+                if (this.level === 1) {
+                    // LIVELLO I: Griglia continua dello spazio infinito con molteplici Orizzonti di Hubble
+                    const cols = 5;
+                    const rows = 2;
+                    const spanX = Math.min(w * 0.78, 520);
+                    const spanY = Math.min(h * 0.34, 155);
+                    const startX = vizCx - spanX * 0.5;
+                    const startY = vizCy - spanY * 0.42;
+                    const hubbleR = Math.min(spanX / (cols * 2.2), 42);
+
+                    for (let r = 0; r < rows; r++) {
+                        for (let c = 0; c < cols; c++) {
+                            const hx = startX + (c / (cols - 1)) * spanX;
+                            const hy = startY + r * spanY;
+                            const isOurs = (r === 0 && c === 2);
+
+                            ctx.fillStyle = isOurs ? 'rgba(56, 189, 248, 0.16)' : 'rgba(148, 163, 184, 0.06)';
+                            ctx.strokeStyle = isOurs ? '#38bdf8' : 'rgba(148, 163, 184, 0.35)';
+                            ctx.lineWidth = isOurs ? 2.2 : 1.2;
+                            if (!isOurs) ctx.setLineDash([3, 3]);
+
+                            ctx.beginPath();
+                            ctx.arc(hx, hy, hubbleR, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.stroke();
+                            ctx.setLineDash([]);
+
+                            // Punto osservatore al centro di ciascun volume di Hubble
+                            ctx.fillStyle = isOurs ? '#38bdf8' : '#64748b';
+                            ctx.beginPath();
+                            ctx.arc(hx, hy, 3.5, 0, Math.PI * 2);
+                            ctx.fill();
+
+                            if (isOurs) {
+                                ctx.fillStyle = '#bae6fd';
+                                ctx.font = '600 10px Inter, sans-serif';
+                                ctx.fillText('Nostro Orizzonte', hx, hy - hubbleR - 6);
+                            }
+                        }
+                    }
+                } else if (this.level === 2) {
+                    // LIVELLO II: Bolle post-inflazione immerse nel falso vuoto con costanti diverse
+                    const bubbles = [
+                        { dx: -150, dy: -10, r: 44, col: '#34d399', lbl: 'Bolla A (α=1/137)' },
+                        { dx: 0,    dy: 12,  r: 50, col: '#38bdf8', lbl: 'Nostra Bolla' },
+                        { dx: 155,  dy: -14, r: 40, col: '#fb7185', lbl: 'Bolla C (Λ grande)' }
+                    ];
+                    const scale = Math.min(1, w / 560);
+
+                    for (const b of bubbles) {
+                        const bx = vizCx + b.dx * scale;
+                        const by = vizCy + b.dy;
+                        const br = b.r * scale + Math.sin(this.phase + b.dx) * 2;
+
+                        ctx.fillStyle = 'rgba(13, 17, 26, 0.9)';
+                        ctx.strokeStyle = b.col;
+                        ctx.lineWidth = 2.2;
+                        ctx.beginPath();
+                        ctx.arc(bx, by, br, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+
+                        ctx.fillStyle = b.col;
+                        ctx.font = '600 10px "JetBrains Mono", monospace';
+                        ctx.fillText(b.lbl, bx, by + br + 14);
+                    }
+                } else if (this.level === 3) {
+                    // LIVELLO III: Ramificazione ortogonale nello spazio di Hilbert
+                    const rootX = vizCx - Math.min(180, w * 0.32);
+                    const endX = vizCx + Math.min(180, w * 0.32);
+                    const branches = [-62, -22, 22, 62];
+
+                    branches.forEach((dy, idx) => {
+                        const midX = (rootX + endX) * 0.5;
+                        const targetY = vizCy + dy;
+                        ctx.strokeStyle = idx === 1 ? '#a78bfa' : 'rgba(167, 139, 250, 0.45)';
+                        ctx.lineWidth = idx === 1 ? 2.6 : 1.6;
+                        ctx.beginPath();
+                        ctx.moveTo(rootX, vizCy);
+                        ctx.bezierCurveTo(midX, vizCy, midX, targetY, endX, targetY);
+                        ctx.stroke();
+
+                        ctx.fillStyle = idx === 1 ? '#e9d5ff' : '#a78bfa';
+                        ctx.beginPath();
+                        ctx.arc(endX, targetY, 5, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.textAlign = 'left';
+                        ctx.font = '10px "JetBrains Mono", monospace';
+                        ctx.fillText(`|Ramo ${idx + 1}⟩`, endX + 8, targetY + 3.5);
+                    });
+
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.beginPath();
+                    ctx.arc(rootX, vizCy, 6.5, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (this.level === 4) {
+                    // LIVELLO IV: Strutture matematiche distinte (Simmetrie, Topologie, Equazioni)
+                    const structs = [
+                        { dx: -155, title: 'Gruppo U(1)×SU(2)×SU(3)', sub: 'Modello Standard', col: '#fbbf24' },
+                        { dx: 0,    title: 'Geometria Non-Euclidea', sub: 'Curvatura K < 0', col: '#38bdf8' },
+                        { dx: 155,  title: 'Automi / Reticoli Discreti', sub: 'Spaziotempo Quantizzato', col: '#a78bfa' }
+                    ];
+                    const scale = Math.min(1, w / 560);
+
+                    structs.forEach((st, idx) => {
+                        const sx = vizCx + st.dx * scale;
+                        const sy = vizCy;
+                        const polyR = 38 * scale;
+
+                        ctx.strokeStyle = st.col;
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        const sides = idx + 4; // Quadrato, Pentagono, Esagono ruotanti
+                        for (let s = 0; s <= sides; s++) {
+                            const a = this.phase * 0.4 + (s * Math.PI * 2) / sides;
+                            const px = sx + Math.cos(a) * polyR;
+                            const py = sy + Math.sin(a) * polyR;
+                            if (s === 0) ctx.moveTo(px, py);
+                            else ctx.lineTo(px, py);
+                        }
+                        ctx.stroke();
+
+                        ctx.textAlign = 'center';
+                        ctx.fillStyle = st.col;
+                        ctx.font = '600 10px Inter, sans-serif';
+                        ctx.fillText(st.title, sx, sy + polyR + 15);
+                        ctx.fillStyle = '#94a3b8';
+                        ctx.font = '9px "JetBrains Mono", monospace';
+                        ctx.fillText(st.sub, sx, sy + polyR + 28);
+                    });
+                }
+
+                // --- SCHEDA TABELLARE COMPARATIVA IN BASSO SUL CANVAS ---
+                const cardW = Math.min(w - 36, 560);
+                const cardH = 98;
+                const cardX = (w - cardW) * 0.5;
+                const cardY = h - cardH - 16;
+
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = meta.color;
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.roundRect(cardX, cardY, cardW, cardH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'left';
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillText('Dominio:', cardX + 14, cardY + 23);
+                ctx.fillText('Leggi Fisiche:', cardX + 14, cardY + 43);
+                ctx.fillText('Costanti:', cardX + 14, cardY + 63);
+                ctx.fillText('Origine Fisica:', cardX + 14, cardY + 83);
+
+                const valX = cardX + 132;
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillText(meta.space, valX, cardY + 23);
+                ctx.fillStyle = meta.color;
+                ctx.fillText(meta.laws, valX, cardY + 43);
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillText(meta.constants, valX, cardY + 63);
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillText(meta.origin, valX, cardY + 83);
+            }
+        };
+
+        // =========================================================================
+        // 4. GESTIONE INTERFACCIA E CONTROLLI DINAMICI PER SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'everett') {
+                const pctA = Math.round(simEverett.probA * 100);
+                const pctB = 100 - pctA;
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Interpretazione Quantistica</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="ev-mode-mwi" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simEverett.interpretation === 'everett' ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Molti Mondi (Everett)
+                            </button>
+                            <button id="ev-mode-cop" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simEverett.interpretation === 'copenhagen' ? 'bg-rose-500/20 border-accent-rose text-rose-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Collasso di Copenaghen
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="ev-prob-slider" class="font-medium text-slate-300">Ampiezza Ramo Su |α|² vs Giù |β|²</label>
+                            <span id="ev-prob-val" class="font-mono text-accent-cyan">${pctA}% / ${pctB}%</span>
+                        </div>
+                        <input id="ev-prob-slider" type="range" min="10" max="90" step="5" value="${pctA}" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button id="btn-ev-measure" class="px-3 py-2.5 rounded-lg text-xs font-medium bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-accent-cyan transition">
+                            ${simEverett.depth >= 4 ? 'Nuova Misura (Riparte)' : 'Esegui Misura Quantistica'}
+                        </button>
+                        <button id="btn-ev-clear" class="px-3 py-2.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                            Azzera Albero
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('ev-mode-mwi').addEventListener('click', () => {
+                    simEverett.interpretation = 'everett';
+                    simEverett.resetTree();
+                    renderControlsForTab('everett');
+                });
+                document.getElementById('ev-mode-cop').addEventListener('click', () => {
+                    simEverett.interpretation = 'copenhagen';
+                    simEverett.resetTree();
+                    renderControlsForTab('everett');
+                });
+                document.getElementById('ev-prob-slider').addEventListener('input', (e) => {
+                    const v = Number(e.target.value);
+                    simEverett.probA = v / 100;
+                    document.getElementById('ev-prob-val').textContent = `${v}% / ${100 - v}%`;
+                });
+                document.getElementById('btn-ev-measure').addEventListener('click', () => {
+                    simEverett.performMeasurement();
+                    renderControlsForTab('everett');
+                });
+                document.getElementById('btn-ev-clear').addEventListener('click', () => {
+                    simEverett.resetTree();
+                    renderControlsForTab('everett');
+                });
+            }
+
+            if (tab === 'decoherence') {
+                const pct = Math.round(simDecoherence.envCoupling * 100);
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="dec-env-slider" class="font-medium text-slate-300">Interazione con l'Ambiente</label>
+                            <span id="dec-env-val" class="font-mono text-accent-cyan">${pct}%</span>
+                        </div>
+                        <input id="dec-env-slider" type="range" min="0" max="100" value="${pct}" class="w-full">
+                        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                            <span>0% (Vuoto perfetto)</span>
+                            <span>100% (Ambiente macroscopico)</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button id="btn-dec-vacuum" class="px-3 py-2 rounded-lg text-xs font-medium bg-sky-500/20 border border-accent-cyan text-sky-200 transition">
+                            Preset: Vuoto Isolato (0%)
+                        </button>
+                        <button id="btn-dec-macro" class="px-3 py-2 rounded-lg text-xs font-medium bg-violet-500/20 border border-accent-violet text-violet-200 transition">
+                            Preset: Decoerenza (95%)
+                        </button>
+                    </div>
+                `;
+
+                const slider = document.getElementById('dec-env-slider');
+                slider.addEventListener('input', (e) => {
+                    simDecoherence.envCoupling = Number(e.target.value) / 100;
+                    document.getElementById('dec-env-val').textContent = `${e.target.value}%`;
+                });
+                document.getElementById('btn-dec-vacuum').addEventListener('click', () => {
+                    simDecoherence.envCoupling = 0;
+                    slider.value = 0;
+                    document.getElementById('dec-env-val').textContent = '0%';
+                });
+                document.getElementById('btn-dec-macro').addEventListener('click', () => {
+                    simDecoherence.envCoupling = 0.95;
+                    slider.value = 95;
+                    document.getElementById('dec-env-val').textContent = '95%';
+                });
+            }
+
+            if (tab === 'inflation') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="inf-exp-slider" class="font-medium text-slate-300">Tasso di Espansione Inflatonica</label>
+                            <span id="inf-exp-val" class="font-mono text-accent-violet">${Math.round(simInflation.expansionRate * 100)}%</span>
+                        </div>
+                        <input id="inf-exp-slider" type="range" min="10" max="95" value="${Math.round(simInflation.expansionRate * 100)}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="inf-nuc-slider" class="font-medium text-slate-300">Probabilità di Nucleazione Bolle</label>
+                            <span id="inf-nuc-val" class="font-mono text-accent-cyan">${Math.round(simInflation.nucleationRate * 100)}%</span>
+                        </div>
+                        <input id="inf-nuc-slider" type="range" min="0" max="95" value="${Math.round(simInflation.nucleationRate * 100)}" class="w-full">
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="btn-inf-nucleate" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-medium bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-accent-cyan transition">
+                            Nuclea Nuovo Universo Bolla nel Falso Vuoto
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('inf-exp-slider').addEventListener('input', (e) => {
+                    simInflation.expansionRate = Number(e.target.value) / 100;
+                    document.getElementById('inf-exp-val').textContent = `${e.target.value}%`;
+                });
+                document.getElementById('inf-nuc-slider').addEventListener('input', (e) => {
+                    simInflation.nucleationRate = Number(e.target.value) / 100;
+                    document.getElementById('inf-nuc-val').textContent = `${e.target.value}%`;
+                });
+                document.getElementById('btn-inf-nucleate').addEventListener('click', () => {
+                    simInflation.spawnBubble(0.28 + Math.random() * 0.44, 0.28 + Math.random() * 0.44, false);
+                });
+            }
+
+            if (tab === 'tegmark') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Seleziona Livello del Multiverso (Max Tegmark)</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button data-lvl="1" class="teg-lvl-btn px-3 py-2.5 rounded-lg text-xs font-medium border transition ${simTegmark.level === 1 ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Livello I · Orizzonti
+                            </button>
+                            <button data-lvl="2" class="teg-lvl-btn px-3 py-2.5 rounded-lg text-xs font-medium border transition ${simTegmark.level === 2 ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Livello II · Bolle
+                            </button>
+                            <button data-lvl="3" class="teg-lvl-btn px-3 py-2.5 rounded-lg text-xs font-medium border transition ${simTegmark.level === 3 ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Livello III · Molti Mondi
+                            </button>
+                            <button data-lvl="4" class="teg-lvl-btn px-3 py-2.5 rounded-lg text-xs font-medium border transition ${simTegmark.level === 4 ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Livello IV · Matematico
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                document.querySelectorAll('.teg-lvl-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simTegmark.level = Number(btn.dataset.lvl);
+                        renderControlsForTab('tegmark');
+                    });
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+            if (tab === 'everett') {
+                const totalBranches = simEverett.interpretation === 'everett' ? Math.pow(2, simEverett.depth) : 1;
+                ui.telemetryBar.innerHTML = `
+                    <span>Misure eseguite: <strong class="text-sky-300">${simEverett.depth}</strong></span>
+                    <span>Rami reali esistenti: <strong class="${simEverett.interpretation === 'everett' ? 'text-violet-300' : 'text-rose-300'}">${totalBranches}</strong></span>
+                    <span>Evoluzione: <strong class="text-emerald-300">${simEverett.interpretation === 'everett' ? 'Unitaria (Senza collasso)' : 'Non-unitaria (Collasso)'}</strong></span>
+                `;
+            } else if (tab === 'decoherence') {
+                const vis = Math.round((1 - simDecoherence.envCoupling) * 100);
+                ui.telemetryBar.innerHTML = `
+                    <span>Coerenza / Visibilità frange: <strong class="text-sky-300">${vis}%</strong></span>
+                    <span>Stato rami: <strong class="${vis > 40 ? 'text-amber-300' : 'text-violet-300'}">${vis > 40 ? 'Interferenti' : 'Ortogonali e Indipendenti'}</strong></span>
+                `;
+            } else if (tab === 'inflation') {
+                ui.telemetryBar.innerHTML = `
+                    <span>Bolle attive in vista: <strong class="text-sky-300">${simInflation.bubbles.length}</strong></span>
+                    <span>Bolle nucleate totali: <strong class="text-amber-300">${simInflation.totalCreated}</strong></span>
+                    <span>Stato globale: <strong class="text-violet-300">Inflazione Eterna Attiva</strong></span>
+                `;
+            } else if (tab === 'tegmark') {
+                const meta = simTegmark.getLevelMetadata(simTegmark.level);
+                ui.telemetryBar.innerHTML = `
+                    <span>Livello attivo: <strong style="color:${meta.color}">Livello ${simTegmark.level}</strong></span>
+                    <span>Costanti fisiche: <strong class="text-slate-200">${meta.constants}</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+            if (appState.activeTab === 'everett') simEverett.init();
+            if (appState.activeTab === 'decoherence') simDecoherence.init();
+            if (appState.activeTab === 'inflation') simInflation.init();
+            if (appState.activeTab === 'tegmark') simTegmark.init();
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. GESTIONE INTERAZIONI MOUSE / TOUCH SUL CANVAS
+        // =========================================================================
+        function getCanvasCoords(evt) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function onPointerDown(evt) {
+            const pos = getCanvasCoords(evt);
+            appState.pointer.isDown = true;
+            appState.pointer.startX = pos.x;
+            appState.pointer.startY = pos.y;
+            appState.pointer.currX = pos.x;
+            appState.pointer.currY = pos.y;
+
+            // Nel modulo 3 (Inflazione Eterna), cliccare su una bolla la seleziona; cliccare sul falso vuoto nuclea una nuova bolla
+            if (appState.activeTab === 'inflation') {
+                const minDim = Math.min(appState.width, appState.height);
+                let hitBubble = null;
+                for (const b of simInflation.bubbles) {
+                    const bx = b.x * appState.width;
+                    const by = b.y * appState.height;
+                    const br = Math.max(14, b.r * minDim);
+                    if (Math.hypot(pos.x - bx, pos.y - by) <= br + 6) {
+                        hitBubble = b;
+                        break;
+                    }
+                }
+                if (hitBubble) {
+                    simInflation.selectedBubbleId = hitBubble.id;
+                } else {
+                    simInflation.spawnBubble(pos.x / appState.width, pos.y / appState.height, false);
+                }
+            }
+        }
+
+        function onPointerMove(evt) {
+            if (!appState.pointer.isDown) return;
+            const pos = getCanvasCoords(evt);
+            appState.pointer.currX = pos.x;
+            appState.pointer.currY = pos.y;
+        }
+
+        function onPointerUp() {
+            appState.pointer.isDown = false;
+        }
+
+        canvas.addEventListener('mousedown', onPointerDown);
+        window.addEventListener('mousemove', onPointerMove);
+        window.addEventListener('mouseup', onPointerUp);
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.target === canvas) e.preventDefault();
+            onPointerDown(e);
+        }, { passive: false });
+        window.addEventListener('touchmove', (e) => {
+            if (appState.pointer.isDown) onPointerMove(e);
+        }, { passive: false });
+        window.addEventListener('touchend', onPointerUp);
+
+        // =========================================================================
+        // 6. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawStarfieldBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            ctx.fillStyle = 'rgba(226, 232, 240, 0.22)';
+            for (let i = 0; i < 45; i++) {
+                const sx = ((i * 197) % 1000) / 1000 * appState.width;
+                const sy = ((i * 313) % 1000) / 1000 * appState.height;
+                const sr = (i % 3 === 0) ? 1.3 : 0.8;
+                ctx.beginPath();
+                ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                if (appState.activeTab === 'everett') simEverett.update(dt);
+                if (appState.activeTab === 'decoherence') simDecoherence.update(dt);
+                if (appState.activeTab === 'inflation') simInflation.update(dt);
+                if (appState.activeTab === 'tegmark') simTegmark.update(dt);
+            }
+
+            drawStarfieldBackground();
+
+            if (appState.activeTab === 'everett') simEverett.draw();
+            if (appState.activeTab === 'decoherence') simDecoherence.draw();
+            if (appState.activeTab === 'inflation') simInflation.draw();
+            if (appState.activeTab === 'tegmark') simTegmark.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simEverett.init();
+            simDecoherence.init();
+            simInflation.init();
+            simTegmark.init();
+            switchTab('everett');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

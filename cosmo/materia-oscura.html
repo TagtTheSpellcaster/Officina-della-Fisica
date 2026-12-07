@@ -1,0 +1,1886 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio di Materia Oscura</title>
+    <!-- Caricamento di Tailwind CSS per la struttura responsive e il design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Laboratorio di Materia Oscura
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Astrofisica &amp; Cosmologia
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Evidenze osservative su scala galattica e cosmologica, alone oscuro e rivelazione diretta
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (visibili su mobile in alto) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Moduli Sperimentali -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="rotation" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Curve di Rotazione Galattiche
+                </button>
+                <button data-tab="lensing" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Lenti Gravitazionali &amp; Bullet Cluster
+                </button>
+                <button data-tab="cosmicweb" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Struttura su Larga Scala (CDM)
+                </button>
+                <button data-tab="detection" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Candidati &amp; Rilevazione Diretta
+                </button>
+            </nav>
+
+            <!-- Controlli globali Desktop -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Teoria -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Curve di Rotazione Galattiche — Profilo Kepleriano vs Alone NFW</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[60%] text-right">
+                        Clicca o trascina la stella sonda nella galassia per misurarne v(r)
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[380px] sm:h-[470px] lg:h-[540px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS per ciascun modulo -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente per il modulo attivo -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione Teorica -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Velocità Orbitali e Alone Oscuro Galattico
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo tecnico e formule -->
+                </div>
+            </div>
+
+            <!-- Riquadro Approfondimento / Nota Tecnica -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Nota Tecnica &amp; Osservazioni
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Collegamento applicativo -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LABORATORIO DI MATERIA OSCURA
+     * Applicazione educativa interattiva a file singolo con 4 moduli sperimentali:
+     * 1. Curve di Rotazione Galattiche: dinamica orbitale v(r) = √(G M(<r)/r), disco barionico vs alone NFW/isotermo
+     * 2. Lenti Gravitazionali & Bullet Cluster: deflessione relativistica α = 4GM/(c²b), archi di Einstein e collisione ammassi
+     * 3. Struttura su Larga Scala (CDM): evoluzione N-body 2D particellare di filamenti, nodi e vuoti (CDM vs Solo Barioni)
+     * 4. Candidati & Rilevazione Diretta: rivelatori sotterranei tipo XENONnT (LNGS), urti elastici WIMP-nucleo vs rumore schermato
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. STATO GLOBALE E RIFERIMENTI DOM
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'rotation', // 'rotation' | 'lensing' | 'cosmicweb' | 'detection'
+            paused: false,
+            width: 800,
+            height: 520,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            pointer: {
+                isDown: false,
+                startX: 0,
+                startY: 0,
+                currX: 0,
+                currY: 0,
+                dragMode: null
+            }
+        };
+
+        // =========================================================================
+        // 2. CONTENUTI TEORICI DEI QUATTRO MODULI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            rotation: {
+                title: '1. Curve di Rotazione Galattiche — Profilo Kepleriano vs Alone NFW',
+                hint: 'Clicca o trascina la stella sonda nella galassia per misurarne v(r)',
+                heading: 'Velocità Orbitali e Alone Oscuro Galattico',
+                body: `
+                    <p>Uguagliando l'accelerazione centripeta alla forza gravitazionale esercitata dalla massa racchiusa entro il raggio <strong>r</strong>, la velocità orbitale circolare di una stella o di una nube di idrogeno neutro (riga HI a 21 cm) è:</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        v(r) = &radic;[ G &middot; M(&lt;r) / r ] &nbsp;&nbsp;|&nbsp;&nbsp; v<sub>vis</sub>(r) &prop; 1/&radic;r &nbsp;(per r &gt; R<sub>disco</sub>)
+                    </p>
+                    <p>Se la massa fosse concentrata solo nelle stelle e nel gas visibile, oltre il disco luminoso la velocità decadrebbe secondo la legge kepleriana (<strong>v &prop; 1/&radic;r</strong>). Le osservazioni spettroscopiche mostrano invece curve <strong>asintoticamente piatte</strong> (v &approx; 200&ndash;250 km/s), rivelando un vasto alone sferico di materia oscura (profilo NFW / pseudo-isotermo) con massa crescente M<sub>DM</sub>(&lt;r) &prop; r.</p>
+                `,
+                didYouKnow: 'Negli anni \'70 Vera Rubin e Kent Ford misurarono con spettrografi ad alta sensibilità la rotazione di decine di galassie a spirale (a partire da Andromeda, M31): le stelle nelle regioni esterne orbitavano tanto velocemente quanto quelle interne, dimostrando che circa l\'85–90% della massa di una galassia risiede nell\'alone oscuro.'
+            },
+            lensing: {
+                title: '2. Lenti Gravitazionali & Bullet Cluster (1E 0657-56)',
+                hint: 'Trascina la galassia sorgente sullo sfondo o avvia la collisione Bullet Cluster',
+                heading: 'Curvatura dello Spazio-Tempo e Separazione Barioni–Materia Oscura',
+                body: `
+                    <p>Secondo la Relatività Generale, qualunque distribuzione di massa curva lo spazio-tempo e deflette i fotoni provenienti da galassie remote di un angolo <strong>&alpha;</strong> proporzionale alla massa totale proiettata (visibile + oscura):</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        &alpha;(b) = 4 G M(&lt;b) / (c&sup2; &middot; b) &nbsp;&nbsp;|&nbsp;&nbsp; &theta;<sub>E</sub> = &radic;[ (4GM/c&sup2;) &middot; (D<sub>LS</sub> / D<sub>L</sub>D<sub>S</sub>) ]
+                    </p>
+                    <p>Nell'ammasso <strong>Bullet Cluster</strong> (collisione tra due ammassi di galassie), il gas caldo barionico (emittente raggi X, in rosso) subisce attrito elettromagnetico e rallenta al centro, mentre gli aloni di materia oscura (mappati tramite <em>weak lensing</em>, in viola/ciano) attraversano l'urto senza collisioni, dimostrando che la gravità segue la massa oscura e non il gas.</p>
+                `,
+                didYouKnow: 'Il Bullet Cluster costituisce una delle prove dirette più stringenti contro le teorie di gravità modificata (MOND) prive di materia oscura: la mappa del potenziale gravitazionale ricostruita dalle lenti gravitazionali è nettamente separata dal centro di massa della componente barionica dominante (il plasma X).'
+            },
+            cosmicweb: {
+                title: '3. Struttura su Larga Scala — Formazione della Rete Cosmica (CDM)',
+                hint: 'Confronta Materia Oscura Fredda (CDM) vs Solo Barioni e regola Ω_cdm',
+                heading: 'Collasso Gravitazionale Primordiale e Filamenti Cosmici',
+                body: `
+                    <p>Le anisotropie primordiali della Radiazione Cosmica di Fondo (CMB, &Delta;T/T &sim; 10<sup>&minus;5</sup> a z &approx; 1090) erano troppo deboli perché la sola materia barionica potesse collassare fino a formare le galassie odierne in 13,8 miliardi di anni.</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        &delta;(t) = &delta;&rho;/&rho; &prop; a(t) &nbsp;&nbsp;|&nbsp;&nbsp; &Omega;<sub>cdm</sub> &approx; 0,265 &nbsp;&nbsp;|&nbsp;&nbsp; &Omega;<sub>b</sub> &approx; 0,049
+                    </p>
+                    <p>Poiché la <strong>Materia Oscura Fredda (CDM)</strong> non interagisce con i fotoni, ha iniziato a collassare gravitazionalmente ben prima del disaccoppiamento (ricombinazione), scavando pozzi di potenziale in cui i barioni sono poi caduti formando la <strong>rete cosmica</strong> di nodi, filamenti e vuoti.</p>
+                `,
+                didYouKnow: 'Se la materia oscura fosse stata "calda" (particelle relativistiche leggere come i neutrini standard, HDM), il loro libero cammino medio avrebbe cancellato le perturbazioni su piccola scala (free-streaming), formando prima superammassi e solo tardivamente le galassie, in contrasto con le osservazioni di galassie già formate a z > 10.'
+            },
+            detection: {
+                title: '4. Candidati di Materia Oscura & Rilevazione Diretta Sotterranea',
+                hint: 'Regola la sezione d\'urto σ_SI e lo schermaggio cosmico del laboratorio sotterraneo',
+                heading: 'WIMP, Assioni e Rinculo Nucleare in Rivelatori Criogenici/Liquidi',
+                body: `
+                    <p>Le osservazioni cosmologiche vincolano le proprietà macroscopiche della materia oscura: deve essere <strong>elettricamente neutra</strong>, <strong>non relativistica (fredda)</strong>, <strong>stabile</strong> su tempi cosmici e con interazioni debolissime con la materia ordinaria (es. <em>WIMP</em> o <em>Assioni</em>).</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        R &prop; (&rho;<sub>0</sub> / m<sub>&chi;</sub>) &middot; &sigma;<sub>SI</sub> &middot; &langle;v&rangle; &nbsp;&nbsp;|&nbsp;&nbsp; E<sub>R</sub> &sim; 1&ndash;50 keV (Rinculo Nucleare)
+                    </p>
+                    <p>Esperimenti sotterranei come <strong>XENONnT</strong> ai Laboratori Nazionali del Gran Sasso (LNGS, sotto 1.400 m di roccia) impiegano tonnellate di Xeno liquido ultra-puro per rivelare i rarissimi urti elastici tra particelle del vento galattico di materia oscura e i nuclei atomici, separando il segnale di rinculo (S1+S2) dal fondo radioattivo.</p>
+                `,
+                didYouKnow: 'Mentre la Terra orbita attorno al Sole a ~30 km/s e il Sistema Solare viaggia a ~220 km/s attraverso l\'alone galattico, il flusso di particelle di materia oscura investe i rivelatori terrestri con una modulazione annuale attesa con picco intorno al 2 giugno.'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO MODULI DI SIMULAZIONE
+        // =========================================================================
+
+        // -------------------------------------------------------------------------
+        // MODULO 1: CURVE DI ROTAZIONE GALATTICHE (DISCO VISIBILE VS ALONE NFW)
+        // -------------------------------------------------------------------------
+        const simRotation = {
+            diskMass: 6.0,          // Massa disco visibile [2.0 .. 12.0 x 10^10 M_sun]
+            haloMass: 85.0,         // Massa alone oscuro [0.0 .. 140.0 x 10^10 M_sun]
+            probeRadiusKpc: 18.0,   // Raggio stella sonda [1.5 .. 35.0 kpc]
+            probeAngle: 0.6,        // Angolo orbitale stella sonda [rad]
+            stars: [],              // Stelle del disco per animazione visiva
+
+            init() {
+                this.diskMass = 6.0;
+                this.haloMass = 85.0;
+                this.probeRadiusKpc = 18.0;
+                this.probeAngle = 0.6;
+                this.stars = [];
+
+                // Genera 130 stelle distribuite esponenzialmente nel disco fino a R_max = 35 kpc
+                for (let i = 0; i < 130; i++) {
+                    const u = Math.random();
+                    const rKpc = 1.2 + Math.pow(u, 1.35) * 32.0;
+                    const armOffset = (i % 2) * Math.PI + rKpc * 0.16;
+                    const scatter = (Math.random() - 0.5) * 0.85;
+                    this.stars.push({
+                        rKpc,
+                        angle: armOffset + scatter,
+                        size: rKpc < 12 ? 1.8 : 1.3,
+                        brightness: Math.max(0.3, 1.0 - rKpc / 38.0)
+                    });
+                }
+            },
+
+            // Velocità circolare (in km/s) dovuta alla sola componente barionica (disco esponenziale)
+            vBaryonic(rKpc) {
+                const r = Math.max(0.4, rKpc);
+                const rDisk = 3.5; // raggio di scala del disco in kpc
+                // Massa racchiusa disco: M_d(<r) = M_d * [1 - (1 + r/R_d) exp(-r/R_d)]
+                const x = r / rDisk;
+                const enclosedFrac = 1.0 - (1.0 + x) * Math.exp(-x);
+                const mEnclosed = this.diskMass * enclosedFrac; // in 10^10 M_sun
+                // G in unità (km/s)^2 * kpc / (10^10 M_sun) ≈ 43007
+                const v2 = (43007.0 * mEnclosed) / r;
+                return Math.sqrt(Math.max(0, v2));
+            },
+
+            // Velocità circolare (in km/s) dovuta al solo alone di materia oscura (profilo NFW / pseudo-isotermo)
+            vDarkHalo(rKpc) {
+                if (this.haloMass <= 0.01) return 0;
+                const r = Math.max(0.4, rKpc);
+                const rScale = 12.0; // raggio caratteristico alone NFW in kpc
+                // Profilo cumulativo NFW semplificato normalizzato su R_vir = 35 kpc
+                const f = (u) => Math.log(1 + u) - u / (1 + u);
+                const norm = f(35.0 / rScale);
+                const mEnclosed = this.haloMass * (f(r / rScale) / norm);
+                const v2 = (43007.0 * mEnclosed) / r;
+                return Math.sqrt(Math.max(0, v2));
+            },
+
+            // Velocità totale osservata: v_tot(r) = √(v_bar² + v_halo²)
+            vTotal(rKpc) {
+                const vb = this.vBaryonic(rKpc);
+                const vh = this.vDarkHalo(rKpc);
+                return Math.hypot(vb, vh);
+            },
+
+            update(dt) {
+                // Aggiorna posizione angolare delle stelle del disco con velocità angolare ω = v(r)/r
+                for (const s of this.stars) {
+                    const v = this.vTotal(s.rKpc);
+                    const omega = (v / Math.max(2.0, s.rKpc)) * 0.016;
+                    s.angle = (s.angle + omega * dt) % (Math.PI * 2);
+                }
+                const vProbe = this.vTotal(this.probeRadiusKpc);
+                const omegaProbe = (vProbe / Math.max(2.0, this.probeRadiusKpc)) * 0.016;
+                this.probeAngle = (this.probeAngle + omegaProbe * dt) % (Math.PI * 2);
+            },
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const midX = w * 0.44;
+
+                // --- LATO SINISTRO: VISTA FRONTALE DELLA GALASSIA E ALONE OSCURO ---
+                const galCX = midX * 0.50;
+                const galCY = h * 0.50;
+                const maxRpx = Math.min(midX * 0.44, h * 0.42);
+                const maxRkpc = 35.0;
+                const kpcToPx = (r) => (r / maxRkpc) * maxRpx;
+
+                // 1. Alone diffuso di Materia Oscura (viola/ciano)
+                if (this.haloMass > 0.5) {
+                    const haloAlpha = Math.min(0.42, (this.haloMass / 140.0) * 0.38);
+                    const haloGrad = ctx.createRadialGradient(galCX, galCY, 4, galCX, galCY, maxRpx * 1.08);
+                    haloGrad.addColorStop(0.0, `rgba(167, 139, 250, ${haloAlpha})`);
+                    haloGrad.addColorStop(0.55, `rgba(56, 189, 248, ${haloAlpha * 0.55})`);
+                    haloGrad.addColorStop(1.0, 'rgba(7, 9, 14, 0)');
+                    ctx.fillStyle = haloGrad;
+                    ctx.beginPath();
+                    ctx.arc(galCX, galCY, maxRpx * 1.08, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // 2. Cerchi di riferimento radiali (10, 20, 30 kpc)
+                ctx.save();
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+                ctx.setLineDash([3, 3]);
+                ctx.lineWidth = 1;
+                [10, 20, 30].forEach(rMark => {
+                    const rp = kpcToPx(rMark);
+                    ctx.beginPath();
+                    ctx.arc(galCX, galCY, rp, 0, Math.PI * 2);
+                    ctx.stroke();
+                });
+                ctx.setLineDash([]);
+                ctx.restore();
+
+                // 3. Bulge centrale e stelle del disco visibile
+                const bulgeGrad = ctx.createRadialGradient(galCX, galCY, 1, galCX, galCY, kpcToPx(4.5));
+                bulgeGrad.addColorStop(0, 'rgba(251, 191, 36, 0.95)');
+                bulgeGrad.addColorStop(0.5, 'rgba(251, 191, 36, 0.35)');
+                bulgeGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+                ctx.fillStyle = bulgeGrad;
+                ctx.beginPath();
+                ctx.arc(galCX, galCY, kpcToPx(4.5), 0, Math.PI * 2);
+                ctx.fill();
+
+                for (const s of this.stars) {
+                    const rp = kpcToPx(s.rKpc);
+                    const sx = galCX + Math.cos(s.angle) * rp;
+                    const sy = galCY + Math.sin(s.angle) * rp;
+                    ctx.fillStyle = `rgba(226, 232, 240, ${s.brightness})`;
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, s.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // 4. Orbita e Stella Sonda interattiva a raggio probeRadiusKpc
+                const probeRpx = kpcToPx(this.probeRadiusKpc);
+                ctx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.arc(galCX, galCY, probeRpx, 0, Math.PI * 2);
+                ctx.stroke();
+
+                const px = galCX + Math.cos(this.probeAngle) * probeRpx;
+                const py = galCY + Math.sin(this.probeAngle) * probeRpx;
+
+                // Vettore velocità tangenziale della stella sonda
+                const vTot = this.vTotal(this.probeRadiusKpc);
+                const vecLen = Math.min(48, (vTot / 320.0) * 44);
+                const tx = -Math.sin(this.probeAngle);
+                const ty = Math.cos(this.probeAngle);
+                const vx = px + tx * vecLen;
+                const vy = py + ty * vecLen;
+
+                ctx.strokeStyle = '#34d399';
+                ctx.fillStyle = '#34d399';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(px, py);
+                ctx.lineTo(vx, vy);
+                ctx.stroke();
+
+                const ang = Math.atan2(ty, tx);
+                ctx.beginPath();
+                ctx.moveTo(vx + Math.cos(ang) * 5, vy + Math.sin(ang) * 5);
+                ctx.lineTo(vx + Math.cos(ang + 2.5) * 5, vy + Math.sin(ang + 2.5) * 5);
+                ctx.lineTo(vx + Math.cos(ang - 2.5) * 5, vy + Math.sin(ang - 2.5) * 5);
+                ctx.closePath();
+                ctx.fill();
+
+                // Punto stella sonda
+                ctx.fillStyle = '#34d399';
+                ctx.strokeStyle = '#07090e';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(px, py, 6.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`Sonda: r = ${this.probeRadiusKpc.toFixed(1)} kpc`, galCX, h - 14);
+
+                // --- LATO DESTRO: GRAFICO CURVA DI ROTAZIONE v(r) [km/s] vs r [kpc] ---
+                const gX = midX + 6;
+                const gY = 16;
+                const gW = w - gX - 16;
+                const gH = h - 32;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(gX, gY, gW, gH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Curva di Rotazione v(r) [km/s]', gX + 14, gY + 20);
+
+                const pLeft = gX + 46;
+                const pRight = gX + gW - 18;
+                const pTop = gY + 42;
+                const pBottom = gY + gH - 34;
+                const pW = pRight - pLeft;
+                const pH = pBottom - pTop;
+                const maxV = 350.0; // km/s
+
+                // Griglia interna
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+                ctx.lineWidth = 1;
+                for (let k = 1; k <= 3; k++) {
+                    const yG = pBottom - (k / 3.5) * pH;
+                    ctx.beginPath();
+                    ctx.moveTo(pLeft, yG);
+                    ctx.lineTo(pRight, yG);
+                    ctx.stroke();
+                }
+
+                // Assi
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(pLeft, pTop);
+                ctx.lineTo(pLeft, pBottom);
+                ctx.lineTo(pRight, pBottom);
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                [0, 100, 200, 300].forEach(vTick => {
+                    const yPos = pBottom - (vTick / maxV) * pH;
+                    ctx.fillText(`${vTick}`, pLeft - 6, yPos + 3);
+                });
+
+                ctx.textAlign = 'center';
+                [0, 10, 20, 30].forEach(rTick => {
+                    const xPos = pLeft + (rTick / maxRkpc) * pW;
+                    ctx.fillText(`${rTick}`, xPos, pBottom + 14);
+                });
+                ctx.fillText('Distanza dal centro r [kpc]', pLeft + pW * 0.5, pBottom + 26);
+
+                const rToChartX = (r) => pLeft + (r / maxRkpc) * pW;
+                const vToChartY = (v) => pBottom - Math.min(1, v / maxV) * pH;
+
+                // Curva 1: Sola materia visibile (decadimento kepleriano v ∝ 1/√r) [Amber tratteggiata]
+                ctx.save();
+                ctx.strokeStyle = '#fbbf24';
+                ctx.setLineDash([5, 4]);
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                for (let i = 1; i <= 80; i++) {
+                    const r = (i / 80) * maxRkpc;
+                    const vb = this.vBaryonic(r);
+                    if (i === 1) ctx.moveTo(rToChartX(r), vToChartY(vb));
+                    else ctx.lineTo(rToChartX(r), vToChartY(vb));
+                }
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.restore();
+
+                // Curva 2: Solo alone oscuro NFW [Violet tratteggiata]
+                if (this.haloMass > 0.5) {
+                    ctx.save();
+                    ctx.strokeStyle = 'rgba(167, 139, 250, 0.75)';
+                    ctx.setLineDash([3, 3]);
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    for (let i = 1; i <= 80; i++) {
+                        const r = (i / 80) * maxRkpc;
+                        const vh = this.vDarkHalo(r);
+                        if (i === 1) ctx.moveTo(rToChartX(r), vToChartY(vh));
+                        else ctx.lineTo(rToChartX(r), vToChartY(vh));
+                    }
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.restore();
+                }
+
+                // Curva 3: Velocità Totale Osservata v_tot(r) [Cyan continua]
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2.8;
+                ctx.beginPath();
+                for (let i = 1; i <= 80; i++) {
+                    const r = (i / 80) * maxRkpc;
+                    const vt = this.vTotal(r);
+                    if (i === 1) ctx.moveTo(rToChartX(r), vToChartY(vt));
+                    else ctx.lineTo(rToChartX(r), vToChartY(vt));
+                }
+                ctx.stroke();
+
+                // Cursore verticale sulla posizione della stella sonda
+                const curX = rToChartX(this.probeRadiusKpc);
+                const curYtot = vToChartY(vTot);
+                const curYvis = vToChartY(this.vBaryonic(this.probeRadiusKpc));
+
+                ctx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(curX, pTop);
+                ctx.lineTo(curX, pBottom);
+                ctx.stroke();
+
+                ctx.fillStyle = '#34d399';
+                ctx.beginPath();
+                ctx.arc(curX, curYtot, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(curX, curYvis, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Legenda compatta in alto nel riquadro grafico
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText('— Totale Osservata', pLeft + 6, gY + 34);
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillText('--- Solo Disco Visibile', pLeft + 128, gY + 34);
+            }
+        };
+
+        // -------------------------------------------------------------------------
+        // MODULO 2: LENTI GRAVITAZIONALI E BULLET CLUSTER
+        // -------------------------------------------------------------------------
+        const simLensing = {
+            subMode: 'single',      // 'single' (Lente singola + Anello/Archi di Einstein) | 'bullet' (Collisione Bullet Cluster)
+            dmFraction: 0.85,       // Frazione massa oscura [0.10 .. 0.92]
+            sourceX: 0.50,          // Posizione normalizzata sorgente sullo sfondo [0.22 .. 0.78]
+            sourceY: 0.46,          // Posizione normalizzata Y sorgente [0.22 .. 0.78]
+            collisionProgress: 0.72,// Avanzamento collisione Bullet Cluster [0.0 .. 1.0]
+            autoCollide: true,
+            bgStars: [],
+
+            init() {
+                this.subMode = 'single';
+                this.dmFraction = 0.85;
+                this.sourceX = 0.50;
+                this.sourceY = 0.48;
+                this.collisionProgress = 0.72;
+                this.autoCollide = true;
+
+                this.bgStars = [];
+                for (let i = 0; i < 65; i++) {
+                    this.bgStars.push({
+                        x: Math.random(),
+                        y: Math.random(),
+                        r: 0.8 + Math.random() * 1.3,
+                        a: 0.25 + Math.random() * 0.5
+                    });
+                }
+            },
+
+            update(dt) {
+                if (this.subMode === 'bullet' && this.autoCollide) {
+                    this.collisionProgress += dt * 0.16;
+                    if (this.collisionProgress > 1.0) {
+                        this.collisionProgress = 0.0;
+                    }
+                }
+            },
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                // Stelle di campo non lentiate sullo sfondo remoto
+                for (const st of this.bgStars) {
+                    ctx.fillStyle = `rgba(148, 163, 184, ${st.a})`;
+                    ctx.beginPath();
+                    ctx.arc(st.x * w, st.y * h, st.r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                if (this.subMode === 'single') {
+                    this.drawSingleClusterLensing(w, h);
+                } else {
+                    this.drawBulletCluster(w, h);
+                }
+            },
+
+            // Sotto-modalità A: Lente gravitazionale forte (Anello / Archi di Einstein)
+            drawSingleClusterLensing(w, h) {
+                const lensX = w * 0.50;
+                const lensY = h * 0.50;
+
+                // Raggio di Einstein θ_E proporzionale a √(M_tot)
+                const totalMassScale = 0.35 + this.dmFraction * 1.15;
+                const einsteinR = Math.min(w, h) * 0.22 * Math.sqrt(totalMassScale);
+
+                // 1. Alone esteso di Materia Oscura (viola/ciano)
+                const dmR = einsteinR * 1.55;
+                const dmGrad = ctx.createRadialGradient(lensX, lensY, 4, lensX, lensY, dmR);
+                dmGrad.addColorStop(0.0, `rgba(167, 139, 250, ${0.18 + this.dmFraction * 0.35})`);
+                dmGrad.addColorStop(0.6, `rgba(56, 189, 248, ${0.08 + this.dmFraction * 0.16})`);
+                dmGrad.addColorStop(1.0, 'rgba(7, 9, 14, 0)');
+                ctx.fillStyle = dmGrad;
+                ctx.beginPath();
+                ctx.arc(lensX, lensY, dmR, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 2. Gas caldo barionico dell'ammasso al centro (rosa/ambra)
+                const gasR = einsteinR * 0.52;
+                const gasGrad = ctx.createRadialGradient(lensX, lensY, 2, lensX, lensY, gasR);
+                gasGrad.addColorStop(0.0, 'rgba(251, 113, 133, 0.72)');
+                gasGrad.addColorStop(0.65, 'rgba(251, 113, 133, 0.22)');
+                gasGrad.addColorStop(1.0, 'rgba(7, 9, 14, 0)');
+                ctx.fillStyle = gasGrad;
+                ctx.beginPath();
+                ctx.arc(lensX, lensY, gasR, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Cerchio tratteggiato raggio di Einstein θ_E
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.arc(lensX, lensY, einsteinR, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // 3. Posizione reale della sorgente sullo sfondo (trascinabile)
+                const sx = this.sourceX * w;
+                const sy = this.sourceY * h;
+                const dx = sx - lensX;
+                const dy = sy - lensY;
+                const beta = Math.hypot(dx, dy); // Parametro di impatto β
+
+                // Disegna posizione reale (non deformata) della galassia sorgente
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+                ctx.setLineDash([3, 3]);
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.arc(sx, sy, 8, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // 4. Calcolo delle immagini lentiate tramite equazione della lente puntiforme/SIS:
+                // θ± = 0.5 * (β ± √(β² + 4 θ_E²))
+                const dirAng = Math.atan2(dy, dx);
+                ctx.save();
+                if (beta < 10) {
+                    // Allineamento quasi perfetto -> Anello di Einstein completo!
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 6.5;
+                    ctx.shadowColor = '#38bdf8';
+                    ctx.shadowBlur = 14;
+                    ctx.beginPath();
+                    ctx.arc(lensX, lensY, einsteinR, 0, Math.PI * 2);
+                    ctx.stroke();
+                } else {
+                    const disc = Math.sqrt(beta * beta + 4 * einsteinR * einsteinR);
+                    const thetaPlus = 0.5 * (beta + disc);
+                    const thetaMinus = 0.5 * (beta - disc); // < 0 (lato opposto)
+
+                    // Arco tangenziale principale (lato della sorgente, raggio thetaPlus)
+                    const arcSpanPlus = Math.min(1.35, (einsteinR / Math.max(18, beta)) * 0.65);
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 6.0;
+                    ctx.shadowColor = '#38bdf8';
+                    ctx.shadowBlur = 12;
+                    ctx.beginPath();
+                    ctx.arc(lensX, lensY, thetaPlus, dirAng - arcSpanPlus, dirAng + arcSpanPlus);
+                    ctx.stroke();
+
+                    // Contro-immagine interna (lato opposto, raggio |thetaMinus|)
+                    const arcSpanMinus = Math.min(1.05, (einsteinR / Math.max(22, beta)) * 0.45);
+                    ctx.lineWidth = 4.2;
+                    ctx.beginPath();
+                    ctx.arc(lensX, lensY, Math.abs(thetaMinus), dirAng + Math.PI - arcSpanMinus, dirAng + Math.PI + arcSpanMinus);
+                    ctx.stroke();
+                }
+                ctx.restore();
+
+                // Legenda visiva in basso
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#fb7185';
+                ctx.fillText('● Gas caldo barionico (Raggi X)', 18, h - 46);
+                ctx.fillStyle = '#a78bfa';
+                ctx.fillText('● Alone Materia Oscura (Lensing)', 18, h - 29);
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText('◠ Immagini lentiate / Archi di Einstein', 18, h - 12);
+            },
+
+            // Sotto-modalità B: Collisione Bullet Cluster (Separazione Gas vs Materia Oscura)
+            drawBulletCluster(w, h) {
+                const centerX = w * 0.50;
+                const centerY = h * 0.48;
+                const p = this.collisionProgress; // 0 = pre-collisione, 0.5 = impatto centrale, 1.0 = post-collisione
+
+                // Gli aloni di materia oscura (senza collisioni) attraversano indisturbati da un lato all'altro
+                const maxSep = w * 0.30;
+                const dmOffset = (p - 0.5) * 2 * maxSep;
+                const dm1X = centerX - dmOffset;
+                const dm2X = centerX + dmOffset;
+
+                // Il gas caldo barionico (collisionale, attrito elettromagnetico) rallenta e resta intrappolato vicino al centro!
+                let gasOffset;
+                if (p < 0.5) {
+                    gasOffset = (p - 0.5) * 2 * maxSep;
+                } else {
+                    // Dopo t = 0.5 il gas frena bruscamente creando il fronte d'urto ("bullet" a destra)
+                    gasOffset = (p - 0.5) * 2 * (maxSep * 0.24);
+                }
+                const gas1X = centerX - gasOffset;
+                const gas2X = centerX + gasOffset * 1.15;
+
+                // 1. Disegna i due aloni di Materia Oscura (mappati via weak lensing, viola/ciano)
+                const drawDarkHalo = (x, y, radius, label) => {
+                    const grad = ctx.createRadialGradient(x, y, 4, x, y, radius);
+                    grad.addColorStop(0.0, 'rgba(167, 139, 250, 0.55)');
+                    grad.addColorStop(0.55, 'rgba(56, 189, 248, 0.22)');
+                    grad.addColorStop(1.0, 'rgba(7, 9, 14, 0)');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(x, y, radius, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Contorni isodensità weak lensing
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.arc(x, y, radius * 0.52, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.font = '600 10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(label, x, y - radius * 0.62);
+                };
+
+                drawDarkHalo(dm1X, centerY, 96, 'Alone Oscuro A');
+                drawDarkHalo(dm2X, centerY, 78, 'Alone Oscuro B ("Bullet")');
+
+                // 2. Disegna le due nubi di gas caldo barionico (emittente raggi X, rosa/rosso)
+                const drawGasCloud = (x, y, radius, isBullet) => {
+                    const grad = ctx.createRadialGradient(x, y, 2, x, y, radius);
+                    grad.addColorStop(0.0, 'rgba(251, 113, 133, 0.85)');
+                    grad.addColorStop(0.55, 'rgba(244, 63, 94, 0.35)');
+                    grad.addColorStop(1.0, 'rgba(7, 9, 14, 0)');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(x, y, radius, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Onda d'urto a prua (bow shock) dopo l'attraversamento centrale
+                    if (isBullet && p > 0.52) {
+                        ctx.strokeStyle = '#fbbf24';
+                        ctx.lineWidth = 2.2;
+                        ctx.beginPath();
+                        ctx.arc(x - 10, y, radius * 0.72, -0.85, 0.85);
+                        ctx.stroke();
+                    }
+                };
+
+                drawGasCloud(gas1X, centerY, 64, false);
+                drawGasCloud(gas2X, centerY, 48, true);
+
+                // Etichette esplicative sulla separazione spaziale osservata
+                ctx.fillStyle = '#fb7185';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Gas Barionico Caldo (Raggi X — frenato al centro)', centerX, centerY + 86);
+
+                if (p > 0.58) {
+                    ctx.fillStyle = '#34d399';
+                    ctx.fillText('Separazione osservata: il potenziale gravitazionale segue gli Aloni Oscuri!', centerX, 28);
+                }
+            }
+        };
+
+        // -------------------------------------------------------------------------
+        // MODULO 3: STRUTTURA SU LARGA SCALA E RETE COSMICA (CDM VS SOLO BARIONI)
+        // -------------------------------------------------------------------------
+        const simCosmicWeb = {
+            universeMode: 'cdm',    // 'cdm' (Materia Oscura Fredda + Barioni) | 'baryon_only' (Solo Barioni)
+            omegaCDM: 0.27,         // Densità materia oscura fredda [0.05 .. 0.45]
+            cosmicTime: 0.0,        // Avanzamento evoluzione da z=100 (0.0) a z=0 Oggi (1.0)
+            autoEvolve: true,
+            particles: [],          // Particelle N-body 2D con posizione iniziale lagrangiana (q_x, q_y)
+            nodes: [],              // Attrattori di potenziale primordiali (nodi della rete cosmica)
+
+            init() {
+                this.universeMode = 'cdm';
+                this.omegaCDM = 0.27;
+                this.cosmicTime = 0.0;
+                this.autoEvolve = true;
+                this.buildInitialConditions();
+            },
+
+            buildInitialConditions() {
+                // Genera 7 nodi principali collegati da filamenti primordiali (approssimazione di Zel'dovich)
+                this.nodes = [
+                    { x: 0.22, y: 0.26, mass: 1.2 },
+                    { x: 0.52, y: 0.20, mass: 1.0 },
+                    { x: 0.80, y: 0.30, mass: 1.3 },
+                    { x: 0.30, y: 0.68, mass: 1.1 },
+                    { x: 0.64, y: 0.72, mass: 1.4 },
+                    { x: 0.48, y: 0.46, mass: 1.5 },
+                    { x: 0.82, y: 0.76, mass: 0.9 }
+                ];
+
+                // Genera 420 particelle inizialmente distribuite quasi uniformemente (fluttuazioni ~10^-5)
+                this.particles = [];
+                const cols = 28;
+                const rows = 15;
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        const qx = (c + 0.5) / cols + (Math.random() - 0.5) * 0.022;
+                        const qy = (r + 0.5) / rows + (Math.random() - 0.5) * 0.022;
+
+                        // Calcola il campo di spostamento di Zel'dovich Ψ(q) verso i nodi e i segmenti filamentari
+                        let dispX = 0;
+                        let dispY = 0;
+                        for (const nd of this.nodes) {
+                            const dx = nd.x - qx;
+                            const dy = nd.y - qy;
+                            const d2 = dx * dx + dy * dy + 0.014;
+                            const force = (nd.mass * 0.011) / d2;
+                            dispX += dx * force;
+                            dispY += dy * force;
+                        }
+
+                        // Aggiunge attrazione verso i ponti filamentari tra coppie di nodi vicini
+                        const pairs = [[0, 5], [1, 5], [2, 5], [3, 5], [4, 5], [0, 1], [1, 2], [3, 4], [4, 6]];
+                        for (const [iA, iB] of pairs) {
+                            const nA = this.nodes[iA];
+                            const nB = this.nodes[iB];
+                            const segX = nB.x - nA.x;
+                            const segY = nB.y - nA.y;
+                            const segLen2 = segX * segX + segY * segY;
+                            const tProj = Math.max(0, Math.min(1, ((qx - nA.x) * segX + (qy - nA.y) * segY) / segLen2));
+                            const projX = nA.x + tProj * segX;
+                            const projY = nA.y + tProj * segY;
+                            const dx = projX - qx;
+                            const dy = projY - qy;
+                            const d2 = dx * dx + dy * dy + 0.008;
+                            const fFil = 0.0045 / d2;
+                            dispX += dx * fFil;
+                            dispY += dy * fFil;
+                        }
+
+                        // Limita spostamento massimo per evitare collasso singolare
+                        const mag = Math.hypot(dispX, dispY);
+                        if (mag > 0.24) {
+                            dispX = (dispX / mag) * 0.24;
+                            dispY = (dispY / mag) * 0.24;
+                        }
+
+                        this.particles.push({
+                            qx,
+                            qy,
+                            dispX,
+                            dispY,
+                            isBaryon: (r + c) % 5 === 0 // ~1/5 barioni, ~4/5 CDM
+                        });
+                    }
+                }
+            },
+
+            getRedshiftZ() {
+                // Mappa cosmicTime [0..1] in redshift decrescente da z = 50 fino a z = 0 (Oggi)
+                return Math.max(0, 50.0 * Math.pow(1.0 - this.cosmicTime, 2.2));
+            },
+
+            getGrowthFactor() {
+                // Fattore di crescita lineare D(t) modulato dalla densità Ω_cdm e dalla modalità
+                if (this.universeMode === 'baryon_only') {
+                    // Senza materia oscura, la pressione di radiazione frena la crescita fino a z ~ 1090
+                    // e con soli barioni (Ω_b ≈ 0.05) la crescita totale è circa 4.5 volte più debole
+                    return Math.pow(this.cosmicTime, 1.4) * 0.22;
+                } else {
+                    const cdmBoost = 0.55 + (this.omegaCDM / 0.27) * 0.65;
+                    return Math.pow(this.cosmicTime, 0.95) * cdmBoost;
+                }
+            },
+
+            update(dt) {
+                if (this.autoEvolve) {
+                    this.cosmicTime += dt * 0.13;
+                    if (this.cosmicTime > 1.0) {
+                        this.cosmicTime = 0.0;
+                    }
+                }
+            },
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                const padX = 20;
+                const padY = 20;
+                const boxW = w - padX * 2;
+                const boxH = h - padY * 2;
+
+                ctx.fillStyle = '#07090e';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(padX, padY, boxW, boxH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                const growth = this.getGrowthFactor();
+
+                // 1. Disegna i filamenti di potenziale della rete cosmica quando il contrasto di densità cresce
+                if (growth > 0.25) {
+                    const alphaFil = Math.min(0.32, (growth - 0.25) * 0.35);
+                    ctx.strokeStyle = `rgba(167, 139, 250, ${alphaFil})`;
+                    ctx.lineWidth = 2.0;
+                    const pairs = [[0, 5], [1, 5], [2, 5], [3, 5], [4, 5], [0, 1], [1, 2], [3, 4], [4, 6]];
+                    for (const [iA, iB] of pairs) {
+                        const nA = this.nodes[iA];
+                        const nB = this.nodes[iB];
+                        ctx.beginPath();
+                        ctx.moveTo(padX + nA.x * boxW, padY + nA.y * boxH);
+                        ctx.lineTo(padX + nB.x * boxW, padY + nB.y * boxH);
+                        ctx.stroke();
+                    }
+                }
+
+                // 2. Disegna le particelle evolutesi secondo x(t) = q + D(t) * Ψ(q)
+                for (const pt of this.particles) {
+                    const xNorm = Math.max(0.02, Math.min(0.98, pt.qx + growth * pt.dispX));
+                    const yNorm = Math.max(0.02, Math.min(0.98, pt.qy + growth * pt.dispY));
+                    const px = padX + xNorm * boxW;
+                    const py = padY + yNorm * boxH;
+
+                    if (this.universeMode === 'cdm') {
+                        if (pt.isBaryon) {
+                            // Barioni luminosi (galassie che si formano nei nodi e lungo i filamenti)
+                            ctx.fillStyle = growth > 0.45 ? '#fbbf24' : 'rgba(56, 189, 248, 0.75)';
+                            ctx.beginPath();
+                            ctx.arc(px, py, growth > 0.45 ? 2.4 : 1.8, 0, Math.PI * 2);
+                            ctx.fill();
+                        } else {
+                            // Particelle di Materia Oscura Fredda (impalcatura gravitazionale)
+                            ctx.fillStyle = 'rgba(167, 139, 250, 0.65)';
+                            ctx.beginPath();
+                            ctx.arc(px, py, 1.7, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    } else {
+                        // Universo con soli barioni: distribuzione ancora quasi omogenea, nessun collasso su piccola scala
+                        ctx.fillStyle = 'rgba(56, 189, 248, 0.75)';
+                        ctx.beginPath();
+                        ctx.arc(px, py, 1.9, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                // 3. Aloni virializzati nei nodi principali (ammassi di galassie)
+                if (this.universeMode === 'cdm' && growth > 0.55) {
+                    const nodeAlpha = Math.min(0.55, (growth - 0.55) * 0.9);
+                    for (const nd of this.nodes) {
+                        const nx = padX + nd.x * boxW;
+                        const ny = padY + nd.y * boxH;
+                        const grad = ctx.createRadialGradient(nx, ny, 2, nx, ny, 22 * nd.mass);
+                        grad.addColorStop(0, `rgba(251, 191, 36, ${nodeAlpha})`);
+                        grad.addColorStop(0.5, `rgba(167, 139, 250, ${nodeAlpha * 0.5})`);
+                        grad.addColorStop(1, 'rgba(7, 9, 14, 0)');
+                        ctx.fillStyle = grad;
+                        ctx.beginPath();
+                        ctx.arc(nx, ny, 22 * nd.mass, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                // Sovraimpressione stato evolutivo in alto a sinistra
+                const zVal = this.getRedshiftZ();
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.85)';
+                ctx.fillRect(padX + 10, padY + 10, 295, 44);
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(
+                    this.universeMode === 'cdm'
+                        ? `Modello ΛCDM (Ω_cdm = ${this.omegaCDM.toFixed(2)}, Ω_b = 0.05)`
+                        : 'Universo Solo Barioni (Ω_cdm = 0.00, Ω_b = 0.05)',
+                    padX + 18,
+                    padY + 27
+                );
+                ctx.fillStyle = this.universeMode === 'cdm' ? '#34d399' : '#fb7185';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillText(
+                    `Redshift z = ${zVal.toFixed(1)}   |   Contrasto δρ/ρ = ${(growth * 4.2).toFixed(2)}`,
+                    padX + 18,
+                    padY + 44
+                );
+            }
+        };
+
+        // -------------------------------------------------------------------------
+        // MODULO 4: CANDIDATI E RILEVAZIONE DIRETTA (RIVELATORE TIPO XENONnT / LNGS)
+        // -------------------------------------------------------------------------
+        const simDetection = {
+            crossSectionExp: -46,   // Esponente sezione d'urto σ_SI = 10^x cm² [-48 .. -44]
+            shieldingLevel: 1400,   // Profondità roccia schermante in metri [0 .. 1400 m (LNGS)]
+            wimpStreams: [],        // Particelle WIMP del vento galattico
+            cosmicMuons: [],        // Raggi cosmici (attenuati dalla montagna)
+            recoilFlash: null,      // Ultimo evento di urto elastico WIMP-nucleo { x, y, life, energyKeV }
+            wimpCount: 0,
+            bgCount: 0,
+
+            init() {
+                this.crossSectionExp = -46;
+                this.shieldingLevel = 1400;
+                this.wimpStreams = [];
+                this.cosmicMuons = [];
+                this.recoilFlash = null;
+                this.wimpCount = 0;
+                this.bgCount = 0;
+            },
+
+            triggerSimulatedWimpHit() {
+                // Genera un evento di urto elastico WIMP-nucleo di Xeno al centro della TPC
+                const energyKeV = (4.0 + Math.random() * 28.0).toFixed(1);
+                this.recoilFlash = {
+                    rx: 0.25 + Math.random() * 0.50,
+                    ry: 0.25 + Math.random() * 0.50,
+                    life: 1.0,
+                    energyKeV,
+                    isWimp: true
+                };
+                this.wimpCount++;
+            },
+
+            update(dt) {
+                // 1. Flusso continuo di particelle WIMP che attraversano la roccia senza fermarsi
+                if (Math.random() < 0.35) {
+                    this.wimpStreams.push({
+                        x: 0.25 + Math.random() * 0.50,
+                        y: 0.0,
+                        vy: 0.52 + Math.random() * 0.18
+                    });
+                }
+
+                // 2. Raggi cosmici in superficie (attenuati di 10^6 volte a 1400 m di roccia)
+                const muonRate = Math.max(0.004, 0.45 * Math.exp(-this.shieldingLevel / 320.0));
+                if (Math.random() < muonRate) {
+                    this.cosmicMuons.push({
+                        x: 0.22 + Math.random() * 0.56,
+                        y: 0.0,
+                        vy: 0.85
+                    });
+                }
+
+                // Aggiorna WIMP
+                for (let i = this.wimpStreams.length - 1; i >= 0; i--) {
+                    const wp = this.wimpStreams[i];
+                    wp.y += wp.vy * dt;
+
+                    // Probabilità di urto elastico con un nucleo di Xeno nella camera centrale [0.35..0.75]
+                    if (wp.y > 0.36 && wp.y < 0.74 && !wp.checked) {
+                        wp.checked = true;
+                        const hitProb = Math.pow(10, (this.crossSectionExp + 46) * 0.7) * 0.014;
+                        if (Math.random() < hitProb) {
+                            this.triggerSimulatedWimpHit();
+                        }
+                    }
+                    if (wp.y > 1.0) this.wimpStreams.splice(i, 1);
+                }
+
+                // Aggiorna Muoni cosmici (fondo se non schermati)
+                for (let i = this.cosmicMuons.length - 1; i >= 0; i--) {
+                    const m = this.cosmicMuons[i];
+                    m.y += m.vy * dt;
+                    if (m.y > 0.42 && m.y < 0.68 && !m.checked) {
+                        m.checked = true;
+                        if (this.shieldingLevel < 900) {
+                            this.recoilFlash = {
+                                rx: 0.2 + Math.random() * 0.6,
+                                ry: 0.2 + Math.random() * 0.6,
+                                life: 1.0,
+                                energyKeV: (180 + Math.random() * 400).toFixed(0),
+                                isWimp: false
+                            };
+                            this.bgCount++;
+                        }
+                    }
+                    if (m.y > 1.0) this.cosmicMuons.splice(i, 1);
+                }
+
+                if (this.recoilFlash) {
+                    this.recoilFlash.life -= dt * 0.75;
+                    if (this.recoilFlash.life <= 0) this.recoilFlash = null;
+                }
+            },
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                const tpcW = Math.min(260, w * 0.36);
+                const tpcH = h * 0.44;
+                const tpcX = w * 0.34 - tpcW * 0.5;
+                const tpcY = h * 0.36;
+
+                // 1. Strato di roccia schermante sopra il laboratorio sotterraneo (es. Gran Sasso 1400 m)
+                const rockH = (this.shieldingLevel / 1400.0) * (tpcY - 36);
+                if (rockH > 4) {
+                    ctx.fillStyle = 'rgba(51, 65, 92, 0.42)';
+                    ctx.strokeStyle = '#33415c';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.roundRect(tpcX - 36, 20, tpcW + 72, rockH, 6);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '600 10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`Schermatura Roccia: ${this.shieldingLevel} m (LNGS)`, tpcX + tpcW * 0.5, 20 + rockH * 0.5 + 3);
+                }
+
+                // 2. Camera a Proiezione Temporale (TPC) riempita di Xeno Liquido (LXe)
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(tpcX, tpcY, tpcW, tpcH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                // Fotomoltiplicatori (PMT) superiori e inferiori
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(tpcX + 8, tpcY + 6, tpcW - 16, 10);
+                ctx.fillRect(tpcX + 8, tpcY + tpcH - 16, tpcW - 16, 10);
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Rivelatore TPC Xeno Liquido', tpcX + tpcW * 0.5, tpcY + tpcH + 18);
+
+                // 3. Disegna particelle WIMP (viola tratteggiato) e Muoni cosmici (rosso)
+                for (const wp of this.wimpStreams) {
+                    const px = tpcX + wp.x * tpcW;
+                    const py = wp.y * h;
+                    ctx.fillStyle = 'rgba(167, 139, 250, 0.75)';
+                    ctx.beginPath();
+                    ctx.arc(px, py, 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                for (const m of this.cosmicMuons) {
+                    const px = tpcX + m.x * tpcW;
+                    const py = m.y * h;
+                    ctx.strokeStyle = '#fb7185';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(px, py - 14);
+                    ctx.lineTo(px, py + 6);
+                    ctx.stroke();
+                }
+
+                // 4. Evento di rinculo nucleare: Segnale primario di scintillazione (S1) + elettroni ionizzati (S2)
+                if (this.recoilFlash) {
+                    const fx = tpcX + 24 + this.recoilFlash.rx * (tpcW - 48);
+                    const fy = tpcY + 28 + this.recoilFlash.ry * (tpcH - 56);
+                    const col = this.recoilFlash.isWimp ? '#34d399' : '#fb7185';
+
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, this.recoilFlash.life);
+
+                    // Lampo S1 (luce UV di scintillazione immediata)
+                    const grad = ctx.createRadialGradient(fx, fy, 2, fx, fy, 26);
+                    grad.addColorStop(0, col);
+                    grad.addColorStop(1, 'rgba(7, 9, 14, 0)');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(fx, fy, 26, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Deriva verticale degli elettroni verso i PMT superiori (segnale S2)
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.setLineDash([3, 3]);
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.moveTo(fx, fy);
+                    ctx.lineTo(fx, tpcY + 16);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.fillStyle = col;
+                    ctx.font = '700 10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(
+                        this.recoilFlash.isWimp
+                            ? `Rinculo Nucleare WIMP (${this.recoilFlash.energyKeV} keV)`
+                            : `Fondo Muonico (${this.recoilFlash.energyKeV} keV)`,
+                        fx + 10,
+                        fy
+                    );
+                    ctx.restore();
+                }
+
+                // 5. Pannello destro: Discriminazione S2 / S1 (Rinculo Nucleare vs Rinculo Elettronico)
+                const pX = w * 0.58;
+                const pW = w - pX - 18;
+                const pY = 24;
+                const pH = h - 48;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(pX, pY, pW, pH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Discriminazione Segnale S2 / S1', pX + 14, pY + 22);
+
+                const gLeft = pX + 42;
+                const gRight = pX + pW - 18;
+                const gTop = pY + 46;
+                const gBottom = pY + pH - 36;
+                const gW = gRight - gLeft;
+                const gH = gBottom - gTop;
+
+                // Assi
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(gLeft, gTop);
+                ctx.lineTo(gLeft, gBottom);
+                ctx.lineTo(gRight, gBottom);
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Segnale Primario S1 [fotoni] →', gLeft + gW * 0.5, gBottom + 22);
+
+                // Banda superiore: Rinculi Elettronici (Fondo radioattivo β/γ)
+                ctx.strokeStyle = 'rgba(251, 113, 133, 0.7)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(gLeft + 10, gTop + gH * 0.34);
+                ctx.lineTo(gRight - 10, gTop + gH * 0.22);
+                ctx.stroke();
+
+                ctx.fillStyle = '#fb7185';
+                ctx.textAlign = 'left';
+                ctx.fillText('Banda Fondo β/γ (Rinculo Elettronico)', gLeft + 12, gTop + gH * 0.20);
+
+                // Banda inferiore: Rinculi Nucleari (Regione segnale WIMP)
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.moveTo(gLeft + 10, gTop + gH * 0.76);
+                ctx.lineTo(gRight - 10, gTop + gH * 0.64);
+                ctx.stroke();
+
+                ctx.fillStyle = '#34d399';
+                ctx.fillText('Regione Segnale WIMP (Rinculo Nucleare)', gLeft + 12, gTop + gH * 0.86);
+
+                // Punto dell'evento corrente sul piano (S1, S2/S1)
+                if (this.recoilFlash) {
+                    const evX = gLeft + (0.2 + this.recoilFlash.rx * 0.65) * gW;
+                    const evY = this.recoilFlash.isWimp
+                        ? gTop + gH * 0.70
+                        : gTop + gH * 0.28;
+                    ctx.fillStyle = this.recoilFlash.isWimp ? '#34d399' : '#fb7185';
+                    ctx.beginPath();
+                    ctx.arc(evX, evY, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        };
+
+        // =========================================================================
+        // 4. GESTIONE INTERFACCIA E CONTROLLI DINAMICI PER SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'rotation') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="rt-halo-slider" class="font-medium text-slate-300">Massa Alone Materia Oscura (M<sub>DM</sub>)</label>
+                            <span id="rt-halo-val" class="font-mono text-accent-violet">${simRotation.haloMass.toFixed(0)} &times; 10<sup>10</sup> M<sub>&odot;</sub></span>
+                        </div>
+                        <input id="rt-halo-slider" type="range" min="0" max="140" step="5" value="${simRotation.haloMass}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="rt-disk-slider" class="font-medium text-slate-300">Massa Disco Visibile (M<sub>vis</sub>)</label>
+                            <span id="rt-disk-val" class="font-mono text-accent-amber">${simRotation.diskMass.toFixed(1)} &times; 10<sup>10</sup> M<sub>&odot;</sub></span>
+                        </div>
+                        <input id="rt-disk-slider" type="range" min="2" max="12" step="0.5" value="${simRotation.diskMass}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="rt-probe-slider" class="font-medium text-slate-300">Raggio Stella Sonda (r)</label>
+                            <span id="rt-probe-val" class="font-mono text-accent-emerald">${simRotation.probeRadiusKpc.toFixed(1)} kpc</span>
+                        </div>
+                        <input id="rt-probe-slider" type="range" min="2" max="34" step="0.5" value="${simRotation.probeRadiusKpc}" class="w-full">
+                    </div>
+                `;
+
+                document.getElementById('rt-halo-slider').addEventListener('input', (e) => {
+                    simRotation.haloMass = Number(e.target.value);
+                    document.getElementById('rt-halo-val').innerHTML = `${simRotation.haloMass.toFixed(0)} &times; 10<sup>10</sup> M<sub>&odot;</sub>`;
+                });
+                document.getElementById('rt-disk-slider').addEventListener('input', (e) => {
+                    simRotation.diskMass = Number(e.target.value);
+                    document.getElementById('rt-disk-val').innerHTML = `${simRotation.diskMass.toFixed(1)} &times; 10<sup>10</sup> M<sub>&odot;</sub>`;
+                });
+                document.getElementById('rt-probe-slider').addEventListener('input', (e) => {
+                    simRotation.probeRadiusKpc = Number(e.target.value);
+                    document.getElementById('rt-probe-val').textContent = `${simRotation.probeRadiusKpc.toFixed(1)} kpc`;
+                });
+            }
+
+            if (tab === 'lensing') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Sistema Gravitazionale</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="ln-mode-single" class="px-3 py-2 rounded-lg text-xs font-semibold border transition ${simLensing.subMode === 'single' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Lente &amp; Archi di Einstein
+                            </button>
+                            <button id="ln-mode-bullet" class="px-3 py-2 rounded-lg text-xs font-semibold border transition ${simLensing.subMode === 'bullet' ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Bullet Cluster (Collisione)
+                            </button>
+                        </div>
+                    </div>
+
+                    ${simLensing.subMode === 'single' ? `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="ln-dm-slider" class="font-medium text-slate-300">Frazione Materia Oscura nell'Ammasso</label>
+                            <span id="ln-dm-val" class="font-mono text-accent-violet">${Math.round(simLensing.dmFraction * 100)}%</span>
+                        </div>
+                        <input id="ln-dm-slider" type="range" min="15" max="92" step="1" value="${Math.round(simLensing.dmFraction * 100)}" class="w-full">
+                    </div>
+                    <div class="pt-1">
+                        <button id="ln-align-btn" class="w-full px-3.5 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                            Allinea Sorgente al Centro (Anello di Einstein)
+                        </button>
+                    </div>
+                    ` : `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="ln-col-slider" class="font-medium text-slate-300">Fase Collisione Ammassi</label>
+                            <span id="ln-col-val" class="font-mono text-accent-amber">${Math.round(simLensing.collisionProgress * 100)}%</span>
+                        </div>
+                        <input id="ln-col-slider" type="range" min="0" max="100" step="1" value="${Math.round(simLensing.collisionProgress * 100)}" class="w-full">
+                    </div>
+                    `}
+                `;
+
+                document.getElementById('ln-mode-single').addEventListener('click', () => {
+                    simLensing.subMode = 'single';
+                    renderControlsForTab('lensing');
+                });
+                document.getElementById('ln-mode-bullet').addEventListener('click', () => {
+                    simLensing.subMode = 'bullet';
+                    simLensing.collisionProgress = 0.0;
+                    simLensing.autoCollide = true;
+                    renderControlsForTab('lensing');
+                });
+
+                const dmSlider = document.getElementById('ln-dm-slider');
+                if (dmSlider) {
+                    dmSlider.addEventListener('input', (e) => {
+                        simLensing.dmFraction = Number(e.target.value) / 100.0;
+                        document.getElementById('ln-dm-val').textContent = `${Math.round(simLensing.dmFraction * 100)}%`;
+                    });
+                    document.getElementById('ln-align-btn').addEventListener('click', () => {
+                        simLensing.sourceX = 0.50;
+                        simLensing.sourceY = 0.50;
+                    });
+                }
+
+                const colSlider = document.getElementById('ln-col-slider');
+                if (colSlider) {
+                    colSlider.addEventListener('input', (e) => {
+                        simLensing.autoCollide = false;
+                        simLensing.collisionProgress = Number(e.target.value) / 100.0;
+                        document.getElementById('ln-col-val').textContent = `${Math.round(simLensing.collisionProgress * 100)}%`;
+                    });
+                }
+            }
+
+            if (tab === 'cosmicweb') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Contenuto di Materia dell'Universo</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="cw-mode-cdm" class="px-3 py-2 rounded-lg text-xs font-semibold border transition ${simCosmicWeb.universeMode === 'cdm' ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Materia Oscura Fredda (CDM)
+                            </button>
+                            <button id="cw-mode-bar" class="px-3 py-2 rounded-lg text-xs font-semibold border transition ${simCosmicWeb.universeMode === 'baryon_only' ? 'bg-rose-500/20 border-accent-rose text-rose-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Solo Materia Barionica
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="cw-om-slider" class="font-medium text-slate-300">Densità Materia Oscura (&Omega;<sub>cdm</sub>)</label>
+                            <span id="cw-om-val" class="font-mono text-accent-violet">${simCosmicWeb.omegaCDM.toFixed(2)}</span>
+                        </div>
+                        <input id="cw-om-slider" type="range" min="0.05" max="0.45" step="0.01" value="${simCosmicWeb.omegaCDM}" class="w-full" ${simCosmicWeb.universeMode === 'baryon_only' ? 'disabled' : ''}>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="cw-t-slider" class="font-medium text-slate-300">Epoca Evolutiva (z &rarr; 0 Oggi)</label>
+                            <span id="cw-t-val" class="font-mono text-accent-cyan">z = ${simCosmicWeb.getRedshiftZ().toFixed(1)}</span>
+                        </div>
+                        <input id="cw-t-slider" type="range" min="0" max="100" step="1" value="${Math.round(simCosmicWeb.cosmicTime * 100)}" class="w-full">
+                    </div>
+                `;
+
+                document.getElementById('cw-mode-cdm').addEventListener('click', () => {
+                    simCosmicWeb.universeMode = 'cdm';
+                    renderControlsForTab('cosmicweb');
+                });
+                document.getElementById('cw-mode-bar').addEventListener('click', () => {
+                    simCosmicWeb.universeMode = 'baryon_only';
+                    renderControlsForTab('cosmicweb');
+                });
+                document.getElementById('cw-om-slider').addEventListener('input', (e) => {
+                    simCosmicWeb.omegaCDM = Number(e.target.value);
+                    document.getElementById('cw-om-val').textContent = simCosmicWeb.omegaCDM.toFixed(2);
+                });
+                document.getElementById('cw-t-slider').addEventListener('input', (e) => {
+                    simCosmicWeb.autoEvolve = false;
+                    simCosmicWeb.cosmicTime = Number(e.target.value) / 100.0;
+                    document.getElementById('cw-t-val').textContent = `z = ${simCosmicWeb.getRedshiftZ().toFixed(1)}`;
+                });
+            }
+
+            if (tab === 'detection') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="dt-shield-slider" class="font-medium text-slate-300">Profondità Roccia Schermante (LNGS)</label>
+                            <span id="dt-shield-val" class="font-mono text-accent-cyan">${simDetection.shieldingLevel} m</span>
+                        </div>
+                        <input id="dt-shield-slider" type="range" min="0" max="1400" step="100" value="${simDetection.shieldingLevel}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="dt-sigma-slider" class="font-medium text-slate-300">Sezione d'Urto WIMP–Nucleone (&sigma;<sub>SI</sub>)</label>
+                            <span id="dt-sigma-val" class="font-mono text-accent-emerald">10<sup>${simDetection.crossSectionExp}</sup> cm&sup2;</span>
+                        </div>
+                        <input id="dt-sigma-slider" type="range" min="-48" max="-44" step="0.5" value="${simDetection.crossSectionExp}" class="w-full">
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="dt-sim-hit" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-accent-emerald transition">
+                            Simula Urto Elastico WIMP – Nucleo di Xeno
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('dt-shield-slider').addEventListener('input', (e) => {
+                    simDetection.shieldingLevel = Number(e.target.value);
+                    document.getElementById('dt-shield-val').textContent = `${simDetection.shieldingLevel} m`;
+                });
+                document.getElementById('dt-sigma-slider').addEventListener('input', (e) => {
+                    simDetection.crossSectionExp = Number(e.target.value);
+                    document.getElementById('dt-sigma-val').innerHTML = `10<sup>${simDetection.crossSectionExp}</sup> cm&sup2;`;
+                });
+                document.getElementById('dt-sim-hit').addEventListener('click', () => {
+                    simDetection.triggerSimulatedWimpHit();
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+            if (tab === 'rotation') {
+                const r = simRotation.probeRadiusKpc;
+                const vVis = simRotation.vBaryonic(r);
+                const vTot = simRotation.vTotal(r);
+                const dmFracLocal = ((vTot * vTot - vVis * vVis) / Math.max(1, vTot * vTot)) * 100;
+                ui.telemetryBar.innerHTML = `
+                    <span>Sonda a r = <strong class="text-emerald-300">${r.toFixed(1)} kpc</strong></span>
+                    <span>v<sub>visibile</sub> = <strong class="text-amber-300">${Math.round(vVis)} km/s</strong> &nbsp;|&nbsp; v<sub>osservata</sub> = <strong class="text-sky-300">${Math.round(vTot)} km/s</strong> (${Math.max(0, Math.round(dmFracLocal))}% DM)</span>
+                `;
+            } else if (tab === 'lensing') {
+                if (simLensing.subMode === 'single') {
+                    ui.telemetryBar.innerHTML = `
+                        <span>Composizione lente: <strong class="text-violet-300">${Math.round(simLensing.dmFraction * 100)}% Materia Oscura</strong> / <strong class="text-rose-300">${Math.round((1 - simLensing.dmFraction) * 100)}% Barioni</strong></span>
+                        <span>Deflessione gravitazionale: <strong class="text-sky-300">&alpha; &prop; M<sub>tot</sub> / b</strong></span>
+                    `;
+                } else {
+                    const colSlider = document.getElementById('ln-col-slider');
+                    const colVal = document.getElementById('ln-col-val');
+                    if (colSlider && simLensing.autoCollide) {
+                        colSlider.value = Math.round(simLensing.collisionProgress * 100);
+                        if (colVal) colVal.textContent = `${Math.round(simLensing.collisionProgress * 100)}%`;
+                    }
+                    ui.telemetryBar.innerHTML = `
+                        <span>Bullet Cluster: <strong class="text-rose-300">Gas X collisionale (rallentato)</strong></span>
+                        <span>Alone Oscuro: <strong class="text-sky-300">Sezione d'urto &sigma;/m &lt; 1 cm&sup2;/g (attraversa)</strong></span>
+                    `;
+                }
+            } else if (tab === 'cosmicweb') {
+                const tSlider = document.getElementById('cw-t-slider');
+                const tVal = document.getElementById('cw-t-val');
+                const z = simCosmicWeb.getRedshiftZ();
+                if (tSlider && simCosmicWeb.autoEvolve) {
+                    tSlider.value = Math.round(simCosmicWeb.cosmicTime * 100);
+                    if (tVal) tVal.textContent = `z = ${z.toFixed(1)}`;
+                }
+                ui.telemetryBar.innerHTML = `
+                    <span>Epoca: <strong class="text-sky-300">z = ${z.toFixed(1)}</strong></span>
+                    <span>Struttura: <strong class="${simCosmicWeb.universeMode === 'cdm' ? 'text-emerald-300' : 'text-rose-300'}">${simCosmicWeb.universeMode === 'cdm' ? 'Rete cosmica formata (Nodi + Filamenti + Vuoti)' : 'Collasso insufficiente senza pozzi CDM'}</strong></span>
+                `;
+            } else if (tab === 'detection') {
+                ui.telemetryBar.innerHTML = `
+                    <span>Eventi Rinculo Nucleare (WIMP): <strong class="text-emerald-300">${simDetection.wimpCount}</strong></span>
+                    <span>Fondo Cosmico (Muoni): <strong class="${simDetection.shieldingLevel >= 1000 ? 'text-sky-300' : 'text-rose-300'}">${simDetection.bgCount} (${simDetection.shieldingLevel >= 1000 ? 'Schermato LNGS' : 'Esposizione elevata'})</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+            if (appState.activeTab === 'rotation') simRotation.init();
+            if (appState.activeTab === 'lensing') simLensing.init();
+            if (appState.activeTab === 'cosmicweb') simCosmicWeb.init();
+            if (appState.activeTab === 'detection') simDetection.init();
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. INTERAZIONI DIRETTE MOUSE / TOUCH SUL CANVAS
+        // =========================================================================
+        function getCanvasCoords(evt) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function updateRotationProbeFromPointer(pos) {
+            const w = appState.width;
+            const h = appState.height;
+            const midX = w * 0.44;
+            const galCX = midX * 0.50;
+            const galCY = h * 0.50;
+            const maxRpx = Math.min(midX * 0.44, h * 0.42);
+            const maxRkpc = 35.0;
+
+            if (pos.x < midX) {
+                const distPx = Math.hypot(pos.x - galCX, pos.y - galCY);
+                const rKpc = Math.max(2.0, Math.min(34.0, (distPx / maxRpx) * maxRkpc));
+                simRotation.probeRadiusKpc = rKpc;
+                simRotation.probeAngle = Math.atan2(pos.y - galCY, pos.x - galCX);
+
+                const slider = document.getElementById('rt-probe-slider');
+                const valEl = document.getElementById('rt-probe-val');
+                if (slider) slider.value = rKpc;
+                if (valEl) valEl.textContent = `${rKpc.toFixed(1)} kpc`;
+            }
+        }
+
+        function onPointerDown(evt) {
+            const pos = getCanvasCoords(evt);
+            appState.pointer.isDown = true;
+
+            if (appState.activeTab === 'rotation') {
+                updateRotationProbeFromPointer(pos);
+            } else if (appState.activeTab === 'lensing' && simLensing.subMode === 'single') {
+                simLensing.sourceX = Math.max(0.18, Math.min(0.82, pos.x / appState.width));
+                simLensing.sourceY = Math.max(0.18, Math.min(0.82, pos.y / appState.height));
+            }
+        }
+
+        function onPointerMove(evt) {
+            if (!appState.pointer.isDown) return;
+            const pos = getCanvasCoords(evt);
+
+            if (appState.activeTab === 'rotation') {
+                updateRotationProbeFromPointer(pos);
+            } else if (appState.activeTab === 'lensing' && simLensing.subMode === 'single') {
+                simLensing.sourceX = Math.max(0.18, Math.min(0.82, pos.x / appState.width));
+                simLensing.sourceY = Math.max(0.18, Math.min(0.82, pos.y / appState.height));
+            }
+        }
+
+        function onPointerUp() {
+            appState.pointer.isDown = false;
+        }
+
+        canvas.addEventListener('mousedown', onPointerDown);
+        window.addEventListener('mousemove', onPointerMove);
+        window.addEventListener('mouseup', onPointerUp);
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.target === canvas) e.preventDefault();
+            onPointerDown(e);
+        }, { passive: false });
+        window.addEventListener('touchmove', (e) => {
+            if (appState.pointer.isDown) onPointerMove(e);
+        }, { passive: false });
+        window.addEventListener('touchend', onPointerUp);
+
+        // =========================================================================
+        // 6. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawLabBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            // Griglia millimetrata tecnica discreta
+            ctx.strokeStyle = 'rgba(33, 43, 64, 0.28)';
+            ctx.lineWidth = 1;
+            const step = 36;
+            for (let x = step; x < appState.width; x += step) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, appState.height);
+                ctx.stroke();
+            }
+            for (let y = step; y < appState.height; y += step) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(appState.width, y);
+                ctx.stroke();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                if (appState.activeTab === 'rotation') simRotation.update(dt);
+                if (appState.activeTab === 'lensing') simLensing.update(dt);
+                if (appState.activeTab === 'cosmicweb') simCosmicWeb.update(dt);
+                if (appState.activeTab === 'detection') simDetection.update(dt);
+            }
+
+            drawLabBackground();
+
+            if (appState.activeTab === 'rotation') simRotation.draw();
+            if (appState.activeTab === 'lensing') simLensing.draw();
+            if (appState.activeTab === 'cosmicweb') simCosmicWeb.draw();
+            if (appState.activeTab === 'detection') simDetection.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simRotation.init();
+            simLensing.init();
+            simCosmicWeb.init();
+            simDetection.init();
+            switchTab('rotation');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

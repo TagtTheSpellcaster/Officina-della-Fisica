@@ -1,0 +1,1729 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio di Gravitazione e Orbite</title>
+    <!-- Caricamento di Tailwind CSS per la struttura responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Laboratorio di Gravitazione e Orbite
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Gravitazione universale, campo g, peso e massa, velocità orbitale e leggi di Keplero
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (Mobile) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Esperimenti -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="universal" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Gravitazione Universale
+                </button>
+                <button data-tab="field_weight" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Campo g, Peso e Massa
+                </button>
+                <button data-tab="orbital" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Velocità Orbitale e Traiettorie
+                </button>
+                <button data-tab="kepler" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Le Tre Leggi di Keplero
+                </button>
+            </nav>
+
+            <!-- Controlli globali (Desktop) -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Spiegazioni -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Gravitazione Universale</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[55%] text-right">
+                        Trascina i corpi celesti sul canvas o usa gli slider per variare m₁, m₂ e r
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[390px] sm:h-[470px] lg:h-[540px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa sta succedendo?" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa sta succedendo?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Curiosità scientifica reale -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LABORATORIO DI GRAVITAZIONE E ORBITE
+     * Applicazione didattica interattiva a file singolo in italiano.
+     * Calcoli fisici rigorosi nelle unità del Sistema Internazionale e Astronomiche.
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. COSTANTI FISICHE E FUNZIONI DI UTILITÀ
+        // =========================================================================
+        const G_CONST = 6.67430e-11; // Costante di gravitazione universale (N m^2 / kg^2)
+        const M_EARTH = 5.972e24;    // Massa della Terra (kg)
+        const R_EARTH = 6.371e6;     // Raggio medio della Terra (m)
+        const M_SUN = 1.9885e30;     // Massa del Sole (kg)
+        const AU_METERS = 1.4959787e11; // 1 Unità Astronomica (m)
+
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'universal', // 'universal' | 'field_weight' | 'orbital' | 'kepler'
+            paused: false,
+            width: 800,
+            height: 530,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0
+        };
+
+        // Formattazione numerica italiana con virgola decimale
+        function fmtIt(num, decimals = 2) {
+            if (!Number.isFinite(num)) return '0';
+            return num.toFixed(decimals).replace('.', ',');
+        }
+
+        // Formattazione scientifica compatta in stile italiano (es. 1,98 × 10²⁰ N)
+        function fmtSciIt(num, decimals = 2) {
+            if (!Number.isFinite(num) || num === 0) return '0';
+            const exp = Math.floor(Math.log10(Math.abs(num)));
+            const mantissa = num / Math.pow(10, exp);
+            const supDigits = {
+                '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³',
+                '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹'
+            };
+            const expStr = String(exp).split('').map(c => supDigits[c] || c).join('');
+            return `${mantissa.toFixed(decimals).replace('.', ',')} × 10${expStr}`;
+        }
+
+        // Disegna un vettore con punta a freccia ed etichetta
+        function drawVector(x1, y1, x2, y2, color, label, labelOffset = { x: 0, y: -12 }, dashed = false) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            if (len < 3) return;
+
+            const angle = Math.atan2(dy, dx);
+            const headLen = Math.min(11, Math.max(7, len * 0.24));
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = dashed ? 2.2 : 2.3;
+            if (dashed) ctx.setLineDash([5, 4]);
+
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2 - Math.cos(angle) * (headLen * 0.65), y2 - Math.sin(angle) * (headLen * 0.65));
+            ctx.stroke();
+
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(
+                x2 - headLen * Math.cos(angle - Math.PI / 6),
+                y2 - headLen * Math.sin(angle - Math.PI / 6)
+            );
+            ctx.lineTo(
+                x2 - headLen * Math.cos(angle + Math.PI / 6),
+                y2 - headLen * Math.sin(angle + Math.PI / 6)
+            );
+            ctx.closePath();
+            ctx.fill();
+
+            if (label) {
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                const mx = (x1 + x2) / 2 + labelOffset.x;
+                const my = (y1 + y2) / 2 + labelOffset.y;
+                ctx.fillText(label, mx, my);
+            }
+            ctx.restore();
+        }
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO LABORATORI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            universal: {
+                title: '1. Gravitazione Universale',
+                hint: 'Trascina i corpi celesti sul canvas o usa gli slider per variare m₁, m₂ e r',
+                heading: 'Cosa sta succedendo? Attrazione reciproca e legge dell\'inverso del quadrato',
+                body: `
+                    <p>Secondo la <strong>Legge di Gravitazione Universale</strong> formulata da Isaac Newton nel 1687, due corpi dotati di massa <strong>m₁</strong> e <strong>m₂</strong> posti a distanza <strong>r</strong> si attraggono lungo la retta congiungente con una forza di intensità <strong>F = G · (m₁ · m₂) / r²</strong>.</p>
+                    <p>Per il <strong>Terzo Principio della Dinamica</strong>, le due forze <strong>F₁₂</strong> e <strong>F₂₁</strong> hanno sempre <strong>identico modulo</strong> e verso opposto, anche quando una massa è molto più grande dell'altra. Raddoppiando la distanza <strong>r → 2r</strong>, la forza si riduce a un quarto (<strong>F/4</strong>), come mostrato dalla curva in basso.</p>
+                `,
+                didYouKnow: 'La costante gravitazionale G = 6,674 × 10⁻¹¹ N·m²/kg² è così piccola che l\'attrazione gravitazionale tra due persone sedute a un metro di distanza è di appena qualche decimilionesimo di Newton (meno del peso di un singolo granello di polline). Per misurarla in laboratorio nel 1798, Henry Cavendish dovette progettare una bilancia di torsione ultrasensibile isolata persino dalle correnti d\'aria!'
+            },
+            field_weight: {
+                title: '2. Campo g, Peso e Massa',
+                hint: 'Seleziona il corpo celeste e varia la quota radiale r o la massa m della sonda',
+                heading: 'Cosa sta succedendo? La massa è invariante, il peso dipende dal campo g(r)',
+                body: `
+                    <p>Un pianeta di massa <strong>M</strong> modifica lo spazio circostante generando un <strong>campo gravitazionale g(r) = G · M / r²</strong> diretto radialmente verso il suo centro (misurato in m/s² oppure in N/kg).</p>
+                    <p>La <strong>massa m</strong> di un astronauta o di una sonda (in kg) è una proprietà intrinseca invariante ovunque nell'Universo. La <strong>forza peso P = m · g(r)</strong> (in Newton) è invece l'interazione locale con il campo: sulla Luna (dove g = 1,62 m/s²) o in quota a <strong>r = 2 R</strong> (dove g si riduce a un quarto), la bilancia dinamometrica segna un peso molto minore pur restando identica la massa.</p>
+                `,
+                didYouKnow: 'Gli astronauti a bordo della Stazione Spaziale Internazionale (ISS), a circa 400 km di quota, non galleggiano perché lì la gravità sia scomparsa: a quell\'altitudine il campo gravitazionale terrestre vale ancora circa 8,7 m/s² (quasi il 90% di quello al suolo!). Sembrano privi di peso perché la stazione e gli astronauti sono in continua caduta libera attorno alla Terra alla stessa identica accelerazione.'
+            },
+            orbital: {
+                title: '3. Velocità Orbitale e Traiettorie',
+                hint: 'Imposta la velocità iniziale v₀ e premi Lancia Satellite per esplorare i regimi',
+                heading: 'Cosa sta succedendo? Cadere intorno a un pianeta senza mai toccarlo',
+                body: `
+                    <p>Immagina il celebre esperimento mentale del <strong>Cannone di Newton</strong> posto su un'alta montagna: lanciando un proiettile orizzontalmente a quota <strong>r₀</strong>, la gravità ne incurva la traiettoria verso il pianeta.</p>
+                    <p>Se <strong>v₀ &lt; v_c</strong>, la traiettoria è suborbitale e impatta al suolo. Quando <strong>v₀ = v_c = √(G·M / r₀)</strong>, la curvatura della caduta coincide esattamente con la curvatura del pianeta generando un'<strong>orbita circolare</strong>. Per <strong>v_c &lt; v₀ &lt; v_f</strong> l'orbita diventa <strong>ellittica</strong>, mentre raggiungendo la <strong>velocità di fuga v_f = √(2·G·M / r₀) = √2 · v_c</strong> il satellite sfugge definitivamente all'attrazione gravitazionale.</p>
+                `,
+                didYouKnow: 'Per restare in orbita circolare bassa attorno alla Terra (a circa 400 km di quota), un satellite deve viaggiare a circa 7,67 km/s, cioè oltre 27.600 km/h (più di 22 volte la velocità del suono), compiendo un giro completo del pianeta ogni 92 minuti. Per sfuggire del tutto alla gravità terrestre dalla superficie servono invece 11,19 km/s (circa 40.300 km/h).'
+            },
+            kepler: {
+                title: '4. Le Tre Leggi di Keplero',
+                hint: 'Varia eccentricità e e semiasse maggiore a; osserva i settori di aree uguali',
+                heading: 'Cosa sta succedendo? Geometria, velocità areolare e armonia dei periodi',
+                body: `
+                    <p><strong>1ª Legge (Orbite):</strong> i pianeti descrivono orbite ellittiche di cui il Sole occupa uno dei due fuochi (<strong>F₁</strong>).</p>
+                    <p><strong>2ª Legge (Aree):</strong> il raggio vettore che unisce il Sole al pianeta spazza <strong>aree uguali in tempi uguali (dA/dt = cost)</strong>. Come mostrano i due settori evidenziati, vicino al <strong>perielio</strong> il pianeta accelera percorrendo un arco lungo, mentre vicino all'<strong>afelio</strong> rallenta percorrendo un arco breve, ma le superfici spazzate A₁ e A₂ sono identiche.</p>
+                    <p><strong>3ª Legge (Periodi):</strong> il quadrato del periodo orbitale <strong>T</strong> è proporzionale al cubo del semiasse maggiore <strong>a</strong>: <strong>T² / a³ = 4π² / (G·M) = cost</strong> (pari a 1,000 anno²/UA³ attorno al Sole).</p>
+                `,
+                didYouKnow: 'La seconda legge di Keplero è in realtà una conseguenza diretta della conservazione del momento angolare L = m · r × v: poiché la forza gravitazionale è una forza centrale diretta sempre verso il Sole, il momento torcente è nullo e il prodotto tra distanza r e velocità trasversale resta costante lungo tutta l\'orbita.'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO LABORATORI
+        // =========================================================================
+
+        // --- LABORATORIO 1: LEGGE DI GRAVITAZIONE UNIVERSALE ---
+        const simUniversal = {
+            m1Factor: 6.0,       // Fattore massa 1 in unità di 10^24 kg (Terra = 5.97) [1 .. 20]
+            m2Factor: 1.5,       // Fattore massa 2 in unità di 10^23 kg (Luna = 0.73) [0.5 .. 15]
+            distMm: 384,         // Distanza in migliaia di km (Mm = 10^6 m) [150 .. 750]
+            draggingBody: 0,     // 0: nessuno, 1: corpo 1, 2: corpo 2
+            init() {
+                this.m1Factor = 6.0;
+                this.m2Factor = 1.5;
+                this.distMm = 380;
+                this.draggingBody = 0;
+            },
+            getMetrics() {
+                const m1 = this.m1Factor * 1e24; // kg
+                const m2 = this.m2Factor * 1e23; // kg
+                const rMeters = this.distMm * 1e6; // m
+                const forceN = (G_CONST * m1 * m2) / (rMeters * rMeters);
+                return { m1, m2, rMeters, forceN };
+            },
+            applyPreset(name) {
+                if (name === 'earth_moon') {
+                    this.m1Factor = 5.97;
+                    this.m2Factor = 0.735;
+                    this.distMm = 384;
+                } else if (name === 'equal_pair') {
+                    this.m1Factor = 10.0;
+                    this.m2Factor = 10.0;
+                    this.distMm = 300;
+                } else if (name === 'double_dist') {
+                    this.distMm = Math.min(750, Math.round(this.distMm * 2));
+                }
+            },
+            update() {
+                // Interazione statica/quasi-statica in tempo reale con trascinamento diretto
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const metrics = this.getMetrics();
+
+                // Sezione superiore (58%): spazio bidimensionale con i due corpi e vettori F12, F21
+                const spaceCenterY = h * 0.30;
+                const leftMargin = w * 0.12;
+                const rightMargin = w * 0.88;
+                const spanPx = rightMargin - leftMargin;
+                const centerX = w * 0.5;
+
+                // Scala visiva distanza: 150 Mm -> 750 Mm mappati su 22% .. 88% di spanPx
+                const rNorm = (this.distMm - 150) / (750 - 150);
+                const sepPx = spanPx * (0.24 + rNorm * 0.64);
+                const x1 = centerX - sepPx * 0.5;
+                const x2 = centerX + sepPx * 0.5;
+
+                // Raggi visivi proporzionali alla radice cubica della massa
+                const r1Px = 18 + Math.cbrt(this.m1Factor) * 8.5;
+                const r2Px = 11 + Math.cbrt(this.m2Factor) * 4.5;
+
+                // Asse congiungente e righello distanza r
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(x1, spaceCenterY);
+                ctx.lineTo(x2, spaceCenterY);
+                ctx.moveTo(x1, spaceCenterY + r1Px + 8);
+                ctx.lineTo(x1, spaceCenterY + 58);
+                ctx.moveTo(x2, spaceCenterY + r2Px + 8);
+                ctx.lineTo(x2, spaceCenterY + 58);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Quota distanza r
+                const dimY = spaceCenterY + 50;
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.moveTo(x1, dimY);
+                ctx.lineTo(x2, dimY);
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`r = ${fmtIt(this.distMm, 0)} × 10⁶ m (${fmtIt(this.distMm / 1000, 3)} milioni km)`, centerX, dimY - 8);
+
+                // Corpo 1 (Ciano)
+                const grad1 = ctx.createRadialGradient(x1 - r1Px * 0.3, spaceCenterY - r1Px * 0.3, 2, x1, spaceCenterY, r1Px);
+                grad1.addColorStop(0, '#7dd3fc');
+                grad1.addColorStop(0.6, '#0284c7');
+                grad1.addColorStop(1, '#0c4a6e');
+                ctx.fillStyle = grad1;
+                ctx.beginPath();
+                ctx.arc(x1, spaceCenterY, r1Px, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = this.draggingBody === 1 ? '#fbbf24' : '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.fillStyle = '#bae6fd';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`m₁ = ${fmtIt(this.m1Factor, 2)}×10²⁴ kg`, x1, spaceCenterY - r1Px - 14);
+
+                // Corpo 2 (Viola)
+                const grad2 = ctx.createRadialGradient(x2 - r2Px * 0.3, spaceCenterY - r2Px * 0.3, 2, x2, spaceCenterY, r2Px);
+                grad2.addColorStop(0, '#ddd6fe');
+                grad2.addColorStop(0.6, '#7c3aed');
+                grad2.addColorStop(1, '#4c1d95');
+                ctx.fillStyle = grad2;
+                ctx.beginPath();
+                ctx.arc(x2, spaceCenterY, r2Px, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = this.draggingBody === 2 ? '#fbbf24' : '#a78bfa';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.fillStyle = '#ddd6fe';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`m₂ = ${fmtIt(this.m2Factor, 2)}×10²³ kg`, x2, spaceCenterY - r2Px - 14);
+
+                // Vettori Forza Attrattiva uguali e opposti F12 e F21
+                // Scalati logaritmicamente/radice per restare sempre chiaramente leggibili
+                const refForce = 2.0e20; // N (ordine di grandezza Terra-Luna)
+                const ratio = metrics.forceN / refForce;
+                const vecLen = Math.max(22, Math.min(sepPx * 0.44, 52 * Math.sqrt(ratio)));
+
+                drawVector(
+                    x1 + r1Px + 3,
+                    spaceCenterY,
+                    x1 + r1Px + 3 + vecLen,
+                    spaceCenterY,
+                    '#fbbf24',
+                    'F₂₁',
+                    { x: 0, y: -13 }
+                );
+                drawVector(
+                    x2 - r2Px - 3,
+                    spaceCenterY,
+                    x2 - r2Px - 3 - vecLen,
+                    spaceCenterY,
+                    '#fbbf24',
+                    'F₁₂',
+                    { x: 0, y: -13 }
+                );
+
+                // Valore del modulo della forza al centro
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '700 12px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`|F₁₂| = |F₂₁| = ${fmtSciIt(metrics.forceN, 2)} N`, centerX, spaceCenterY - 46);
+
+                // --- SEZIONE INFERIORE: GRAFICO LEGGE DELL'INVERSO DEL QUADRATO F(r) ∝ 1/r² ---
+                const gLeft = w * 0.10;
+                const gRight = w * 0.90;
+                const gTop = h * 0.56;
+                const gBot = h - 18;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(gLeft, gTop, gRight - gLeft, gBot - gTop, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Andamento di F(r) = G·m₁·m₂ / r² (Legge dell\'inverso del quadrato)', gLeft + 14, gTop + 18);
+
+                const pLeft = gLeft + 44;
+                const pRight = gRight - 20;
+                const pTop = gTop + 32;
+                const pBot = gBot - 24;
+                const pW = pRight - pLeft;
+                const pH = pBot - pTop;
+
+                // Assi del grafico
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(pLeft, pTop);
+                ctx.lineTo(pLeft, pBot);
+                ctx.lineTo(pRight, pBot);
+                ctx.stroke();
+
+                // Curva 1/r^2 normalizzata rispetto a r_min = 150 Mm
+                const rMin = 150;
+                const rMax = 750;
+                const fMaxAtRMin = (G_CONST * metrics.m1 * metrics.m2) / Math.pow(rMin * 1e6, 2);
+
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                const steps = 60;
+                for (let i = 0; i <= steps; i++) {
+                    const rVal = rMin + (i / steps) * (rMax - rMin);
+                    const fVal = (G_CONST * metrics.m1 * metrics.m2) / Math.pow(rVal * 1e6, 2);
+                    const px = pLeft + (i / steps) * pW;
+                    const py = pBot - (fVal / fMaxAtRMin) * pH;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // Punto corrente sulla curva 1/r^2
+                const curPx = pLeft + ((this.distMm - rMin) / (rMax - rMin)) * pW;
+                const curPy = pBot - (metrics.forceN / fMaxAtRMin) * pH;
+
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(curPx, pBot);
+                ctx.lineTo(curPx, curPy);
+                ctx.lineTo(pLeft, curPy);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(curPx, curPy, 5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('150 Mm', pLeft, pBot + 14);
+                ctx.fillText('450 Mm', pLeft + pW * 0.5, pBot + 14);
+                ctx.fillText('750 Mm', pRight, pBot + 14);
+            },
+            handlePointer(clientX, clientY, isDown) {
+                if (appState.activeTab !== 'universal') return;
+                const rect = canvas.getBoundingClientRect();
+                const px = clientX - rect.left;
+                const py = clientY - rect.top;
+
+                const w = appState.width;
+                const h = appState.height;
+                const spaceCenterY = h * 0.30;
+                const spanPx = w * 0.76;
+                const centerX = w * 0.5;
+                const rNorm = (this.distMm - 150) / 600;
+                const sepPx = spanPx * (0.24 + rNorm * 0.64);
+                const x1 = centerX - sepPx * 0.5;
+                const x2 = centerX + sepPx * 0.5;
+
+                if (isDown) {
+                    if (Math.hypot(px - x1, py - spaceCenterY) < 42) {
+                        this.draggingBody = 1;
+                    } else if (Math.hypot(px - x2, py - spaceCenterY) < 42) {
+                        this.draggingBody = 2;
+                    }
+                } else if (this.draggingBody !== 0) {
+                    const halfDistPx = Math.abs(px - centerX);
+                    const newSepPx = Math.max(spanPx * 0.24, Math.min(spanPx * 0.88, halfDistPx * 2));
+                    const newNorm = (newSepPx / spanPx - 0.24) / 0.64;
+                    this.distMm = Math.round(150 + newNorm * 600);
+
+                    const slider = document.getElementById('uni-dist');
+                    const valEl = document.getElementById('uni-dist-val');
+                    if (slider) slider.value = this.distMm;
+                    if (valEl) valEl.textContent = `${this.distMm} × 10⁶ m`;
+                }
+            }
+        };
+
+        // --- LABORATORIO 2: CAMPO GRAVITAZIONALE g, PESO E MASSA ---
+        const CELESTIAL_BODIES = {
+            earth: { name: 'Terra', mass: 5.972e24, radius: 6.371e6, color: '#38bdf8', core: '#0284c7' },
+            moon:  { name: 'Luna',  mass: 7.342e22, radius: 1.737e6, color: '#cbd5e1', core: '#64748b' },
+            mars:  { name: 'Marte', mass: 6.390e23, radius: 3.389e6, color: '#fb7185', core: '#be123c' },
+            jupiter: { name: 'Giove', mass: 1.898e27, radius: 6.991e7, color: '#fbbf24', core: '#b45309' }
+        };
+
+        const simFieldWeight = {
+            bodyKey: 'earth',    // 'earth' | 'moon' | 'mars' | 'jupiter'
+            probeMass: 80,       // Massa sonda/astronauta (kg) [20 .. 200]
+            radialRatio: 1.00,   // Distanza dal centro in unità di Raggio planetario R [1.00 .. 4.00]
+            init() {
+                this.bodyKey = 'earth';
+                this.probeMass = 80;
+                this.radialRatio = 1.00;
+            },
+            getMetrics() {
+                const body = CELESTIAL_BODIES[this.bodyKey];
+                const gSurface = (G_CONST * body.mass) / (body.radius * body.radius);
+                const gLocal = gSurface / (this.radialRatio * this.radialRatio);
+                const weightN = this.probeMass * gLocal;
+                const earthSurfaceWeight = this.probeMass * 9.81;
+                const altitudeKm = ((this.radialRatio - 1) * body.radius) / 1000;
+                return { body, gSurface, gLocal, weightN, earthSurfaceWeight, altitudeKm };
+            },
+            update() {
+                // Stato istantaneo calcolato direttamente dai parametri
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const m = this.getMetrics();
+
+                // Sezione sinistra (62%): pianeta, vettori radiali del campo g(r) e sonda
+                const planetCx = w * 0.31;
+                const planetCy = h * 0.50;
+                const planetRpx = Math.min(w * 0.11, h * 0.14, 58);
+                const probeDistPx = planetRpx * this.radialRatio;
+
+                // Cerchi concentrici di quota 1R, 2R, 3R, 4R
+                for (let k = 1; k <= 4; k++) {
+                    const rk = planetRpx * k;
+                    ctx.strokeStyle = k === 1 ? 'rgba(148, 163, 184, 0.35)' : 'rgba(148, 163, 184, 0.14)';
+                    ctx.setLineDash(k === 1 ? [] : [3, 4]);
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.arc(planetCx, planetCy, rk, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    if (k > 1 && rk < w * 0.30) {
+                        ctx.fillStyle = '#64748b';
+                        ctx.font = '9.5px "JetBrains Mono", monospace';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(`${k}R`, planetCx, planetCy + rk + 11);
+                    }
+                }
+
+                // Linee radiali del campo gravitazionale g attorno al pianeta (12 direzioni)
+                const numRays = 12;
+                const fieldIntensityScale = Math.min(1.5, Math.sqrt(m.gSurface / 9.81));
+                for (let i = 0; i < numRays; i++) {
+                    const ang = (i / numRays) * Math.PI * 2;
+                    // Salta la direzione superiore (ang == -PI/2) dove si trova la sonda
+                    if (Math.abs(Math.sin(ang) + 1) < 0.05) continue;
+
+                    const outerR = planetRpx + 34 * fieldIntensityScale;
+                    const innerR = planetRpx + 5;
+                    drawVector(
+                        planetCx + Math.cos(ang) * outerR,
+                        planetCy + Math.sin(ang) * outerR,
+                        planetCx + Math.cos(ang) * innerR,
+                        planetCy + Math.sin(ang) * innerR,
+                        'rgba(56, 189, 248, 0.45)',
+                        ''
+                    );
+                }
+
+                // Pianeta centrale
+                const grad = ctx.createRadialGradient(
+                    planetCx - planetRpx * 0.3,
+                    planetCy - planetRpx * 0.3,
+                    4,
+                    planetCx,
+                    planetCy,
+                    planetRpx
+                );
+                grad.addColorStop(0, m.body.color);
+                grad.addColorStop(1, m.body.core);
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(planetCx, planetCy, planetRpx, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '700 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(m.body.name, planetCx, planetCy + 4);
+
+                // Sonda / Astronauta sopra il polo nord del pianeta a distanza r = radialRatio * R
+                const probeX = planetCx;
+                const probeY = planetCy - probeDistPx - 12;
+
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(probeX - 24, probeY - 12, 48, 22, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#34d399';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.fillText(`m=${this.probeMass}kg`, probeX, probeY + 2);
+
+                // Vettore Forza Peso P = m * g(r) diretto verso il centro del pianeta
+                const pVecLen = Math.max(16, Math.min(95, (m.weightN / 1200) * 65));
+                drawVector(
+                    probeX,
+                    probeY + 11,
+                    probeX,
+                    probeY + 11 + pVecLen,
+                    '#fbbf24',
+                    `P = ${fmtIt(m.weightN, 1)} N`,
+                    { x: 52, y: 0 }
+                );
+
+                // Etichetta campo g(r) accanto alla sonda
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(`g(r) = ${fmtIt(m.gLocal, 2)} m/s²`, probeX + 32, probeY - 2);
+
+                // --- PANNELLO DESTRO: CONFRONTO MASSA INVARIANTE vs PESO VARIABILE ---
+                const pX = w * 0.62;
+                const pW = w * 0.34;
+                const pTop = h * 0.10;
+                const pH = h * 0.80;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(pX, pTop, pW, pH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 11.5px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Massa vs Forza Peso', pX + pW / 2, pTop + 22);
+
+                // Scheda 1: Massa m (Invariante)
+                const box1Y = pTop + 38;
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.roundRect(pX + 12, box1Y, pW - 24, 68, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText('MASSA (Invariante)', pX + 22, box1Y + 18);
+
+                ctx.fillStyle = '#34d399';
+                ctx.font = '700 18px "JetBrains Mono", monospace';
+                ctx.fillText(`${this.probeMass} kg`, pX + 22, box1Y + 42);
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '10px Inter, sans-serif';
+                ctx.fillText('Identica ovunque nello spazio', pX + 22, box1Y + 58);
+
+                // Scheda 2: Peso P = m * g(r) (Variabile)
+                const box2Y = box1Y + 82;
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.roundRect(pX + 12, box2Y, pW - 24, 86, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillText(`FORZA PESO (${m.body.name}, ${fmtIt(this.radialRatio, 2)}R)`, pX + 22, box2Y + 18);
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '700 18px "JetBrains Mono", monospace';
+                ctx.fillText(`${fmtIt(m.weightN, 1)} N`, pX + 22, box2Y + 42);
+
+                const pctEarth = (m.weightN / m.earthSurfaceWeight) * 100;
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillText(`Pari al ${fmtIt(pctEarth, 0)}% del peso su Terra`, pX + 22, box2Y + 60);
+                ctx.fillText(`Quota h = ${fmtIt(m.altitudeKm, 0)} km`, pX + 22, box2Y + 75);
+
+                // Barra proporzionale del peso rispetto a Giove al suolo (scala 5000 N)
+                const barY = box2Y + 104;
+                const barMaxW = pW - 24;
+                const fillRatio = Math.min(1, m.weightN / 5000);
+                ctx.fillStyle = '#151c2a';
+                ctx.fillRect(pX + 12, barY, barMaxW, 12);
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillRect(pX + 12, barY, barMaxW * fillRatio, 12);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('g(r) = g₀ · (R / r)²', pX + pW / 2, barY + 28);
+            }
+        };
+
+        // --- LABORATORIO 3: VELOCITÀ ORBITALE E TRAIETTORIE (CANNONE DI NEWTON) ---
+        const simOrbital = {
+            r0Ratio: 1.35,       // Raggio iniziale lancio in unità di R_Earth [1.15 .. 2.20]
+            vRatio: 1.00,        // Velocità tangenziale iniziale v0 / v_c [0.40 .. 1.55]
+            x: 0,
+            y: 0,
+            vx: 0,
+            vy: 0,
+            trail: [],
+            crashed: false,
+            escaped: false,
+            init() {
+                const r0 = this.r0Ratio * R_EARTH;
+                const vc = Math.sqrt((G_CONST * M_EARTH) / r0);
+                const v0 = this.vRatio * vc;
+
+                // Lancio dal polo nord (0, r0) verso destra (+x, 0)
+                this.x = 0;
+                this.y = r0;
+                this.vx = v0;
+                this.vy = 0;
+                this.trail = [{ x: this.x, y: this.y }];
+                this.crashed = false;
+                this.escaped = false;
+            },
+            getOrbitInfo() {
+                const r0 = this.r0Ratio * R_EARTH;
+                const vc = Math.sqrt((G_CONST * M_EARTH) / r0);
+                const vEscape = Math.SQRT2 * vc;
+                const rCur = Math.hypot(this.x, this.y);
+                const vCur = Math.hypot(this.vx, this.vy);
+
+                let regime = 'Orbita Ellittica';
+                let color = '#a78bfa';
+                if (this.vRatio < 0.985) {
+                    regime = 'Traiettoria Suborbitale (Caduta)';
+                    color = '#fb7185';
+                } else if (Math.abs(this.vRatio - 1.0) <= 0.015) {
+                    regime = 'Orbita Circolare (v₀ = v_c)';
+                    color = '#34d399';
+                } else if (this.vRatio >= Math.SQRT2 - 0.01) {
+                    regime = 'Traiettoria di Fuga (v₀ ≥ v_f)';
+                    color = '#fbbf24';
+                }
+                return { r0, vc, vEscape, rCur, vCur, regime, color };
+            },
+            applyPreset(type) {
+                if (type === 'suborbital') {
+                    this.r0Ratio = 1.35;
+                    this.vRatio = 0.72;
+                } else if (type === 'circular') {
+                    this.r0Ratio = 1.35;
+                    this.vRatio = 1.00;
+                } else if (type === 'elliptical') {
+                    this.r0Ratio = 1.30;
+                    this.vRatio = 1.24;
+                } else if (type === 'escape') {
+                    this.r0Ratio = 1.30;
+                    this.vRatio = 1.43; // > sqrt(2) ≈ 1.414
+                }
+                this.init();
+            },
+            update(dt) {
+                if (this.crashed || this.escaped) return;
+
+                // Fattore di accelerazione temporale: 1 secondo reale = 900 secondi orbitali
+                const simDtTotal = dt * 900;
+                const subSteps = 24;
+                const hStep = simDtTotal / subSteps;
+                const mu = G_CONST * M_EARTH;
+
+                // Integrazione Velocity Verlet per conservazione dell'energia orbitale
+                for (let i = 0; i < subSteps; i++) {
+                    const r2 = this.x * this.x + this.y * this.y;
+                    const r = Math.sqrt(r2);
+
+                    if (r <= R_EARTH) {
+                        const scale = R_EARTH / r;
+                        this.x *= scale;
+                        this.y *= scale;
+                        this.vx = 0;
+                        this.vy = 0;
+                        this.crashed = true;
+                        break;
+                    }
+
+                    if (r > 7.5 * R_EARTH) {
+                        this.escaped = true;
+                        break;
+                    }
+
+                    const invR3 = 1 / (r2 * r);
+                    const ax = -mu * this.x * invR3;
+                    const ay = -mu * this.y * invR3;
+
+                    const nx = this.x + this.vx * hStep + 0.5 * ax * hStep * hStep;
+                    const ny = this.y + this.vy * hStep + 0.5 * ay * hStep * hStep;
+
+                    const nr2 = nx * nx + ny * ny;
+                    const nr = Math.sqrt(nr2);
+                    const nInvR3 = 1 / (nr2 * nr);
+                    const nax = -mu * nx * nInvR3;
+                    const nay = -mu * ny * nInvR3;
+
+                    this.vx += 0.5 * (ax + nax) * hStep;
+                    this.vy += 0.5 * (ay + nay) * hStep;
+                    this.x = nx;
+                    this.y = ny;
+                }
+
+                this.trail.push({ x: this.x, y: this.y });
+                if (this.trail.length > 420) this.trail.shift();
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const info = this.getOrbitInfo();
+
+                const cx = w * 0.5;
+                const cy = h * 0.52;
+                const planetPx = Math.min(w, h) * 0.11;
+                const pxPerEarthRadius = planetPx;
+
+                // Intestazione regime orbitale
+                ctx.fillStyle = info.color;
+                ctx.font = '700 12px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(info.regime, cx, 26);
+
+                // Cerchio tratteggiato dell'orbita circolare di riferimento a quota r0
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.arc(cx, cy, this.r0Ratio * pxPerEarthRadius, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Pianeta Terra al centro
+                const grad = ctx.createRadialGradient(cx - planetPx * 0.3, cy - planetPx * 0.3, 4, cx, cy, planetPx);
+                grad.addColorStop(0, '#38bdf8');
+                grad.addColorStop(0.65, '#0369a1');
+                grad.addColorStop(1, '#082f49');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(cx, cy, planetPx, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#7dd3fc';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                // Torre del Cannone di Newton al polo nord
+                const launchPxY = cy - this.r0Ratio * pxPerEarthRadius;
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy - planetPx);
+                ctx.lineTo(cx, launchPxY);
+                ctx.stroke();
+
+                // Traccia della traiettoria percorsa
+                if (this.trail.length > 1) {
+                    ctx.strokeStyle = info.color;
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    for (let i = 0; i < this.trail.length; i++) {
+                        const tx = cx + (this.trail[i].x / R_EARTH) * pxPerEarthRadius;
+                        const ty = cy - (this.trail[i].y / R_EARTH) * pxPerEarthRadius;
+                        if (i === 0) ctx.moveTo(tx, ty);
+                        else ctx.lineTo(tx, ty);
+                    }
+                    ctx.stroke();
+                }
+
+                // Posizione corrente del satellite
+                const satX = cx + (this.x / R_EARTH) * pxPerEarthRadius;
+                const satY = cy - (this.y / R_EARTH) * pxPerEarthRadius;
+
+                ctx.fillStyle = this.crashed ? '#fb7185' : '#f8fafc';
+                ctx.beginPath();
+                ctx.arc(satX, satY, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Vettori velocità tangenziale v (verde) e accelerazione gravitazionale g (ambra)
+                if (!this.crashed && !this.escaped) {
+                    const vScale = 0.0045;
+                    drawVector(
+                        satX,
+                        satY,
+                        satX + this.vx * vScale,
+                        satY - this.vy * vScale,
+                        '#34d399',
+                        'v',
+                        { x: 0, y: -11 }
+                    );
+
+                    const rMag = Math.hypot(this.x, this.y);
+                    const ux = -this.x / rMag;
+                    const uy = -this.y / rMag;
+                    const gLen = 34 * Math.pow(R_EARTH / rMag, 2);
+                    drawVector(
+                        satX,
+                        satY,
+                        satX + ux * gLen,
+                        satY - uy * gLen,
+                        '#fbbf24',
+                        'g',
+                        { x: 12, y: 4 }
+                    );
+                } else if (this.crashed) {
+                    ctx.fillStyle = '#fb7185';
+                    ctx.font = '700 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('IMPATTO AL SUOLO (v₀ < v_c)', satX, satY - 14);
+                } else if (this.escaped) {
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = '700 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('FUGA GRAVITAZIONALE COMPLETATA (v₀ ≥ v_f)', cx, h - 22);
+                }
+            }
+        };
+
+        // --- LABORATORIO 4: LE TRE LEGGI DI KEPLERO ---
+        const simKepler = {
+            semiMajorAU: 1.50,   // Semiasse maggiore a in Unità Astronomiche [0.70 .. 2.50]
+            eccentricity: 0.55,  // Eccentricità e [0.00 .. 0.75]
+            showEqualAreas: true,
+            meanAnomaly: 0.35,   // Anomalia media M in radianti [0 .. 2*PI]
+            init() {
+                this.semiMajorAU = 1.50;
+                this.eccentricity = 0.55;
+                this.showEqualAreas = true;
+                this.meanAnomaly = 0.35;
+            },
+            // Risoluzione equazione di Keplero M = E - e * sin(E) tramite metodo di Newton-Raphson
+            solveEccentricAnomaly(M, e) {
+                let E = M;
+                for (let i = 0; i < 10; i++) {
+                    const f = E - e * Math.sin(E) - M;
+                    const fp = 1 - e * Math.cos(E);
+                    E -= f / fp;
+                }
+                return E;
+            },
+            // Coordinate cartesiane (x, y) in UA rispetto al fuoco F1 (Stella)
+            getPlanetPosAU(M, a, e) {
+                const E = this.solveEccentricAnomaly(M, e);
+                const x = a * (Math.cos(E) - e);
+                const y = a * Math.sqrt(1 - e * e) * Math.sin(E);
+                const r = a * (1 - e * Math.cos(E));
+                return { x, y, r, E };
+            },
+            getMetrics() {
+                const a = this.semiMajorAU;
+                const e = this.eccentricity;
+                const periodYears = Math.pow(a, 1.5); // 3a Legge: T = a^(3/2) anni per M = 1 M_Sole
+                const keplerRatio = (periodYears * periodYears) / (a * a * a);
+                const rPerihelion = a * (1 - e);
+                const rAphelion = a * (1 + e);
+                const pos = this.getPlanetPosAU(this.meanAnomaly, a, e);
+
+                // Velocità orbitale istantanea tramite equazione vis-viva: v = v_Terra * sqrt(2/r - 1/a)
+                const vEarthKms = 29.78;
+                const vCurKms = vEarthKms * Math.sqrt(2 / pos.r - 1 / a);
+                const vPeriKms = vEarthKms * Math.sqrt(2 / rPerihelion - 1 / a);
+                const vAphKms = vEarthKms * Math.sqrt(2 / rAphelion - 1 / a);
+
+                return { a, e, periodYears, keplerRatio, rPerihelion, rAphelion, pos, vCurKms, vPeriKms, vAphKms };
+            },
+            update(dt) {
+                const periodYears = Math.pow(this.semiMajorAU, 1.5);
+                // Velocità angolare media n = 2*PI / T (con scala temporale visiva: 1 anno = 3.2 s)
+                const angularRate = (2 * Math.PI) / (periodYears * 3.2);
+                this.meanAnomaly = (this.meanAnomaly + angularRate * dt) % (2 * Math.PI);
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const m = this.getMetrics();
+
+                const centerEllipseX = w * 0.5;
+                const centerEllipseY = h * 0.45;
+                const maxSemiMajorPx = Math.min(w * 0.40, h * 0.34);
+                const pxPerAU = maxSemiMajorPx / 2.50;
+
+                const aPx = m.a * pxPerAU;
+                const bPx = aPx * Math.sqrt(1 - m.e * m.e);
+                const cPx = aPx * m.e; // Distanza dal centro dell'ellisse ai due fuochi
+
+                // Fuoco F1 (Stella) a destra del centro, Fuoco F2 (vuoto) a sinistra
+                const f1X = centerEllipseX + cPx;
+                const f1Y = centerEllipseY;
+                const f2X = centerEllipseX - cPx;
+                const f2Y = centerEllipseY;
+
+                // Traccia ellisse orbitale (1ª Legge di Keplero)
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.ellipse(centerEllipseX, centerEllipseY, aPx, bPx, 0, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Asse maggiore (Perielio - Afelio)
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(centerEllipseX - aPx, centerEllipseY);
+                ctx.lineTo(centerEllipseX + aPx, centerEllipseY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Etichette Perielio (a destra) e Afelio (a sinistra)
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Perielio (${fmtIt(m.rPerihelion, 2)} UA)`, centerEllipseX + aPx + 8, centerEllipseY + 3);
+                ctx.textAlign = 'right';
+                ctx.fillText(`Afelio (${fmtIt(m.rAphelion, 2)} UA)`, centerEllipseX - aPx - 8, centerEllipseY + 3);
+
+                // --- 2ª LEGGE DI KEPLERO: SETTORI DI AREE UGUALI SPAZZATI IN TEMPI UGUALI Δt ---
+                if (this.showEqualAreas && m.e > 0.02) {
+                    const deltaM = 0.48; // Intervallo di anomalia media ΔM = (2*PI/T)*Δt identico!
+
+                    // Settore 1 vicino al Perielio (M da -deltaM/2 a +deltaM/2)
+                    this.drawKeplerSector(f1X, f1Y, pxPerAU, m.a, m.e, -deltaM * 0.5, deltaM * 0.5, 'rgba(52, 211, 153, 0.24)', '#34d399', 'Area A₁ (Δt)');
+
+                    // Settore 2 vicino all'Afelio (M da PI - deltaM/2 a PI + deltaM/2)
+                    this.drawKeplerSector(f1X, f1Y, pxPerAU, m.a, m.e, Math.PI - deltaM * 0.5, Math.PI + deltaM * 0.5, 'rgba(167, 139, 250, 0.24)', '#a78bfa', 'Area A₂ (Δt)');
+                }
+
+                // Fuoco F2 (Vuoto)
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(f2X - 4, f2Y - 4);
+                ctx.lineTo(f2X + 4, f2Y + 4);
+                ctx.moveTo(f2X + 4, f2Y - 4);
+                ctx.lineTo(f2X - 4, f2Y + 4);
+                ctx.stroke();
+                ctx.fillStyle = '#64748b';
+                ctx.font = '9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('F₂ (vuoto)', f2X, f2Y + 15);
+
+                // Stella nel Fuoco F1
+                const starGrad = ctx.createRadialGradient(f1X, f1Y, 2, f1X, f1Y, 16);
+                starGrad.addColorStop(0, '#fef08a');
+                starGrad.addColorStop(0.6, '#f59e0b');
+                starGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+                ctx.fillStyle = starGrad;
+                ctx.beginPath();
+                ctx.arc(f1X, f1Y, 16, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#fde047';
+                ctx.beginPath();
+                ctx.arc(f1X, f1Y, 8, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.fillText('Sole (F₁)', f1X, f1Y + 20);
+
+                // Posizione pianeta orbitante
+                const planetPxX = f1X + m.pos.x * pxPerAU;
+                const planetPxY = f1Y - m.pos.y * pxPerAU;
+
+                // Raggio vettore r dal Sole al pianeta
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.moveTo(f1X, f1Y);
+                ctx.lineTo(planetPxX, planetPxY);
+                ctx.stroke();
+
+                // Pianeta
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(planetPxX, planetPxY, 6.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#f8fafc';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                // Vettore velocità tangenziale del pianeta (proporzionale a vCurKms)
+                const tangentAngle = Math.atan2(
+                    Math.sqrt(1 - m.e * m.e) * Math.cos(m.pos.E),
+                    -Math.sin(m.pos.E)
+                );
+                const vVecLen = Math.max(16, Math.min(54, m.vCurKms * 0.95));
+                drawVector(
+                    planetPxX,
+                    planetPxY,
+                    planetPxX + Math.cos(tangentAngle) * vVecLen,
+                    planetPxY - Math.sin(tangentAngle) * vVecLen,
+                    '#34d399',
+                    `${fmtIt(m.vCurKms, 1)} km/s`,
+                    { x: 0, y: -12 }
+                );
+
+                // --- RIQUADRO INFERIORE: VERIFICA 2ª E 3ª LEGGE DI KEPLERO ---
+                const cardW = Math.min(560, w * 0.92);
+                const cardH = 54;
+                const cardX = w * 0.5 - cardW / 2;
+                const cardY = h - cardH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(cardX, cardY, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillText(
+                    `3ª Legge: a = ${fmtIt(m.a, 2)} UA  |  T = ${fmtIt(m.periodYears, 2)} anni  |  T² / a³ = ${fmtIt(m.keplerRatio, 3)} anni²/UA³`,
+                    w * 0.5,
+                    cardY + 21
+                );
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10.5px "JetBrains Mono", monospace';
+                ctx.fillText(
+                    `2ª Legge: Area A₁ = Area A₂  ·  v_perielio = ${fmtIt(m.vPeriKms, 1)} km/s  >  v_afelio = ${fmtIt(m.vAphKms, 1)} km/s`,
+                    w * 0.5,
+                    cardY + 41
+                );
+            },
+            drawKeplerSector(f1X, f1Y, pxPerAU, a, e, mStart, mEnd, fillColor, strokeColor, label) {
+                ctx.save();
+                ctx.fillStyle = fillColor;
+                ctx.strokeStyle = strokeColor;
+                ctx.lineWidth = 1.2;
+
+                ctx.beginPath();
+                ctx.moveTo(f1X, f1Y);
+                const steps = 20;
+                for (let i = 0; i <= steps; i++) {
+                    const mVal = mStart + (i / steps) * (mEnd - mStart);
+                    const p = this.getPlanetPosAU(mVal, a, e);
+                    ctx.lineTo(f1X + p.x * pxPerAU, f1Y - p.y * pxPerAU);
+                }
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                const midP = this.getPlanetPosAU((mStart + mEnd) * 0.5, a, e);
+                ctx.fillStyle = strokeColor;
+                ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(label, f1X + midP.x * pxPerAU * 0.62, f1Y - midP.y * pxPerAU * 0.62);
+                ctx.restore();
+            }
+        };
+
+        // =========================================================================
+        // 4. CONTROLLI DINAMICI E TELEMETRIA PER CIASCUNA SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'universal') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="uni-m1" class="font-medium text-slate-300">Massa Corpo 1 (m₁)</label>
+                            <span id="uni-m1-val" class="font-mono text-accent-cyan">${fmtIt(simUniversal.m1Factor, 2)} × 10²⁴ kg</span>
+                        </div>
+                        <input id="uni-m1" type="range" min="1" max="20" step="0.5" value="${simUniversal.m1Factor}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="uni-m2" class="font-medium text-slate-300">Massa Corpo 2 (m₂)</label>
+                            <span id="uni-m2-val" class="font-mono text-accent-violet">${fmtIt(simUniversal.m2Factor, 2)} × 10²³ kg</span>
+                        </div>
+                        <input id="uni-m2" type="range" min="0.5" max="15" step="0.25" value="${simUniversal.m2Factor}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="uni-dist" class="font-medium text-slate-300">Distanza tra i centri (r)</label>
+                            <span id="uni-dist-val" class="font-mono text-accent-amber">${simUniversal.distMm} × 10⁶ m</span>
+                        </div>
+                        <input id="uni-dist" type="range" min="150" max="750" step="5" value="${simUniversal.distMm}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Preset e test legge 1/r²</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button data-upreset="earth_moon" class="uni-preset px-2 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-sky-300 border border-space-600 transition">Terra-Luna</button>
+                            <button data-upreset="equal_pair" class="uni-preset px-2 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-violet-300 border border-space-600 transition">Masse Uguali</button>
+                            <button data-upreset="double_dist" class="uni-preset px-2 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-amber-300 border border-space-600 transition">2r → F/4</button>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('uni-m1').addEventListener('input', (e) => {
+                    simUniversal.m1Factor = Number(e.target.value);
+                    document.getElementById('uni-m1-val').textContent = `${fmtIt(simUniversal.m1Factor, 2)} × 10²⁴ kg`;
+                });
+                document.getElementById('uni-m2').addEventListener('input', (e) => {
+                    simUniversal.m2Factor = Number(e.target.value);
+                    document.getElementById('uni-m2-val').textContent = `${fmtIt(simUniversal.m2Factor, 2)} × 10²³ kg`;
+                });
+                document.getElementById('uni-dist').addEventListener('input', (e) => {
+                    simUniversal.distMm = Number(e.target.value);
+                    document.getElementById('uni-dist-val').textContent = `${simUniversal.distMm} × 10⁶ m`;
+                });
+                document.querySelectorAll('.uni-preset').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simUniversal.applyPreset(btn.dataset.upreset);
+                        renderControlsForTab('universal');
+                    });
+                });
+            }
+
+            if (tab === 'field_weight') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Corpo Celeste</label>
+                        <div class="grid grid-cols-4 gap-1.5">
+                            <button data-body="earth" class="fw-body px-2 py-1.5 rounded-lg text-xs font-medium border transition ${simFieldWeight.bodyKey === 'earth' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Terra</button>
+                            <button data-body="moon" class="fw-body px-2 py-1.5 rounded-lg text-xs font-medium border transition ${simFieldWeight.bodyKey === 'moon' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Luna</button>
+                            <button data-body="mars" class="fw-body px-2 py-1.5 rounded-lg text-xs font-medium border transition ${simFieldWeight.bodyKey === 'mars' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Marte</button>
+                            <button data-body="jupiter" class="fw-body px-2 py-1.5 rounded-lg text-xs font-medium border transition ${simFieldWeight.bodyKey === 'jupiter' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Giove</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="fw-r" class="font-medium text-slate-300">Distanza radiale dal centro (r / R)</label>
+                            <span id="fw-r-val" class="font-mono text-accent-cyan">${fmtIt(simFieldWeight.radialRatio, 2)} R ${simFieldWeight.radialRatio === 1 ? '(Superficie)' : ''}</span>
+                        </div>
+                        <input id="fw-r" type="range" min="1.00" max="4.00" step="0.05" value="${simFieldWeight.radialRatio}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="fw-mass" class="font-medium text-slate-300">Massa dell'oggetto/astronauta (m)</label>
+                            <span id="fw-mass-val" class="font-mono text-accent-emerald">${simFieldWeight.probeMass} kg</span>
+                        </div>
+                        <input id="fw-mass" type="range" min="20" max="200" step="5" value="${simFieldWeight.probeMass}" class="w-full">
+                    </div>
+                `;
+
+                document.querySelectorAll('.fw-body').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simFieldWeight.bodyKey = btn.dataset.body;
+                        renderControlsForTab('field_weight');
+                    });
+                });
+                document.getElementById('fw-r').addEventListener('input', (e) => {
+                    simFieldWeight.radialRatio = Number(e.target.value);
+                    const suffix = simFieldWeight.radialRatio === 1 ? '(Superficie)' : '';
+                    document.getElementById('fw-r-val').textContent = `${fmtIt(simFieldWeight.radialRatio, 2)} R ${suffix}`;
+                });
+                document.getElementById('fw-mass').addEventListener('input', (e) => {
+                    simFieldWeight.probeMass = Number(e.target.value);
+                    document.getElementById('fw-mass-val').textContent = `${simFieldWeight.probeMass} kg`;
+                });
+            }
+
+            if (tab === 'orbital') {
+                const info = simOrbital.getOrbitInfo();
+                const v0Kms = (simOrbital.vRatio * info.vc) / 1000;
+
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="orb-v" class="font-medium text-slate-300">Velocità tangenziale iniziale (v₀)</label>
+                            <span id="orb-v-val" class="font-mono text-accent-emerald">${fmtIt(simOrbital.vRatio, 2)} v_c (${fmtIt(v0Kms, 2)} km/s)</span>
+                        </div>
+                        <input id="orb-v" type="range" min="0.40" max="1.55" step="0.01" value="${simOrbital.vRatio}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="orb-r" class="font-medium text-slate-300">Quota di lancio (r₀ / R_Terra)</label>
+                            <span id="orb-r-val" class="font-mono text-accent-cyan">${fmtIt(simOrbital.r0Ratio, 2)} R_T</span>
+                        </div>
+                        <input id="orb-r" type="range" min="1.15" max="2.10" step="0.05" value="${simOrbital.r0Ratio}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Regimi orbitali preimpostati</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button data-opreset="suborbital" class="orb-preset px-2.5 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-rose-300 border border-space-600 transition">Suborbitale (&lt; v_c)</button>
+                            <button data-opreset="circular" class="orb-preset px-2.5 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-emerald-300 border border-space-600 transition">Circolare (= v_c)</button>
+                            <button data-opreset="elliptical" class="orb-preset px-2.5 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-violet-300 border border-space-600 transition">Ellittica (&gt; v_c)</button>
+                            <button data-opreset="escape" class="orb-preset px-2.5 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-amber-300 border border-space-600 transition">Fuga (≥ √2·v_c)</button>
+                        </div>
+                    </div>
+
+                    <button id="orb-launch" class="w-full px-4 py-2.5 rounded-lg text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-accent-cyan transition">
+                        Lancia Satellite da Quota r₀
+                    </button>
+                `;
+
+                document.getElementById('orb-v').addEventListener('input', (e) => {
+                    simOrbital.vRatio = Number(e.target.value);
+                    const curInfo = simOrbital.getOrbitInfo();
+                    const curKms = (simOrbital.vRatio * curInfo.vc) / 1000;
+                    document.getElementById('orb-v-val').textContent = `${fmtIt(simOrbital.vRatio, 2)} v_c (${fmtIt(curKms, 2)} km/s)`;
+                    simOrbital.init();
+                });
+                document.getElementById('orb-r').addEventListener('input', (e) => {
+                    simOrbital.r0Ratio = Number(e.target.value);
+                    const curInfo = simOrbital.getOrbitInfo();
+                    const curKms = (simOrbital.vRatio * curInfo.vc) / 1000;
+                    document.getElementById('orb-r-val').textContent = `${fmtIt(simOrbital.r0Ratio, 2)} R_T`;
+                    document.getElementById('orb-v-val').textContent = `${fmtIt(simOrbital.vRatio, 2)} v_c (${fmtIt(curKms, 2)} km/s)`;
+                    simOrbital.init();
+                });
+                document.querySelectorAll('.orb-preset').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simOrbital.applyPreset(btn.dataset.opreset);
+                        renderControlsForTab('orbital');
+                    });
+                });
+                document.getElementById('orb-launch').addEventListener('click', () => {
+                    simOrbital.init();
+                });
+            }
+
+            if (tab === 'kepler') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="kep-e" class="font-medium text-slate-300">Eccentricità dell'orbita (e)</label>
+                            <span id="kep-e-val" class="font-mono text-accent-violet">${fmtIt(simKepler.eccentricity, 2)} ${simKepler.eccentricity === 0 ? '(Cerchio)' : ''}</span>
+                        </div>
+                        <input id="kep-e" type="range" min="0.00" max="0.75" step="0.05" value="${simKepler.eccentricity}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="kep-a" class="font-medium text-slate-300">Semiasse maggiore (a)</label>
+                            <span id="kep-a-val" class="font-mono text-accent-cyan">${fmtIt(simKepler.semiMajorAU, 2)} UA</span>
+                        </div>
+                        <input id="kep-a" type="range" min="0.70" max="2.50" step="0.10" value="${simKepler.semiMajorAU}" class="w-full">
+                    </div>
+
+                    <div class="flex items-center justify-between pt-1">
+                        <label for="kep-areas" class="text-xs font-medium text-slate-300 cursor-pointer">
+                            Mostra Settori Aree Uguali (2ª Legge)
+                        </label>
+                        <input id="kep-areas" type="checkbox" ${simKepler.showEqualAreas ? 'checked' : ''} class="w-4 h-4 rounded accent-sky-400 cursor-pointer">
+                    </div>
+                `;
+
+                document.getElementById('kep-e').addEventListener('input', (e) => {
+                    simKepler.eccentricity = Number(e.target.value);
+                    const suffix = simKepler.eccentricity === 0 ? '(Cerchio)' : '';
+                    document.getElementById('kep-e-val').textContent = `${fmtIt(simKepler.eccentricity, 2)} ${suffix}`;
+                });
+                document.getElementById('kep-a').addEventListener('input', (e) => {
+                    simKepler.semiMajorAU = Number(e.target.value);
+                    document.getElementById('kep-a-val').textContent = `${fmtIt(simKepler.semiMajorAU, 2)} UA`;
+                });
+                document.getElementById('kep-areas').addEventListener('change', (e) => {
+                    simKepler.showEqualAreas = e.target.checked;
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+
+            if (tab === 'universal') {
+                const m = simUniversal.getMetrics();
+                ui.telemetryBar.innerHTML = `
+                    <span>m₁ = <strong class="text-sky-300">${fmtIt(simUniversal.m1Factor, 2)}×10²⁴ kg</strong></span>
+                    <span>m₂ = <strong class="text-violet-300">${fmtIt(simUniversal.m2Factor, 2)}×10²³ kg</strong></span>
+                    <span>r = <strong class="text-slate-100">${simUniversal.distMm}×10⁶ m</strong></span>
+                    <span>F = <strong class="text-amber-300">${fmtSciIt(m.forceN, 2)} N</strong></span>
+                `;
+            } else if (tab === 'field_weight') {
+                const m = simFieldWeight.getMetrics();
+                ui.telemetryBar.innerHTML = `
+                    <span>g(r) = <strong class="text-sky-300">${fmtIt(m.gLocal, 2)} m/s²</strong></span>
+                    <span>Massa m = <strong class="text-emerald-300">${simFieldWeight.probeMass} kg</strong></span>
+                    <span>Peso P = <strong class="text-amber-300">${fmtIt(m.weightN, 1)} N</strong></span>
+                `;
+            } else if (tab === 'orbital') {
+                const info = simOrbital.getOrbitInfo();
+                ui.telemetryBar.innerHTML = `
+                    <span>v_c = <strong class="text-emerald-300">${fmtIt(info.vc / 1000, 2)} km/s</strong></span>
+                    <span>v_fuga = <strong class="text-amber-300">${fmtIt(info.vEscape / 1000, 2)} km/s</strong></span>
+                    <span>v_ist = <strong class="text-sky-300">${fmtIt(info.vCur / 1000, 2)} km/s</strong></span>
+                `;
+            } else if (tab === 'kepler') {
+                const m = simKepler.getMetrics();
+                ui.telemetryBar.innerHTML = `
+                    <span>r = <strong class="text-amber-300">${fmtIt(m.pos.r, 2)} UA</strong></span>
+                    <span>v = <strong class="text-emerald-300">${fmtIt(m.vCurKms, 1)} km/s</strong></span>
+                    <span>T = <strong class="text-sky-300">${fmtIt(m.periodYears, 2)} anni</strong></span>
+                    <span>T²/a³ = <strong class="text-violet-300">1,000</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            if (tabName === 'universal') simUniversal.init();
+            if (tabName === 'field_weight') simFieldWeight.init();
+            if (tabName === 'orbital') simOrbital.init();
+            if (tabName === 'kepler') simKepler.init();
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+            if (appState.activeTab === 'universal') simUniversal.init();
+            if (appState.activeTab === 'field_weight') simFieldWeight.init();
+            if (appState.activeTab === 'orbital') simOrbital.init();
+            if (appState.activeTab === 'kepler') simKepler.init();
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. EVENTI TOUCH/MOUSE SU CANVAS E CICLO DI ANIMAZIONE
+        // =========================================================================
+        canvas.addEventListener('pointerdown', (e) => {
+            simUniversal.handlePointer(e.clientX, e.clientY, true);
+        });
+        window.addEventListener('pointermove', (e) => {
+            simUniversal.handlePointer(e.clientX, e.clientY, false);
+        });
+        window.addEventListener('pointerup', () => {
+            simUniversal.draggingBody = 0;
+        });
+
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawLabGridBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            // Griglia cartesiana sobria
+            ctx.strokeStyle = 'rgba(33, 43, 64, 0.35)';
+            ctx.lineWidth = 1;
+            const step = 36;
+            for (let x = 0; x < appState.width; x += step) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, appState.height);
+                ctx.stroke();
+            }
+            for (let y = 0; y < appState.height; y += step) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(appState.width, y);
+                ctx.stroke();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                if (appState.activeTab === 'universal') simUniversal.update(dt);
+                if (appState.activeTab === 'field_weight') simFieldWeight.update(dt);
+                if (appState.activeTab === 'orbital') simOrbital.update(dt);
+                if (appState.activeTab === 'kepler') simKepler.update(dt);
+            }
+
+            drawLabGridBackground();
+
+            if (appState.activeTab === 'universal') simUniversal.draw();
+            if (appState.activeTab === 'field_weight') simFieldWeight.draw();
+            if (appState.activeTab === 'orbital') simOrbital.draw();
+            if (appState.activeTab === 'kepler') simKepler.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simUniversal.init();
+            simFieldWeight.init();
+            simOrbital.init();
+            simKepler.init();
+            switchTab('universal');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,1966 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio di Oscillazioni e Sistemi Periodici</title>
+    <!-- Caricamento di Tailwind CSS per la struttura responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Laboratorio di Oscillazioni e Sistemi Periodici
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Legge di Hooke, pendolo semplice, moto armonico semplice, smorzamento e risonanza
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (Mobile) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Esperimenti -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="hooke" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Molla e Legge di Hooke
+                </button>
+                <button data-tab="pendulum" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Pendolo Semplice
+                </button>
+                <button data-tab="shm" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Moto Armonico Semplice
+                </button>
+                <button data-tab="damping" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Smorzamento e Risonanza
+                </button>
+            </nav>
+
+            <!-- Controlli globali (Desktop) -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Spiegazioni -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Molla e Legge di Hooke</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[55%] text-right">
+                        Afferra e trascina la massa lungo il binario oppure usa gli slider
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[390px] sm:h-[470px] lg:h-[540px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa sta succedendo?" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa sta succedendo?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Curiosità scientifica reale -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LABORATORIO DI OSCILLAZIONI E SISTEMI PERIODICI
+     * Applicazione educativa interattiva a file singolo in italiano.
+     * Calcoli fisici accurati nelle unità del Sistema Internazionale (kg, m, s, N, N/m, Hz, J).
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. RIFERIMENTI DOM E FUNZIONI DI UTILITÀ
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'hooke', // 'hooke' | 'pendulum' | 'shm' | 'damping'
+            paused: false,
+            width: 800,
+            height: 530,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0
+        };
+
+        // Formattazione numerica italiana con virgola decimale e segno opzionale
+        function fmtIt(num, decimals = 2, showPlus = false) {
+            if (!Number.isFinite(num)) return '0';
+            const clean = Math.abs(num) < Math.pow(10, -decimals - 1) ? 0 : num;
+            const prefix = showPlus && clean > 0 ? '+' : '';
+            return prefix + clean.toFixed(decimals).replace('.', ',');
+        }
+
+        // Disegna un vettore con punta a freccia ed etichetta
+        function drawVector(x1, y1, x2, y2, color, label, labelOffset = { x: 0, y: -11 }, dashed = false) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            if (len < 3) return;
+
+            const angle = Math.atan2(dy, dx);
+            const headLen = Math.min(11, Math.max(7, len * 0.24));
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = dashed ? 2.1 : 2.3;
+            if (dashed) ctx.setLineDash([5, 4]);
+
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2 - Math.cos(angle) * (headLen * 0.65), y2 - Math.sin(angle) * (headLen * 0.65));
+            ctx.stroke();
+
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(
+                x2 - headLen * Math.cos(angle - Math.PI / 6),
+                y2 - headLen * Math.sin(angle - Math.PI / 6)
+            );
+            ctx.lineTo(
+                x2 - headLen * Math.cos(angle + Math.PI / 6),
+                y2 - headLen * Math.sin(angle + Math.PI / 6)
+            );
+            ctx.closePath();
+            ctx.fill();
+
+            if (label) {
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                const mx = (x1 + x2) / 2 + labelOffset.x;
+                const my = (y1 + y2) / 2 + labelOffset.y;
+                ctx.fillText(label, mx, my);
+            }
+            ctx.restore();
+        }
+
+        // Disegna una molla elicoidale tra (x1, y1) e (x2, y2)
+        function drawHelicalSpring(x1, y1, x2, y2, coils, amplitudePx, color) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            if (len < 6) return;
+
+            const ux = dx / len;
+            const uy = dy / len;
+            const nx = -uy;
+            const ny = ux;
+
+            const lead = Math.min(12, len * 0.12);
+            const activeLen = len - 2 * lead;
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2.2;
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x1 + ux * lead, y1 + uy * lead);
+
+            const steps = coils * 2;
+            for (let i = 1; i < steps; i++) {
+                const frac = i / steps;
+                const along = lead + frac * activeLen;
+                const side = (i % 2 === 1 ? 1 : -1) * amplitudePx;
+                ctx.lineTo(x1 + ux * along + nx * side, y1 + uy * along + ny * side);
+            }
+
+            ctx.lineTo(x2 - ux * lead, y2 - uy * lead);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO LABORATORI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            hooke: {
+                title: '1. Molla e Legge di Hooke',
+                hint: 'Afferra e trascina la massa lungo il binario oppure usa gli slider',
+                heading: 'Cosa sta succedendo? Forza di richiamo elastica e isocronismo della molla',
+                body: `
+                    <p>Quando una molla ideale viene deformata di un tratto <strong>x</strong> rispetto alla posizione di equilibrio <strong>x = 0</strong>, esercita una <strong>forza elastica di richiamo F_e = −k · x</strong> (Legge di Hooke): il segno meno indica che il vettore forza punta sempre verso l'equilibrio, opponendosi allo spostamento.</p>
+                    <p>Il lavoro compiuto per deformare la molla si immagazzina come <strong>energia potenziale elastica U_e = ½ k x²</strong>, rappresentata dall'area triangolare nel grafico <strong>F(x)</strong>. Il periodo di oscillazione <strong>T = 2π √(m / k)</strong> dipende unicamente da massa e rigidezza, ed è <strong>indipendente dall'ampiezza A</strong>.</p>
+                `,
+                didYouKnow: 'Nelle automobili moderne le sospensioni combinano molle elicoidali (che assorbono gli urti immagazzinando energia potenziale elastica ½kx²) con ammortizzatori idraulici: senza smorzatori, dopo ogni dosso l\'auto continuerebbe a rimbalzare su e giù seguendo un moto armonico quasi indisturbato per decine di secondi!'
+            },
+            pendulum: {
+                title: '2. Pendolo Semplice',
+                hint: 'Afferra la sfera del pendolo sul canvas per impostare θ₀, o regola L, m e g',
+                heading: 'Cosa sta succedendo? Forza di richiamo tangenziale e isocronismo ai piccoli angoli',
+                body: `
+                    <p>Sul pendolo agiscono la forza peso <strong>m·g</strong> (verticale) e la tensione del filo <strong>T</strong> (radiale). Scomponendo il peso, la componente radiale <strong>m·g·cos(θ)</strong> bilancia la tensione, mentre la componente tangenziale <strong>F_t = −m·g·sin(θ)</strong> richiama la massa verso la verticale.</p>
+                    <p>Per <strong>piccoli angoli (θ &lt; 15°)</strong> vale l'approssimazione <strong>sin(θ) ≈ θ</strong> (in radianti), e il periodo <strong>T₀ = 2π √(L / g)</strong> è indipendente sia dalla massa <strong>m</strong> sia dall'ampiezza <strong>θ₀</strong>. A grandi angoli (es. 70°–80°), invece, il periodo reale misurato <strong>T_reale</strong> risulta sensibilmente maggiore di <strong>T₀</strong>.</p>
+                `,
+                didYouKnow: 'Nel 1851 il fisico francese Léon Foucault sospese un pendolo lungo 67 metri con una sfera di 28 kg sotto la cupola del Panthéon di Parigi: poiché il piano di oscillazione di un pendolo resta fisso nello spazio inerziale mentre la Terra ruota sotto di esso, gli spettatori poterono osservare direttamente con i propri occhi la rotazione terrestre!'
+            },
+            shm: {
+                title: '3. Moto Armonico Semplice',
+                hint: 'Varia ampiezza A, pulsazione ω e fase φ₀ per osservare sfasamenti tra x, v, a',
+                heading: 'Cosa sta succedendo? La proiezione del Moto Circolare Uniforme e lo sfasamento',
+                body: `
+                    <p>Il <strong>Moto Armonico Semplice (MAS)</strong> coincide esattamente con la proiezione su un diametro di un punto <strong>P</strong> che si muove di <strong>Moto Circolare Uniforme (MCU)</strong> su una circonferenza di raggio <strong>A</strong> con velocità angolare <strong>ω = 2π / T = 2π f</strong>.</p>
+                    <p>Osserva i tre grafici sincronizzati: quando la posizione <strong>x(t) = A cos(ωt + φ₀)</strong> raggiunge i massimi estremi (<strong>±A</strong>), la velocità <strong>v(t) = −ωA sin(ωt + φ₀)</strong> si annulla (sfasamento di <strong>π/2</strong>), mentre l'accelerazione <strong>a(t) = −ω² x(t)</strong> è massima e sempre opposta allo spostamento (opposizione di fase <strong>π</strong>).</p>
+                `,
+                didYouKnow: 'All\'interno di un atomo o di un cristallo solido, gli atomi vibrano attorno alle proprie posizioni di equilibrio seguendo con straordinaria precisione un moto armonico semplice. Quando riscaldiamo un materiale, aumenta l\'ampiezza A di queste micro-oscillazioni atomiche, facendo dilatare l\'oggetto.'
+            },
+            damping: {
+                title: '4. Smorzamento e Risonanza',
+                hint: 'Regola lo smorzamento b fino al valore critico b_c, oppure attiva la Forzante Esterna',
+                heading: 'Cosa sta succedendo? Dissipazione dell\'energia e catastrofe da risonanza',
+                body: `
+                    <p>Nei sistemi reali l'attrito viscoso <strong>F_attr = −b · v</strong> dissipa energia meccanica. A seconda del valore di <strong>b</strong> rispetto allo <strong>smorzamento critico b_c = 2√(k·m)</strong>, il sistema può essere <strong>sottosmorzato</strong> (oscilla con inviluppo esponenziale decrescente), <strong>criticamente smorzato</strong> (rientra all'equilibrio nel minor tempo possibile senza oscillare) o <strong>sovrasmorzato</strong> (rientra lentamente).</p>
+                    <p>Attivando la <strong>Forzante Esterna</strong> periodica di frequenza <strong>f_f</strong>, quando <strong>f_f</strong> coincide con la <strong>frequenza naturale f₀ = (1/2π)√(k/m)</strong> e lo smorzamento è basso, il sistema entra in <strong>risonanza</strong>: l'energia trasferita ad ogni ciclo si accumula e l'ampiezza raggiunge un picco elevatissimo.</p>
+                `,
+                didYouKnow: 'La risonanza può essere sia distruttrice sia utilissima: nel 1940 il ponte sospeso di Tacoma Narrows entrò in oscillazione distruttiva a causa di raffiche di vento periodiche sintonizzate con le sue frequenze naturali; al contrario, un forno a microonde sfrutta la risonanza rotazionale delle molecole d\'acqua (a 2,45 GHz) per riscaldare gli alimenti!'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO LABORATORI
+        // =========================================================================
+
+        // --- LABORATORIO 1: MOLLA E LEGGE DI HOOKE ---
+        const simHooke = {
+            k: 40,               // Costante elastica (N/m) [10 .. 100]
+            mass: 2.0,           // Massa (kg) [0.5 .. 5.0]
+            amplitude: 0.30,     // Ampiezza impostata (m) [0.05 .. 0.40]
+            x: 0.30,             // Posizione istantanea rispetto all'equilibrio (m)
+            v: 0.0,              // Velocità istantanea (m/s)
+            t: 0.0,              // Tempo locale di oscillazione (s)
+            dragging: false,
+            init() {
+                this.x = this.amplitude;
+                this.v = 0;
+                this.t = 0;
+                this.dragging = false;
+            },
+            getMetrics() {
+                const omega = Math.sqrt(this.k / this.mass);
+                const periodT = (2 * Math.PI) / omega;
+                const freqF = 1 / periodT;
+                const forceFe = -this.k * this.x;
+                const uElastic = 0.5 * this.k * this.x * this.x;
+                const kEnergy = 0.5 * this.mass * this.v * this.v;
+                return { omega, periodT, freqF, forceFe, uElastic, kEnergy };
+            },
+            update(dt) {
+                if (this.dragging) return;
+                const m = this.getMetrics();
+                this.t += dt;
+                // Soluzione analitica esatta per conservazione perfetta dell'ampiezza
+                this.x = this.amplitude * Math.cos(m.omega * this.t);
+                this.v = -this.amplitude * m.omega * Math.sin(m.omega * this.t);
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const m = this.getMetrics();
+
+                // Sezione superiore (52%): binario orizzontale, molla, massa m, vettori F_e e v
+                const trackY = h * 0.28;
+                const wallX = w * 0.10;
+                const eqX = w * 0.52;
+                const maxAmpM = 0.40;
+                const pxPerMeter = (w * 0.35) / maxAmpM;
+
+                // Titolo e istruzione visuale
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Sistema Massa-Molla Orizzontale senza attrito · Trascina la massa per deformare', wallX, 24);
+
+                // Parete fissa a sinistra
+                ctx.fillStyle = '#151c2a';
+                ctx.fillRect(wallX - 16, trackY - 44, 16, 88);
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(wallX, trackY - 44);
+                ctx.lineTo(wallX, trackY + 44);
+                ctx.stroke();
+
+                // Binario orizzontale
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.moveTo(wallX, trackY + 24);
+                ctx.lineTo(w * 0.92, trackY + 24);
+                ctx.stroke();
+
+                // Tacche metriche (-0.40 m .. +0.40 m) ed estremi -A, 0, +A
+                for (let xm = -0.4; xm <= 0.401; xm += 0.1) {
+                    const px = eqX + xm * pxPerMeter;
+                    const isZero = Math.abs(xm) < 0.01;
+                    ctx.strokeStyle = isZero ? '#38bdf8' : 'rgba(148, 163, 184, 0.3)';
+                    ctx.lineWidth = isZero ? 1.8 : 1;
+                    ctx.beginPath();
+                    ctx.moveTo(px, trackY + 24);
+                    ctx.lineTo(px, trackY + (isZero ? 36 : 31));
+                    ctx.stroke();
+
+                    ctx.fillStyle = isZero ? '#38bdf8' : '#64748b';
+                    ctx.font = '9.5px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(isZero ? 'x=0' : `${fmtIt(xm, 1)}m`, px, trackY + 48);
+                }
+
+                // Indicatori ampiezza -A e +A
+                const minusAPx = eqX - this.amplitude * pxPerMeter;
+                const plusAPx = eqX + this.amplitude * pxPerMeter;
+                ctx.strokeStyle = 'rgba(167, 139, 250, 0.45)';
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(minusAPx, trackY - 38);
+                ctx.lineTo(minusAPx, trackY + 24);
+                ctx.moveTo(plusAPx, trackY - 38);
+                ctx.lineTo(plusAPx, trackY + 24);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#c4b5fd';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.fillText('−A', minusAPx, trackY - 43);
+                ctx.fillText('+A', plusAPx, trackY - 43);
+
+                // Posizione corrente blocco
+                const massX = eqX + this.x * pxPerMeter;
+                const boxW = 54;
+                const boxH = 42;
+
+                // Disegno molla elicoidale
+                drawHelicalSpring(wallX, trackY + 2, massX - boxW / 2, trackY + 2, 14, 12, '#38bdf8');
+
+                // Blocco massa m
+                ctx.fillStyle = this.dragging ? 'rgba(56, 189, 248, 0.18)' : '#151c2a';
+                ctx.strokeStyle = this.dragging ? '#fbbf24' : '#38bdf8';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.roundRect(massX - boxW / 2, trackY - 19, boxW, boxH, 7);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`${fmtIt(this.mass, 1)} kg`, massX, trackY + 6);
+
+                // Vettore Forza Elastica F_e = -k * x (Ambra, sempre verso x = 0)
+                if (Math.abs(m.forceFe) > 0.2) {
+                    const fLen = Math.max(-120, Math.min(120, m.forceFe * 2.4));
+                    drawVector(massX, trackY - 29, massX + fLen, trackY - 29, '#fbbf24', `F_e = ${fmtIt(m.forceFe, 1, true)} N`, { x: 0, y: -11 });
+                }
+
+                // Vettore Velocità v (Verde, sotto il blocco)
+                if (!this.dragging && Math.abs(this.v) > 0.03) {
+                    const vLen = Math.max(-100, Math.min(100, this.v * 34));
+                    drawVector(massX, trackY + 62, massX + vLen, trackY + 62, '#34d399', `v = ${fmtIt(this.v, 2, true)} m/s`, { x: 0, y: 12 });
+                }
+
+                // --- SEZIONE INFERIORE: GRAFICO F(x) = -k·x E ENERGIA POTENZIALE U_e = ½ k x² ---
+                const gLeft = w * 0.10;
+                const gRight = w * 0.90;
+                const gTop = h * 0.52;
+                const gBot = h - 16;
+                const gW = gRight - gLeft;
+                const gH = gBot - gTop;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(gLeft, gTop, gW, gH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Legge di Hooke F(x) = −k·x  e  Area Triangolo = Energia Potenziale Elastica U_e = ½·k·x²', gLeft + 14, gTop + 18);
+
+                const pLeft = gLeft + 44;
+                const pRight = gRight - 22;
+                const pTop = gTop + 32;
+                const pBot = gBot - 20;
+                const pMidX = (pLeft + pRight) / 2;
+                const pMidY = (pTop + pBot) / 2;
+                const halfPlotW = (pRight - pLeft) * 0.44;
+                const halfPlotH = (pBot - pTop) * 0.44;
+
+                // Assi cartesiani x (orizzontale) e F_e (verticale)
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(pMidX - halfPlotW, pMidY);
+                ctx.lineTo(pMidX + halfPlotW, pMidY);
+                ctx.moveTo(pMidX, pMidY - halfPlotH);
+                ctx.lineTo(pMidX, pMidY + halfPlotH);
+                ctx.stroke();
+
+                const maxForceScale = 42; // N
+                const curPlotX = pMidX + (this.x / maxAmpM) * halfPlotW;
+                const curPlotY = pMidY - Math.max(-1, Math.min(1, m.forceFe / maxForceScale)) * halfPlotH;
+
+                // Area triangolare U_e = ½ * |x| * |F_e|
+                if (Math.abs(this.x) > 0.005) {
+                    ctx.fillStyle = 'rgba(167, 139, 250, 0.28)';
+                    ctx.beginPath();
+                    ctx.moveTo(pMidX, pMidY);
+                    ctx.lineTo(curPlotX, pMidY);
+                    ctx.lineTo(curPlotX, curPlotY);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                // Retta F(x) = -k * x (pendenza negativa -k)
+                const endF = this.k * maxAmpM;
+                const endFy = Math.max(-1, Math.min(1, endF / maxForceScale)) * halfPlotH;
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(pMidX - halfPlotW, pMidY - endFy);
+                ctx.lineTo(pMidX + halfPlotW, pMidY + endFy);
+                ctx.stroke();
+
+                // Punto corrente sul grafico
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(curPlotX, curPlotY, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#c4b5fd';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                ctx.fillText(`U_e = ${fmtIt(m.uElastic, 2)} J  |  K = ${fmtIt(m.kEnergy, 2)} J`, pRight, gBot - 8);
+            },
+            handlePointer(clientX, clientY, isDown) {
+                if (appState.activeTab !== 'hooke') return;
+                const rect = canvas.getBoundingClientRect();
+                const px = clientX - rect.left;
+                const py = clientY - rect.top;
+
+                const trackY = appState.height * 0.28;
+                const eqX = appState.width * 0.52;
+                const pxPerMeter = (appState.width * 0.35) / 0.40;
+                const massX = eqX + this.x * pxPerMeter;
+
+                if (isDown) {
+                    if (Math.abs(px - massX) < 38 && Math.abs(py - trackY) < 38) {
+                        this.dragging = true;
+                        this.v = 0;
+                    }
+                } else if (this.dragging) {
+                    const newX = Math.max(-0.40, Math.min(0.40, (px - eqX) / pxPerMeter));
+                    this.x = Number(newX.toFixed(2));
+                    this.amplitude = Math.max(0.05, Math.abs(this.x));
+                    this.t = this.x >= 0 ? 0 : Math.PI / Math.sqrt(this.k / this.mass);
+
+                    const ampSlider = document.getElementById('hk-amp');
+                    const ampVal = document.getElementById('hk-amp-val');
+                    if (ampSlider) ampSlider.value = this.amplitude;
+                    if (ampVal) ampVal.textContent = `${fmtIt(this.amplitude, 2)} m`;
+                }
+            }
+        };
+
+        // --- LABORATORIO 2: PENDOLO SEMPLICE (INTEGRAZIONE RK4 ESATTA) ---
+        const simPendulum = {
+            lengthL: 1.50,       // Lunghezza filo L (m) [0.50 .. 3.00]
+            mass: 2.0,           // Massa pendolo (kg) [0.5 .. 5.0]
+            theta0Deg: 20,       // Angolo iniziale (gradi) [5 .. 80]
+            gravity: 9.81,       // Accelerazione di gravità (m/s^2)
+            planet: 'earth',     // 'earth' | 'moon' | 'mars'
+            theta: 0.349,        // Angolo corrente (rad)
+            omega: 0,            // Velocità angolare corrente (rad/s)
+            simTime: 0,          // Tempo simulato (s)
+            lastZeroCrossTime: null,
+            measuredPeriod: null,
+            dragging: false,
+            init() {
+                this.theta = (this.theta0Deg * Math.PI) / 180;
+                this.omega = 0;
+                this.simTime = 0;
+                this.lastZeroCrossTime = null;
+                this.measuredPeriod = null;
+                this.dragging = false;
+            },
+            getMetrics() {
+                const t0Approx = 2 * Math.PI * Math.sqrt(this.lengthL / this.gravity);
+                // Serie esatta dell'integrale ellittico completo per confronto immediato anche prima del 1° ciclo
+                const th0Rad = (this.theta0Deg * Math.PI) / 180;
+                const sinHalf = Math.sin(th0Rad / 2);
+                const exactFactor = 1 + (1 / 4) * Math.pow(sinHalf, 2) + (9 / 64) * Math.pow(sinHalf, 4) + (25 / 256) * Math.pow(sinHalf, 6);
+                const tExactTheory = t0Approx * exactFactor;
+                const tDisplay = this.measuredPeriod || tExactTheory;
+                const freqF = 1 / tDisplay;
+                const fTangential = -this.mass * this.gravity * Math.sin(this.theta);
+                const tensionT = this.mass * this.gravity * Math.cos(this.theta) + this.mass * this.lengthL * this.omega * this.omega;
+                return { t0Approx, tExactTheory, tDisplay, freqF, fTangential, tensionT };
+            },
+            // Derivata angolare d(omega)/dt = -(g / L) * sin(theta)
+            accelTheta(th) {
+                return -(this.gravity / this.lengthL) * Math.sin(th);
+            },
+            update(dt) {
+                if (this.dragging) return;
+                const subSteps = 12;
+                const h = dt / subSteps;
+
+                for (let i = 0; i < subSteps; i++) {
+                    const prevTheta = this.theta;
+
+                    // Integrazione Runge-Kutta di ordine 4 (RK4)
+                    const k1_th = this.omega;
+                    const k1_om = this.accelTheta(this.theta);
+
+                    const k2_th = this.omega + 0.5 * h * k1_om;
+                    const k2_om = this.accelTheta(this.theta + 0.5 * h * k1_th);
+
+                    const k3_th = this.omega + 0.5 * h * k2_om;
+                    const k3_om = this.accelTheta(this.theta + 0.5 * h * k2_th);
+
+                    const k4_th = this.omega + h * k3_om;
+                    const k4_om = this.accelTheta(this.theta + h * k3_th);
+
+                    this.theta += (h / 6) * (k1_th + 2 * k2_th + 2 * k3_th + k4_th);
+                    this.omega += (h / 6) * (k1_om + 2 * k2_om + 2 * k3_om + k4_om);
+                    this.simTime += h;
+
+                    // Rilevamento passaggio per la verticale (theta = 0) con omega < 0 per misurare il periodo reale
+                    if (prevTheta > 0 && this.theta <= 0 && this.omega < 0) {
+                        const frac = prevTheta / (prevTheta - this.theta);
+                        const crossTime = (this.simTime - h) + frac * h;
+                        if (this.lastZeroCrossTime !== null) {
+                            this.measuredPeriod = crossTime - this.lastZeroCrossTime;
+                        }
+                        this.lastZeroCrossTime = crossTime;
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const m = this.getMetrics();
+
+                const pivotX = w * 0.42;
+                const pivotY = h * 0.14;
+                const maxRopePx = Math.min(w * 0.44, h * 0.68);
+                const pxPerMeter = maxRopePx / 3.0;
+                const ropePx = this.lengthL * pxPerMeter;
+
+                // Supporto superiore del pendolo
+                ctx.fillStyle = '#151c2a';
+                ctx.fillRect(pivotX - 48, pivotY - 12, 96, 12);
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(pivotX - 48, pivotY);
+                ctx.lineTo(pivotX + 48, pivotY);
+                ctx.stroke();
+
+                // Verticale di equilibrio tratteggiata
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.3)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(pivotX, pivotY);
+                ctx.lineTo(pivotX, pivotY + ropePx + 45);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Goniometro graduato attorno al perno
+                const arcR = 54;
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.arc(pivotX, pivotY, arcR, Math.PI * 0.5 - (85 * Math.PI / 180), Math.PI * 0.5 + (85 * Math.PI / 180));
+                ctx.stroke();
+
+                // Arco dell'angolo corrente theta
+                if (Math.abs(this.theta) > 0.01) {
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    if (this.theta >= 0) {
+                        ctx.arc(pivotX, pivotY, arcR, Math.PI * 0.5 - this.theta, Math.PI * 0.5);
+                    } else {
+                        ctx.arc(pivotX, pivotY, arcR, Math.PI * 0.5, Math.PI * 0.5 - this.theta);
+                    }
+                    ctx.stroke();
+
+                    const thetaDegCur = (this.theta * 180) / Math.PI;
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`θ = ${fmtIt(thetaDegCur, 1, true)}°`, pivotX, pivotY + arcR + 15);
+                }
+
+                // Posizione sfera del pendolo
+                const bobX = pivotX + ropePx * Math.sin(this.theta);
+                const bobY = pivotY + ropePx * Math.cos(this.theta);
+                const bobR = 14 + Math.sqrt(this.mass) * 3.2;
+
+                // Filo inestensibile
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(pivotX, pivotY);
+                ctx.lineTo(bobX, bobY);
+                ctx.stroke();
+
+                // Perno
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(pivotX, pivotY, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Sfera del pendolo
+                const grad = ctx.createRadialGradient(bobX - bobR * 0.3, bobY - bobR * 0.3, 3, bobX, bobY, bobR);
+                grad.addColorStop(0, '#7dd3fc');
+                grad.addColorStop(0.65, '#0284c7');
+                grad.addColorStop(1, '#0c4a6e');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(bobX, bobY, bobR, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = this.dragging ? '#fbbf24' : '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`${fmtIt(this.mass, 1)}kg`, bobX, bobY + 3.5);
+
+                // --- VETTORI FORZE SULLA MASSA: PESO mg, TENSIONE T E COMPONENTE TANGENZIALE F_t ---
+                const fScale = Math.min(2.6, 56 / (this.mass * this.gravity));
+                const weightPx = this.mass * this.gravity * fScale;
+
+                // Forza Peso verticale m*g (Bianco/Slate)
+                drawVector(bobX, bobY, bobX, bobY + weightPx, '#94a3b8', 'm·g', { x: 20, y: 4 });
+
+                // Tensione del filo T verso il perno (Ciano)
+                const uxRad = -Math.sin(this.theta);
+                const uyRad = -Math.cos(this.theta);
+                const tensionPx = Math.min(95, m.tensionT * fScale);
+                drawVector(bobX, bobY, bobX + uxRad * tensionPx, bobY + uyRad * tensionPx, '#38bdf8', 'T', { x: -14, y: -6 });
+
+                // Componente tangenziale di richiamo F_t = -m*g*sin(theta) (Ambra)
+                const uxTang = Math.cos(this.theta);
+                const uyTang = -Math.sin(this.theta);
+                const ftPx = m.fTangential * fScale;
+                if (Math.abs(ftPx) > 3) {
+                    drawVector(
+                        bobX,
+                        bobY,
+                        bobX + uxTang * ftPx,
+                        bobY + uyTang * ftPx,
+                        '#fbbf24',
+                        `F_t = ${fmtIt(m.fTangential, 1, true)} N`,
+                        { x: 0, y: 15 }
+                    );
+                }
+
+                // --- PANNELLO DESTRO: CONFRONTO PERIODO PICCOLI ANGOLI T_0 vs REALE ---
+                const pX = w * 0.72;
+                const pW = w * 0.25;
+                const pTop = h * 0.14;
+                const pH = h * 0.72;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(pX, pTop, pW, pH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Analisi Periodo', pX + pW / 2, pTop + 20);
+
+                // Scheda T_0 approssimato
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(pX + 10, pTop + 34, pW - 20, 68, 7);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9.5px "JetBrains Mono", monospace';
+                ctx.fillText('T₀ = 2π√(L/g)', pX + pW / 2, pTop + 50);
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '700 15px "JetBrains Mono", monospace';
+                ctx.fillText(`${fmtIt(m.t0Approx, 3)} s`, pX + pW / 2, pTop + 72);
+                ctx.fillStyle = '#64748b';
+                ctx.font = '9px Inter, sans-serif';
+                ctx.fillText('(Piccoli angoli)', pX + pW / 2, pTop + 90);
+
+                // Scheda T reale (esatto)
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(pX + 10, pTop + 114, pW - 20, 74, 7);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9.5px "JetBrains Mono", monospace';
+                ctx.fillText('T Reale (θ₀)', pX + pW / 2, pTop + 130);
+                ctx.fillStyle = '#34d399';
+                ctx.font = '700 15px "JetBrains Mono", monospace';
+                ctx.fillText(`${fmtIt(m.tDisplay, 3)} s`, pX + pW / 2, pTop + 152);
+
+                const devPct = ((m.tDisplay - m.t0Approx) / m.t0Approx) * 100;
+                ctx.fillStyle = devPct > 1.5 ? '#fbbf24' : '#94a3b8';
+                ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                ctx.fillText(`Scarto: +${fmtIt(devPct, 2)}%`, pX + pW / 2, pTop + 173);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9.5px Inter, sans-serif';
+                ctx.fillText(this.theta0Deg <= 15 ? 'Regime isocrono' : 'Grandi angoli: T > T₀', pX + pW / 2, pTop + pH - 14);
+            },
+            handlePointer(clientX, clientY, isDown) {
+                if (appState.activeTab !== 'pendulum') return;
+                const rect = canvas.getBoundingClientRect();
+                const px = clientX - rect.left;
+                const py = clientY - rect.top;
+
+                const pivotX = appState.width * 0.42;
+                const pivotY = appState.height * 0.14;
+                const maxRopePx = Math.min(appState.width * 0.44, appState.height * 0.68);
+                const ropePx = this.lengthL * (maxRopePx / 3.0);
+                const bobX = pivotX + ropePx * Math.sin(this.theta);
+                const bobY = pivotY + ropePx * Math.cos(this.theta);
+
+                if (isDown) {
+                    if (Math.hypot(px - bobX, py - bobY) < 42) {
+                        this.dragging = true;
+                        this.omega = 0;
+                    }
+                } else if (this.dragging) {
+                    const rawAngle = Math.atan2(px - pivotX, py - pivotY);
+                    const maxRad = (85 * Math.PI) / 180;
+                    this.theta = Math.max(-maxRad, Math.min(maxRad, rawAngle));
+                    this.omega = 0;
+                    this.simTime = 0;
+                    this.lastZeroCrossTime = null;
+                    this.measuredPeriod = null;
+
+                    const deg = Math.max(5, Math.min(80, Math.round(Math.abs((this.theta * 180) / Math.PI))));
+                    this.theta0Deg = deg;
+                    const slider = document.getElementById('pen-theta');
+                    const valEl = document.getElementById('pen-theta-val');
+                    if (slider) slider.value = deg;
+                    if (valEl) valEl.textContent = `${deg}°`;
+                }
+            }
+        };
+
+        // --- LABORATORIO 3: MOTO ARMONICO SEMPLICE (PROIEZIONE MCU + GRAFICI x, v, a) ---
+        const simSHM = {
+            amplitude: 0.75,     // Ampiezza A (m) [0.20 .. 1.00]
+            omega: 2.5,          // Pulsazione omega (rad/s) [1.0 .. 6.0]
+            phi0Deg: 0,          // Fase iniziale phi_0 (gradi) [0 .. 360]
+            t: 0,
+            history: [],         // Campioni { t, x, v, a }
+            init() {
+                this.t = 0;
+                this.history = [];
+                this.recordSample();
+            },
+            getMetrics() {
+                const phi0Rad = (this.phi0Deg * Math.PI) / 180;
+                const phase = this.omega * this.t + phi0Rad;
+                const x = this.amplitude * Math.cos(phase);
+                const v = -this.omega * this.amplitude * Math.sin(phase);
+                const a = -this.omega * this.omega * this.amplitude * Math.cos(phase);
+                const periodT = (2 * Math.PI) / this.omega;
+                const freqF = 1 / periodT;
+                const vMax = this.omega * this.amplitude;
+                const aMax = this.omega * this.omega * this.amplitude;
+                return { phi0Rad, phase, x, v, a, periodT, freqF, vMax, aMax };
+            },
+            recordSample() {
+                const m = this.getMetrics();
+                this.history.push({ t: this.t, x: m.x, v: m.v, a: m.a });
+                // Mantiene ultimi 6.5 secondi di storia
+                while (this.history.length > 2 && (this.t - this.history[0].t) > 6.5) {
+                    this.history.shift();
+                }
+            },
+            update(dt) {
+                this.t += dt;
+                this.recordSample();
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const m = this.getMetrics();
+
+                // Sezione sinistra (38%): Cerchio di riferimento MCU di raggio A e proiezione Q
+                const circleCx = w * 0.19;
+                const circleCy = h * 0.50;
+                const maxRadiusPx = Math.min(w * 0.135, h * 0.30);
+                const rPx = (this.amplitude / 1.0) * maxRadiusPx;
+
+                // Assi del cerchio di riferimento
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(circleCx - maxRadiusPx - 12, circleCy);
+                ctx.lineTo(circleCx + maxRadiusPx + 12, circleCy);
+                ctx.moveTo(circleCx, circleCy - maxRadiusPx - 14);
+                ctx.lineTo(circleCx, circleCy + maxRadiusPx + 14);
+                ctx.stroke();
+
+                // Circonferenza MCU
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.42)';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.arc(circleCx, circleCy, rPx, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Diametro verticale evidenziato (binario del Moto Armonico Semplice)
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(circleCx, circleCy - rPx);
+                ctx.lineTo(circleCx, circleCy + rPx);
+                ctx.stroke();
+
+                // Punto P sul cerchio MCU: x_MCU = A * sin(phase), y_MCU = A * cos(phase)
+                // In questo modo la proiezione verticale y = A * cos(omega*t + phi_0) coincide esattamente con x(t)!
+                const pxCircle = circleCx + rPx * Math.sin(m.phase);
+                const pyCircle = circleCy - rPx * Math.cos(m.phase);
+
+                // Punto Q oscillante sul diametro verticale
+                const qx = circleCx;
+                const qy = pyCircle;
+
+                // Raggio vettore OP
+                ctx.strokeStyle = 'rgba(167, 139, 250, 0.65)';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(circleCx, circleCy);
+                ctx.lineTo(pxCircle, pyCircle);
+                ctx.stroke();
+
+                // Linea di proiezione orizzontale da P a Q e fino all'asse dei grafici a destra
+                const graphsLeft = w * 0.40;
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1.3;
+                ctx.beginPath();
+                ctx.moveTo(pxCircle, pyCircle);
+                ctx.lineTo(qx, qy);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Punto P (MCU - Viola)
+                ctx.fillStyle = '#a78bfa';
+                ctx.beginPath();
+                ctx.arc(pxCircle, pyCircle, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Punto Q (MAS - Ciano)
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(qx, qy, 6.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#f8fafc';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 10.5px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Proiezione MCU → MAS', circleCx, 24);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9.5px "JetBrains Mono", monospace';
+                ctx.fillText(`+A (${fmtIt(this.amplitude, 2)}m)`, circleCx, circleCy - maxRadiusPx - 20);
+                ctx.fillText(`−A`, circleCx, circleCy + maxRadiusPx + 24);
+
+                // --- SEZIONE DESTRA: TRE GRAFICI SINCRONIZZATI x(t), v(t), a(t) ---
+                const graphsRight = w * 0.95;
+                const graphsW = graphsRight - graphsLeft;
+                const topMargin = 20;
+                const botMargin = 14;
+                const gap = 10;
+                const singleH = (h - topMargin - botMargin - 2 * gap) / 3;
+
+                this.drawWavePanel(
+                    graphsLeft,
+                    topMargin,
+                    graphsW,
+                    singleH,
+                    'Posizione x(t) = A · cos(ωt + φ₀)',
+                    `${fmtIt(m.x, 2, true)} m`,
+                    'x',
+                    1.0,
+                    '#38bdf8'
+                );
+
+                this.drawWavePanel(
+                    graphsLeft,
+                    topMargin + singleH + gap,
+                    graphsW,
+                    singleH,
+                    'Velocità v(t) = −ωA · sin(ωt + φ₀)  [Sfasata di π/2]',
+                    `${fmtIt(m.v, 2, true)} m/s`,
+                    'v',
+                    6.0,
+                    '#34d399'
+                );
+
+                this.drawWavePanel(
+                    graphsLeft,
+                    topMargin + 2 * (singleH + gap),
+                    graphsW,
+                    singleH,
+                    'Accelerazione a(t) = −ω²A · cos(ωt + φ₀)  [Opposizione π]',
+                    `${fmtIt(m.a, 1, true)} m/s²`,
+                    'a',
+                    36.0,
+                    '#fb7185'
+                );
+            },
+            drawWavePanel(bx, by, bw, bh, title, valStr, propKey, maxAbsVal, color) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, bw, bh, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 10.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(title, bx + 12, by + 15);
+
+                ctx.fillStyle = color;
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                ctx.fillText(valStr, bx + bw - 12, by + 15);
+
+                const pLeft = bx + 12;
+                const pRight = bx + bw - 14;
+                const pTop = by + 24;
+                const pBot = by + bh - 8;
+                const midY = (pTop + pBot) / 2;
+                const halfH = (pBot - pTop) * 0.44;
+                const pW = pRight - pLeft;
+
+                // Asse zero
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(pLeft, midY);
+                ctx.lineTo(pRight, midY);
+                ctx.stroke();
+
+                if (this.history.length < 2) return;
+
+                const timeWindow = 6.5;
+                const latestT = this.history[this.history.length - 1].t;
+
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                let lastPx = pRight;
+                let lastPy = midY;
+
+                for (let i = 0; i < this.history.length; i++) {
+                    const pt = this.history[i];
+                    const age = latestT - pt.t;
+                    const px = pRight - (age / timeWindow) * pW;
+                    const norm = Math.max(-1, Math.min(1, pt[propKey] / maxAbsVal));
+                    const py = midY - norm * halfH;
+
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+
+                    lastPx = px;
+                    lastPy = py;
+                }
+                ctx.stroke();
+
+                // Pallino istantaneo sul bordo destro
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.arc(lastPx, lastPy, 4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        };
+
+        // --- LABORATORIO 4: SMORZAMENTO E RISONANZA (RK4 SU m*x'' + b*x' + k*x = F_0*cos(omega_f * t)) ---
+        const simDamping = {
+            mass: 1.0,           // Massa (kg)
+            k: 40.0,             // Costante elastica (N/m) -> omega_0 = sqrt(40) = 6.325 rad/s -> f_0 = 1.007 Hz
+            b: 1.2,              // Coefficiente smorzamento (N*s/m) [0.0 .. 18.0]
+            forcingOn: false,    // Toggle forzante esterna periodica
+            freqRatio: 1.00,     // Rapporto f_f / f_0 [0.20 .. 2.00]
+            x0: 0.35,            // Elongazione iniziale in regime libero (m)
+            x: 0.35,
+            v: 0.0,
+            t: 0.0,
+            history: [],
+            init() {
+                this.t = 0;
+                this.v = 0;
+                this.x = this.forcingOn ? 0.0 : this.x0;
+                this.history = [{ t: 0, x: this.x }];
+            },
+            getMetrics() {
+                const omega0 = Math.sqrt(this.k / this.mass);
+                const f0 = omega0 / (2 * Math.PI);
+                const bCritical = 2 * Math.sqrt(this.k * this.mass);
+                const gamma = this.b / (2 * this.mass);
+                const fForcing = this.freqRatio * f0;
+                const omegaF = 2 * Math.PI * fForcing;
+
+                // Ampiezza forza esterna calibrata per mostrare chiaramente la risonanza senza uscire dal grafico
+                const f0Force = 5.5; // N
+
+                let regime = 'Sottosmorzato (b < b_c)';
+                let regimeColor = '#38bdf8';
+                if (this.b <= 0.01) {
+                    regime = 'Non Smorzato (b = 0)';
+                    regimeColor = '#34d399';
+                } else if (Math.abs(this.b - bCritical) <= 0.35) {
+                    regime = 'Smorzamento Critico (b ≈ b_c)';
+                    regimeColor = '#fbbf24';
+                } else if (this.b > bCritical + 0.35) {
+                    regime = 'Sovrasmorzato (b > b_c)';
+                    regimeColor = '#fb7185';
+                }
+
+                // Ampiezza teorica stazionaria A(omega_f) = (F_0 / m) / sqrt((omega_0^2 - omega_f^2)^2 + (b*omega_f/m)^2)
+                const denom = Math.sqrt(
+                    Math.pow(omega0 * omega0 - omegaF * omegaF, 2) +
+                    Math.pow((this.b * omegaF) / this.mass, 2)
+                );
+                const steadyAmp = denom > 0.001 ? (f0Force / this.mass) / denom : 0.45;
+
+                return { omega0, f0, bCritical, gamma, fForcing, omegaF, f0Force, regime, regimeColor, steadyAmp };
+            },
+            accel(tVal, xVal, vVal, mInfo) {
+                const fExt = this.forcingOn ? mInfo.f0Force * Math.cos(mInfo.omegaF * tVal) : 0;
+                return (fExt - this.b * vVal - this.k * xVal) / this.mass;
+            },
+            update(dt) {
+                const mInfo = this.getMetrics();
+                const subSteps = 12;
+                const h = dt / subSteps;
+
+                for (let i = 0; i < subSteps; i++) {
+                    const k1_x = this.v;
+                    const k1_v = this.accel(this.t, this.x, this.v, mInfo);
+
+                    const k2_x = this.v + 0.5 * h * k1_v;
+                    const k2_v = this.accel(this.t + 0.5 * h, this.x + 0.5 * h * k1_x, this.v + 0.5 * h * k1_v, mInfo);
+
+                    const k3_x = this.v + 0.5 * h * k2_v;
+                    const k3_v = this.accel(this.t + 0.5 * h, this.x + 0.5 * h * k2_x, this.v + 0.5 * h * k2_v, mInfo);
+
+                    const k4_x = this.v + h * k3_v;
+                    const k4_v = this.accel(this.t + h, this.x + h * k3_x, this.v + h * k3_v, mInfo);
+
+                    this.x += (h / 6) * (k1_x + 2 * k2_x + 2 * k3_x + k4_x);
+                    this.v += (h / 6) * (k1_v + 2 * k2_v + 2 * k3_v + k4_v);
+                    this.t += h;
+                }
+
+                this.history.push({ t: this.t, x: this.x });
+                while (this.history.length > 2 && (this.t - this.history[0].t) > 10.0) {
+                    this.history.shift();
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const m = this.getMetrics();
+
+                // Sezione superiore (38%): oscillatore fisico con molla + smorzatore idraulico
+                const trackY = h * 0.22;
+                const wallX = w * 0.10;
+                const eqX = w * 0.52;
+                const maxDispM = 0.45;
+                const pxPerMeter = (w * 0.34) / maxDispM;
+
+                // Intestazione regime
+                ctx.fillStyle = this.forcingOn ? '#fbbf24' : m.regimeColor;
+                ctx.font = '600 11.5px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                const topStatus = this.forcingOn
+                    ? `OSCILLATORE FORZATO: f_f / f₀ = ${fmtIt(this.freqRatio, 2)} ${Math.abs(this.freqRatio - 1) <= 0.04 ? '· PICCO DI RISONANZA!' : ''}`
+                    : `REGIME LIBERO: ${m.regime} (b = ${fmtIt(this.b, 1)} / b_c = ${fmtIt(m.bCritical, 1)} N·s/m)`;
+                ctx.fillText(topStatus, w * 0.5, 22);
+
+                // Parete sinistra
+                ctx.fillStyle = '#151c2a';
+                ctx.fillRect(wallX - 14, trackY - 36, 14, 72);
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(wallX, trackY - 36);
+                ctx.lineTo(wallX, trackY + 36);
+                ctx.stroke();
+
+                // Linea equilibrio x = 0
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(eqX, trackY - 34);
+                ctx.lineTo(eqX, trackY + 34);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                const clampedX = Math.max(-maxDispM, Math.min(maxDispM, this.x));
+                const massX = eqX + clampedX * pxPerMeter;
+                const boxW = 48;
+                const boxH = 44;
+
+                // Molla superiore
+                drawHelicalSpring(wallX, trackY - 11, massX - boxW / 2, trackY - 11, 12, 8, '#38bdf8');
+
+                // Smorzatore idraulico inferiore (cilindro + pistone)
+                const dampY = trackY + 13;
+                const cylEnd = wallX + (eqX - wallX - boxW / 2) * 0.55;
+                ctx.strokeStyle = this.b > 0 ? '#fb7185' : 'rgba(148, 163, 184, 0.3)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                // Asta dal muro al cilindro
+                ctx.moveTo(wallX, dampY);
+                ctx.lineTo(wallX + 20, dampY);
+                // Cilindro
+                ctx.strokeRect(wallX + 20, dampY - 6, cylEnd - wallX - 20, 12);
+                // Pistone collegato alla massa
+                ctx.moveTo(massX - boxW / 2, dampY);
+                ctx.lineTo(massX - boxW / 2 - 42, dampY);
+                ctx.moveTo(massX - boxW / 2 - 42, dampY - 4);
+                ctx.lineTo(massX - boxW / 2 - 42, dampY + 4);
+                ctx.stroke();
+
+                // Massa oscillante
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = this.forcingOn ? '#fbbf24' : '#38bdf8';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.roundRect(massX - boxW / 2, trackY - boxH / 2, boxW, boxH, 7);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('1,0 kg', massX, trackY + 4);
+
+                // Vettore Forza Esterna F_ext(t) quando la forzante è attiva
+                if (this.forcingOn) {
+                    const fExtNow = m.f0Force * Math.cos(m.omegaF * this.t);
+                    if (Math.abs(fExtNow) > 0.2) {
+                        drawVector(massX, trackY - 30, massX + fExtNow * 7.5, trackY - 30, '#fbbf24', 'F_ext(t)', { x: 0, y: -10 });
+                    }
+                }
+
+                // --- SEZIONE INFERIORE: GRAFICO TEMPORALE x(t) + CURVA DI RISONANZA SE FORZATO ---
+                const botTop = h * 0.40;
+                const botBot = h - 16;
+                const botH = botBot - botTop;
+
+                if (!this.forcingOn) {
+                    // Grafico x(t) a tutta larghezza con inviluppo esponenziale ±x0 * e^(-gamma * t)
+                    this.drawTimeHistoryCard(w * 0.08, botTop, w * 0.84, botH, m, true);
+                } else {
+                    // Sinistra (56%): x(t) nel tempo; Destra (42%): Curva di Risonanza A(f_f / f_0)
+                    const leftW = w * 0.48;
+                    const rightW = w * 0.34;
+                    this.drawTimeHistoryCard(w * 0.08, botTop, leftW, botH, m, false);
+                    this.drawResonanceCurveCard(w * 0.08 + leftW + 14, botTop, rightW, botH, m);
+                }
+            },
+            drawTimeHistoryCard(bx, by, bw, bh, m, showEnvelope) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, bw, bh, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(
+                    showEnvelope ? 'Elongazione x(t) e Inviluppo Esponenziale ±A₀·e^(−γt)' : 'Risposta Temporale x(t)',
+                    bx + 12,
+                    by + 18
+                );
+
+                const pLeft = bx + 14;
+                const pRight = bx + bw - 14;
+                const pTop = by + 30;
+                const pBot = by + bh - 14;
+                const midY = (pTop + pBot) / 2;
+                const halfH = (pBot - pTop) * 0.44;
+                const pW = pRight - pLeft;
+                const maxAmpPlot = 0.45;
+
+                // Asse zero
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(pLeft, midY);
+                ctx.lineTo(pRight, midY);
+                ctx.stroke();
+
+                if (this.history.length < 2) return;
+                const timeWindow = 10.0;
+                const latestT = this.history[this.history.length - 1].t;
+
+                // Inviluppo esponenziale tratteggiato in regime sottosmorzato libero
+                if (showEnvelope && this.b > 0.01 && this.b < m.bCritical) {
+                    ctx.strokeStyle = 'rgba(251, 113, 133, 0.45)';
+                    ctx.setLineDash([4, 4]);
+                    ctx.lineWidth = 1.3;
+
+                    // Inviluppo superiore e inferiore
+                    [1, -1].forEach(sign => {
+                        ctx.beginPath();
+                        for (let i = 0; i < this.history.length; i++) {
+                            const pt = this.history[i];
+                            const age = latestT - pt.t;
+                            const px = pRight - (age / timeWindow) * pW;
+                            const envVal = sign * this.x0 * Math.exp(-m.gamma * pt.t);
+                            const py = midY - (envVal / maxAmpPlot) * halfH;
+                            if (i === 0) ctx.moveTo(px, py);
+                            else ctx.lineTo(px, py);
+                        }
+                        ctx.stroke();
+                    });
+                    ctx.setLineDash([]);
+                }
+
+                // Curva x(t)
+                ctx.strokeStyle = this.forcingOn ? '#fbbf24' : '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                for (let i = 0; i < this.history.length; i++) {
+                    const pt = this.history[i];
+                    const age = latestT - pt.t;
+                    const px = pRight - (age / timeWindow) * pW;
+                    const norm = Math.max(-1, Math.min(1, pt.x / maxAmpPlot));
+                    const py = midY - norm * halfH;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+            },
+            drawResonanceCurveCard(bx, by, bw, bh, m) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, bw, bh, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 10.5px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Curva di Risonanza A(f_f/f₀)', bx + bw / 2, by + 18);
+
+                const pLeft = bx + 16;
+                const pRight = bx + bw - 14;
+                const pTop = by + 32;
+                const pBot = by + bh - 22;
+                const pW = pRight - pLeft;
+                const pH = pBot - pTop;
+
+                // Assi
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(pLeft, pTop);
+                ctx.lineTo(pLeft, pBot);
+                ctx.lineTo(pRight, pBot);
+                ctx.stroke();
+
+                // Linea verticale f_f / f_0 = 1.0 (Frequenza di risonanza)
+                const xResonance = pLeft + ((1.0 - 0.2) / 1.8) * pW;
+                ctx.strokeStyle = 'rgba(52, 211, 153, 0.35)';
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(xResonance, pTop);
+                ctx.lineTo(xResonance, pBot);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Tracciamento curva A(r) per r = f_f / f_0 in [0.20 .. 2.00]
+                const maxPlotA = 0.45;
+                ctx.strokeStyle = '#a78bfa';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                const steps = 60;
+                for (let i = 0; i <= steps; i++) {
+                    const r = 0.20 + (i / steps) * 1.80;
+                    const omF = r * m.omega0;
+                    const denom = Math.sqrt(
+                        Math.pow(m.omega0 * m.omega0 - omF * omF, 2) +
+                        Math.pow((this.b * omF) / this.mass, 2)
+                    );
+                    const amp = denom > 0.001 ? (m.f0Force / this.mass) / denom : maxPlotA;
+                    const px = pLeft + (i / steps) * pW;
+                    const py = pBot - Math.min(1, amp / maxPlotA) * pH;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // Punto operativo corrente (f_f / f_0, steadyAmp)
+                const curPx = pLeft + ((this.freqRatio - 0.20) / 1.80) * pW;
+                const curPy = pBot - Math.min(1, m.steadyAmp / maxPlotA) * pH;
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(curPx, curPy, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('0,2', pLeft, pBot + 13);
+                ctx.fillStyle = '#34d399';
+                ctx.fillText('1,0 (f₀)', xResonance, pBot + 13);
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillText('2,0', pRight, pBot + 13);
+            }
+        };
+
+        // =========================================================================
+        // 4. CONTROLLI DINAMICI E TELEMETRIA PER CIASCUNA SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'hooke') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="hk-k" class="font-medium text-slate-300">Costante elastica molla (k)</label>
+                            <span id="hk-k-val" class="font-mono text-accent-cyan">${simHooke.k} N/m</span>
+                        </div>
+                        <input id="hk-k" type="range" min="10" max="100" step="5" value="${simHooke.k}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="hk-mass" class="font-medium text-slate-300">Massa oscillante (m)</label>
+                            <span id="hk-mass-val" class="font-mono text-slate-200">${fmtIt(simHooke.mass, 1)} kg</span>
+                        </div>
+                        <input id="hk-mass" type="range" min="0.5" max="5.0" step="0.5" value="${simHooke.mass}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="hk-amp" class="font-medium text-slate-300">Ampiezza iniziale (A)</label>
+                            <span id="hk-amp-val" class="font-mono text-accent-violet">${fmtIt(simHooke.amplitude, 2)} m</span>
+                        </div>
+                        <input id="hk-amp" type="range" min="0.05" max="0.40" step="0.05" value="${simHooke.amplitude}" class="w-full">
+                    </div>
+
+                    <button id="hk-release" class="w-full px-4 py-2.5 rounded-lg text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-accent-cyan transition">
+                        Rilascia da x = +A
+                    </button>
+                `;
+
+                document.getElementById('hk-k').addEventListener('input', (e) => {
+                    simHooke.k = Number(e.target.value);
+                    document.getElementById('hk-k-val').textContent = `${simHooke.k} N/m`;
+                    simHooke.init();
+                });
+                document.getElementById('hk-mass').addEventListener('input', (e) => {
+                    simHooke.mass = Number(e.target.value);
+                    document.getElementById('hk-mass-val').textContent = `${fmtIt(simHooke.mass, 1)} kg`;
+                    simHooke.init();
+                });
+                document.getElementById('hk-amp').addEventListener('input', (e) => {
+                    simHooke.amplitude = Number(e.target.value);
+                    document.getElementById('hk-amp-val').textContent = `${fmtIt(simHooke.amplitude, 2)} m`;
+                    simHooke.init();
+                });
+                document.getElementById('hk-release').addEventListener('click', () => {
+                    simHooke.init();
+                });
+            }
+
+            if (tab === 'pendulum') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Accelerazione di Gravità (g)</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button data-planet="earth" class="pen-planet px-2 py-1.5 rounded-lg text-xs font-medium border transition ${simPendulum.planet === 'earth' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Terra (9,81)</button>
+                            <button data-planet="moon" class="pen-planet px-2 py-1.5 rounded-lg text-xs font-medium border transition ${simPendulum.planet === 'moon' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Luna (1,62)</button>
+                            <button data-planet="mars" class="pen-planet px-2 py-1.5 rounded-lg text-xs font-medium border transition ${simPendulum.planet === 'mars' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Marte (3,72)</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="pen-l" class="font-medium text-slate-300">Lunghezza del filo (L)</label>
+                            <span id="pen-l-val" class="font-mono text-accent-cyan">${fmtIt(simPendulum.lengthL, 2)} m</span>
+                        </div>
+                        <input id="pen-l" type="range" min="0.50" max="3.00" step="0.10" value="${simPendulum.lengthL}" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="pen-theta" class="font-medium text-slate-300">Angolo θ₀</label>
+                                <span id="pen-theta-val" class="font-mono text-accent-amber">${simPendulum.theta0Deg}°</span>
+                            </div>
+                            <input id="pen-theta" type="range" min="5" max="80" step="5" value="${simPendulum.theta0Deg}" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="pen-mass" class="font-medium text-slate-300">Massa (m)</label>
+                                <span id="pen-mass-val" class="font-mono text-slate-200">${fmtIt(simPendulum.mass, 1)} kg</span>
+                            </div>
+                            <input id="pen-mass" type="range" min="0.5" max="5.0" step="0.5" value="${simPendulum.mass}" class="w-full">
+                        </div>
+                    </div>
+
+                    <button id="pen-release" class="w-full px-4 py-2.5 rounded-lg text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-accent-emerald transition">
+                        Rilascia Pendolo da θ₀
+                    </button>
+                `;
+
+                document.querySelectorAll('.pen-planet').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simPendulum.planet = btn.dataset.planet;
+                        simPendulum.gravity = simPendulum.planet === 'moon' ? 1.62 : (simPendulum.planet === 'mars' ? 3.72 : 9.81);
+                        simPendulum.init();
+                        renderControlsForTab('pendulum');
+                    });
+                });
+                document.getElementById('pen-l').addEventListener('input', (e) => {
+                    simPendulum.lengthL = Number(e.target.value);
+                    document.getElementById('pen-l-val').textContent = `${fmtIt(simPendulum.lengthL, 2)} m`;
+                    simPendulum.init();
+                });
+                document.getElementById('pen-theta').addEventListener('input', (e) => {
+                    simPendulum.theta0Deg = Number(e.target.value);
+                    document.getElementById('pen-theta-val').textContent = `${simPendulum.theta0Deg}°`;
+                    simPendulum.init();
+                });
+                document.getElementById('pen-mass').addEventListener('input', (e) => {
+                    simPendulum.mass = Number(e.target.value);
+                    document.getElementById('pen-mass-val').textContent = `${fmtIt(simPendulum.mass, 1)} kg`;
+                    // Non reimposta il periodo per dimostrare l'indipendenza dalla massa m
+                });
+                document.getElementById('pen-release').addEventListener('click', () => {
+                    simPendulum.init();
+                });
+            }
+
+            if (tab === 'shm') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="shm-amp" class="font-medium text-slate-300">Ampiezza / Raggio MCU (A)</label>
+                            <span id="shm-amp-val" class="font-mono text-accent-cyan">${fmtIt(simSHM.amplitude, 2)} m</span>
+                        </div>
+                        <input id="shm-amp" type="range" min="0.20" max="1.00" step="0.05" value="${simSHM.amplitude}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="shm-omega" class="font-medium text-slate-300">Pulsazione / Velocità angolare (ω)</label>
+                            <span id="shm-omega-val" class="font-mono text-accent-emerald">${fmtIt(simSHM.omega, 1)} rad/s</span>
+                        </div>
+                        <input id="shm-omega" type="range" min="1.0" max="6.0" step="0.5" value="${simSHM.omega}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="shm-phi" class="font-medium text-slate-300">Fase iniziale (φ₀)</label>
+                            <span id="shm-phi-val" class="font-mono text-accent-violet">${simSHM.phi0Deg}°</span>
+                        </div>
+                        <input id="shm-phi" type="range" min="0" max="360" step="15" value="${simSHM.phi0Deg}" class="w-full">
+                    </div>
+                `;
+
+                document.getElementById('shm-amp').addEventListener('input', (e) => {
+                    simSHM.amplitude = Number(e.target.value);
+                    document.getElementById('shm-amp-val').textContent = `${fmtIt(simSHM.amplitude, 2)} m`;
+                });
+                document.getElementById('shm-omega').addEventListener('input', (e) => {
+                    simSHM.omega = Number(e.target.value);
+                    document.getElementById('shm-omega-val').textContent = `${fmtIt(simSHM.omega, 1)} rad/s`;
+                });
+                document.getElementById('shm-phi').addEventListener('input', (e) => {
+                    simSHM.phi0Deg = Number(e.target.value);
+                    document.getElementById('shm-phi-val').textContent = `${simSHM.phi0Deg}°`;
+                    simSHM.init();
+                });
+            }
+
+            if (tab === 'damping') {
+                const m = simDamping.getMetrics();
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="dmp-b" class="font-medium text-slate-300">Coefficiente di smorzamento (b)</label>
+                            <span id="dmp-b-val" class="font-mono text-accent-rose">${fmtIt(simDamping.b, 1)} N·s/m (b_c = ${fmtIt(m.bCritical, 1)})</span>
+                        </div>
+                        <input id="dmp-b" type="range" min="0.0" max="18.0" step="0.4" value="${simDamping.b}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Preset rapidi smorzamento (b_c ≈ 12,6)</label>
+                        <div class="grid grid-cols-4 gap-1.5">
+                            <button data-bval="0.0" class="dmp-preset px-1.5 py-1.5 rounded-lg text-[11px] font-medium bg-space-800 hover:bg-space-700 text-emerald-300 border border-space-600 transition">b = 0</button>
+                            <button data-bval="1.2" class="dmp-preset px-1.5 py-1.5 rounded-lg text-[11px] font-medium bg-space-800 hover:bg-space-700 text-sky-300 border border-space-600 transition">Sotto</button>
+                            <button data-bval="12.6" class="dmp-preset px-1.5 py-1.5 rounded-lg text-[11px] font-medium bg-space-800 hover:bg-space-700 text-amber-300 border border-space-600 transition">Critico</button>
+                            <button data-bval="18.0" class="dmp-preset px-1.5 py-1.5 rounded-lg text-[11px] font-medium bg-space-800 hover:bg-space-700 text-rose-300 border border-space-600 transition">Sovra</button>
+                        </div>
+                    </div>
+
+                    <div class="pt-1 border-t border-space-800">
+                        <div class="flex items-center justify-between mb-2">
+                            <label for="dmp-forcing" class="text-xs font-semibold text-slate-200 cursor-pointer">
+                                Attiva Forzante Esterna Periodica
+                            </label>
+                            <input id="dmp-forcing" type="checkbox" ${simDamping.forcingOn ? 'checked' : ''} class="w-4 h-4 rounded accent-amber-400 cursor-pointer">
+                        </div>
+
+                        <div class="${simDamping.forcingOn ? '' : 'opacity-45 pointer-events-none'} transition-opacity">
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="dmp-fratio" class="font-medium text-slate-300">Rapporto frequenze (f_f / f₀)</label>
+                                <span id="dmp-fratio-val" class="font-mono text-accent-amber">${fmtIt(simDamping.freqRatio, 2)} (${fmtIt(m.fForcing, 2)} Hz)</span>
+                            </div>
+                            <input id="dmp-fratio" type="range" min="0.20" max="2.00" step="0.05" value="${simDamping.freqRatio}" class="w-full">
+                        </div>
+                    </div>
+
+                    <button id="dmp-restart" class="w-full px-4 py-2.5 rounded-lg text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-accent-cyan transition">
+                        Riavvia Oscillatore
+                    </button>
+                `;
+
+                document.getElementById('dmp-b').addEventListener('input', (e) => {
+                    simDamping.b = Number(e.target.value);
+                    const curM = simDamping.getMetrics();
+                    document.getElementById('dmp-b-val').textContent = `${fmtIt(simDamping.b, 1)} N·s/m (b_c = ${fmtIt(curM.bCritical, 1)})`;
+                    if (!simDamping.forcingOn) simDamping.init();
+                });
+                document.querySelectorAll('.dmp-preset').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simDamping.b = Number(btn.dataset.bval);
+                        simDamping.init();
+                        renderControlsForTab('damping');
+                    });
+                });
+                document.getElementById('dmp-forcing').addEventListener('change', (e) => {
+                    simDamping.forcingOn = e.target.checked;
+                    if (simDamping.forcingOn && simDamping.b > 3.0) {
+                        simDamping.b = 1.2; // Imposta smorzamento basso per rendere ben visibile il picco di risonanza
+                    }
+                    simDamping.init();
+                    renderControlsForTab('damping');
+                });
+                document.getElementById('dmp-fratio').addEventListener('input', (e) => {
+                    simDamping.freqRatio = Number(e.target.value);
+                    const curM = simDamping.getMetrics();
+                    document.getElementById('dmp-fratio-val').textContent = `${fmtIt(simDamping.freqRatio, 2)} (${fmtIt(curM.fForcing, 2)} Hz)`;
+                });
+                document.getElementById('dmp-restart').addEventListener('click', () => {
+                    simDamping.init();
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+
+            if (tab === 'hooke') {
+                const m = simHooke.getMetrics();
+                ui.telemetryBar.innerHTML = `
+                    <span>k = <strong class="text-sky-300">${simHooke.k} N/m</strong></span>
+                    <span>x = <strong class="text-violet-300">${fmtIt(simHooke.x, 2, true)} m</strong></span>
+                    <span>F_e = <strong class="text-amber-300">${fmtIt(m.forceFe, 1, true)} N</strong></span>
+                    <span>T = <strong class="text-emerald-300">${fmtIt(m.periodT, 2)} s</strong> (f = ${fmtIt(m.freqF, 2)} Hz)</span>
+                `;
+            } else if (tab === 'pendulum') {
+                const m = simPendulum.getMetrics();
+                const deg = (simPendulum.theta * 180) / Math.PI;
+                ui.telemetryBar.innerHTML = `
+                    <span>L = <strong class="text-sky-300">${fmtIt(simPendulum.lengthL, 2)} m</strong></span>
+                    <span>θ = <strong class="text-amber-300">${fmtIt(deg, 1, true)}°</strong></span>
+                    <span>T₀ = <strong class="text-slate-200">${fmtIt(m.t0Approx, 3)} s</strong></span>
+                    <span>T_reale = <strong class="text-emerald-300">${fmtIt(m.tDisplay, 3)} s</strong> (f = ${fmtIt(m.freqF, 2)} Hz)</span>
+                `;
+            } else if (tab === 'shm') {
+                const m = simSHM.getMetrics();
+                ui.telemetryBar.innerHTML = `
+                    <span>A = <strong class="text-sky-300">${fmtIt(simSHM.amplitude, 2)} m</strong></span>
+                    <span>ω = <strong class="text-emerald-300">${fmtIt(simSHM.omega, 1)} rad/s</strong></span>
+                    <span>T = <strong class="text-violet-300">${fmtIt(m.periodT, 2)} s</strong> (f = ${fmtIt(m.freqF, 2)} Hz)</span>
+                    <span>v_max = <strong class="text-amber-300">${fmtIt(m.vMax, 2)} m/s</strong></span>
+                `;
+            } else if (tab === 'damping') {
+                const m = simDamping.getMetrics();
+                ui.telemetryBar.innerHTML = `
+                    <span>f₀ = <strong class="text-sky-300">${fmtIt(m.f0, 2)} Hz</strong></span>
+                    <span>${simDamping.forcingOn ? `f_f = <strong class="text-amber-300">${fmtIt(m.fForcing, 2)} Hz</strong>` : `b_c = <strong class="text-slate-200">${fmtIt(m.bCritical, 1)}</strong>`}</span>
+                    <span>Regime: <strong style="color:${m.regimeColor}">${simDamping.forcingOn ? 'Forzato' : m.regime.split(' ')[0]}</strong></span>
+                    <span>x = <strong class="text-emerald-300">${fmtIt(simDamping.x, 2, true)} m</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            if (tabName === 'hooke') simHooke.init();
+            if (tabName === 'pendulum') simPendulum.init();
+            if (tabName === 'shm') simSHM.init();
+            if (tabName === 'damping') simDamping.init();
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+            if (appState.activeTab === 'hooke') simHooke.init();
+            if (appState.activeTab === 'pendulum') simPendulum.init();
+            if (appState.activeTab === 'shm') simSHM.init();
+            if (appState.activeTab === 'damping') simDamping.init();
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. EVENTI TOUCH/MOUSE SU CANVAS E CICLO DI ANIMAZIONE
+        // =========================================================================
+        canvas.addEventListener('pointerdown', (e) => {
+            simHooke.handlePointer(e.clientX, e.clientY, true);
+            simPendulum.handlePointer(e.clientX, e.clientY, true);
+        });
+        window.addEventListener('pointermove', (e) => {
+            simHooke.handlePointer(e.clientX, e.clientY, false);
+            simPendulum.handlePointer(e.clientX, e.clientY, false);
+        });
+        window.addEventListener('pointerup', () => {
+            simHooke.dragging = false;
+            simPendulum.dragging = false;
+        });
+
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawLabGridBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            // Griglia cartesiana sobria
+            ctx.strokeStyle = 'rgba(33, 43, 64, 0.35)';
+            ctx.lineWidth = 1;
+            const step = 36;
+            for (let x = 0; x < appState.width; x += step) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, appState.height);
+                ctx.stroke();
+            }
+            for (let y = 0; y < appState.height; y += step) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(appState.width, y);
+                ctx.stroke();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                if (appState.activeTab === 'hooke') simHooke.update(dt);
+                if (appState.activeTab === 'pendulum') simPendulum.update(dt);
+                if (appState.activeTab === 'shm') simSHM.update(dt);
+                if (appState.activeTab === 'damping') simDamping.update(dt);
+            }
+
+            drawLabGridBackground();
+
+            if (appState.activeTab === 'hooke') simHooke.draw();
+            if (appState.activeTab === 'pendulum') simPendulum.draw();
+            if (appState.activeTab === 'shm') simSHM.draw();
+            if (appState.activeTab === 'damping') simDamping.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simHooke.init();
+            simPendulum.init();
+            simSHM.init();
+            simDamping.init();
+            switchTab('hooke');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

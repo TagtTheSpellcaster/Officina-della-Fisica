@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio delle Supernove</title>
+    <!-- Caricamento di Tailwind CSS per la struttura responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-rose inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Laboratorio delle Supernove
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Simulatore Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Esplora i meccanismi, le tipologie e l'eredità cosmica delle esplosioni stellari
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (Mobile) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Moduli -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="elements" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. La Fabbrica degli Elementi
+                </button>
+                <button data-tab="type2" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Collasso e Rimbalzo (Tipo II)
+                </button>
+                <button data-tab="type1a" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Supernova di Tipo Ia
+                </button>
+                <button data-tab="remnants" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Resti e Fucina Cosmica
+                </button>
+            </nav>
+
+            <!-- Controlli globali (Desktop) -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Spiegazioni -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. La Fabbrica degli Elementi</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[58%] text-right">
+                        Clicca su un guscio della stella o avvia la sequenza di fusione
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[360px] sm:h-[445px] lg:h-[515px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa sta succedendo?" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa sta succedendo?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Curiosità scientifica reale -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LABORATORIO DELLE SUPERNOVE
+     * Applicazione educativa interattiva a file singolo in lingua italiana.
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. RIFERIMENTI DOM E STATO GLOBALE
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'elements', // 'elements' | 'type2' | 'type1a' | 'remnants'
+            paused: false,
+            width: 800,
+            height: 500,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            time: 0
+        };
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO MODULI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            elements: {
+                title: '1. La Fabbrica degli Elementi (Struttura a Cipolla)',
+                hint: 'Clicca sui gusci concentrici o avvia la progressione della fusione',
+                heading: 'Cosa sta succedendo? La nucleosintesi fino al muro del Ferro',
+                body: `
+                    <p>Una stella supergigante con massa superiore a <strong>8 masse solari (M☉)</strong> funziona come un reattore nucleare a strati concentrici. Man mano che il combustibile al centro si esaurisce, il nucleo si contrae e raggiunge temperature sempre più estreme, innescando la fusione di elementi via via più pesanti.</p>
+                    <p>Si forma così una <strong>struttura "a cipolla"</strong>: all'esterno brucia l'idrogeno, poi elio, carbonio, neon, ossigeno e silicio, fino a produrre un <strong>nucleo di Ferro (Fe)</strong>. Il ferro è il punto di non ritorno: fonderlo non libera energia ma la assorbe, spegnendo il motore che sostiene la stella.</p>
+                `,
+                didYouKnow: 'La velocità con cui una stella massiccia brucia i suoi combustibili accelera vertiginosamente verso la fine: in una stella da 20 M☉ la fusione dell\'idrogeno dura circa 7 milioni di anni, quella del carbonio 600 anni, quella dell\'ossigeno 6 mesi e la fusione del silicio in ferro si esaurisce in un solo giorno!'
+            },
+            type2: {
+                title: '2. Collasso del Nucleo e Rimbalzo (Supernova di Tipo II)',
+                hint: 'Regola la massa del nucleo o avvia l\'implosione (anche al rallentatore)',
+                heading: 'Cosa sta succedendo? Caduta libera, rimbalzo e onda d\'urto',
+                body: `
+                    <p>Quando il nucleo inerte di ferro supera il <strong>limite di Chandrasekhar (~1,44 M☉)</strong>, la pressione degli elettroni non basta più a reggere il peso della stella. In una frazione di secondo, protoni ed elettroni vengono schiacciati insieme formando <strong>neutroni</strong> e liberando un diluvio di <strong>neutrini</strong>.</p>
+                    <p>Il nucleo precipita su se stesso fino a raggiungere la densità della materia nucleare, diventando improvvisamente rigido e incomprimibile. Gli strati esterni che cadono a decine di migliaia di km/s <strong>rimbalzano</strong> sul nucleo compatto, generando una colossale <strong>onda d'urto</strong> alimentata dai neutrini che squarcia la stella.</p>
+                `,
+                didYouKnow: 'In una Supernova di Tipo II, il 99% dell\'energia totale dell\'esplosione viene emesso sotto forma di neutrini, particelle quasi prive di massa che attraversano la stella prima ancora della luce. Nel 1987 i rivelatori sotterranei sulla Terra captarono una raffica di neutrini dalla Supernova SN 1987A tre ore prima che diventasse visibile ai telescopi.'
+            },
+            type1a: {
+                title: '3. Supernova Termonucleare di Tipo Ia',
+                hint: 'Regola il trasferimento di massa verso la Nana Bianca fino a 1,44 M☉',
+                heading: 'Cosa sta succedendo? Il furto stellare e la Candela Standard',
+                body: `
+                    <p>Non tutte le supernove nascono dalla morte di stelle giganti. Una <strong>Supernova di Tipo Ia</strong> avviene in un sistema binario stretto composto da una <strong>Nana Bianca</strong> (di carbonio e ossigeno) e da una stella compagna che ha riempito il proprio <strong>lobo di Roche</strong>.</p>
+                    <p>La Nana Bianca risucchia gas dalla compagna aumentando progressivamente la propria massa. Appena raggiunge la soglia critica di <strong>1,44 M☉ (limite di Chandrasekhar)</strong>, la pressione e la temperatura interne innescano una reazione termonucleare incontrollata che distrugge completamente la Nana Bianca senza lasciare alcun residuo.</p>
+                `,
+                didYouKnow: 'Poiché tutte le Supernove di Tipo Ia esplodono esattamente alla stessa massa critica (1,44 M☉), raggiungono quasi tutte la medesima luminosità massima intrinseca. Gli astronomi le usano come "candele standard" per misurare le distanze delle galassie remote: proprio grazie a loro nel 1998 è stata scoperta l\'espansione accelerata dell\'Universo.'
+            },
+            remnants: {
+                title: '4. Resti di Supernova e Fucina Cosmica',
+                hint: 'Varia la massa progenitrice (8–40 M☉) e lancia l\'espansione della nebulosa',
+                heading: 'Cosa sta succedendo? Dalla morte di una stella nasce nuova materia',
+                body: `
+                    <p>L'onda d'urto della supernova scaglia nello spazio interstellare gli strati esterni a velocità superiori a 10.000 km/s, scolpendo spettacolari filamenti luminosi come la <strong>Nebulosa del Granchio</strong>. Durante l'esplosione si sintetizzano anche gli elementi più pesanti del ferro, come <strong>Oro, Platino e Uranio</strong>.</p>
+                    <p>Al centro della nebulosa resta il cuore compatto della stella: se la massa iniziale era compresa tra <strong>8 e ~20 M☉</strong> si forma una <strong>Stella di Neutroni (Pulsar)</strong>; se superava le <strong>~20 M☉</strong>, la gravità vince ogni resistenza creando un <strong>Buco Nero Stellare</strong>.</p>
+                `,
+                didYouKnow: 'Nel luglio del 1054 d.C., gli astronomi cinesi e arabi registrarono l\'apparizione di una "stella ospite" nella costellazione del Toro così brillante da essere visibile in pieno giorno per 23 giorni. I suoi resti espansi formano oggi la Nebulosa del Granchio (M1), al cui centro ruota una pulsar 30 volte al secondo.'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO MODULI INTERATTIVI
+        // =========================================================================
+
+        // --- MODULO 1: LA FABBRICA DEGLI ELEMENTI ---
+        const simElements = {
+            starMass: 20,          // 10 .. 40 M_sun
+            selectedShellIdx: 0,   // 0 (H) .. 6 (Fe)
+            activeStageIdx: 6,     // Quanti gusci si sono già formati (0..6)
+            autoAdvancing: false,
+            stageTimer: 0,
+            shellCoords: [],       // Memorizza raggi e centri per interazione click/tap
+            shellsData: [
+                {
+                    id: 'H',
+                    name: 'Guscio di Idrogeno (H → He)',
+                    shortName: 'Idrogeno (H)',
+                    ratio: 1.00,
+                    fill: 'rgba(251, 113, 133, 0.22)',
+                    stroke: '#fb7185',
+                    tempMK: 40,
+                    density: '5 g/cm³',
+                    baseDuration: '7 milioni di anni',
+                    energySign: '+ Energia (Fusione esotermica)',
+                    note: 'Lo strato più esterno e freddo dove l\'idrogeno si fonde lentamente in elio.'
+                },
+                {
+                    id: 'He',
+                    name: 'Guscio di Elio (He → C, O)',
+                    shortName: 'Elio (He)',
+                    ratio: 0.78,
+                    fill: 'rgba(251, 191, 36, 0.24)',
+                    stroke: '#fbbf24',
+                    tempMK: 200,
+                    density: '700 g/cm³',
+                    baseDuration: '500.000 anni',
+                    energySign: '+ Energia (Processo tre alfa)',
+                    note: 'Tre nuclei di elio si fondono formando carbonio e ossigeno nel guscio intermedio.'
+                },
+                {
+                    id: 'C',
+                    name: 'Guscio di Carbonio (C → Ne, Mg)',
+                    shortName: 'Carbonio (C)',
+                    ratio: 0.61,
+                    fill: 'rgba(52, 211, 153, 0.25)',
+                    stroke: '#34d399',
+                    tempMK: 800,
+                    density: '2 × 10⁵ g/cm³',
+                    baseDuration: '600 anni',
+                    energySign: '+ Energia (Fusione rapida)',
+                    note: 'A 800 milioni di gradi il carbonio brucia in pochi secoli liberando enormi quantità di neutrini.'
+                },
+                {
+                    id: 'Ne',
+                    name: 'Guscio di Neon (Ne → O, Mg)',
+                    shortName: 'Neon (Ne)',
+                    ratio: 0.46,
+                    fill: 'rgba(45, 212, 191, 0.28)',
+                    stroke: '#2dd4bf',
+                    tempMK: 1500,
+                    density: '4 × 10⁶ g/cm³',
+                    baseDuration: '1 anno',
+                    energySign: '+ Energia (Fotodisintegrazione parziale)',
+                    note: 'I fotoni gamma ad altissima energia riorganizzano i nuclei di neon in ossigeno e magnesio.'
+                },
+                {
+                    id: 'O',
+                    name: 'Guscio di Ossigeno (O → Si, S)',
+                    shortName: 'Ossigeno (O)',
+                    ratio: 0.33,
+                    fill: 'rgba(56, 189, 248, 0.32)',
+                    stroke: '#38bdf8',
+                    tempMK: 2000,
+                    density: '10⁷ g/cm³',
+                    baseDuration: '6 mesi',
+                    energySign: '+ Energia (Fusione ad alta pressione)',
+                    note: 'In appena sei mesi l\'ossigeno viene convertito in silicio e zolfo.'
+                },
+                {
+                    id: 'Si',
+                    name: 'Guscio di Silicio (Si → Fe, Ni)',
+                    shortName: 'Silicio (Si)',
+                    ratio: 0.21,
+                    fill: 'rgba(167, 139, 250, 0.38)',
+                    stroke: '#a78bfa',
+                    tempMK: 3500,
+                    density: '3 × 10⁷ g/cm³',
+                    baseDuration: '1 giorno',
+                    energySign: '+ Energia (Ultimo stadio attivo)',
+                    note: 'L\'ultimo combustibile utile della stella si esaurisce in circa 24 ore producendo ferro.'
+                },
+                {
+                    id: 'Fe',
+                    name: 'Nucleo di Ferro Inerte (Fe)',
+                    shortName: 'Nucleo di Ferro (Fe)',
+                    ratio: 0.11,
+                    fill: 'rgba(244, 63, 94, 0.65)',
+                    stroke: '#fda4af',
+                    tempMK: 5000,
+                    density: '10⁹ g/cm³',
+                    baseDuration: 'Collasso in < 1 secondo',
+                    energySign: '− ASSORBE ENERGIA (Muro nucleare)',
+                    note: 'Il ferro ha il nucleo più legato: fonderlo sottrae energia al nucleo, innescando il collasso!'
+                }
+            ],
+            init() {
+                this.selectedShellIdx = 6;
+                this.activeStageIdx = 6;
+                this.autoAdvancing = false;
+                this.stageTimer = 0;
+            },
+            startProgression() {
+                this.activeStageIdx = 0;
+                this.selectedShellIdx = 0;
+                this.autoAdvancing = true;
+                this.stageTimer = 0;
+            },
+            getAdjustedDuration(shellIdx) {
+                const factor = Math.pow(20 / this.starMass, 1.8);
+                const s = this.shellsData[shellIdx];
+                if (shellIdx === 0) return `${(7 * factor).toFixed(1)} milioni di anni`;
+                if (shellIdx === 1) return `${Math.round(500 * factor)} mila anni`;
+                if (shellIdx === 2) return `${Math.max(15, Math.round(600 * factor))} anni`;
+                return s.baseDuration;
+            },
+            update(dt) {
+                if (!this.autoAdvancing) return;
+                this.stageTimer += dt;
+                if (this.stageTimer >= 1.15) {
+                    this.stageTimer = 0;
+                    if (this.activeStageIdx < this.shellsData.length - 1) {
+                        this.activeStageIdx++;
+                        this.selectedShellIdx = this.activeStageIdx;
+                        renderControlsForTab('elements');
+                    } else {
+                        this.autoAdvancing = false;
+                    }
+                }
+            },
+            handleClick(px, py) {
+                if (this.shellCoords.length === 0) return;
+                // Controlla dal guscio più interno a quello più esterno
+                for (let i = this.shellCoords.length - 1; i >= 0; i--) {
+                    const sc = this.shellCoords[i];
+                    const dist = Math.hypot(px - sc.cx, py - sc.cy);
+                    if (dist <= sc.r) {
+                        this.autoAdvancing = false;
+                        this.selectedShellIdx = sc.index;
+                        renderControlsForTab('elements');
+                        break;
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const cx = w > 520 ? w * 0.36 : w * 0.5;
+                const cy = w > 520 ? h * 0.46 : h * 0.36;
+                const scaleMass = 0.86 + ((this.starMass - 10) / 30) * 0.16;
+                const maxR = Math.min(w * 0.34, h * 0.34) * scaleMass;
+
+                this.shellCoords = [];
+
+                // Alone esterno della supergigante
+                const outerGlow = ctx.createRadialGradient(cx, cy, maxR * 0.85, cx, cy, maxR * 1.25);
+                outerGlow.addColorStop(0, 'rgba(251, 113, 133, 0.16)');
+                outerGlow.addColorStop(1, 'rgba(7, 9, 14, 0)');
+                ctx.fillStyle = outerGlow;
+                ctx.beginPath();
+                ctx.arc(cx, cy, maxR * 1.25, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Disegna i gusci formati fino a activeStageIdx
+                for (let i = 0; i <= this.activeStageIdx; i++) {
+                    const shell = this.shellsData[i];
+                    const r = maxR * shell.ratio;
+                    const isSelected = (i === this.selectedShellIdx);
+
+                    this.shellCoords.push({ index: i, cx, cy, r });
+
+                    ctx.fillStyle = shell.fill;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.strokeStyle = isSelected ? '#ffffff' : shell.stroke;
+                    ctx.lineWidth = isSelected ? 2.6 : 1.3;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    // Simbolo chimico sul guscio se c'è spazio
+                    if (r > 18) {
+                        const prevR = (i < this.activeStageIdx) ? maxR * this.shellsData[i + 1].ratio : 0;
+                        const labelR = (r + prevR) / 2;
+                        if (r - prevR > 16 || i === this.activeStageIdx) {
+                            ctx.fillStyle = isSelected ? '#ffffff' : shell.stroke;
+                            ctx.font = isSelected ? '700 11px "JetBrains Mono", monospace' : '600 10px "JetBrains Mono", monospace';
+                            ctx.textAlign = 'center';
+                            ctx.fillText(shell.id, cx, cy - labelR + 4);
+                        }
+                    }
+                }
+
+                // Pannello legenda interattiva a destra (su schermi medi/larghi)
+                if (w > 520) {
+                    const legX = cx + maxR + 28;
+                    let legY = cy - maxR + 14;
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '600 11px Inter, sans-serif';
+                    ctx.fillText('Strati della Supergigante (clicca per ispezionare):', legX, legY - 16);
+
+                    this.shellsData.forEach((s, idx) => {
+                        const unlocked = idx <= this.activeStageIdx;
+                        const isSel = idx === this.selectedShellIdx;
+
+                        if (isSel) {
+                            ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+                            ctx.beginPath();
+                            ctx.roundRect(legX - 6, legY - 12, Math.min(245, w - legX - 10), 20, 5);
+                            ctx.fill();
+                        }
+
+                        ctx.fillStyle = unlocked ? s.stroke : '#334155';
+                        ctx.beginPath();
+                        ctx.arc(legX + 4, legY - 2, 4.5, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.fillStyle = isSel ? '#ffffff' : (unlocked ? '#cbd5e1' : '#475569');
+                        ctx.font = isSel ? '600 11px Inter, sans-serif' : '11px Inter, sans-serif';
+                        ctx.fillText(`${s.shortName} · ${s.tempMK} MK`, legX + 15, legY + 2);
+                        legY += 23;
+                    });
+                }
+
+                // Scheda dettagliata del guscio selezionato in basso
+                const sel = this.shellsData[this.selectedShellIdx];
+                const boxW = Math.min(520, w * 0.92);
+                const boxH = 68;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.94)';
+                ctx.strokeStyle = sel.stroke;
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = sel.stroke;
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(`${sel.name}  —  ${sel.energySign}`, bx + 14, by + 20);
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.fillText(`Temp: ${sel.tempMK} Milioni K | Densità: ${sel.density} | Durata: ${this.getAdjustedDuration(this.selectedShellIdx)}`, bx + 14, by + 39);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(sel.note, bx + 14, by + 57);
+            }
+        };
+
+        // --- MODULO 2: COLLASSO E RIMBALZO (SUPERNOVA DI TIPO II) ---
+        const simType2 = {
+            coreMass: 1.44,       // 1.35 .. 2.20 M_sun (limite Chandrasekhar = 1.44)
+            slowMo: false,
+            phase: 'ready',       // 'ready' | 'imploding' | 'bounce' | 'shockwave'
+            timer: 0,
+            neutrinos: [],
+            ejecta: [],
+            infallLayers: [],
+            init() {
+                this.phase = 'ready';
+                this.timer = 0;
+                this.neutrinos = [];
+                this.ejecta = [];
+                this.infallLayers = [0.42, 0.60, 0.78, 0.96];
+            },
+            triggerImplosion() {
+                this.init();
+                if (this.coreMass < 1.44) {
+                    this.coreMass = 1.44;
+                }
+                this.phase = 'imploding';
+                this.timer = 0;
+
+                // Genera particelle neutrino (veloci, attraversano tutto)
+                for (let i = 0; i < 42; i++) {
+                    const angle = (i / 42) * Math.PI * 2 + Math.random() * 0.1;
+                    this.neutrinos.push({
+                        angle,
+                        speed: 240 + Math.random() * 90
+                    });
+                }
+
+                // Genera frammenti degli inviluppi esterni espulsi dall'onda d'urto
+                for (let i = 0; i < 64; i++) {
+                    const angle = (i / 64) * Math.PI * 2 + (Math.random() - 0.5) * 0.18;
+                    this.ejecta.push({
+                        angle,
+                        speed: 95 + Math.random() * 145,
+                        radius: 2 + Math.random() * 2.8,
+                        color: i % 3 === 0 ? '#fb7185' : (i % 3 === 1 ? '#fbbf24' : '#38bdf8')
+                    });
+                }
+            },
+            update(dt) {
+                const scale = this.slowMo ? 0.30 : 1.0;
+                const step = dt * scale;
+
+                if (this.phase === 'imploding') {
+                    this.timer += step;
+                    // Gli strati cadono verso il centro in 1.1 secondi
+                    if (this.timer >= 1.1) {
+                        this.phase = 'bounce';
+                        this.timer = 0;
+                    }
+                } else if (this.phase === 'bounce') {
+                    this.timer += step;
+                    if (this.timer >= 0.35) {
+                        this.phase = 'shockwave';
+                        this.timer = 0;
+                    }
+                } else if (this.phase === 'shockwave') {
+                    this.timer += step;
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const cx = w * 0.5;
+                const cy = h * 0.45;
+                const maxR = Math.min(w, h) * 0.35;
+
+                const isCritical = this.coreMass >= 1.44;
+
+                if (this.phase === 'ready' || this.phase === 'imploding') {
+                    const t = this.phase === 'imploding' ? Math.min(1, this.timer / 1.1) : 0;
+                    const infallFactor = t * t; // Accelerazione di caduta libera
+
+                    // Inviluppi esterni che precipitano verso il centro
+                    this.infallLayers.forEach((ratio, idx) => {
+                        const r = maxR * ratio * (1 - infallFactor * 0.68);
+                        ctx.strokeStyle = idx === 0 ? 'rgba(56, 189, 248, 0.55)' : 'rgba(251, 113, 133, 0.35)';
+                        ctx.lineWidth = 1.6;
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, Math.max(12, r), 0, Math.PI * 2);
+                        ctx.stroke();
+
+                        // Frecce radiali verso l'interno
+                        if (this.phase === 'imploding') {
+                            for (let a = 0; a < 8; a++) {
+                                const ang = (a / 8) * Math.PI * 2;
+                                const x1 = cx + Math.cos(ang) * (r + 12);
+                                const y1 = cy + Math.sin(ang) * (r + 12);
+                                const x2 = cx + Math.cos(ang) * (r - 4);
+                                const y2 = cy + Math.sin(ang) * (r - 4);
+                                ctx.strokeStyle = '#fb7185';
+                                ctx.lineWidth = 1.5;
+                                ctx.beginPath();
+                                ctx.moveTo(x1, y1);
+                                ctx.lineTo(x2, y2);
+                                ctx.stroke();
+                            }
+                        }
+                    });
+
+                    // Nucleo di Ferro centrale
+                    const coreBaseR = maxR * 0.22;
+                    const coreCurrentR = coreBaseR * (1 - infallFactor * 0.72);
+
+                    const coreGrad = ctx.createRadialGradient(cx, cy, 2, cx, cy, coreCurrentR);
+                    coreGrad.addColorStop(0, '#ffffff');
+                    coreGrad.addColorStop(0.5, isCritical ? '#fb7185' : '#a78bfa');
+                    coreGrad.addColorStop(1, 'rgba(167, 139, 250, 0.2)');
+                    ctx.fillStyle = coreGrad;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, Math.max(8, coreCurrentR), 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.fillText(`Nucleo Fe: ${this.coreMass.toFixed(2)} M☉`, cx, cy - coreCurrentR - 12);
+                } else {
+                    // Fase 'bounce' o 'shockwave'
+                    const totalT = (this.phase === 'bounce') ? this.timer : (0.35 + this.timer);
+
+                    // 1) Raffica di Neutrini (partono al rimbalzo e viaggiano più veloci dell'onda d'urto)
+                    ctx.fillStyle = '#34d399';
+                    this.neutrinos.forEach((n) => {
+                        const dist = 12 + totalT * n.speed;
+                        if (dist < Math.max(w, h) * 0.75) {
+                            const nx = cx + Math.cos(n.angle) * dist;
+                            const ny = cy + Math.sin(n.angle) * dist;
+                            ctx.beginPath();
+                            ctx.arc(nx, ny, 2.1, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    });
+
+                    // 2) Lampo al rimbalzo sul nucleo incomprimibile di neutroni
+                    const flashAlpha = Math.max(0, 1 - totalT * 1.4);
+                    if (flashAlpha > 0.01) {
+                        const flash = ctx.createRadialGradient(cx, cy, 2, cx, cy, maxR * 1.3);
+                        flash.addColorStop(0, `rgba(255, 255, 255, ${flashAlpha})`);
+                        flash.addColorStop(0.45, `rgba(56, 189, 248, ${flashAlpha * 0.7})`);
+                        flash.addColorStop(1, 'rgba(7, 9, 14, 0)');
+                        ctx.fillStyle = flash;
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, maxR * 1.3, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    // 3) Fronte d'onda d'urto principale (Shockwave)
+                    const shockR = Math.min(Math.max(w, h) * 0.75, 16 + totalT * 155);
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.9)';
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, shockR, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    // 4) Inviluppi esterni frantumati ed espulsi
+                    this.ejecta.forEach((ej) => {
+                        const dist = 14 + totalT * ej.speed;
+                        const ex = cx + Math.cos(ej.angle) * dist;
+                        const ey = cy + Math.sin(ej.angle) * dist;
+                        ctx.fillStyle = ej.color;
+                        ctx.beginPath();
+                        ctx.arc(ex, ey, ej.radius, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+
+                    // 5) Proto-Stella di Neutroni incomprimibile al centro
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 12, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                // Legenda vettori/particelle in alto a sinistra
+                ctx.textAlign = 'left';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillStyle = '#34d399';
+                ctx.fillText('● Neutrini (99% dell\'energia)', 16, 24);
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText('● Onda d\'urto di rimbalzo', 16, 42);
+
+                // Barra stato inferiore
+                const boxW = Math.min(480, w * 0.9);
+                const boxH = 52;
+                const bx = cx - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = isCritical ? '#fb7185' : '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.font = '600 12px Inter, sans-serif';
+                if (this.phase === 'ready') {
+                    ctx.fillStyle = isCritical ? '#fbbf24' : '#34d399';
+                    const msg = isCritical
+                        ? `Massa nucleo (${this.coreMass.toFixed(2)} M☉) >= Limite di Chandrasekhar (1,44 M☉): Pronto al collasso`
+                        : `Massa nucleo (${this.coreMass.toFixed(2)} M☉) < 1,44 M☉: Degenerazione elettronica stabile`;
+                    ctx.fillText(msg, cx, by + 22);
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '11px Inter, sans-serif';
+                    ctx.fillText('Premi "Innesca Collasso del Nucleo" per osservare implosione e rimbalzo', cx, by + 40);
+                } else if (this.phase === 'imploding') {
+                    ctx.fillStyle = '#fb7185';
+                    ctx.fillText('FASE 1: Caduta libera del nucleo a ~70.000 km/s (neutronizzazione)', cx, by + 30);
+                } else {
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.fillText('FASE 2: Rimbalzo sul nucleo di neutroni → Onda d\'urto + Raffica di Neutrini', cx, by + 30);
+                }
+            }
+        };
+
+        // --- MODULO 3: SUPERNOVA DI TIPO IA (SISTEMA BINARIO & CANDELA STANDARD) ---
+        const simType1a = {
+            wdMass: 1.15,          // 1.00 .. 1.44 M_sun
+            transferRate: 0.045,   // M_sun al secondo (visivo)
+            transferring: true,
+            exploded: false,
+            explosionTimer: 0,
+            streamParticles: [],
+            debrisParticles: [],
+            init() {
+                this.wdMass = 1.15;
+                this.transferring = true;
+                this.exploded = false;
+                this.explosionTimer = 0;
+                this.streamParticles = [];
+                this.debrisParticles = [];
+
+                for (let i = 0; i < 28; i++) {
+                    this.streamParticles.push({
+                        t: i / 28,
+                        offsetY: (Math.random() - 0.5) * 6
+                    });
+                }
+            },
+            triggerDetonation() {
+                this.wdMass = 1.44;
+                this.exploded = true;
+                this.transferring = false;
+                this.explosionTimer = 0;
+                this.debrisParticles = [];
+
+                for (let i = 0; i < 70; i++) {
+                    const ang = (i / 70) * Math.PI * 2 + (Math.random() - 0.5) * 0.2;
+                    this.debrisParticles.push({
+                        ang,
+                        speed: 110 + Math.random() * 165,
+                        color: i % 2 === 0 ? '#38bdf8' : '#fbbf24',
+                        size: 2.2 + Math.random() * 2.5
+                    });
+                }
+            },
+            update(dt) {
+                if (!this.exploded) {
+                    // Anima il flusso di plasma dalla compagna alla Nana Bianca
+                    if (this.transferring) {
+                        this.wdMass = Math.min(1.44, this.wdMass + this.transferRate * dt);
+                        this.streamParticles.forEach((p) => {
+                            p.t = (p.t + dt * (0.65 + this.transferRate * 6)) % 1;
+                        });
+
+                        if (this.wdMass >= 1.44) {
+                            this.triggerDetonation();
+                        }
+                    }
+                } else {
+                    this.explosionTimer += dt;
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                // Layout diviso: a sinistra il sistema binario (72%), a destra la curva Candela Standard (28%)
+                const splitX = w > 540 ? w * 0.70 : w;
+                const donorX = splitX * 0.28;
+                const wdX = splitX * 0.72;
+                const centerY = h * 0.44;
+
+                // --- 1. STELLA COMPAGNA (GIGANTE ROSSA CHE RIEMPIE IL LOBO DI ROCHE) ---
+                const donorR = Math.min(splitX * 0.22, h * 0.23);
+                const donorGlow = ctx.createRadialGradient(donorX, centerY, donorR * 0.5, donorX, centerY, donorR * 1.45);
+                donorGlow.addColorStop(0, 'rgba(239, 68, 68, 0.26)');
+                donorGlow.addColorStop(1, 'rgba(7, 9, 14, 0)');
+                ctx.fillStyle = donorGlow;
+                ctx.beginPath();
+                ctx.arc(donorX, centerY, donorR * 1.45, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Forma a goccia verso il punto lagrangiano L1
+                const l1X = (donorX + wdX) * 0.50;
+                const donorGrad = ctx.createRadialGradient(donorX, centerY, 8, donorX, centerY, donorR);
+                donorGrad.addColorStop(0, '#fed7aa');
+                donorGrad.addColorStop(0.65, '#ea580c');
+                donorGrad.addColorStop(1, '#9a3412');
+                ctx.fillStyle = donorGrad;
+                ctx.beginPath();
+                ctx.arc(donorX, centerY, donorR, 0.35, Math.PI * 2 - 0.35);
+                ctx.quadraticCurveTo(l1X - 8, centerY - 12, l1X, centerY);
+                ctx.quadraticCurveTo(l1X - 8, centerY + 12, donorX + Math.cos(0.35) * donorR, centerY + Math.sin(0.35) * donorR);
+                ctx.fill();
+
+                // Contorno Lobo di Roche tratteggiato (figura a otto)
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.ellipse(donorX + 6, centerY, l1X - donorX, donorR * 1.06, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.ellipse(wdX - 6, centerY, wdX - l1X, donorR * 0.72, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fdba74';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText('Stella Compagna', donorX, centerY + donorR + 20);
+
+                // --- 2. NANA BIANCA E DISCO DI ACCRESCIMENTO ---
+                if (!this.exploded) {
+                    // Flusso di accrescimento dal punto L1 al disco attorno alla Nana Bianca
+                    if (this.transferring) {
+                        this.streamParticles.forEach((p) => {
+                            const px = l1X + p.t * (wdX - l1X - 18);
+                            const arcY = Math.sin(p.t * Math.PI) * 18;
+                            const py = centerY + arcY + p.offsetY * (1 - p.t * 0.5);
+                            ctx.fillStyle = p.t < 0.5 ? '#fb923c' : '#38bdf8';
+                            ctx.beginPath();
+                            ctx.arc(px, py, 2.3, 0, Math.PI * 2);
+                            ctx.fill();
+                        });
+                    }
+
+                    // Disco di accrescimento inclinato attorno alla Nana Bianca
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+                    ctx.lineWidth = 5;
+                    ctx.beginPath();
+                    ctx.ellipse(wdX, centerY, 34, 11, -0.2, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    // Nana Bianca (diventa leggermente più piccola e caldissima man mano che si avvicina a 1.44 M_sun)
+                    const critRatio = (this.wdMass - 1.0) / 0.44;
+                    const wdR = 12 - critRatio * 3.5;
+
+                    const wdGlow = ctx.createRadialGradient(wdX, centerY, 2, wdX, centerY, wdR * 3.2);
+                    wdGlow.addColorStop(0, '#ffffff');
+                    wdGlow.addColorStop(0.5, critRatio > 0.8 ? 'rgba(251, 113, 133, 0.7)' : 'rgba(56, 189, 248, 0.55)');
+                    wdGlow.addColorStop(1, 'rgba(7, 9, 14, 0)');
+                    ctx.fillStyle = wdGlow;
+                    ctx.beginPath();
+                    ctx.arc(wdX, centerY, wdR * 3.2, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(wdX, centerY, wdR, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#bae6fd';
+                    ctx.font = '600 11px Inter, sans-serif';
+                    ctx.fillText(`Nana Bianca (${this.wdMass.toFixed(2)} M☉)`, wdX, centerY + 34);
+                } else {
+                    // DETONAZIONE TERMONUCLEARE COMPLETA (Nessun residuo al centro!)
+                    const t = this.explosionTimer;
+                    const blastR = Math.min(splitX * 0.65, 16 + t * 175);
+                    const flashAlpha = Math.max(0, 1 - t * 1.1);
+
+                    if (flashAlpha > 0.01) {
+                        const flash = ctx.createRadialGradient(wdX, centerY, 2, wdX, centerY, blastR * 1.2);
+                        flash.addColorStop(0, `rgba(255, 255, 255, ${flashAlpha})`);
+                        flash.addColorStop(0.45, `rgba(56, 189, 248, ${flashAlpha * 0.8})`);
+                        flash.addColorStop(1, 'rgba(7, 9, 14, 0)');
+                        ctx.fillStyle = flash;
+                        ctx.beginPath();
+                        ctx.arc(wdX, centerY, blastR * 1.2, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    // Frammenti di Nichel-56 e Ferro espulsi simmetricamente
+                    this.debrisParticles.forEach((d) => {
+                        const dist = 10 + t * d.speed;
+                        const px = wdX + Math.cos(d.ang) * dist;
+                        const py = centerY + Math.sin(d.ang) * dist;
+                        ctx.fillStyle = d.color;
+                        ctx.beginPath();
+                        ctx.arc(px, py, d.size, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = '600 11px Inter, sans-serif';
+                    ctx.fillText('Distruzione Totale (0 M☉ residui)', wdX, centerY + 34);
+                }
+
+                // --- 3. GRAFICO CANDELA STANDARD A DESTRA (su desktop/tablet) ---
+                if (w > 540) {
+                    const chartX = splitX + 12;
+                    const chartW = w - chartX - 16;
+                    const chartY = 26;
+                    const chartH = h - 98;
+
+                    ctx.fillStyle = 'rgba(13, 17, 26, 0.85)';
+                    ctx.strokeStyle = '#212b40';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.roundRect(chartX, chartY, chartW, chartH, 8);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = '600 11px Inter, sans-serif';
+                    ctx.fillText('Candela Standard (Tipo Ia)', chartX + chartW / 2, chartY + 20);
+
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '10px Inter, sans-serif';
+                    ctx.fillText('Picco fisso: ~5 Miliardi L☉', chartX + chartW / 2, chartY + 35);
+
+                    // Assi curva di luce
+                    const axLeft = chartX + 24;
+                    const axRight = chartX + chartW - 14;
+                    const axTop = chartY + 52;
+                    const axBot = chartY + chartH - 26;
+
+                    ctx.strokeStyle = '#33415c';
+                    ctx.beginPath();
+                    ctx.moveTo(axLeft, axTop);
+                    ctx.lineTo(axLeft, axBot);
+                    ctx.lineTo(axRight, axBot);
+                    ctx.stroke();
+
+                    // Curva di luce caratteristica delle Supernove Tipo Ia
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    for (let i = 0; i <= 40; i++) {
+                        const u = i / 40; // 0 .. 1 (giorni 0 .. 80)
+                        // Salita rapida fino a u=0.22 (giorno ~18), poi decadimento radioattivo Ni-56 -> Co-56 -> Fe-56
+                        let lum = u < 0.22
+                            ? Math.pow(u / 0.22, 1.6)
+                            : Math.exp(-(u - 0.22) * 2.1);
+                        const px = axLeft + u * (axRight - axLeft);
+                        const py = axBot - lum * (axBot - axTop - 10);
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+
+                    // Linea orizzontale tratteggiata del picco assoluto standard (Magnitudine -19.3)
+                    const peakY = axTop + 10;
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+                    ctx.setLineDash([3, 3]);
+                    ctx.beginPath();
+                    ctx.moveTo(axLeft, peakY);
+                    ctx.lineTo(axRight, peakY);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = '9px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'right';
+                    ctx.fillText('M = -19,3', axRight, peakY - 4);
+
+                    // Cursore animato sulla curva di luce dopo l'esplosione
+                    if (this.exploded) {
+                        const uNow = Math.min(1, this.explosionTimer / 4.5);
+                        const lumNow = uNow < 0.22
+                            ? Math.pow(uNow / 0.22, 1.6)
+                            : Math.exp(-(uNow - 0.22) * 2.1);
+                        const dotX = axLeft + uNow * (axRight - axLeft);
+                        const dotY = axBot - lumNow * (axBot - axTop - 10);
+
+                        ctx.fillStyle = '#fbbf24';
+                        ctx.beginPath();
+                        ctx.arc(dotX, dotY, 4.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '9px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Tempo (giorni dall\'esplosione)', (axLeft + axRight) / 2, axBot + 15);
+                }
+
+                // Barra inferiore con barra di progresso verso il limite di Chandrasekhar (1.44 M_sun)
+                const boxW = Math.min(500, w * 0.92);
+                const boxH = 54;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = this.exploded ? '#fbbf24' : '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                const fillPct = Math.min(1, Math.max(0, (this.wdMass - 1.0) / 0.44));
+                ctx.fillStyle = '#151c2a';
+                ctx.beginPath();
+                ctx.roundRect(bx + 16, by + 30, boxW - 32, 10, 5);
+                ctx.fill();
+
+                ctx.fillStyle = this.exploded ? '#fbbf24' : '#38bdf8';
+                ctx.beginPath();
+                ctx.roundRect(bx + 16, by + 30, (boxW - 32) * fillPct, 10, 5);
+                ctx.fill();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = this.exploded ? '#fbbf24' : '#e2e8f0';
+                ctx.font = '600 11px Inter, sans-serif';
+                const statusStr = this.exploded
+                    ? 'DETONAZIONE TERMONUCLEARE: Raggiunto il Limite di Chandrasekhar (1,44 M☉)'
+                    : `Accrescimento Nana Bianca: ${this.wdMass.toFixed(3)} M☉ / 1,440 M☉ (Limite critico)`;
+                ctx.fillText(statusStr, w * 0.5, by + 20);
+            }
+        };
+
+        // --- MODULO 4: RESTI E FUCINA COSMICA ---
+        const simRemnants = {
+            progenitorMass: 14,   // 8 .. 40 M_sun (soglia Pulsar / Buco Nero a 20 M_sun)
+            expansionTime: 1.8,   // Secondi simulati di espansione della nebulosa
+            expanding: true,
+            spinPhase: 0,
+            filaments: [],
+            elementSeeds: [],
+            init() {
+                this.expansionTime = 1.6;
+                this.expanding = true;
+                this.spinPhase = 0;
+
+                // Filamenti della nebulosa (stile Nebulosa del Granchio)
+                this.filaments = [];
+                for (let i = 0; i < 36; i++) {
+                    const baseAngle = (i / 36) * Math.PI * 2;
+                    this.filaments.push({
+                        angle: baseAngle + (Math.random() - 0.5) * 0.12,
+                        curve: (Math.random() - 0.5) * 0.45,
+                        lengthRatio: 0.72 + Math.random() * 0.28,
+                        color: i % 3 === 0 ? '#fb7185' : (i % 3 === 1 ? '#38bdf8' : '#34d399')
+                    });
+                }
+
+                // Elementi pesanti dispersi nello spazio interstellare
+                const heavyElements = [
+                    { sym: 'O', name: 'Ossigeno', col: '#38bdf8' },
+                    { sym: 'Fe', name: 'Ferro', col: '#fb7185' },
+                    { sym: 'Si', name: 'Silicio', col: '#a78bfa' },
+                    { sym: 'Au', name: 'Oro', col: '#fbbf24' },
+                    { sym: 'U', name: 'Uranio', col: '#34d399' }
+                ];
+                this.elementSeeds = [];
+                for (let i = 0; i < 25; i++) {
+                    const el = heavyElements[i % heavyElements.length];
+                    this.elementSeeds.push({
+                        angle: (i / 25) * Math.PI * 2 + 0.14,
+                        distRatio: 0.48 + ((i * 17) % 10) / 22,
+                        sym: el.sym,
+                        col: el.col
+                    });
+                }
+            },
+            relaunchNebula() {
+                this.expansionTime = 0.15;
+                this.expanding = true;
+            },
+            isBlackHole() {
+                return this.progenitorMass >= 20;
+            },
+            update(dt) {
+                this.spinPhase += dt * 8.0;
+                if (this.expanding) {
+                    this.expansionTime += dt * 0.55;
+                    if (this.expansionTime >= 2.6) {
+                        this.expansionTime = 2.6;
+                        this.expanding = false;
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const cx = w * 0.5;
+                const cy = h * 0.45;
+                const maxNebulaR = Math.min(w, h) * 0.37;
+                const currentR = maxNebulaR * Math.min(1, this.expansionTime / 2.4);
+                const isBH = this.isBlackHole();
+
+                // 1. Alone diffuso del resto di supernova (radiazione di sincrotrone)
+                const nebGlow = ctx.createRadialGradient(cx, cy, 10, cx, cy, currentR * 1.15);
+                nebGlow.addColorStop(0, isBH ? 'rgba(251, 191, 36, 0.16)' : 'rgba(56, 189, 248, 0.22)');
+                nebGlow.addColorStop(0.6, 'rgba(167, 139, 250, 0.10)');
+                nebGlow.addColorStop(1, 'rgba(7, 9, 14, 0)');
+                ctx.fillStyle = nebGlow;
+                ctx.beginPath();
+                ctx.arc(cx, cy, currentR * 1.15, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 2. Filamenti gassosi in espansione
+                this.filaments.forEach((f) => {
+                    const endR = currentR * f.lengthRatio;
+                    const midR = endR * 0.55;
+                    const x1 = cx + Math.cos(f.angle) * 18;
+                    const y1 = cy + Math.sin(f.angle) * 18;
+                    const cpX = cx + Math.cos(f.angle + f.curve) * midR;
+                    const cpY = cy + Math.sin(f.angle + f.curve) * midR;
+                    const x2 = cx + Math.cos(f.angle) * endR;
+                    const y2 = cy + Math.sin(f.angle) * endR;
+
+                    ctx.strokeStyle = f.color;
+                    ctx.globalAlpha = 0.55;
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.moveTo(x1, y1);
+                    ctx.quadraticCurveTo(cpX, cpY, x2, y2);
+                    ctx.stroke();
+                });
+                ctx.globalAlpha = 1.0;
+
+                // 3. Elementi pesanti forgiati e dispersi nella nebulosa
+                this.elementSeeds.forEach((el) => {
+                    const r = currentR * el.distRatio;
+                    if (r > 28) {
+                        const ex = cx + Math.cos(el.angle) * r;
+                        const ey = cy + Math.sin(el.angle) * r;
+
+                        ctx.fillStyle = el.col;
+                        ctx.beginPath();
+                        ctx.arc(ex, ey, 2.8, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.font = '600 10px "JetBrains Mono", monospace';
+                        ctx.textAlign = 'left';
+                        ctx.fillText(el.sym, ex + 5, ey + 3);
+                    }
+                });
+
+                // 4. Oggetto compatto al centro (Pulsar o Buco Nero Stellare)
+                if (!isBH) {
+                    // PULSAR / STELLA DI NEUTRONI (< 20 M_sun)
+                    const tilt = Math.sin(this.spinPhase) * 0.5;
+                    ctx.save();
+                    ctx.translate(cx, cy);
+                    ctx.rotate(tilt);
+
+                    const beamLen = currentR * 0.85;
+                    const beamGrad = ctx.createLinearGradient(0, -beamLen, 0, beamLen);
+                    beamGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+                    beamGrad.addColorStop(0.5, 'rgba(56, 189, 248, 0.85)');
+                    beamGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+                    ctx.fillStyle = beamGrad;
+
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(-14, -beamLen);
+                    ctx.lineTo(14, -beamLen);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(-14, beamLen);
+                    ctx.lineTo(14, beamLen);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.restore();
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    // BUCO NERO STELLARE (>= 20 M_sun)
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 3.5;
+                    ctx.beginPath();
+                    ctx.ellipse(cx, cy, 34, 9, -0.18, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#030407';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 13, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.strokeStyle = '#fef08a';
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 14, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                // Legenda elementi sintetizzati in alto a sinistra
+                ctx.textAlign = 'left';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillText('Elementi dispersi: O (Ossigeno), Fe (Ferro), Au (Oro), U (Uranio)', 16, 24);
+
+                // Scheda informativa inferiore
+                const boxW = Math.min(500, w * 0.92);
+                const boxH = 54;
+                const bx = cx - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = isBH ? '#fbbf24' : '#38bdf8';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                if (!isBH) {
+                    const nsMass = (1.35 + ((this.progenitorMass - 8) / 12) * 0.75).toFixed(2);
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.font = '600 12px Inter, sans-serif';
+                    ctx.fillText(`Stella Progenitrice: ${this.progenitorMass} M☉ → Pulsar (~${nsMass} M☉, diametro ~20 km)`, cx, by + 21);
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '11px Inter, sans-serif';
+                    ctx.fillText('La pressione dei neutroni arresta il collasso; i fasci radio spazzano lo spazio', cx, by + 40);
+                } else {
+                    const bhMass = (3.5 + ((this.progenitorMass - 20) / 20) * 11.5).toFixed(1);
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = '600 12px Inter, sans-serif';
+                    ctx.fillText(`Stella Progenitrice: ${this.progenitorMass} M☉ → Buco Nero Stellare (~${bhMass} M☉)`, cx, by + 21);
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '11px Inter, sans-serif';
+                    ctx.fillText('Oltre ~20 M☉ il nucleo supera il limite TOV e sprofonda nell\'orizzonte degli eventi', cx, by + 40);
+                }
+            }
+        };
+
+        // =========================================================================
+        // 4. CONTROLLI DINAMICI E TELEMETRIA PER CIASCUNA SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'elements') {
+                const sel = simElements.shellsData[simElements.selectedShellIdx];
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="el-mass-slider" class="font-medium text-slate-300">Massa Stella Supergigante</label>
+                            <span id="el-mass-val" class="font-mono text-accent-cyan">${simElements.starMass} M☉</span>
+                        </div>
+                        <input id="el-mass-slider" type="range" min="10" max="40" step="1" value="${simElements.starMass}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Seleziona Guscio di Fusione</label>
+                        <div class="grid grid-cols-4 gap-1.5">
+                            ${simElements.shellsData.map((s, idx) => `
+                                <button data-shell="${idx}" class="el-shell-btn px-2 py-1.5 rounded-lg text-xs font-mono font-medium border transition ${idx === simElements.selectedShellIdx ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                    ${s.id}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="el-seq-btn" class="w-full px-4 py-2.5 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-accent-amber transition">
+                            Avvia Progressione degli Strati (H → Fe)
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('el-mass-slider').addEventListener('input', (e) => {
+                    simElements.starMass = Number(e.target.value);
+                    document.getElementById('el-mass-val').textContent = `${simElements.starMass} M☉`;
+                });
+
+                document.querySelectorAll('.el-shell-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const idx = Number(btn.dataset.shell);
+                        simElements.autoAdvancing = false;
+                        if (idx > simElements.activeStageIdx) {
+                            simElements.activeStageIdx = idx;
+                        }
+                        simElements.selectedShellIdx = idx;
+                        renderControlsForTab('elements');
+                    });
+                });
+
+                document.getElementById('el-seq-btn').addEventListener('click', () => {
+                    simElements.startProgression();
+                    renderControlsForTab('elements');
+                });
+            }
+
+            if (tab === 'type2') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="t2-mass-slider" class="font-medium text-slate-300">Massa del Nucleo di Ferro</label>
+                            <span id="t2-mass-val" class="font-mono text-accent-rose">${simType2.coreMass.toFixed(2)} M☉</span>
+                        </div>
+                        <input id="t2-mass-slider" type="range" min="1.35" max="2.20" step="0.01" value="${simType2.coreMass.toFixed(2)}" class="w-full">
+                        <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1">
+                            <span>1,35 M☉ (Stabile)</span>
+                            <span class="text-accent-amber">Limite 1,44 M☉</span>
+                            <span>2,20 M☉</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                        <button id="t2-trigger-btn" class="px-3.5 py-2.5 rounded-lg text-xs font-semibold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-accent-rose transition">
+                            Innesca Collasso del Nucleo
+                        </button>
+                        <button id="t2-slowmo-btn" class="px-3.5 py-2.5 rounded-lg text-xs font-medium border transition ${simType2.slowMo ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-200'}">
+                            Rallentatore: ${simType2.slowMo ? 'ATTIVO' : 'OFF'}
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('t2-mass-slider').addEventListener('input', (e) => {
+                    simType2.coreMass = Number(e.target.value);
+                    if (simType2.phase !== 'ready') simType2.init();
+                    document.getElementById('t2-mass-val').textContent = `${simType2.coreMass.toFixed(2)} M☉`;
+                });
+
+                document.getElementById('t2-trigger-btn').addEventListener('click', () => {
+                    simType2.triggerImplosion();
+                    document.getElementById('t2-mass-slider').value = simType2.coreMass.toFixed(2);
+                    document.getElementById('t2-mass-val').textContent = `${simType2.coreMass.toFixed(2)} M☉`;
+                });
+
+                document.getElementById('t2-slowmo-btn').addEventListener('click', () => {
+                    simType2.slowMo = !simType2.slowMo;
+                    renderControlsForTab('type2');
+                });
+            }
+
+            if (tab === 'type1a') {
+                const ratePct = Math.round((simType1a.transferRate / 0.12) * 100);
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="t1a-rate-slider" class="font-medium text-slate-300">Tasso di Trasferimento di Massa</label>
+                            <span id="t1a-rate-val" class="font-mono text-accent-cyan">${ratePct}%</span>
+                        </div>
+                        <input id="t1a-rate-slider" type="range" min="15" max="100" step="5" value="${ratePct}" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button id="t1a-detonate-btn" class="px-3.5 py-2.5 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-accent-amber transition">
+                            Raggiungi 1,44 M☉ (Detona)
+                        </button>
+                        <button id="t1a-restart-btn" class="px-3.5 py-2.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                            Riavvia Accrescimento
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('t1a-rate-slider').addEventListener('input', (e) => {
+                    const pct = Number(e.target.value);
+                    simType1a.transferRate = (pct / 100) * 0.12;
+                    document.getElementById('t1a-rate-val').textContent = `${pct}%`;
+                });
+
+                document.getElementById('t1a-detonate-btn').addEventListener('click', () => {
+                    simType1a.triggerDetonation();
+                });
+
+                document.getElementById('t1a-restart-btn').addEventListener('click', () => {
+                    simType1a.init();
+                });
+            }
+
+            if (tab === 'remnants') {
+                const isBH = simRemnants.isBlackHole();
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="rem-mass-slider" class="font-medium text-slate-300">Massa Stella Progenitrice</label>
+                            <span id="rem-mass-val" class="font-mono ${isBH ? 'text-accent-amber' : 'text-accent-cyan'}">${simRemnants.progenitorMass} M☉ (${isBH ? 'Buco Nero' : 'Pulsar'})</span>
+                        </div>
+                        <input id="rem-mass-slider" type="range" min="8" max="40" step="1" value="${simRemnants.progenitorMass}" class="w-full">
+                        <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1">
+                            <span>8 M☉ (Pulsar)</span>
+                            <span class="text-accent-amber">Soglia ~20 M☉</span>
+                            <span>40 M☉ (Buco Nero)</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="rem-ns-btn" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${!isBH ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                            14 M☉ → Pulsar
+                        </button>
+                        <button id="rem-bh-btn" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${isBH ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                            30 M☉ → Buco Nero
+                        </button>
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="rem-relaunch-btn" class="w-full px-4 py-2.5 rounded-lg text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-accent-emerald transition">
+                            Lancia Espansione della Nebulosa
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('rem-mass-slider').addEventListener('input', (e) => {
+                    simRemnants.progenitorMass = Number(e.target.value);
+                    renderControlsForTab('remnants');
+                });
+
+                document.getElementById('rem-ns-btn').addEventListener('click', () => {
+                    simRemnants.progenitorMass = 14;
+                    renderControlsForTab('remnants');
+                });
+
+                document.getElementById('rem-bh-btn').addEventListener('click', () => {
+                    simRemnants.progenitorMass = 30;
+                    renderControlsForTab('remnants');
+                });
+
+                document.getElementById('rem-relaunch-btn').addEventListener('click', () => {
+                    simRemnants.relaunchNebula();
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+
+            if (tab === 'elements') {
+                const sel = simElements.shellsData[simElements.selectedShellIdx];
+                ui.telemetryBar.innerHTML = `
+                    <span>Stella: <strong class="text-sky-300">${simElements.starMass} M☉</strong></span>
+                    <span>Strato: <strong class="text-amber-300">${sel.shortName}</strong></span>
+                    <span>Temp. fusione: <strong class="text-rose-400">${sel.tempMK} MK</strong></span>
+                `;
+            } else if (tab === 'type2') {
+                const stateLabel = simType2.phase === 'ready'
+                    ? '<strong class="text-amber-300">Nucleo di Ferro al limite</strong>'
+                    : (simType2.phase === 'imploding'
+                        ? '<strong class="text-rose-400">Implosione (&lt; 1 s)</strong>'
+                        : '<strong class="text-sky-300">Onda d\'urto (~10⁴⁴ J)</strong>');
+                ui.telemetryBar.innerHTML = `
+                    <span>Nucleo Fe: <strong class="text-rose-300">${simType2.coreMass.toFixed(2)} M☉</strong></span>
+                    <span>Limite Chandrasekhar: <strong class="text-amber-300">1,44 M☉</strong></span>
+                    <span>Stato: ${stateLabel}</span>
+                `;
+            } else if (tab === 'type1a') {
+                const statusTxt = simType1a.exploded
+                    ? '<strong class="text-amber-300">Detonazione Tipo Ia (0 M☉ residui)</strong>'
+                    : '<strong class="text-sky-300">Trasferimento gas in corso</strong>';
+                ui.telemetryBar.innerHTML = `
+                    <span>Massa Nana Bianca: <strong class="text-sky-300">${simType1a.wdMass.toFixed(3)} M☉</strong></span>
+                    <span>Picco Luminosità: <strong class="text-amber-300">~5 × 10⁹ L☉</strong></span>
+                    <span>Stato: ${statusTxt}</span>
+                `;
+            } else if (tab === 'remnants') {
+                const isBH = simRemnants.isBlackHole();
+                const objTxt = isBH
+                    ? '<strong class="text-amber-300">Buco Nero Stellare</strong>'
+                    : '<strong class="text-sky-300">Stella di Neutroni (Pulsar)</strong>';
+                ui.telemetryBar.innerHTML = `
+                    <span>Progenitrice: <strong class="text-sky-300">${simRemnants.progenitorMass} M☉</strong></span>
+                    <span>Oggetto Centrale: ${objTxt}</span>
+                    <span>Velocità espansione: <strong class="text-emerald-300">~12.000 km/s</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-rose-500/15 border-accent-rose text-rose-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+
+            if (appState.activeTab === 'elements') {
+                simElements.starMass = 20;
+                simElements.init();
+            } else if (appState.activeTab === 'type2') {
+                simType2.coreMass = 1.44;
+                simType2.slowMo = false;
+                simType2.init();
+            } else if (appState.activeTab === 'type1a') {
+                simType1a.transferRate = 0.045;
+                simType1a.init();
+            } else if (appState.activeTab === 'remnants') {
+                simRemnants.progenitorMass = 14;
+                simRemnants.init();
+            }
+
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. INTERAZIONE SUL CANVAS, RIDIMENSIONAMENTO E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function getCanvasPoint(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        canvas.addEventListener('click', (e) => {
+            if (appState.activeTab === 'elements') {
+                const pt = getCanvasPoint(e.clientX, e.clientY);
+                simElements.handleClick(pt.x, pt.y);
+            }
+        });
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (appState.activeTab === 'elements' && e.touches.length > 0) {
+                const pt = getCanvasPoint(e.touches[0].clientX, e.touches[0].clientY);
+                simElements.handleClick(pt.x, pt.y);
+            }
+        }, { passive: true });
+
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawSpaceBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            ctx.fillStyle = 'rgba(226, 232, 240, 0.22)';
+            for (let i = 0; i < 48; i++) {
+                const sx = ((i * 223) % 1000) / 1000 * appState.width;
+                const sy = ((i * 349) % 1000) / 1000 * appState.height;
+                const sr = (i % 3 === 0) ? 1.3 : 0.8;
+                ctx.beginPath();
+                ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                appState.time += dt;
+                if (appState.activeTab === 'elements') simElements.update(dt);
+                if (appState.activeTab === 'type2') simType2.update(dt);
+                if (appState.activeTab === 'type1a') simType1a.update(dt);
+                if (appState.activeTab === 'remnants') simRemnants.update(dt);
+            }
+
+            drawSpaceBackground();
+
+            if (appState.activeTab === 'elements') simElements.draw();
+            if (appState.activeTab === 'type2') simType2.draw();
+            if (appState.activeTab === 'type1a') simType1a.draw();
+            if (appState.activeTab === 'remnants') simRemnants.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simElements.init();
+            simType2.init();
+            simType1a.init();
+            simRemnants.init();
+            switchTab('elements');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

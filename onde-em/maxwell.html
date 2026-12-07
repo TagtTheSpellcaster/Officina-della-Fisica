@@ -1,0 +1,1847 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio sulle Equazioni di Maxwell</title>
+    <!-- Caricamento di Tailwind CSS per la struttura responsive e il design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Equazioni di Maxwell
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Unificazione di elettricità, magnetismo e propagazione delle onde elettromagnetiche
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (visibili su mobile in alto) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Moduli Sperimentali -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="gaussE" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Gauss Elettrico (&nabla;&middot;E = &rho;/&epsilon;&#8320;)
+                </button>
+                <button data-tab="gaussB" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Gauss Magnetico (&nabla;&middot;B = 0)
+                </button>
+                <button data-tab="faradayM" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Faraday-Maxwell (&nabla;&times;E = &minus;&part;B/&part;t)
+                </button>
+                <button data-tab="ampereM" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Amp&egrave;re-Maxwell &amp; Onde EM
+                </button>
+            </nav>
+
+            <!-- Controlli globali Desktop -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Teoria -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Prima Equazione di Maxwell — Teorema di Gauss Elettrico</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[60%] text-right">
+                        Trascina la superficie gaussiana o le cariche sul piano
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[380px] sm:h-[470px] lg:h-[540px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS per ciascun modulo -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente per il modulo attivo -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione Teorica -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Prima Equazione di Maxwell (Gauss Elettrico)
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo tecnico e formule -->
+                </div>
+            </div>
+
+            <!-- Riquadro Approfondimento / Nota Applicativa -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Nota Tecnica &amp; Applicazioni
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Collegamento applicativo -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LABORATORIO SULLE EQUAZIONI DI MAXWELL
+     * Applicazione interattiva a file singolo con 4 moduli sperimentali:
+     * 1. Prima Equazione (Gauss Elettrico): ∇·E = ρ/ε₀  |  ∮ E·dA = Q_int/ε₀
+     * 2. Seconda Equazione (Gauss Magnetico): ∇·B = 0    |  ∮ B·dA = 0
+     * 3. Terza Equazione (Faraday-Maxwell):   ∇×E = -∂B/∂t | ∮ E·dl = -dΦ(B)/dt
+     * 4. Quarta Equazione (Ampère-Maxwell):   ∇×B = μ₀J + μ₀ε₀∂E/∂t e Onde EM
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. STATO GLOBALE E RIFERIMENTI DOM
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'gaussE', // 'gaussE' | 'gaussB' | 'faradayM' | 'ampereM'
+            paused: false,
+            width: 800,
+            height: 520,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            pointer: {
+                isDown: false,
+                startX: 0,
+                startY: 0,
+                currX: 0,
+                currY: 0,
+                dragType: null,   // 'gaussian' | 'charge' | 'dipole'
+                dragIndex: -1,
+                offsetX: 0,
+                offsetY: 0
+            }
+        };
+
+        // =========================================================================
+        // 2. CONTENUTI TEORICI DELLE QUATTRO EQUAZIONI DI MAXWELL
+        // =========================================================================
+        const MODULES_CONTENT = {
+            gaussE: {
+                title: '1. Prima Equazione di Maxwell — Teorema di Gauss Elettrico',
+                hint: 'Trascina la superficie gaussiana (cerchio tratteggiato) o le cariche +q / −q',
+                heading: 'Sorgenti Scalari del Campo Elettrico',
+                body: `
+                    <p>Il flusso del campo elettrico <strong>E</strong> attraverso qualsiasi superficie chiusa &Sigma; è direttamente proporzionale alla carica elettrica netta <strong>Q<sub>int</sub></strong> racchiusa al suo interno:</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        &Phi;<sub>E</sub> = &oint;<sub>&Sigma;</sub> E &middot; dA = Q<sub>int</sub> / &epsilon;<sub>0</sub> &nbsp;&nbsp;|&nbsp;&nbsp; &nabla; &middot; E = &rho; / &epsilon;<sub>0</sub>
+                    </p>
+                    <p>Le cariche elettriche sono <strong>sorgenti</strong> (q &gt; 0, divergenza positiva) e <strong>pozzi</strong> (q &lt; 0, divergenza negativa) delle linee di campo. Una carica esterna alla superficie &Sigma; produce tante linee entranti quante uscenti, dando contributo netto <strong>nullo</strong> al flusso totale.</p>
+                `,
+                didYouKnow: 'La forma differenziale ∇·E = ρ/ε₀ equivale localmente alla legge di Coulomb dell’inverso del quadrato. Se l’esponente della distanza non fosse esattamente 2, il flusso attraverso una sfera dipenderebbe dal suo raggio R e il teorema di Gauss non varrebbe.'
+            },
+            gaussB: {
+                title: '2. Seconda Equazione di Maxwell — Teorema di Gauss Magnetico',
+                hint: 'Trascina o ruota il dipolo e sposta la superficie chiusa Σ',
+                heading: 'Assenza di Monopoli Magnetici e Campi Solenoidali',
+                body: `
+                    <p>Il flusso del campo magnetico <strong>B</strong> attraverso qualsiasi superficie chiusa &Sigma; è identicamente nullo in ogni configurazione:</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        &Phi;<sub>B</sub> = &oint;<sub>&Sigma;</sub> B &middot; dA = 0 &nbsp;&nbsp;|&nbsp;&nbsp; &nabla; &middot; B = 0
+                    </p>
+                    <p>Un campo vettoriale a divergenza ovunque nulla si dice <strong>solenoidale</strong>: le linee del campo magnetico sono sempre linee chiuse prive di inizio e di fine. Spezzando un magnete non si ottiene mai un polo Nord isolato, bensì due dipoli completi N&ndash;S.</p>
+                `,
+                didYouKnow: 'Anche quando la superficie gaussiana racchiude un solo polo (es. la metà Nord di un magnete), il flusso resta zero: le linee escono dal polo Nord attraverso la superficie esterna e rientrano all’interno del magnete stesso dal polo Sud verso il Nord.'
+            },
+            faradayM: {
+                title: '3. Terza Equazione di Maxwell — Legge di Faraday-Maxwell',
+                hint: 'Varia ampiezza B₀, frequenza f del campo variabile o il raggio r del percorso',
+                heading: 'Campo Elettrico Rotazionale Indotto da ∂B/∂t',
+                body: `
+                    <p>Maxwell generalizzò la legge di Faraday-Neumann-Lenz mostrando che un campo magnetico variabile nel tempo genera nello spazio vuoto un <strong>campo elettrico indotto E<sub>ind</sub></strong> a linee di forza chiuse:</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        &Gamma;(E) = &oint;<sub>&gamma;</sub> E &middot; dl = &minus;d&Phi;<sub>B</sub>/dt &nbsp;&nbsp;|&nbsp;&nbsp; &nabla; &times; E = &minus;&part;B/&part;t
+                    </p>
+                    <p>A differenza del campo elettrostatico (conservativo, &nabla;&times;E = 0), questo campo elettrico ha <strong>circuitazione non nulla</strong> lungo un percorso chiuso &gamma; ed è in grado di accelerare cariche lungo spire conduttrici.</p>
+                `,
+                didYouKnow: 'Questo principio è alla base del funzionamento del betatrone (acceleratore circolare di elettroni) e dei piani cottura a induzione, dove un campo magnetico oscillante ad alta frequenza induce correnti parassite (correnti di Foucault) direttamente nel fondo metallico della pentola.'
+            },
+            ampereM: {
+                title: '4. Quarta Equazione di Maxwell — Ampère-Maxwell e Onde EM',
+                hint: 'Alterna tra Condensatore (corrente di spostamento) e Onda Elettromagnetica',
+                heading: 'Corrente di Spostamento e Propagazione Auto-Sostenuta',
+                body: `
+                    <p>Maxwell completò la legge di Ampère introducendo la <strong>densità di corrente di spostamento J<sub>s</sub> = &epsilon;<sub>0</sub>(&part;E/&part;t)</strong> per garantire la continuità del campo magnetico anche in assenza di cariche in movimento:</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        &nabla; &times; B = &mu;<sub>0</sub>J + &mu;<sub>0</sub>&epsilon;<sub>0</sub>(&part;E/&part;t) &nbsp;&nbsp;|&nbsp;&nbsp; c = 1 / &radic;(&mu;<sub>0</sub>&epsilon;<sub>0</sub>)
+                    </p>
+                    <p>Combinando la terza e la quarta equazione nel vuoto si ottiene l'equazione delle onde: un campo elettrico variabile genera un campo magnetico variabile, che a sua volta rigenera un campo elettrico, propagandosi alla velocità della luce <strong>c &approx; 2,998 &times; 10<sup>8</sup> m/s</strong>.</p>
+                `,
+                didYouKnow: 'Nel 1865 James Clerk Maxwell calcolò teoricamente la velocità delle onde elettromagnetiche usando esclusivamente costanti misurate in laboratorio con condensatori e solenoidi (ε₀ e μ₀), scoprendo che coincideva con la velocità della luce misurata otticamente e dimostrando che la luce è un’onda elettromagnetica.'
+            }
+        };
+
+        // =========================================================================
+        // 3. LOGICA E RENDERING DEI QUATTRO MODULI
+        // =========================================================================
+
+        // -------------------------------------------------------------------------
+        // MODULO 1: PRIMA EQUAZIONE DI MAXWELL (GAUSS ELETTRICO)
+        // -------------------------------------------------------------------------
+        const simGaussE = {
+            charges: [],          // { x, y, q } con x,y normalizzati [0..1], q in µC (es. +2, -2)
+            gaussX: 0.46,         // Centro superficie gaussiana normalizzato X
+            gaussY: 0.50,         // Centro superficie gaussiana normalizzato Y
+            gaussR: 105,          // Raggio superficie gaussiana in px
+            showVectors: true,    // Mostra vettori campo E sul bordo della superficie Σ
+
+            init() {
+                this.charges = [
+                    { x: 0.44, y: 0.50, q: 3 },
+                    { x: 0.72, y: 0.46, q: -2 }
+                ];
+                this.gaussX = 0.44;
+                this.gaussY = 0.50;
+                this.gaussR = 105;
+                this.showVectors = true;
+            },
+
+            addCharge(qVal) {
+                if (this.charges.length >= 6) {
+                    this.charges.shift();
+                }
+                const offset = (this.charges.length % 3 - 1) * 0.11;
+                this.charges.push({
+                    x: Math.max(0.15, Math.min(0.85, 0.50 + offset)),
+                    y: Math.max(0.18, Math.min(0.82, 0.35 + (this.charges.length % 2) * 0.28)),
+                    q: qVal
+                });
+            },
+
+            // Calcola vettore campo elettrico E(px, py)
+            fieldAt(px, py) {
+                const w = appState.width;
+                const h = appState.height;
+                let ex = 0;
+                let ey = 0;
+                for (const c of this.charges) {
+                    const cx = c.x * w;
+                    const cy = c.y * h;
+                    const dx = px - cx;
+                    const dy = py - cy;
+                    const r2 = dx * dx + dy * dy;
+                    const r = Math.sqrt(r2);
+                    if (r < 8) continue;
+                    // Campo 2D/3D visivo con decadimento morbido per tracciamento pulito
+                    const mag = (c.q * 9000) / Math.pow(r2 + 120, 1.15);
+                    ex += (dx / r) * mag;
+                    ey += (dy / r) * mag;
+                }
+                return { x: ex, y: ey };
+            },
+
+            // Calcola carica netta interna (in µC) e flusso normalizzato Q_int / ε₀
+            getEnclosedCharge() {
+                const w = appState.width;
+                const h = appState.height;
+                const gx = this.gaussX * w;
+                const gy = this.gaussY * h;
+                let qInt = 0;
+                for (const c of this.charges) {
+                    const dist = Math.hypot(c.x * w - gx, c.y * h - gy);
+                    if (dist < this.gaussR) {
+                        qInt += c.q;
+                    }
+                }
+                return qInt;
+            },
+
+            update() {},
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const gx = this.gaussX * w;
+                const gy = this.gaussY * h;
+
+                // 1. Tracciamento linee di forza del campo elettrico E
+                this.drawFieldLines(w, h);
+
+                // 2. Superficie Gaussiana Chiusa Σ (sfera in sezione)
+                const qInt = this.getEnclosedCharge();
+                const surfColor = qInt > 0 ? '#34d399' : (qInt < 0 ? '#fb7185' : '#38bdf8');
+
+                ctx.save();
+                ctx.fillStyle = qInt > 0
+                    ? 'rgba(52, 211, 153, 0.07)'
+                    : (qInt < 0 ? 'rgba(251, 113, 133, 0.07)' : 'rgba(56, 189, 248, 0.05)');
+                ctx.beginPath();
+                ctx.arc(gx, gy, this.gaussR, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = surfColor;
+                ctx.lineWidth = 2.2;
+                ctx.setLineDash([7, 5]);
+                ctx.beginPath();
+                ctx.arc(gx, gy, this.gaussR, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Etichetta superficie Σ
+                ctx.fillStyle = surfColor;
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`Superficie chiusa Σ (R = ${Math.round(this.gaussR)} px)`, gx, gy - this.gaussR - 10);
+                ctx.restore();
+
+                // 3. Vettori di campionamento E·n̂ lungo il contorno di Σ
+                if (this.showVectors) {
+                    const samples = 24;
+                    for (let i = 0; i < samples; i++) {
+                        const ang = (i / samples) * Math.PI * 2;
+                        const nx = Math.cos(ang);
+                        const ny = Math.sin(ang);
+                        const sx = gx + nx * this.gaussR;
+                        const sy = gy + ny * this.gaussR;
+
+                        const E = this.fieldAt(sx, sy);
+                        const eMag = Math.hypot(E.x, E.y);
+                        if (eMag < 0.05) continue;
+
+                        const scaleLen = Math.min(34, Math.max(8, eMag * 12));
+                        const ux = E.x / eMag;
+                        const uy = E.y / eMag;
+                        const ex = sx + ux * scaleLen;
+                        const ey = sy + uy * scaleLen;
+
+                        // Proiezione normale E · n̂ (uscente > 0, entrante < 0)
+                        const dot = ux * nx + uy * ny;
+                        ctx.strokeStyle = dot >= 0 ? 'rgba(52, 211, 153, 0.85)' : 'rgba(251, 113, 133, 0.85)';
+                        ctx.fillStyle = ctx.strokeStyle;
+                        ctx.lineWidth = 1.6;
+
+                        ctx.beginPath();
+                        ctx.moveTo(sx, sy);
+                        ctx.lineTo(ex, ey);
+                        ctx.stroke();
+
+                        const headAng = Math.atan2(uy, ux);
+                        ctx.beginPath();
+                        ctx.moveTo(ex + Math.cos(headAng) * 5, ey + Math.sin(headAng) * 5);
+                        ctx.lineTo(ex + Math.cos(headAng + 2.5) * 5.5, ey + Math.sin(headAng + 2.5) * 5.5);
+                        ctx.lineTo(ex + Math.cos(headAng - 2.5) * 5.5, ey + Math.sin(headAng - 2.5) * 5.5);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                }
+
+                // 4. Disegno delle cariche puntiformi (+q e -q)
+                for (let i = 0; i < this.charges.length; i++) {
+                    const c = this.charges[i];
+                    const cx = c.x * w;
+                    const cy = c.y * h;
+                    const isPos = c.q > 0;
+                    const r = 16;
+
+                    const glow = ctx.createRadialGradient(cx, cy, 4, cx, cy, r * 2.1);
+                    glow.addColorStop(0, isPos ? 'rgba(251, 113, 133, 0.55)' : 'rgba(56, 189, 248, 0.55)');
+                    glow.addColorStop(1, 'rgba(7, 9, 14, 0)');
+                    ctx.fillStyle = glow;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, r * 2.1, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = isPos ? '#e11d48' : '#2563eb';
+                    ctx.strokeStyle = '#f8fafc';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = '700 12px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(`${c.q > 0 ? '+' : ''}${c.q}`, cx, cy);
+                }
+            },
+
+            drawFieldLines(w, h) {
+                ctx.save();
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.34)';
+                ctx.lineWidth = 1.2;
+
+                const hasPositive = this.charges.some(c => c.q > 0);
+                const sources = hasPositive
+                    ? this.charges.filter(c => c.q > 0)
+                    : this.charges.filter(c => c.q < 0);
+                const dirSign = hasPositive ? 1 : -1;
+
+                for (const src of sources) {
+                    const numSeeds = Math.max(8, Math.abs(src.q) * 5);
+                    const sx0 = src.x * w;
+                    const sy0 = src.y * h;
+
+                    for (let k = 0; k < numSeeds; k++) {
+                        const ang = (k / numSeeds) * Math.PI * 2;
+                        let px = sx0 + Math.cos(ang) * 18;
+                        let py = sy0 + Math.sin(ang) * 18;
+
+                        ctx.beginPath();
+                        ctx.moveTo(px, py);
+
+                        for (let step = 0; step < 140; step++) {
+                            const E = this.fieldAt(px, py);
+                            const mag = Math.hypot(E.x, E.y);
+                            if (mag < 0.02) break;
+
+                            px += dirSign * (E.x / mag) * 6;
+                            py += dirSign * (E.y / mag) * 6;
+
+                            ctx.lineTo(px, py);
+
+                            // Disegna una freccia direzionale a metà percorso
+                            if (step === 22) {
+                                const vx = dirSign * (E.x / mag);
+                                const vy = dirSign * (E.y / mag);
+                                const a = Math.atan2(vy, vx);
+                                ctx.save();
+                                ctx.fillStyle = 'rgba(226, 232, 240, 0.65)';
+                                ctx.beginPath();
+                                ctx.moveTo(px + Math.cos(a) * 5, py + Math.sin(a) * 5);
+                                ctx.lineTo(px + Math.cos(a + 2.5) * 5, py + Math.sin(a + 2.5) * 5);
+                                ctx.lineTo(px + Math.cos(a - 2.5) * 5, py + Math.sin(a - 2.5) * 5);
+                                ctx.closePath();
+                                ctx.fill();
+                                ctx.restore();
+                            }
+
+                            if (px < -30 || px > w + 30 || py < -30 || py > h + 30) break;
+
+                            // Stop se incontra una carica opposta
+                            let hitSink = false;
+                            for (const other of this.charges) {
+                                if (other === src) continue;
+                                if (Math.hypot(px - other.x * w, py - other.y * h) < 15) {
+                                    hitSink = true;
+                                    break;
+                                }
+                            }
+                            if (hitSink) break;
+                        }
+                        ctx.stroke();
+                    }
+                }
+                ctx.restore();
+            }
+        };
+
+        // -------------------------------------------------------------------------
+        // MODULO 2: SECONDA EQUAZIONE DI MAXWELL (GAUSS MAGNETICO: ∇·B = 0)
+        // -------------------------------------------------------------------------
+        const simGaussB = {
+            dipoles: [],        // { x, y, angle, moment }
+            gaussX: 0.56,
+            gaussY: 0.50,
+            gaussR: 110,
+            isSplit: false,
+            fluxInCount: 0,
+            fluxOutCount: 0,
+
+            init() {
+                this.isSplit = false;
+                this.dipoles = [
+                    { x: 0.44, y: 0.50, angle: 0, moment: 1.2 }
+                ];
+                this.gaussX = 0.54;
+                this.gaussY = 0.50;
+                this.gaussR = 110;
+            },
+
+            toggleSplitMagnet() {
+                this.isSplit = !this.isSplit;
+                if (this.isSplit) {
+                    // Spezzare un dipolo crea due dipoli completi N-S (mai monopoli)
+                    this.dipoles = [
+                        { x: 0.36, y: 0.50, angle: 0, moment: 0.85 },
+                        { x: 0.64, y: 0.50, angle: 0, moment: 0.85 }
+                    ];
+                } else {
+                    this.dipoles = [
+                        { x: 0.44, y: 0.50, angle: 0, moment: 1.2 }
+                    ];
+                }
+            },
+
+            // Calcolo campo magnetico dipolare B(px, py) = somme di dipoli magnetici 2D
+            fieldAt(px, py) {
+                const w = appState.width;
+                const h = appState.height;
+                let bx = 0;
+                let by = 0;
+
+                for (const d of this.dipoles) {
+                    const cx = d.x * w;
+                    const cy = d.y * h;
+                    const rx = px - cx;
+                    const ry = py - cy;
+                    const r2 = rx * rx + ry * ry;
+                    const r = Math.sqrt(r2);
+                    if (r < 6) continue;
+
+                    const mx = Math.cos(d.angle) * d.moment * 18000;
+                    const my = Math.sin(d.angle) * d.moment * 18000;
+
+                    const rhatX = rx / r;
+                    const rhatY = ry / r;
+                    const mDotR = mx * rhatX + my * rhatY;
+
+                    // Formula campo dipolare: B ∝ (3(m·r̂)r̂ - m) / r³
+                    const denom = Math.pow(r2 + 900, 1.45);
+                    bx += (3 * mDotR * rhatX - mx) / denom;
+                    by += (3 * mDotR * rhatY - my) / denom;
+                }
+                return { x: bx, y: by };
+            },
+
+            update() {},
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const gx = this.gaussX * w;
+                const gy = this.gaussY * h;
+
+                // 1. Linee di forza chiuse del campo magnetico B e conteggio attraversamenti di Σ
+                let crossingsIn = 0;
+                let crossingsOut = 0;
+
+                ctx.save();
+                for (const d of this.dipoles) {
+                    const cx = d.x * w;
+                    const cy = d.y * h;
+                    const cosA = Math.cos(d.angle);
+                    const sinA = Math.sin(d.angle);
+
+                    const shells = [34, 58, 86, 118, 154];
+                    for (const s of shells) {
+                        for (const side of [-1, 1]) {
+                            ctx.strokeStyle = 'rgba(56, 189, 248, 0.42)';
+                            ctx.lineWidth = 1.3;
+                            ctx.beginPath();
+
+                            let prevInside = null;
+                            const steps = 90;
+                            for (let i = 0; i <= steps; i++) {
+                                const t = (i / steps) * Math.PI * 2;
+                                // Curva chiusa di campo dipolare che attraversa anche l'interno del magnete (S -> N)
+                                const lx = Math.cos(t) * (s * 1.35 + 26);
+                                const ly = side * Math.sin(t) * (s * 0.85);
+                                // Appiattisce il ramo interno al magnete (dove sin(t) < 0) per simulare il ritorno interno S->N
+                                const adjLy = Math.sin(t) < 0 ? ly * 0.14 : ly;
+
+                                const px = cx + lx * cosA - adjLy * sinA;
+                                const py = cy + lx * sinA + adjLy * cosA;
+
+                                if (i === 0) ctx.moveTo(px, py);
+                                else ctx.lineTo(px, py);
+
+                                // Verifica intersezione con la superficie gaussiana Σ
+                                const isInside = Math.hypot(px - gx, py - gy) < this.gaussR;
+                                if (prevInside !== null && isInside !== prevInside) {
+                                    // Marker visivo nel punto di attraversamento della superficie chiusa
+                                    if (isInside) {
+                                        crossingsIn++;
+                                        ctx.save();
+                                        ctx.fillStyle = '#fb7185'; // Entrante
+                                        ctx.beginPath();
+                                        ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+                                        ctx.fill();
+                                        ctx.restore();
+                                    } else {
+                                        crossingsOut++;
+                                        ctx.save();
+                                        ctx.fillStyle = '#34d399'; // Uscente
+                                        ctx.beginPath();
+                                        ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+                                        ctx.fill();
+                                        ctx.restore();
+                                    }
+                                }
+                                prevInside = isInside;
+                            }
+                            ctx.stroke();
+
+                            // Freccia sul lobo esterno (da Nord verso Sud)
+                            const midT = Math.PI * 0.5;
+                            const mlX = Math.cos(midT) * (s * 1.35 + 26);
+                            const mlY = side * Math.sin(midT) * (s * 0.85);
+                            const apx = cx + mlX * cosA - mlY * sinA;
+                            const apy = cy + mlX * sinA + mlY * cosA;
+                            // Tangente al punto superiore: verso -x locale (da N a destra verso S a sinistra)
+                            const dirAng = d.angle + Math.PI;
+                            ctx.fillStyle = 'rgba(56, 189, 248, 0.85)';
+                            ctx.beginPath();
+                            ctx.moveTo(apx + Math.cos(dirAng) * 5, apy + Math.sin(dirAng) * 5);
+                            ctx.lineTo(apx + Math.cos(dirAng + 2.5) * 5, apy + Math.sin(dirAng + 2.5) * 5);
+                            ctx.lineTo(apx + Math.cos(dirAng - 2.5) * 5, apy + Math.sin(dirAng - 2.5) * 5);
+                            ctx.closePath();
+                            ctx.fill();
+                        }
+                    }
+                }
+                ctx.restore();
+
+                this.fluxInCount = crossingsIn;
+                this.fluxOutCount = crossingsOut;
+
+                // 2. Superficie Gaussiana Chiusa Σ
+                ctx.save();
+                ctx.fillStyle = 'rgba(167, 139, 250, 0.06)';
+                ctx.beginPath();
+                ctx.arc(gx, gy, this.gaussR, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = '#a78bfa';
+                ctx.lineWidth = 2.2;
+                ctx.setLineDash([7, 5]);
+                ctx.beginPath();
+                ctx.arc(gx, gy, this.gaussR, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#a78bfa';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Superficie Gaussiana Σ  (Φ_B = Φ_uscente − Φ_entrante = 0)', gx, gy - this.gaussR - 10);
+                ctx.restore();
+
+                // 3. Disegno dei dipoli magnetici (S a sinistra, N a destra quando angle=0)
+                for (const d of this.dipoles) {
+                    const cx = d.x * w;
+                    const cy = d.y * h;
+                    const magW = this.isSplit ? 84 : 112;
+                    const magH = this.isSplit ? 28 : 34;
+
+                    ctx.save();
+                    ctx.translate(cx, cy);
+                    ctx.rotate(d.angle);
+
+                    // Polo Sud (Sinistra)
+                    ctx.fillStyle = '#2563eb';
+                    ctx.beginPath();
+                    ctx.roundRect(-magW / 2, -magH / 2, magW / 2, magH, [6, 0, 0, 6]);
+                    ctx.fill();
+
+                    // Polo Nord (Destra)
+                    ctx.fillStyle = '#e11d48';
+                    ctx.beginPath();
+                    ctx.roundRect(0, -magH / 2, magW / 2, magH, [0, 6, 6, 0]);
+                    ctx.fill();
+
+                    ctx.strokeStyle = '#e2e8f0';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(-magW / 2, -magH / 2, magW, magH, 6);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = '700 13px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('S', -magW * 0.25, 0);
+                    ctx.fillText('N', magW * 0.25, 0);
+
+                    ctx.restore();
+                }
+
+                // Legenda punti di intersezione sul bordo di Σ
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#34d399';
+                ctx.fillText(`● Linee uscenti: ${this.fluxOutCount}`, 16, h - 34);
+                ctx.fillStyle = '#fb7185';
+                ctx.fillText(`● Linee entranti: ${this.fluxInCount}`, 16, h - 16);
+            }
+        };
+
+        // -------------------------------------------------------------------------
+        // MODULO 3: TERZA EQUAZIONE DI MAXWELL (FARADAY-MAXWELL: ∇×E = -∂B/∂t)
+        // -------------------------------------------------------------------------
+        const simFaradayM = {
+            bMax: 1.2,          // Ampiezza B₀ [0.2 .. 2.0 T]
+            freq: 0.45,         // Frequenza osc. B(t) [0.1 .. 1.2 Hz]
+            loopRadius: 155,    // Raggio percorso chiuso γ [65 .. 210 px]
+            phase: 0,
+            currentB: 0,
+            dBdt: 0,
+
+            init() {
+                this.bMax = 1.2;
+                this.freq = 0.45;
+                this.loopRadius = 155;
+                this.phase = 0;
+            },
+
+            update(dt) {
+                const omega = 2 * Math.PI * this.freq;
+                this.phase = (this.phase + omega * dt) % (Math.PI * 2);
+                // B(t) = B₀ sin(ωt),  dB/dt = B₀ ω cos(ωt)
+                this.currentB = this.bMax * Math.sin(this.phase);
+                this.dBdt = this.bMax * omega * Math.cos(this.phase);
+            },
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const cx = w * 0.38;
+                const cy = h * 0.50;
+
+                // Raggio del solenoide / regione in cui è confinato il campo B(t)
+                const coreR = Math.min(82, Math.min(w, h) * 0.17);
+
+                // 1. Regione cilindrica centrale con campo B(t) perpendicolare al piano
+                const bRatio = this.currentB / 2.0;
+                const isOutOfPage = this.currentB >= 0;
+
+                ctx.save();
+                ctx.fillStyle = isOutOfPage
+                    ? `rgba(56, 189, 248, ${0.08 + Math.abs(bRatio) * 0.25})`
+                    : `rgba(251, 113, 133, ${0.08 + Math.abs(bRatio) * 0.25})`;
+                ctx.strokeStyle = isOutOfPage ? '#38bdf8' : '#fb7185';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Simboli vettoriali di B(t): punti (⊙ uscente) oppure croci (⊗ entrante)
+                const gridSpacing = 26;
+                const symbolScale = Math.min(1, Math.abs(this.currentB) / 1.5);
+                if (symbolScale > 0.06) {
+                    for (let dx = -coreR + 16; dx <= coreR - 16; dx += gridSpacing) {
+                        for (let dy = -coreR + 16; dy <= coreR - 16; dy += gridSpacing) {
+                            if (dx * dx + dy * dy > (coreR - 12) * (coreR - 12)) continue;
+                            const sx = cx + dx;
+                            const sy = cy + dy;
+
+                            ctx.strokeStyle = isOutOfPage ? '#38bdf8' : '#fb7185';
+                            ctx.fillStyle = ctx.strokeStyle;
+                            ctx.lineWidth = 1.5;
+
+                            if (isOutOfPage) {
+                                // ⊙ Uscente dal piano
+                                ctx.beginPath();
+                                ctx.arc(sx, sy, 2.5 + symbolScale * 2, 0, Math.PI * 2);
+                                ctx.fill();
+                            } else {
+                                // ⊗ Entrante nel piano
+                                const s = 3 + symbolScale * 2.5;
+                                ctx.beginPath();
+                                ctx.moveTo(sx - s, sy - s);
+                                ctx.lineTo(sx + s, sy + s);
+                                ctx.moveTo(sx + s, sy - s);
+                                ctx.lineTo(sx - s, sy + s);
+                                ctx.stroke();
+                            }
+                        }
+                    }
+                }
+                ctx.restore();
+
+                // 2. Linee di forza circolari del campo elettrico rotazionale indotto E_ind
+                // Per la legge di Lenz: se ∂B/∂t > 0 (uscente crescente), ∇×E = -∂B/∂t -> senso ORARIO (-1)
+                // Nel sistema canvas (Y verso il basso), angolo crescente = ORARIO!
+                const rotSense = this.dBdt >= 0 ? 1 : -1;
+                const eStrength = Math.abs(this.dBdt);
+
+                const ringRadii = [coreR * 0.65, coreR * 1.25, coreR * 1.75, coreR * 2.25];
+                for (const rr of ringRadii) {
+                    if (rr > Math.min(cx - 16, h * 0.45)) continue;
+                    // E(r) cresce linearmente dentro coreR e decade come 1/r fuori
+                    const localE = rr <= coreR
+                        ? (eStrength * (rr / coreR))
+                        : (eStrength * (coreR / rr));
+                    const alpha = Math.min(0.85, 0.12 + localE * 0.14);
+
+                    ctx.strokeStyle = `rgba(251, 191, 36, ${alpha})`;
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, rr, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    // Frecce tangenziali del campo E_ind
+                    if (localE > 0.12) {
+                        const numArrows = 6;
+                        const arrowLen = Math.min(26, 8 + localE * 5);
+                        for (let k = 0; k < numArrows; k++) {
+                            const theta = (k / numArrows) * Math.PI * 2;
+                            const px = cx + Math.cos(theta) * rr;
+                            const py = cy + Math.sin(theta) * rr;
+                            // Tangente nel verso di rotSense
+                            const tangAng = theta + rotSense * (Math.PI / 2);
+
+                            const ex = px + Math.cos(tangAng) * arrowLen;
+                            const ey = py + Math.sin(tangAng) * arrowLen;
+
+                            ctx.strokeStyle = '#fbbf24';
+                            ctx.fillStyle = '#fbbf24';
+                            ctx.lineWidth = 1.8;
+                            ctx.beginPath();
+                            ctx.moveTo(px, py);
+                            ctx.lineTo(ex, ey);
+                            ctx.stroke();
+
+                            ctx.beginPath();
+                            ctx.moveTo(ex + Math.cos(tangAng) * 5, ey + Math.sin(tangAng) * 5);
+                            ctx.lineTo(ex + Math.cos(tangAng + 2.5) * 5, ey + Math.sin(tangAng + 2.5) * 5);
+                            ctx.lineTo(ex + Math.cos(tangAng - 2.5) * 5, ey + Math.sin(tangAng - 2.5) * 5);
+                            ctx.closePath();
+                            ctx.fill();
+                        }
+                    }
+                }
+
+                // 3. Percorso chiuso di integrazione γ (circonferenza verde tratteggiata)
+                const gammaR = Math.min(this.loopRadius, Math.min(cx - 12, h * 0.46));
+                ctx.save();
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([6, 4]);
+                ctx.beginPath();
+                ctx.arc(cx, cy, gammaR, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#34d399';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`Percorso chiuso γ (r = ${Math.round(gammaR)} px)`, cx, cy - gammaR - 8);
+                ctx.restore();
+
+                // 4. Pannello laterale destro sul canvas: Grafico sfasato B(t) vs Circuitazione Γ(E)
+                const panelX = w * 0.68;
+                const panelW = w * 0.29;
+                const panelY = h * 0.14;
+                const panelH = h * 0.72;
+
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.roundRect(panelX, panelY, panelW, panelH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Relazione di Fase', panelX + panelW / 2, panelY + 22);
+
+                const gx = panelX + 16;
+                const gw = panelW - 32;
+                const gyMid = panelY + panelH * 0.45;
+                const amp = panelH * 0.22;
+
+                // Asse zero
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+                ctx.beginPath();
+                ctx.moveTo(gx, gyMid);
+                ctx.lineTo(gx + gw, gyMid);
+                ctx.stroke();
+
+                // Curva B(t) = B₀ sin(ωt) [Cyan]
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                for (let i = 0; i <= 60; i++) {
+                    const u = i / 60;
+                    const ph = u * Math.PI * 2;
+                    const px = gx + u * gw;
+                    const py = gyMid - (this.bMax / 2) * Math.sin(ph) * amp;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // Curva Γ(E) = -dΦ/dt ∝ -cos(ωt) [Amber]
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                for (let i = 0; i <= 60; i++) {
+                    const u = i / 60;
+                    const ph = u * Math.PI * 2;
+                    const px = gx + u * gw;
+                    const py = gyMid + (this.bMax / 2) * Math.cos(ph) * amp;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // Cursore temporale corrente
+                const curX = gx + (this.phase / (Math.PI * 2)) * gw;
+                ctx.strokeStyle = 'rgba(248, 250, 252, 0.5)';
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(curX, gyMid - amp - 8);
+                ctx.lineTo(curX, gyMid + amp + 8);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Legenda nel riquadro
+                ctx.textAlign = 'left';
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText('— B(t) = B₀·sin(ωt)', gx, panelY + panelH - 44);
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillText('— ∮E·dl = −dΦ/dt', gx, panelY + panelH - 24);
+            }
+        };
+
+        // -------------------------------------------------------------------------
+        // MODULO 4: QUARTA EQUAZIONE DI MAXWELL (AMPÈRE-MAXWELL & ONDE EM)
+        // -------------------------------------------------------------------------
+        const simAmpereM = {
+            subMode: 'wave',    // 'wave' (Onda EM 3D) | 'capacitor' (Corrente di spostamento)
+            freq: 0.7,          // Frequenza [0.2 .. 1.6 Hz]
+            amplitude: 1.0,     // Ampiezza E₀ [0.3 .. 1.5]
+            refractiveN: 1.0,   // Indice di rifrazione n = √(ε_r μ_r) [1.0 .. 2.0]
+            phase: 0,
+
+            init() {
+                this.subMode = 'wave';
+                this.freq = 0.7;
+                this.amplitude = 1.0;
+                this.refractiveN = 1.0;
+                this.phase = 0;
+            },
+
+            update(dt) {
+                const omega = 2 * Math.PI * this.freq;
+                this.phase = (this.phase + omega * dt) % (Math.PI * 2);
+            },
+
+            draw() {
+                if (this.subMode === 'capacitor') {
+                    this.drawCapacitorMode();
+                } else {
+                    this.drawWaveMode();
+                }
+            },
+
+            // Sotto-modalità A: Condensatore e Corrente di Spostamento J_s = ε₀ ∂E/∂t
+            drawCapacitorMode() {
+                const w = appState.width;
+                const h = appState.height;
+                const cx = w * 0.50;
+                const cy = h * 0.48;
+
+                // Corrente di conduzione I_c(t) = I₀ cos(ωt), Carica Q(t) = Q₀ sin(ωt)
+                const qNorm = Math.sin(this.phase) * this.amplitude;
+                const iNorm = Math.cos(this.phase) * this.amplitude;
+
+                const gapW = Math.min(130, w * 0.18);
+                const plateH = Math.min(180, h * 0.42);
+                const plateW = 14;
+                const leftPlateX = cx - gapW / 2 - plateW;
+                const rightPlateX = cx + gapW / 2;
+
+                // 1. Fili conduttori esterni (sinistra e destra)
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(w * 0.08, cy);
+                ctx.lineTo(leftPlateX, cy);
+                ctx.moveTo(rightPlateX + plateW, cy);
+                ctx.lineTo(w * 0.92, cy);
+                ctx.stroke();
+
+                // 2. Frecce della corrente di conduzione I_c nei fili
+                if (Math.abs(iNorm) > 0.08) {
+                    const dir = Math.sign(iNorm);
+                    const len = Math.min(44, Math.abs(iNorm) * 34);
+                    this.drawArrow(w * 0.22 - dir * len * 0.5, cy - 18, w * 0.22 + dir * len * 0.5, cy - 18, '#34d399', 2.4);
+                    this.drawArrow(w * 0.78 - dir * len * 0.5, cy - 18, w * 0.78 + dir * len * 0.5, cy - 18, '#34d399', 2.4);
+
+                    ctx.fillStyle = '#34d399';
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('I_conduzione', w * 0.22, cy - 30);
+                    ctx.fillText('I_conduzione', w * 0.78, cy - 30);
+                }
+
+                // 3. Armature del condensatore (colore in base alla densità di carica ±σ)
+                const qAbs = Math.min(1, Math.abs(qNorm));
+                const leftIsPos = qNorm >= 0;
+
+                ctx.fillStyle = leftIsPos
+                    ? `rgba(251, 113, 133, ${0.25 + qAbs * 0.75})`
+                    : `rgba(56, 189, 248, ${0.25 + qAbs * 0.75})`;
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.roundRect(leftPlateX, cy - plateH / 2, plateW, plateH, 3);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = !leftIsPos
+                    ? `rgba(251, 113, 133, ${0.25 + qAbs * 0.75})`
+                    : `rgba(56, 189, 248, ${0.25 + qAbs * 0.75})`;
+                ctx.beginPath();
+                ctx.roundRect(rightPlateX, cy - plateH / 2, plateW, plateH, 3);
+                ctx.fill();
+                ctx.stroke();
+
+                // Segni + e - sulle armature
+                if (qAbs > 0.12) {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = '700 12px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    for (let k = -2; k <= 2; k++) {
+                        const py = cy + k * (plateH * 0.18);
+                        ctx.fillText(leftIsPos ? '+' : '−', leftPlateX + plateW / 2, py);
+                        ctx.fillText(leftIsPos ? '−' : '+', rightPlateX + plateW / 2, py);
+                    }
+                }
+
+                // 4. Campo elettrico variabile E(t) tra le armature (Cyan)
+                if (qAbs > 0.08) {
+                    const eDir = Math.sign(qNorm);
+                    for (let k = -2; k <= 2; k++) {
+                        const ey = cy + k * (plateH * 0.17);
+                        const xStart = eDir > 0 ? leftPlateX + plateW + 8 : rightPlateX - 8;
+                        const xEnd = eDir > 0 ? rightPlateX - 8 : leftPlateX + plateW + 8;
+                        this.drawArrow(xStart, ey, xEnd, ey, `rgba(56, 189, 248, ${0.25 + qAbs * 0.7})`, 1.8);
+                    }
+                }
+
+                // 5. Vettori di Corrente di Spostamento J_s = ε₀ ∂E/∂t tra le armature (Violet)
+                if (Math.abs(iNorm) > 0.08) {
+                    const jsDir = Math.sign(iNorm);
+                    const jsLen = Math.min(gapW - 24, Math.abs(iNorm) * 58);
+                    for (const offset of [-plateH * 0.25, plateH * 0.25]) {
+                        this.drawArrow(
+                            cx - jsDir * jsLen * 0.5,
+                            cy + offset,
+                            cx + jsDir * jsLen * 0.5,
+                            cy + offset,
+                            '#a78bfa',
+                            2.5
+                        );
+                    }
+                    ctx.fillStyle = '#a78bfa';
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('J_spostamento = ε₀·∂E/∂t', cx, cy - plateH / 2 - 14);
+                }
+
+                // 6. Anelli del Campo Magnetico concatenato B (attorno al filo E attorno al traferro!)
+                const bMag = Math.abs(iNorm);
+                if (bMag > 0.08) {
+                    const bSign = Math.sign(iNorm);
+                    const ringPositions = [w * 0.22, cx, w * 0.78];
+                    ringPositions.forEach((rx, idx) => {
+                        const isGap = idx === 1;
+                        const ryRadius = isGap ? plateH * 0.62 : 46;
+                        const rxRadius = isGap ? 22 : 16;
+
+                        ctx.save();
+                        ctx.strokeStyle = `rgba(251, 191, 36, ${0.25 + bMag * 0.65})`;
+                        ctx.lineWidth = 2;
+                        if (isGap) ctx.setLineDash([5, 4]);
+                        ctx.beginPath();
+                        ctx.ellipse(rx, cy, rxRadius, ryRadius, 0, 0, Math.PI * 2);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+
+                        // Freccia verso di B (regola della mano destra)
+                        const topY = cy - ryRadius;
+                        this.drawArrow(rx - bSign * 8, topY, rx + bSign * 8, topY, '#fbbf24', 2);
+
+                        ctx.fillStyle = '#fbbf24';
+                        ctx.font = '600 10px "JetBrains Mono", monospace';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(isGap ? 'B (da ∂E/∂t)' : 'B (da I_c)', rx, cy + ryRadius + 16);
+                        ctx.restore();
+                    });
+                }
+            },
+
+            // Sotto-modalità B: Propagazione dell'Onda Elettromagnetica (E ⊥ B ⊥ k)
+            drawWaveMode() {
+                const w = appState.width;
+                const h = appState.height;
+
+                const startX = w * 0.10;
+                const endX = w * 0.90;
+                const spanX = endX - startX;
+                const originY = h * 0.52;
+
+                // Asse di propagazione X (direzione del vettore di Poynting S = (E × B)/μ₀)
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(startX, originY);
+                ctx.lineTo(endX + 16, originY);
+                ctx.stroke();
+
+                // Punta asse X
+                ctx.fillStyle = '#64748b';
+                ctx.beginPath();
+                ctx.moveTo(endX + 22, originY);
+                ctx.lineTo(endX + 12, originY - 4);
+                ctx.lineTo(endX + 12, originY + 4);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                ctx.fillText('Direzione propagazione (v = c / n)', endX + 16, originY + 20);
+
+                // Assi di riferimento ortogonali all'origine: E (verticale Y) e B (prospettico Z)
+                this.drawArrow(startX, originY, startX, originY - 125, '#38bdf8', 2);
+                ctx.fillStyle = '#38bdf8';
+                ctx.textAlign = 'left';
+                ctx.fillText('Campo Elettrico E(x,t)', startX + 8, originY - 118);
+
+                // Asse Z prospettico (inclinato di -35° per rappresentare la profondità)
+                const zCos = Math.cos(-0.62);
+                const zSin = Math.sin(-0.62);
+                this.drawArrow(startX, originY, startX - zCos * 95, originY - zSin * 95, '#fbbf24', 2);
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillText('Campo Magnetico B(x,t)', startX - zCos * 95 + 10, originY - zSin * 95 - 4);
+
+                // Lunghezza d'onda λ = c / (n · f) -> numero d'onda k proporzionale a n * f
+                const waveCycles = 1.8 * this.refractiveN;
+                const ampE = Math.min(115, h * 0.25) * this.amplitude;
+                const ampB = ampE * 0.72; // Ampiezza proiettata lungo Z
+
+                // Disegna prima i vettori B (piano orizzontale prospettico X-Z)
+                const samples = 44;
+                ctx.beginPath();
+                for (let i = 0; i <= samples; i++) {
+                    const u = i / samples;
+                    const x = startX + u * spanX;
+                    const arg = u * waveCycles * Math.PI * 2 - this.phase;
+                    const val = Math.sin(arg);
+
+                    const bx = x - zCos * (val * ampB);
+                    const by = originY - zSin * (val * ampB);
+
+                    if (i === 0) ctx.moveTo(bx, by);
+                    else ctx.lineTo(bx, by);
+
+                    if (i % 2 === 0 && Math.abs(val) > 0.08) {
+                        this.drawArrow(x, originY, bx, by, 'rgba(251, 191, 36, 0.55)', 1.3);
+                    }
+                }
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2.4;
+                ctx.stroke();
+
+                // Disegna poi i vettori E (piano verticale X-Y)
+                ctx.beginPath();
+                for (let i = 0; i <= samples; i++) {
+                    const u = i / samples;
+                    const x = startX + u * spanX;
+                    const arg = u * waveCycles * Math.PI * 2 - this.phase;
+                    const val = Math.sin(arg);
+
+                    const ey = originY - val * ampE;
+
+                    if (i === 0) ctx.moveTo(x, ey);
+                    else ctx.lineTo(x, ey);
+
+                    if (i % 2 === 0 && Math.abs(val) > 0.08) {
+                        this.drawArrow(x, originY, x, ey, 'rgba(56, 189, 248, 0.65)', 1.4);
+                    }
+                }
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2.6;
+                ctx.stroke();
+            },
+
+            drawArrow(x1, y1, x2, y2, color, width) {
+                const dx = x2 - x1;
+                const dy = y2 - y1;
+                const len = Math.hypot(dx, dy);
+                if (len < 3) return;
+                const ang = Math.atan2(dy, dx);
+
+                ctx.save();
+                ctx.strokeStyle = color;
+                ctx.fillStyle = color;
+                ctx.lineWidth = width;
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(x2, y2);
+                ctx.lineTo(x2 - Math.cos(ang - 0.45) * 6, y2 - Math.sin(ang - 0.45) * 6);
+                ctx.lineTo(x2 - Math.cos(ang + 0.45) * 6, y2 - Math.sin(ang + 0.45) * 6);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+        };
+
+        // =========================================================================
+        // 4. GESTIONE CONTROLLI DINAMICI E TELEMETRIA PER SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'gaussE') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="ge-radius-slider" class="font-medium text-slate-300">Raggio Superficie Gaussiana &Sigma;</label>
+                            <span id="ge-radius-val" class="font-mono text-accent-cyan">${Math.round(simGaussE.gaussR)} px</span>
+                        </div>
+                        <input id="ge-radius-slider" type="range" min="55" max="185" step="5" value="${simGaussE.gaussR}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Aggiungi Carica Puntiforme</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="ge-add-pos" class="px-3 py-2 rounded-lg text-xs font-medium bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-accent-rose transition">
+                                + Carica Positiva (+2 &mu;C)
+                            </button>
+                            <button id="ge-add-neg" class="px-3 py-2 rounded-lg text-xs font-medium bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-accent-cyan transition">
+                                + Carica Negativa (&minus;2 &mu;C)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button id="ge-toggle-vec" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simGaussE.showVectors ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                            Vettori E su &Sigma;: ${simGaussE.showVectors ? 'ON' : 'OFF'}
+                        </button>
+                        <button id="ge-dipole-preset" class="px-3 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                            Preset: Dipolo Elettrico
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('ge-radius-slider').addEventListener('input', (e) => {
+                    simGaussE.gaussR = Number(e.target.value);
+                    document.getElementById('ge-radius-val').textContent = `${Math.round(simGaussE.gaussR)} px`;
+                });
+                document.getElementById('ge-add-pos').addEventListener('click', () => simGaussE.addCharge(2));
+                document.getElementById('ge-add-neg').addEventListener('click', () => simGaussE.addCharge(-2));
+                document.getElementById('ge-toggle-vec').addEventListener('click', () => {
+                    simGaussE.showVectors = !simGaussE.showVectors;
+                    renderControlsForTab('gaussE');
+                });
+                document.getElementById('ge-dipole-preset').addEventListener('click', () => {
+                    simGaussE.charges = [
+                        { x: 0.42, y: 0.50, q: 3 },
+                        { x: 0.58, y: 0.50, q: -3 }
+                    ];
+                    simGaussE.gaussX = 0.50;
+                    simGaussE.gaussY = 0.50;
+                    simGaussE.gaussR = 135;
+                    renderControlsForTab('gaussE');
+                });
+            }
+
+            if (tab === 'gaussB') {
+                const angleDeg = Math.round((simGaussB.dipoles[0].angle * 180) / Math.PI);
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="gb-radius-slider" class="font-medium text-slate-300">Raggio Superficie Gaussiana &Sigma;</label>
+                            <span id="gb-radius-val" class="font-mono text-accent-violet">${Math.round(simGaussB.gaussR)} px</span>
+                        </div>
+                        <input id="gb-radius-slider" type="range" min="55" max="175" step="5" value="${simGaussB.gaussR}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="gb-angle-slider" class="font-medium text-slate-300">Orientamento Dipolo Magnetico</label>
+                            <span id="gb-angle-val" class="font-mono text-accent-cyan">${angleDeg}&deg;</span>
+                        </div>
+                        <input id="gb-angle-slider" type="range" min="-180" max="180" step="5" value="${angleDeg}" class="w-full">
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="gb-split-btn" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-medium border transition ${simGaussB.isSplit ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-200'}">
+                            ${simGaussB.isSplit ? 'Ricomponi il Magnete Singolo (N–S)' : 'Spezza il Magnete in Due (Nessun Monopolo!)'}
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('gb-radius-slider').addEventListener('input', (e) => {
+                    simGaussB.gaussR = Number(e.target.value);
+                    document.getElementById('gb-radius-val').textContent = `${Math.round(simGaussB.gaussR)} px`;
+                });
+                document.getElementById('gb-angle-slider').addEventListener('input', (e) => {
+                    const deg = Number(e.target.value);
+                    const rad = (deg * Math.PI) / 180;
+                    simGaussB.dipoles.forEach(d => d.angle = rad);
+                    document.getElementById('gb-angle-val').textContent = `${deg}°`;
+                });
+                document.getElementById('gb-split-btn').addEventListener('click', () => {
+                    simGaussB.toggleSplitMagnet();
+                    renderControlsForTab('gaussB');
+                });
+            }
+
+            if (tab === 'faradayM') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="fm-bmax-slider" class="font-medium text-slate-300">Ampiezza Campo Magnetico (B<sub>0</sub>)</label>
+                            <span id="fm-bmax-val" class="font-mono text-accent-cyan">${simFaradayM.bMax.toFixed(1)} T</span>
+                        </div>
+                        <input id="fm-bmax-slider" type="range" min="0.2" max="2.0" step="0.1" value="${simFaradayM.bMax}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="fm-freq-slider" class="font-medium text-slate-300">Frequenza Oscillazione (f)</label>
+                            <span id="fm-freq-val" class="font-mono text-accent-amber">${simFaradayM.freq.toFixed(2)} Hz</span>
+                        </div>
+                        <input id="fm-freq-slider" type="range" min="0.1" max="1.2" step="0.05" value="${simFaradayM.freq}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="fm-loop-slider" class="font-medium text-slate-300">Raggio Percorso Chiuso &gamma;</label>
+                            <span id="fm-loop-val" class="font-mono text-accent-emerald">${Math.round(simFaradayM.loopRadius)} px</span>
+                        </div>
+                        <input id="fm-loop-slider" type="range" min="65" max="210" step="5" value="${simFaradayM.loopRadius}" class="w-full">
+                    </div>
+                `;
+
+                document.getElementById('fm-bmax-slider').addEventListener('input', (e) => {
+                    simFaradayM.bMax = Number(e.target.value);
+                    document.getElementById('fm-bmax-val').textContent = `${simFaradayM.bMax.toFixed(1)} T`;
+                });
+                document.getElementById('fm-freq-slider').addEventListener('input', (e) => {
+                    simFaradayM.freq = Number(e.target.value);
+                    document.getElementById('fm-freq-val').textContent = `${simFaradayM.freq.toFixed(2)} Hz`;
+                });
+                document.getElementById('fm-loop-slider').addEventListener('input', (e) => {
+                    simFaradayM.loopRadius = Number(e.target.value);
+                    document.getElementById('fm-loop-val').textContent = `${Math.round(simFaradayM.loopRadius)} px`;
+                });
+            }
+
+            if (tab === 'ampereM') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Fenomeno da Visualizzare</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="am-mode-wave" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simAmpereM.subMode === 'wave' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Onda Elettromagnetica
+                            </button>
+                            <button id="am-mode-cap" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simAmpereM.subMode === 'capacitor' ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Corrente di Spostamento
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="am-freq-slider" class="font-medium text-slate-300">Frequenza (f)</label>
+                            <span id="am-freq-val" class="font-mono text-accent-cyan">${simAmpereM.freq.toFixed(1)} Hz</span>
+                        </div>
+                        <input id="am-freq-slider" type="range" min="0.2" max="1.6" step="0.1" value="${simAmpereM.freq}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="am-amp-slider" class="font-medium text-slate-300">Ampiezza Campo E<sub>0</sub></label>
+                            <span id="am-amp-val" class="font-mono text-accent-amber">${simAmpereM.amplitude.toFixed(1)}x</span>
+                        </div>
+                        <input id="am-amp-slider" type="range" min="0.3" max="1.4" step="0.1" value="${simAmpereM.amplitude}" class="w-full">
+                    </div>
+
+                    ${simAmpereM.subMode === 'wave' ? `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="am-n-slider" class="font-medium text-slate-300">Indice di Rifrazione Mezzo (n)</label>
+                            <span id="am-n-val" class="font-mono text-accent-emerald">${simAmpereM.refractiveN.toFixed(2)} ${simAmpereM.refractiveN === 1 ? '(Vuoto)' : ''}</span>
+                        </div>
+                        <input id="am-n-slider" type="range" min="1.0" max="2.0" step="0.05" value="${simAmpereM.refractiveN}" class="w-full">
+                    </div>
+                    ` : ''}
+                `;
+
+                document.getElementById('am-mode-wave').addEventListener('click', () => {
+                    simAmpereM.subMode = 'wave';
+                    renderControlsForTab('ampereM');
+                });
+                document.getElementById('am-mode-cap').addEventListener('click', () => {
+                    simAmpereM.subMode = 'capacitor';
+                    renderControlsForTab('ampereM');
+                });
+                document.getElementById('am-freq-slider').addEventListener('input', (e) => {
+                    simAmpereM.freq = Number(e.target.value);
+                    document.getElementById('am-freq-val').textContent = `${simAmpereM.freq.toFixed(1)} Hz`;
+                });
+                document.getElementById('am-amp-slider').addEventListener('input', (e) => {
+                    simAmpereM.amplitude = Number(e.target.value);
+                    document.getElementById('am-amp-val').textContent = `${simAmpereM.amplitude.toFixed(1)}x`;
+                });
+                const nSlider = document.getElementById('am-n-slider');
+                if (nSlider) {
+                    nSlider.addEventListener('input', (e) => {
+                        simAmpereM.refractiveN = Number(e.target.value);
+                        document.getElementById('am-n-val').textContent = `${simAmpereM.refractiveN.toFixed(2)} ${simAmpereM.refractiveN === 1 ? '(Vuoto)' : ''}`;
+                    });
+                }
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+            if (tab === 'gaussE') {
+                const qInt = simGaussE.getEnclosedCharge();
+                // Φ_E = Q_int / ε₀ (con ε₀ ≈ 8.854 × 10⁻¹² C²/(N·m²))
+                const fluxNm2C = (qInt * 1e-6) / 8.854e-12;
+                ui.telemetryBar.innerHTML = `
+                    <span>Carica interna Q<sub>int</sub>: <strong class="${qInt > 0 ? 'text-emerald-300' : (qInt < 0 ? 'text-rose-300' : 'text-sky-300')}">${qInt > 0 ? '+' : ''}${qInt} &mu;C</strong></span>
+                    <span>Flusso &Phi;<sub>E</sub> = Q<sub>int</sub>/&epsilon;<sub>0</sub>: <strong class="text-amber-300">${(fluxNm2C / 1e5).toFixed(2)} &times; 10<sup>5</sup> N&middot;m&sup2;/C</strong></span>
+                `;
+            } else if (tab === 'gaussB') {
+                ui.telemetryBar.innerHTML = `
+                    <span>Flusso entrante / uscente: <strong class="text-violet-300">${simGaussB.fluxInCount} in / ${simGaussB.fluxOutCount} out</strong></span>
+                    <span>Flusso netto &Phi;<sub>B</sub> = &oint;B&middot;dA: <strong class="text-emerald-300">0.00 Wb (identicamente nullo)</strong></span>
+                `;
+            } else if (tab === 'faradayM') {
+                // Area efficace del flusso (limitata dal raggio coreR del campo confinato)
+                const coreR = Math.min(82, Math.min(appState.width, appState.height) * 0.17);
+                const effArea = Math.pow(Math.min(simFaradayM.loopRadius, coreR) / coreR, 2) * 0.05;
+                const dPhiDt = simFaradayM.dBdt * effArea;
+                const circE = -dPhiDt; // Γ(E) = -dΦ/dt [Volt]
+                const senseText = circE >= 0 ? 'Orario' : 'Antiorario';
+                ui.telemetryBar.innerHTML = `
+                    <span>&part;B/&part;t: <strong class="text-sky-300">${simFaradayM.dBdt.toFixed(2)} T/s</strong></span>
+                    <span>Circuitazione &Gamma;(E) = &oint;E&middot;dl: <strong class="text-amber-300">${(circE * 1000).toFixed(1)} mV (${senseText})</strong></span>
+                `;
+            } else if (tab === 'ampereM') {
+                if (simAmpereM.subMode === 'wave') {
+                    const vSpeed = (2.998 / simAmpereM.refractiveN).toFixed(3);
+                    ui.telemetryBar.innerHTML = `
+                        <span>Velocità fase v = c/n: <strong class="text-emerald-300">${vSpeed} &times; 10<sup>8</sup> m/s</strong></span>
+                        <span>Relazione campi: <strong class="text-sky-300">E &perp; B &perp; k</strong> &nbsp;|&nbsp; <strong class="text-amber-300">E<sub>0</sub> / B<sub>0</sub> = v</strong></span>
+                    `;
+                } else {
+                    const iNorm = Math.cos(simAmpereM.phase) * simAmpereM.amplitude;
+                    ui.telemetryBar.innerHTML = `
+                        <span>I<sub>conduzione</sub> (filo): <strong class="text-emerald-300">${iNorm.toFixed(2)} A</strong></span>
+                        <span>I<sub>spostamento</sub> = &epsilon;<sub>0</sub>(d&Phi;<sub>E</sub>/dt): <strong class="text-violet-300">${iNorm.toFixed(2)} A (continuità garantita)</strong></span>
+                    `;
+                }
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+            if (appState.activeTab === 'gaussE') simGaussE.init();
+            if (appState.activeTab === 'gaussB') simGaussB.init();
+            if (appState.activeTab === 'faradayM') simFaradayM.init();
+            if (appState.activeTab === 'ampereM') simAmpereM.init();
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. INTERAZIONI MOUSE / TOUCH SUL CANVAS
+        // =========================================================================
+        function getCanvasCoords(evt) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function onPointerDown(evt) {
+            const pos = getCanvasCoords(evt);
+            appState.pointer.isDown = true;
+            appState.pointer.startX = pos.x;
+            appState.pointer.startY = pos.y;
+            appState.pointer.dragType = null;
+            appState.pointer.dragIndex = -1;
+
+            const w = appState.width;
+            const h = appState.height;
+
+            if (appState.activeTab === 'gaussE') {
+                // 1. Controlla prima se l'utente ha afferrato una carica puntiforme
+                for (let i = simGaussE.charges.length - 1; i >= 0; i--) {
+                    const c = simGaussE.charges[i];
+                    if (Math.hypot(pos.x - c.x * w, pos.y - c.y * h) <= 22) {
+                        appState.pointer.dragType = 'charge';
+                        appState.pointer.dragIndex = i;
+                        return;
+                    }
+                }
+                // 2. Altrimenti controlla se ha toccato dentro/sul bordo della superficie gaussiana
+                const gx = simGaussE.gaussX * w;
+                const gy = simGaussE.gaussY * h;
+                if (Math.hypot(pos.x - gx, pos.y - gy) <= simGaussE.gaussR + 18) {
+                    appState.pointer.dragType = 'gaussianE';
+                    appState.pointer.offsetX = pos.x - gx;
+                    appState.pointer.offsetY = pos.y - gy;
+                }
+            }
+
+            if (appState.activeTab === 'gaussB') {
+                // 1. Controlla dipoli
+                for (let i = simGaussB.dipoles.length - 1; i >= 0; i--) {
+                    const d = simGaussB.dipoles[i];
+                    if (Math.hypot(pos.x - d.x * w, pos.y - d.y * h) <= 42) {
+                        appState.pointer.dragType = 'dipole';
+                        appState.pointer.dragIndex = i;
+                        return;
+                    }
+                }
+                // 2. Superficie gaussiana Σ
+                const gx = simGaussB.gaussX * w;
+                const gy = simGaussB.gaussY * h;
+                if (Math.hypot(pos.x - gx, pos.y - gy) <= simGaussB.gaussR + 18) {
+                    appState.pointer.dragType = 'gaussianB';
+                    appState.pointer.offsetX = pos.x - gx;
+                    appState.pointer.offsetY = pos.y - gy;
+                }
+            }
+        }
+
+        function onPointerMove(evt) {
+            if (!appState.pointer.isDown) return;
+            const pos = getCanvasCoords(evt);
+            const w = appState.width;
+            const h = appState.height;
+
+            if (appState.activeTab === 'gaussE') {
+                if (appState.pointer.dragType === 'charge') {
+                    const c = simGaussE.charges[appState.pointer.dragIndex];
+                    c.x = Math.max(0.06, Math.min(0.94, pos.x / w));
+                    c.y = Math.max(0.08, Math.min(0.92, pos.y / h));
+                } else if (appState.pointer.dragType === 'gaussianE') {
+                    simGaussE.gaussX = Math.max(0.10, Math.min(0.90, (pos.x - appState.pointer.offsetX) / w));
+                    simGaussE.gaussY = Math.max(0.12, Math.min(0.88, (pos.y - appState.pointer.offsetY) / h));
+                }
+            }
+
+            if (appState.activeTab === 'gaussB') {
+                if (appState.pointer.dragType === 'dipole') {
+                    const d = simGaussB.dipoles[appState.pointer.dragIndex];
+                    d.x = Math.max(0.10, Math.min(0.90, pos.x / w));
+                    d.y = Math.max(0.12, Math.min(0.88, pos.y / h));
+                } else if (appState.pointer.dragType === 'gaussianB') {
+                    simGaussB.gaussX = Math.max(0.10, Math.min(0.90, (pos.x - appState.pointer.offsetX) / w));
+                    simGaussB.gaussY = Math.max(0.12, Math.min(0.88, (pos.y - appState.pointer.offsetY) / h));
+                }
+            }
+        }
+
+        function onPointerUp() {
+            appState.pointer.isDown = false;
+            appState.pointer.dragType = null;
+        }
+
+        canvas.addEventListener('mousedown', onPointerDown);
+        window.addEventListener('mousemove', onPointerMove);
+        window.addEventListener('mouseup', onPointerUp);
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.target === canvas) e.preventDefault();
+            onPointerDown(e);
+        }, { passive: false });
+        window.addEventListener('touchmove', (e) => {
+            if (appState.pointer.isDown) onPointerMove(e);
+        }, { passive: false });
+        window.addEventListener('touchend', onPointerUp);
+
+        // =========================================================================
+        // 6. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawLabBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            // Griglia millimetrata tecnica discreta
+            ctx.strokeStyle = 'rgba(33, 43, 64, 0.28)';
+            ctx.lineWidth = 1;
+            const step = 36;
+            for (let x = step; x < appState.width; x += step) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, appState.height);
+                ctx.stroke();
+            }
+            for (let y = step; y < appState.height; y += step) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(appState.width, y);
+                ctx.stroke();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                if (appState.activeTab === 'gaussE') simGaussE.update(dt);
+                if (appState.activeTab === 'gaussB') simGaussB.update(dt);
+                if (appState.activeTab === 'faradayM') simFaradayM.update(dt);
+                if (appState.activeTab === 'ampereM') simAmpereM.update(dt);
+            }
+
+            drawLabBackground();
+
+            if (appState.activeTab === 'gaussE') simGaussE.draw();
+            if (appState.activeTab === 'gaussB') simGaussB.draw();
+            if (appState.activeTab === 'faradayM') simFaradayM.draw();
+            if (appState.activeTab === 'ampereM') simAmpereM.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simGaussE.init();
+            simGaussB.init();
+            simFaradayM.init();
+            simAmpereM.init();
+            switchTab('gaussE');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

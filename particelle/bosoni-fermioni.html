@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio: Bosoni vs Fermioni</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        lab: {
+                            950: '#070c18',
+                            900: '#0b1120',
+                            800: '#131c31',
+                            700: '#1e2c4a',
+                            600: '#2e416b',
+                        },
+                        qtm: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0b1120;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #131c31;
+            border: 1px solid #1e2c4a;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -7px;
+            border: 2px solid #0b1120;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #131c31;
+            border: 1px solid #1e2c4a;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0b1120;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b1120;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e2c4a;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #2e416b;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione -->
+    <header class="bg-lab-900 border-b border-lab-700/90 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <!-- Icona vettoriale geometrica: Simmetria di Spin + Onda di Fase -->
+                    <svg class="w-8 h-8 text-qtm-cyan shrink-0" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                        <circle cx="18" cy="18" r="14" stroke-dasharray="2.5 2.5" opacity="0.45" />
+                        <path d="M18 6v24" stroke="#2e416b" />
+                        <path d="M18 6l-4 4M18 6l4 4" stroke="#38bdf8" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M8 19c3-6 7-6 10 0s7 6 10 0" stroke="#fbbf24" stroke-linecap="round" />
+                        <circle cx="18" cy="18" r="2.8" fill="#34d399" stroke="none" />
+                    </svg>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                                Laboratorio: Bosoni vs Fermioni
+                            </h1>
+                            <span class="hidden sm:inline-block text-[11px] font-mono px-2 py-0.5 rounded bg-lab-800 text-qtm-cyan border border-lab-700">
+                                Spin &amp; Statistica Quantistica
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                            Come lo spin divide l'universo in mattoni solitari e forze sociali
+                        </p>
+                    </div>
+                </div>
+
+                <button id="btn-reset-mobile" class="lg:hidden px-3 py-1.5 rounded-lg text-xs font-medium bg-lab-800 hover:bg-lab-700 text-slate-200 border border-lab-600 transition">
+                    Reset
+                </button>
+            </div>
+
+            <!-- Schede dei 4 Laboratori -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5">
+                <button data-tab="spin" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Lo Spin (Bussola)
+                </button>
+                <button data-tab="hotel" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Solitari vs Gregari
+                </button>
+                <button data-tab="swap" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Scambio di Identità
+                </button>
+                <button data-tab="composites" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Mattoni e Compositi
+                </button>
+            </nav>
+
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-lab-800 hover:bg-lab-700 text-slate-200 border border-lab-600 transition">
+                    Ripristina Modulo
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Colonna Sinistra: Canvas Simulazione + Box Didattici -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-4">
+            <div class="relative w-full bg-lab-800 rounded-xl border border-lab-700/90 overflow-hidden shadow-xl">
+                <!-- Intestazione Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-lab-950/80 border-b border-lab-700 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-200">1. Lo Spin (La Bussola Quantistica)</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[55%] text-right">
+                        Ruota la particella da 0° a 720° e osserva il segno dell'onda
+                    </span>
+                </div>
+                
+                <!-- Contenitore Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[380px] sm:h-[455px] lg:h-[515px] bg-lab-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Barra Telemetria in Tempo Reale -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-lab-900 border-t border-lab-700 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Box Esplicativi: "Cosa succede qui?" e "Perché è fondamentale per l'universo?" -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-lab-800 rounded-xl border border-lab-700/90 p-4 sm:p-5">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="w-2 h-2 rounded-full bg-qtm-cyan"></span>
+                        <h2 id="exp-heading" class="text-sm sm:text-base font-semibold text-slate-100">
+                            Cosa succede qui?
+                        </h2>
+                    </div>
+                    <div id="exp-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed space-y-2">
+                        <!-- Spiegazione fisica chiara -->
+                    </div>
+                </div>
+
+                <div class="bg-lab-800 rounded-xl border border-lab-700/90 p-4 sm:p-5">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="w-2 h-2 rounded-full bg-qtm-amber"></span>
+                        <h2 id="univ-heading" class="text-sm sm:text-base font-semibold text-slate-100">
+                            Perché è fondamentale per l'universo?
+                        </h2>
+                    </div>
+                    <div id="univ-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed space-y-2">
+                        <!-- Impatto cosmico/quotidiano -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Colonna Destra: Controlli Interattivi + Metriche + Sfida Rapida -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Pannello Controlli -->
+            <div class="bg-lab-800 rounded-xl border border-lab-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-qtm-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Pannello Metriche / Scheda Dati -->
+            <div id="metrics-panel" class="bg-lab-800 rounded-xl border border-lab-700/90 p-4 sm:p-5">
+                <!-- Popolato dinamicamente -->
+            </div>
+
+            <!-- Box Verifica / Sfida Rapida -->
+            <div id="challenge-panel" class="bg-lab-900/90 rounded-xl border border-lab-700 p-4 sm:p-5">
+                <!-- Popolato dinamicamente -->
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LABORATORIO: BOSONI VS FERMIONI
+     * Applicazione educativa interattiva a file singolo in italiano per ragazzi delle medie (11-14 anni).
+     * 4 Laboratori in tempo reale a 60 fps:
+     * 1. Lo Spin (La Bussola Quantistica: simmetria a 360° dei Bosoni vs 720° dei Fermioni)
+     * 2. Solitari vs Gregari (L'Albergo Quantistico: Principio di Pauli vs Condensato di Bose-Einstein)
+     * 3. Scambio di Identità (Il Gioco dello Scambio: Bunching bosonico vs Antibunching fermionico)
+     * 4. Mattoni, Messaggeri e Atomi Compositi (Classificatore + Regola Pari/Dispari degli Spin)
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. RIFERIMENTI DOM E STATO GLOBALE
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnReset: document.getElementById('btn-reset'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            metricsPanel: document.getElementById('metrics-panel'),
+            challengePanel: document.getElementById('challenge-panel'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            univHeading: document.getElementById('univ-heading'),
+            univBody: document.getElementById('univ-body'),
+        };
+
+        const appState = {
+            activeTab: 'spin', // 'spin' | 'hotel' | 'swap' | 'composites'
+            width: 800,
+            height: 515,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0
+        };
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO LABORATORI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            spin: {
+                title: '1. Lo Spin (La Bussola Quantistica)',
+                hint: 'Trascina l\'angolo da 0° a 720° e confronta Bosoni e Fermioni',
+                expHeading: 'Cosa succede qui?',
+                expBody: `
+                    <p>Ogni particella possiede una proprietà magnetica e geometrica interna chiamata <strong>spin</strong>, simile a una minuscola bussola quantistica. Lo spin può assumere solo valori <strong>interi</strong> (0, 1, 2...) oppure <strong>semi-interi</strong> (1/2, 3/2...).</p>
+                    <p>Questa differenza cambia il modo in cui l'onda della particella reagisce quando la ruoti: un <strong>Bosone</strong> (come il Fotone, s = 1, o il Bosone di Higgs, s = 0) torna identico dopo un giro completo di <strong>360°</strong>. Un <strong>Fermione</strong> (come l'Elettrone, s = 1/2), invece, dopo 360° inverte il segno della sua onda (da +1 a −1) e ha bisogno di <strong>due giri completi (720°)</strong> per tornare allo stato iniziale!</p>
+                `,
+                univHeading: 'Perché è fondamentale per l\'universo?',
+                univBody: `
+                    <p>Quel singolo valore di spin divide l'intero universo in due grandi famiglie con caratteri opposti:</p>
+                    <p>I <strong>Fermioni</strong> (spin semi-intero) sono i <em>mattoni solitari della materia</em> (quark, elettroni, protoni, neutroni). I <strong>Bosoni</strong> (spin intero) sono i <em>messaggeri sociali delle forze</em> (fotoni, gluoni, bosoni W e Z, bosone di Higgs). Senza questa divisione non esisterebbero né gli atomi solidi né la luce.</p>
+                `,
+                challenge: {
+                    question: 'Se ruoti un Elettrone (Fermione, s = 1/2) di esattamente 360°, qual è il segno della sua onda quantistica?',
+                    options: [
+                        { text: 'Torna subito identica (+1)', correct: false },
+                        { text: 'Si capovolge di segno (−1) e servono 720°', correct: true },
+                        { text: 'Diventa zero (0)', correct: false }
+                    ],
+                    explanation: 'Esatto! Per tutte le particelle con spin semi-intero (1/2, 3/2...), una rotazione di 360° moltiplica la funzione d\'onda per −1.'
+                }
+            },
+            hotel: {
+                title: '2. Solitari vs Gregari (L\'Albergo Quantistico)',
+                hint: 'Aggiungi particelle nei piani energetici e abbassa la temperatura',
+                expHeading: 'Cosa succede qui?',
+                expBody: `
+                    <p>Immagina un atomo o una trappola quantistica come un <strong>Albergo con piani di energia</strong> (E1 al piano terra, poi E2, E3, E4, E5).</p>
+                    <p>In modalità <strong>Fermioni</strong> (es. Elettroni), vige il <strong>Principio di Esclusione di Pauli</strong>: in ogni stanza (livello energetico) entrano al massimo <strong>due</strong> fermioni, purché abbiano spin opposto (uno in su ↑ e uno in giù ↓). I successivi devono salire ai piani superiori. In modalità <strong>Bosoni</strong> (es. Fotoni o atomi freddi di Rubidio-87), invece, non c'è alcun limite: tutti possono ammassarsi al piano terra E1!</p>
+                `,
+                univHeading: 'Perché è fondamentale per l\'universo?',
+                univBody: `
+                    <p>Grazie al comportamento solitario dei <strong>Fermioni</strong>, gli elettroni di un atomo si dispongono su gusci sempre più esterni (1s, 2s, 2p...): questo crea tutta la <strong>Tavola Periodica della chimica</strong> e impedisce alla materia di schiacciarsi in un puntino minuscolo.</p>
+                    <p>Grazie al comportamento gregario dei <strong>Bosoni</strong>, invece, possiamo concentrare miliardi di fotoni identici in un raggio <strong>Laser</strong> oppure raffreddare atomi bosonici vicino allo zero assoluto (0 K) creando un <strong>Condensato di Bose-Einstein</strong>, in cui milioni di atomi si fondono in una singola onda gigante!</p>
+                `,
+                challenge: {
+                    question: 'Quanti elettroni (fermioni) possono stare al massimo nel livello energetico più basso (E1) di un atomo?',
+                    options: [
+                        { text: 'Infiniti, se fa abbastanza freddo', correct: false },
+                        { text: 'Al massimo 2 (uno con spin ↑ e uno con spin ↓)', correct: true },
+                        { text: 'Solo 1 in tutto l\'atomo', correct: false }
+                    ],
+                    explanation: 'Corretto! Il Principio di Esclusione di Pauli permette al massimo 2 fermioni nello stesso orbitale, purché abbiano spin opposto.'
+                }
+            },
+            swap: {
+                title: '3. Scambio di Identità (Il Gioco dello Scambio)',
+                hint: 'Lancia coppie identiche contro lo specchio semitrasparente',
+                expHeading: 'Cosa succede qui?',
+                expBody: `
+                    <p>Nel mondo microscopico due elettroni (o due fotoni) sono <strong>perfettamente indistinguibili</strong>: non puoi mettere un'etichetta su uno di essi. Quando due particelle identiche entrano insieme in uno specchio semitrasparente (<em>beam splitter</em>), i due percorsi possibili interferiscono tra loro.</p>
+                    <p>Per i <strong>Bosoni</strong> l'onda è simmetrica (+): i due percorsi si sommano e le particelle escono sempre <strong>insieme dallo stesso lato</strong> (<em>Bunching bosonico</em>). Per i <strong>Fermioni</strong> l'onda è antisimmetrica (−): la possibilità di uscire insieme si cancella a zero, quindi si separano sempre su <strong>canali diversi</strong> (<em>Antibunching fermionico</em>).</p>
+                `,
+                univHeading: 'Perché è fondamentale per l\'universo?',
+                univBody: `
+                    <p>Questo effetto, osservato in laboratorio nell'esperimento di <strong>Hong-Ou-Mandel</strong>, dimostra che la "timidezza" dei fermioni e la "socievolezza" dei bosoni non dipendono da una forza che li spinge, ma dalla <strong>simmetria geometrica delle loro onde quantistiche</strong>.</p>
+                    <p>Oggi i computer quantistici fotonici usano proprio il <em>bunching</em> dei fotoni per eseguire calcoli ultra-veloci.</p>
+                `,
+                challenge: {
+                    question: 'Se due fotoni identici (Bosoni) arrivano insieme su uno specchio semitrasparente, come escono?',
+                    options: [
+                        { text: 'Escono sempre insieme dallo stesso lato (Bunching)', correct: true },
+                        { text: 'Escono sempre separati uno per lato', correct: false },
+                        { text: 'Si distruggono a vicenda', correct: false }
+                    ],
+                    explanation: 'Bravissimo! L\'interferenza costruttiva dell\'onda bosonica cancella i casi separati e costringe i due fotoni a viaggiare in coppia.'
+                }
+            },
+            composites: {
+                title: '4. Mattoni, Messaggeri e Atomi Compositi',
+                hint: 'Classifica le particelle e scopri la regola pari/dispari degli spin',
+                expHeading: 'Cosa succede qui?',
+                expBody: `
+                    <p>Le particelle elementari si dividono nettamente: <strong>Quark, Elettroni e Neutrini</strong> hanno spin 1/2 (Fermioni); <strong>Fotoni, Gluoni, Bosoni W/Z</strong> (spin 1) e <strong>Bosone di Higgs</strong> (spin 0) sono Bosoni.</p>
+                    <p>Ma cosa succede quando costruisci una <strong>particella composta</strong> (come un protone, un nucleo o un intero atomo)? Vale una regola matematica semplicissima: <strong>somma gli spin!</strong> Un numero <strong>dispari</strong> di fermioni dà un Fermione; un numero <strong>pari</strong> di fermioni dà un Bosone!</p>
+                `,
+                univHeading: 'Perché è fondamentale per l\'universo?',
+                univBody: `
+                    <p>Un <strong>Protone</strong> ha 3 quark (dispari → Fermione). Ma una <strong>particella Alfa</strong> (nucleo di Elio-4) ha 2 protoni + 2 neutroni = 4 fermioni (pari → Bosone!).</p>
+                    <p>Persino un intero atomo di <strong>Rubidio-87</strong> (37 protoni + 50 neutroni + 37 elettroni = <strong>124 fermioni</strong>, numero pari!) si comporta complessivamente come un <strong>Bosone</strong>, permettendo ai fisici di creare i Condensati di Bose-Einstein!</p>
+                `,
+                challenge: {
+                    question: 'Un atomo neutro di Elio-4 contiene 2 protoni, 2 neutroni e 2 elettroni (6 fermioni in totale). È un Bosone o un Fermione?',
+                    options: [
+                        { text: 'Un Fermione, perché contiene elettroni', correct: false },
+                        { text: 'Un Bosone, perché 6 è un numero pari', correct: true },
+                        { text: 'Nessuno dei due', correct: false }
+                    ],
+                    explanation: 'Esatto! 6 fermioni hanno spin totale intero (somma di 6 semi-interi = intero), quindi l\'atomo di Elio-4 è un Bosone!'
+                }
+            }
+        };
+
+        // =========================================================================
+        // 3. LABORATORIO 1: LO SPIN (LA BUSSOLA QUANTISTICA - 360° VS 720°)
+        // =========================================================================
+        const SPIN_PARTICLES = {
+            electron: {
+                id: 'electron',
+                name: 'Elettrone (e⁻)',
+                family: 'Fermione',
+                spinNum: 0.5,
+                spinLabel: '1/2 (Semi-intero)',
+                periodDeg: 720,
+                color: '#38bdf8',
+                desc: 'Particella di materia. Dopo 360° la sua fase quantistica diventa −1 (capovolta). Servono 720° per tornare a +1.'
+            },
+            photon: {
+                id: 'photon',
+                name: 'Fotone (γ)',
+                family: 'Bosone',
+                spinNum: 1,
+                spinLabel: '1 (Intero)',
+                periodDeg: 360,
+                color: '#fbbf24',
+                desc: 'Messaggero della luce. Dopo un giro completo di 360° la sua fase torna esattamente a +1.'
+            },
+            higgs: {
+                id: 'higgs',
+                name: 'Bosone di Higgs (H⁰)',
+                family: 'Bosone',
+                spinNum: 0,
+                spinLabel: '0 (Scalare / Intero)',
+                periodDeg: 360,
+                color: '#34d399',
+                desc: 'Spin zero: completamente simmetrico in ogni direzione. A qualunque angolo la sua fase resta sempre +1.'
+            }
+        };
+
+        const simSpin = {
+            particleKey: 'electron', // 'electron' | 'photon' | 'higgs'
+            angleDeg: 0,             // 0 .. 720
+            autoRotate: false,
+            init() {
+                this.particleKey = 'electron';
+                this.angleDeg = 0;
+                this.autoRotate = false;
+            },
+            getParticle() {
+                return SPIN_PARTICLES[this.particleKey];
+            },
+            // Calcola il fattore di fase cos(s * theta)
+            getPhaseFactor() {
+                const p = this.getParticle();
+                const rad = (this.angleDeg * Math.PI) / 180;
+                if (p.spinNum === 0) return 1.0;
+                return Math.cos(p.spinNum * rad);
+            },
+            update(dt) {
+                if (this.autoRotate) {
+                    this.angleDeg = (this.angleDeg + dt * 115) % 720;
+                    const slider = document.getElementById('sp-angle-slider');
+                    const valLabel = document.getElementById('sp-angle-val');
+                    if (slider) slider.value = Math.round(this.angleDeg);
+                    if (valLabel) valLabel.textContent = `${Math.round(this.angleDeg)}°`;
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const p = this.getParticle();
+                const phase = this.getPhaseFactor();
+                const rad = (this.angleDeg * Math.PI) / 180;
+
+                // Layout a due aree:
+                // Sinistra: Quadrante Rotazione Fisica (0° -> 720°) con indicatore di fase
+                // Destra: Onda Quantistica ψ(x) che si capovolge (-1) o resta positiva (+1)
+                const dialCX = w * 0.31;
+                const dialCY = h * 0.48;
+                const dialR = Math.min(w * 0.19, h * 0.31);
+
+                // 1. Titoli di sezione
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText('1. Rotazione nello Spazio (0° → 720°)', dialCX, h * 0.10);
+                ctx.fillText('2. Segno dell\'Onda Quantistica (ψ)', w * 0.72, h * 0.10);
+
+                // 2. Quadrante graduato
+                ctx.strokeStyle = '#1e2c4a';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(dialCX, dialCY, dialR, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Tacche 0°, 90°, 180°, 270°
+                const marks = [
+                    { deg: 0, label: '0° / 360° / 720°' },
+                    { deg: 90, label: '90°' },
+                    { deg: 180, label: '180°' },
+                    { deg: 270, label: '270°' }
+                ];
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#94a3b8';
+                for (const m of marks) {
+                    const a = (m.deg - 90) * (Math.PI / 180);
+                    const x1 = dialCX + Math.cos(a) * (dialR - 6);
+                    const y1 = dialCY + Math.sin(a) * (dialR - 6);
+                    const x2 = dialCX + Math.cos(a) * (dialR + 4);
+                    const y2 = dialCY + Math.sin(a) * (dialR + 4);
+                    ctx.beginPath();
+                    ctx.moveTo(x1, y1);
+                    ctx.lineTo(x2, y2);
+                    ctx.stroke();
+
+                    const lx = dialCX + Math.cos(a) * (dialR + 18);
+                    const ly = dialCY + Math.sin(a) * (dialR + 18) + 3;
+                    ctx.fillText(m.label, lx, ly);
+                }
+
+                // Arco a spirale dei giri compiuti (primo giro 0..360° e secondo giro 360..720°)
+                if (this.angleDeg > 0) {
+                    const firstTurnDeg = Math.min(this.angleDeg, 360);
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(dialCX, dialCY, dialR * 0.74, -Math.PI / 2, -Math.PI / 2 + (firstTurnDeg * Math.PI) / 180);
+                    ctx.stroke();
+
+                    if (this.angleDeg > 360) {
+                        const secondTurnDeg = this.angleDeg - 360;
+                        ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)';
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        ctx.arc(dialCX, dialCY, dialR * 0.85, -Math.PI / 2, -Math.PI / 2 + (secondTurnDeg * Math.PI) / 180);
+                        ctx.stroke();
+                    }
+                }
+
+                // Indicatore rotante (Bussola dello spin)
+                const pointerAngle = rad - Math.PI / 2;
+                const tipX = dialCX + Math.cos(pointerAngle) * (dialR * 0.65);
+                const tipY = dialCY + Math.sin(pointerAngle) * (dialR * 0.65);
+
+                // Colore in base al segno della fase (+1 positivo = colore particella, -1 invertito = rosso/rosa)
+                const phaseColor = phase >= 0 ? p.color : '#fb7185';
+
+                ctx.strokeStyle = phaseColor;
+                ctx.lineWidth = 3.2;
+                ctx.beginPath();
+                ctx.moveTo(dialCX, dialCY);
+                ctx.lineTo(tipX, tipY);
+                ctx.stroke();
+
+                // Punta della freccia
+                ctx.fillStyle = phaseColor;
+                ctx.beginPath();
+                ctx.arc(tipX, tipY, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Nucleo centrale della particella
+                ctx.fillStyle = '#0b1120';
+                ctx.strokeStyle = p.color;
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.arc(dialCX, dialCY, 16, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '700 11px "JetBrains Mono", monospace';
+                ctx.fillText(`s=${p.spinNum === 0.5 ? '1/2' : p.spinNum}`, dialCX, dialCY + 4);
+
+                // Contatore giri sotto il quadrante
+                const turns = (this.angleDeg / 360).toFixed(2);
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.fillText(`Rotazione: ${Math.round(this.angleDeg)}° (${turns} giri)`, dialCX, h - 22);
+
+                // --- ZONA DESTRA: ONDA QUANTISTICA E INDICATORE FASE (+1 / -1) ---
+                const waveLeft = w * 0.54;
+                const waveRight = w * 0.92;
+                const waveW = waveRight - waveLeft;
+                const waveMidY = h * 0.48;
+                const waveAmp = h * 0.20;
+
+                // Asse zero dell'onda
+                ctx.strokeStyle = '#1e2c4a';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(waveLeft, waveMidY);
+                ctx.lineTo(waveRight, waveMidY);
+                ctx.stroke();
+
+                // Onda di riferimento tratteggiata a 0° (sempre +1)
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                for (let i = 0; i <= 80; i++) {
+                    const u = i / 80;
+                    const wx = waveLeft + u * waveW;
+                    const wy = waveMidY - Math.sin(u * Math.PI * 2) * waveAmp;
+                    if (i === 0) ctx.moveTo(wx, wy);
+                    else ctx.lineTo(wx, wy);
+                }
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Onda reale modulata dal fattore di fase cos(s * theta)
+                ctx.strokeStyle = phaseColor;
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                for (let i = 0; i <= 100; i++) {
+                    const u = i / 100;
+                    const wx = waveLeft + u * waveW;
+                    const wy = waveMidY - phase * Math.sin(u * Math.PI * 2) * waveAmp;
+                    if (i === 0) ctx.moveTo(wx, wy);
+                    else ctx.lineTo(wx, wy);
+                }
+                ctx.stroke();
+
+                // Badge stato fase in alto a destra nel grafico
+                const phaseStr = phase >= 0 ? `+${phase.toFixed(2)}` : phase.toFixed(2);
+                let statusBanner = 'Stato intermedio';
+                if (Math.abs(phase - 1) < 0.04) statusBanner = 'FASE IDENTICA (+1) · Simmetria ripristinata!';
+                else if (Math.abs(phase + 1) < 0.04) statusBanner = 'FASE CAPOVOLTA (−1) · Servono altri 360°!';
+
+                ctx.fillStyle = phaseColor;
+                ctx.font = '600 12px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`Segno Onda ψ = ${phaseStr}`, (waveLeft + waveRight) / 2, waveMidY - waveAmp - 18);
+
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText(statusBanner, (waveLeft + waveRight) / 2, h - 22);
+            }
+        };
+
+        // =========================================================================
+        // 4. LABORATORIO 2: SOLITARI VS GREGARI (L'ALBERGO QUANTISTICO)
+        // =========================================================================
+        const simHotel = {
+            mode: 'fermions',     // 'fermions' | 'bosons'
+            particles: [],        // { level: 0..4, slot: 0|1, spin: 1|-1, phase: number }
+            temperatureK: 300,    // 0 .. 300 K (sotto 20 K nei bosoni -> Condensato BEC!)
+            wavePhase: 0,
+            init() {
+                this.mode = 'fermions';
+                this.temperatureK = 300;
+                this.particles = [];
+                for (let i = 0; i < 4; i++) {
+                    this.addParticle();
+                }
+            },
+            setMode(newMode) {
+                this.mode = newMode;
+                this.temperatureK = newMode === 'bosons' ? 120 : 300;
+                this.particles = [];
+                for (let i = 0; i < 4; i++) {
+                    this.addParticle();
+                }
+            },
+            addParticle() {
+                if (this.mode === 'fermions') {
+                    // Max 10 fermioni (5 livelli x 2 posti: spin su e spin giù)
+                    if (this.particles.length >= 10) return false;
+                    const idx = this.particles.length;
+                    const level = Math.floor(idx / 2);
+                    const slot = idx % 2; // 0 = spin up (+1), 1 = spin down (-1)
+                    this.particles.push({
+                        level,
+                        slot,
+                        spin: slot === 0 ? 1 : -1,
+                        phase: Math.random() * Math.PI * 2
+                    });
+                    return true;
+                } else {
+                    // Bosoni: max 14 particelle per leggibilità visiva; a bassa T scendono tutte in E1!
+                    if (this.particles.length >= 14) return false;
+                    const targetLevel = this.assignBosonLevel();
+                    this.particles.push({
+                        level: targetLevel,
+                        slot: 0,
+                        spin: 1,
+                        phase: Math.random() * Math.PI * 2
+                    });
+                    return true;
+                }
+            },
+            removeParticle() {
+                if (this.particles.length > 0) {
+                    this.particles.pop();
+                }
+            },
+            assignBosonLevel() {
+                // Più bassa è la temperatura, più i bosoni collassano tutti nello stato fondamentale E1 (level 0)
+                if (this.temperatureK <= 25) return 0;
+                const thermalSpread = (this.temperatureK / 300);
+                const r = Math.random();
+                if (r < 1 - thermalSpread * 0.55) return 0;
+                if (r < 1 - thermalSpread * 0.28) return 1;
+                if (r < 1 - thermalSpread * 0.12) return 2;
+                return 3;
+            },
+            rebalanceBosonsByTemp() {
+                if (this.mode !== 'bosons') return;
+                for (let i = 0; i < this.particles.length; i++) {
+                    if (this.temperatureK <= 25) {
+                        this.particles[i].level = 0;
+                    } else {
+                        // Rialloca gradualmente in base alla temperatura
+                        const maxLvl = Math.min(4, Math.floor((this.temperatureK / 300) * 4));
+                        this.particles[i].level = Math.min(maxLvl, i % (maxLvl + 1));
+                    }
+                }
+            },
+            isBECActive() {
+                return this.mode === 'bosons' && this.temperatureK <= 25 && this.particles.length >= 2;
+            },
+            update(dt) {
+                this.wavePhase += dt * 3.2;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                const padLeft = 68;
+                const padRight = 28;
+                const padTop = 44;
+                const padBot = 44;
+                const wellW = w - padLeft - padRight;
+                const wellH = h - padTop - padBot;
+
+                const levelsCount = 5;
+                const rowH = wellH / levelsCount;
+
+                // 1. Pareti della buca di potenziale (L'Albergo Quantistico)
+                ctx.strokeStyle = '#2e416b';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(padLeft, padTop);
+                ctx.lineTo(padLeft, padTop + wellH);
+                ctx.lineTo(padLeft + wellW, padTop + wellH);
+                ctx.lineTo(padLeft + wellW, padTop);
+                ctx.stroke();
+
+                // 2. Disegna i 5 piani energetici E1 (in basso) -> E5 (in alto)
+                for (let lvl = 0; lvl < levelsCount; lvl++) {
+                    // lvl 0 è il piano terra E1
+                    const yFloor = padTop + wellH - lvl * rowH;
+                    const yMid = yFloor - rowH / 2;
+
+                    // Linea del pavimento del livello
+                    if (lvl > 0) {
+                        ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+                        ctx.setLineDash([5, 5]);
+                        ctx.lineWidth = 1.2;
+                        ctx.beginPath();
+                        ctx.moveTo(padLeft + 6, yFloor);
+                        ctx.lineTo(padLeft + wellW - 6, yFloor);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+                    }
+
+                    // Etichetta livello a sinistra
+                    ctx.textAlign = 'right';
+                    ctx.fillStyle = lvl === 0 ? '#34d399' : '#94a3b8';
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.fillText(`E${lvl + 1}`, padLeft - 10, yMid + 4);
+                    if (lvl === 0) {
+                        ctx.font = '9px Inter, sans-serif';
+                        ctx.fillText('Piano Terra', padLeft - 10, yMid + 16);
+                    }
+
+                    // In modalità Fermioni mostra le 2 "stanze" (Spin ↑ e Spin ↓) per piano
+                    if (this.mode === 'fermions') {
+                        const slotW = Math.min(115, wellW * 0.34);
+                        const s1X = padLeft + wellW * 0.30 - slotW / 2;
+                        const s2X = padLeft + wellW * 0.70 - slotW / 2;
+                        const boxH = rowH * 0.64;
+
+                        ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+                        ctx.lineWidth = 1;
+                        ctx.strokeRect(s1X, yMid - boxH / 2, slotW, boxH);
+                        ctx.strokeRect(s2X, yMid - boxH / 2, slotW, boxH);
+
+                        ctx.textAlign = 'center';
+                        ctx.fillStyle = 'rgba(148, 163, 184, 0.45)';
+                        ctx.font = '10px "JetBrains Mono", monospace';
+                        ctx.fillText('Posto Spin ↑', s1X + slotW / 2, yMid + boxH / 2 - 4);
+                        ctx.fillText('Posto Spin ↓', s2X + slotW / 2, yMid + boxH / 2 - 4);
+                    }
+                }
+
+                // 3. Disegna le particelle ospitate nell'albergo
+                if (this.mode === 'fermions') {
+                    for (const p of this.particles) {
+                        const yFloor = padTop + wellH - p.level * rowH;
+                        const yMid = yFloor - rowH / 2 - 4;
+                        const px = p.slot === 0 ? padLeft + wellW * 0.30 : padLeft + wellW * 0.70;
+                        this.drawFermionBadge(px, yMid, p.spin);
+                    }
+                } else {
+                    // Modalità Bosoni: raggruppa per livello
+                    const byLevel = [[], [], [], [], []];
+                    for (const p of this.particles) {
+                        byLevel[p.level].push(p);
+                    }
+
+                    const isBEC = this.isBECActive();
+
+                    for (let lvl = 0; lvl < levelsCount; lvl++) {
+                        const list = byLevel[lvl];
+                        if (list.length === 0) continue;
+                        const yFloor = padTop + wellH - lvl * rowH;
+                        const yMid = yFloor - rowH / 2;
+
+                        if (lvl === 0 && isBEC) {
+                            // CONDENSATO DI BOSE-EINSTEIN (BEC): Una singola onda gigante coerente al piano terra!
+                            const becLeft = padLeft + 24;
+                            const becRight = padLeft + wellW - 24;
+                            const becW = becRight - becLeft;
+
+                            const grad = ctx.createLinearGradient(becLeft, yMid, becRight, yMid);
+                            grad.addColorStop(0, 'rgba(251, 191, 36, 0.10)');
+                            grad.addColorStop(0.5, 'rgba(251, 191, 36, 0.38)');
+                            grad.addColorStop(1, 'rgba(251, 191, 36, 0.10)');
+                            ctx.fillStyle = grad;
+                            ctx.fillRect(becLeft, yMid - 20, becW, 40);
+
+                            ctx.strokeStyle = '#fbbf24';
+                            ctx.lineWidth = 3;
+                            ctx.beginPath();
+                            for (let i = 0; i <= 90; i++) {
+                                const u = i / 90;
+                                const wx = becLeft + u * becW;
+                                const env = Math.sin(u * Math.PI);
+                                const wy = yMid + Math.sin(u * Math.PI * 6 - this.wavePhase) * 14 * env;
+                                if (i === 0) ctx.moveTo(wx, wy);
+                                else ctx.lineTo(wx, wy);
+                            }
+                            ctx.stroke();
+
+                            ctx.textAlign = 'center';
+                            ctx.fillStyle = '#fef08a';
+                            ctx.font = '700 11px "JetBrains Mono", monospace';
+                            ctx.fillText(`CONDENSATO DI BOSE-EINSTEIN (${list.length} bosoni fusi in 1 onda!)`, padLeft + wellW / 2, yMid - 24);
+                        } else {
+                            // Singoli bosoni affiancati sullo stesso piano senza alcun limite di posto
+                            const spacing = Math.min(34, (wellW - 40) / Math.max(1, list.length));
+                            const startX = padLeft + wellW / 2 - ((list.length - 1) * spacing) / 2;
+                            for (let i = 0; i < list.length; i++) {
+                                const bx = startX + i * spacing;
+                                const bob = Math.sin(this.wavePhase + i * 0.6) * (this.temperatureK / 300) * 4;
+                                this.drawBosonBadge(bx, yMid + bob);
+                            }
+                        }
+                    }
+                }
+
+                // 4. Intestazione stato in alto
+                ctx.textAlign = 'center';
+                ctx.font = '600 12px Inter, sans-serif';
+                if (this.mode === 'fermions') {
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.fillText(`Fermioni (Principio di Pauli): max 2 per livello → Occupati ${Math.ceil(this.particles.length / 2)} piani su 5`, w * 0.52, 24);
+                } else {
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.fillText(`Bosoni (Nessuna esclusione): tutti possono condividere lo stesso livello (T = ${this.temperatureK} K)`, w * 0.52, 24);
+                }
+            },
+            drawFermionBadge(x, y, spin) {
+                ctx.fillStyle = '#0b1120';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.arc(x, y, 13, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '700 13px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(spin === 1 ? '↑' : '↓', x, y + 4);
+            },
+            drawBosonBadge(x, y) {
+                ctx.fillStyle = '#0b1120';
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.arc(x, y, 12, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '700 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('B', x, y + 4);
+            }
+        };
+
+        // =========================================================================
+        // 5. LABORATORIO 3: SCAMBIO DI IDENTITÀ (BUNCHING VS ANTIBUNCHING)
+        // =========================================================================
+        const simSwap = {
+            particleType: 'bosons', // 'bosons' | 'fermions'
+            activePair: null,
+            stats: {
+                totalPairs: 0,
+                bunched: 0,    // Uscite insieme (stesso canale: A+A oppure B+B)
+                separated: 0   // Uscite separate (canali opposti: A+B)
+            },
+            init() {
+                this.particleType = 'bosons';
+                this.activePair = null;
+                this.resetStats();
+                this.launchSinglePair();
+            },
+            resetStats() {
+                this.stats = { totalPairs: 0, bunched: 0, separated: 0 };
+            },
+            launchSinglePair() {
+                // Per bosoni identici -> 100% bunched (escono insieme sopra o sotto)
+                // Per fermioni identici -> 100% separated (escono uno sopra e uno sotto)
+                let outcome;
+                if (this.particleType === 'bosons') {
+                    outcome = Math.random() < 0.5 ? 'both_top' : 'both_bottom';
+                } else {
+                    outcome = 'separated';
+                }
+
+                this.activePair = {
+                    progress: 0,
+                    outcome
+                };
+            },
+            runBatch100() {
+                for (let i = 0; i < 100; i++) {
+                    this.stats.totalPairs++;
+                    if (this.particleType === 'bosons') {
+                        this.stats.bunched++;
+                    } else {
+                        this.stats.separated++;
+                    }
+                }
+                this.launchSinglePair();
+                updateMetricsPanel();
+            },
+            update(dt) {
+                if (this.activePair) {
+                    this.activePair.progress += dt * 0.95;
+                    if (this.activePair.progress >= 1.0) {
+                        this.stats.totalPairs++;
+                        if (this.activePair.outcome === 'separated') {
+                            this.stats.separated++;
+                        } else {
+                            this.stats.bunched++;
+                        }
+                        this.activePair = null;
+                        updateMetricsPanel();
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                // Layout:
+                // Sinistra (0..62%): Interferometro (Specchio semitrasparente + Rivelatori A e B)
+                // Destra (66..96%): Istogramma statistico in tempo reale (Insieme vs Separati)
+                const bsX = w * 0.34;
+                const bsY = h * 0.48;
+                const inLeftX = w * 0.08;
+                const outRightX = w * 0.58;
+                const topY = h * 0.25;
+                const botY = h * 0.71;
+
+                // 1. Canali guida dell'esperimento di Hong-Ou-Mandel
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.24)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(inLeftX, topY);
+                ctx.lineTo(bsX, bsY);
+                ctx.lineTo(outRightX, topY);
+
+                ctx.moveTo(inLeftX, botY);
+                ctx.lineTo(bsX, bsY);
+                ctx.lineTo(outRightX, botY);
+                ctx.stroke();
+
+                // 2. Specchio semitrasparente (Beam Splitter) al centro
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(bsX - 24, bsY);
+                ctx.lineTo(bsX + 24, bsY);
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillText('Zona di Scambio', bsX, bsY + 18);
+
+                // 3. Rivelatori A (in alto) e B (in basso)
+                this.drawDetectorBox(outRightX + 18, topY, 'Rivelatore A');
+                this.drawDetectorBox(outRightX + 18, botY, 'Rivelatore B');
+
+                // 4. Animazione della coppia di particelle identiche
+                if (this.activePair) {
+                    const t = this.activePair.progress;
+                    const pColor = this.particleType === 'bosons' ? '#fbbf24' : '#38bdf8';
+                    const pSym = this.particleType === 'bosons' ? 'B' : 'F';
+
+                    if (t < 0.5) {
+                        const u = t / 0.5;
+                        const x1 = inLeftX + u * (bsX - inLeftX);
+                        const y1 = topY + u * (bsY - topY);
+                        const x2 = inLeftX + u * (bsX - inLeftX);
+                        const y2 = botY + u * (bsY - botY);
+
+                        this.drawFlyingParticle(x1, y1, pSym, pColor);
+                        this.drawFlyingParticle(x2, y2, pSym, pColor);
+                    } else {
+                        const u = (t - 0.5) / 0.5;
+                        const out = this.activePair.outcome;
+
+                        if (out === 'both_top') {
+                            const x1 = bsX + u * (outRightX - bsX);
+                            const y1 = bsY + u * (topY - bsY) - 7;
+                            const x2 = bsX + u * (outRightX - bsX);
+                            const y2 = bsY + u * (topY - bsY) + 7;
+                            this.drawFlyingParticle(x1, y1, pSym, pColor);
+                            this.drawFlyingParticle(x2, y2, pSym, pColor);
+                        } else if (out === 'both_bottom') {
+                            const x1 = bsX + u * (outRightX - bsX);
+                            const y1 = bsY + u * (botY - bsY) - 7;
+                            const x2 = bsX + u * (outRightX - bsX);
+                            const y2 = bsY + u * (botY - bsY) + 7;
+                            this.drawFlyingParticle(x1, y1, pSym, pColor);
+                            this.drawFlyingParticle(x2, y2, pSym, pColor);
+                        } else {
+                            const x1 = bsX + u * (outRightX - bsX);
+                            const y1 = bsY + u * (topY - bsY);
+                            const x2 = bsX + u * (outRightX - bsX);
+                            const y2 = bsY + u * (botY - bsY);
+                            this.drawFlyingParticle(x1, y1, pSym, pColor);
+                            this.drawFlyingParticle(x2, y2, pSym, pColor);
+                        }
+                    }
+                }
+
+                // Formula simmetria onda in alto a sinistra
+                ctx.textAlign = 'left';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                if (this.particleType === 'bosons') {
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.fillText('Bosoni: ψ(1,2) = +ψ(2,1) → Interferenza Costruttiva', 16, 26);
+                } else {
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.fillText('Fermioni: ψ(1,2) = −ψ(2,1) → Interferenza Distruttiva', 16, 26);
+                }
+
+                // 5. Istogramma statistico a destra
+                const chartLeft = w * 0.69;
+                const chartRight = w * 0.95;
+                const chartW = chartRight - chartLeft;
+                const chartBot = h * 0.78;
+                const chartMaxH = h * 0.50;
+
+                ctx.strokeStyle = '#2e416b';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(chartLeft, chartBot - chartMaxH);
+                ctx.lineTo(chartLeft, chartBot);
+                ctx.lineTo(chartRight, chartBot);
+                ctx.stroke();
+
+                const tot = Math.max(1, this.stats.totalPairs);
+                const pctBunched = this.stats.totalPairs > 0 ? (this.stats.bunched / tot) : 0;
+                const pctSep = this.stats.totalPairs > 0 ? (this.stats.separated / tot) : 0;
+
+                const barW = chartW * 0.28;
+                const b1X = chartLeft + chartW * 0.14;
+                const b2X = chartLeft + chartW * 0.58;
+
+                // Barra 1: Insieme (Bunched)
+                const h1 = pctBunched * (chartMaxH - 12);
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillRect(b1X, chartBot - h1, barW, h1);
+
+                // Barra 2: Separati (Antibunched)
+                const h2 = pctSep * (chartMaxH - 12);
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillRect(b2X, chartBot - h2, barW, h2);
+
+                ctx.textAlign = 'center';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillText(`${Math.round(pctBunched * 100)}%`, b1X + barW / 2, chartBot - h1 - 6);
+                ctx.fillText('Insieme', b1X + barW / 2, chartBot + 14);
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText(`${Math.round(pctSep * 100)}%`, b2X + barW / 2, chartBot - h2 - 6);
+                ctx.fillText('Separati', b2X + barW / 2, chartBot + 14);
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText(`Esiti (${this.stats.totalPairs} coppie)`, (chartLeft + chartRight) / 2, chartBot - chartMaxH - 10);
+            },
+            drawDetectorBox(x, y, label) {
+                ctx.fillStyle = '#131c31';
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.roundRect(x - 16, y - 16, 32, 32, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#34d399';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(label.split(' ')[1], x, y + 4);
+            },
+            drawFlyingParticle(x, y, sym, color) {
+                ctx.fillStyle = '#0b1120';
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.arc(x, y, 11, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '700 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(sym, x, y + 4);
+            }
+        };
+
+        // =========================================================================
+        // 6. LABORATORIO 4: MATTONI, MESSAGGERI E ATOMI COMPOSITI
+        // =========================================================================
+        const COMPOSITE_PRESETS = [
+            { id: 'proton', name: 'Protone (3 Quark)', p: 1, n: 0, e: 0, customFermions: 3, desc: 'Composto da 3 quark (uud). 3 è un numero DISPARI → il protone è un Fermione (spin 1/2).' },
+            { id: 'pion', name: 'Pione π⁺ (Quark + Antiquark)', p: 0, n: 0, e: 0, customFermions: 2, desc: 'Composto da 2 fermioni (u + anti-d). 2 è un numero PARI → il pione è un Bosone (spin 0)!' },
+            { id: 'he3', name: 'Atomo Elio-3 (2p + 1n + 2e)', p: 2, n: 1, e: 2, customFermions: null, desc: 'Totale = 5 fermioni (numero DISPARI) → l\'intero atomo di Elio-3 si comporta come un Fermione!' },
+            { id: 'he4', name: 'Atomo Elio-4 (2p + 2n + 2e)', p: 2, n: 2, e: 2, customFermions: null, desc: 'Totale = 6 fermioni (numero PARI) → l\'atomo di Elio-4 è un Bosone e diventa superfluido vicino a 0 K!' },
+            { id: 'rb87', name: 'Atomo Rubidio-87 (37p + 50n + 37e)', p: 37, n: 50, e: 37, customFermions: null, desc: 'Totale = 124 fermioni (numero PARI) → l\'atomo di Rubidio-87 è un Bosone e forma i Condensati di Bose-Einstein!' }
+        ];
+
+        const simComposites = {
+            protons: 2,
+            neutrons: 2,
+            electrons: 2,
+            customPresetId: 'he4',
+            overrideFermionCount: null,
+            phase: 0,
+            init() {
+                this.loadPreset('he4');
+            },
+            loadPreset(id) {
+                const pr = COMPOSITE_PRESETS.find(x => x.id === id);
+                if (!pr) return;
+                this.customPresetId = id;
+                this.protons = pr.p;
+                this.neutrons = pr.n;
+                this.electrons = pr.e;
+                this.overrideFermionCount = pr.customFermions;
+            },
+            getTotalFermions() {
+                if (this.overrideFermionCount !== null) return this.overrideFermionCount;
+                return this.protons + this.neutrons + this.electrons;
+            },
+            isCompositeBoson() {
+                const tot = this.getTotalFermions();
+                return tot > 0 && (tot % 2 === 0);
+            },
+            update(dt) {
+                this.phase += dt * 1.6;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                const totFermions = this.getTotalFermions();
+                const isBoson = this.isCompositeBoson();
+                const badgeColor = isBoson ? '#fbbf24' : '#38bdf8';
+
+                // 1. Visualizzazione dell'oggetto composto a sinistra
+                const cx = w * 0.34;
+                const cy = h * 0.50;
+                const outerR = Math.min(w * 0.23, h * 0.34);
+
+                // Guscio esterno dell'oggetto composto (Onda intera per Bosone vs semi-intera per Fermione)
+                const haloGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, outerR * 1.15);
+                haloGrad.addColorStop(0, isBoson ? 'rgba(251, 191, 36, 0.22)' : 'rgba(56, 189, 248, 0.22)');
+                haloGrad.addColorStop(1, 'rgba(7, 12, 24, 0)');
+                ctx.fillStyle = haloGrad;
+                ctx.beginPath();
+                ctx.arc(cx, cy, outerR * 1.15, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = badgeColor;
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Disegna i costituenti fermionici interni (fino a 24 palline visive rappresentative)
+                const drawCount = Math.min(totFermions, 24);
+                for (let i = 0; i < drawCount; i++) {
+                    const ang = this.phase * 0.6 + i * 2.39996;
+                    const r = drawCount === 1 ? 0 : Math.sqrt(i / drawCount) * (outerR * 0.68);
+                    const px = cx + Math.cos(ang) * r;
+                    const py = cy + Math.sin(ang) * r;
+
+                    ctx.fillStyle = i % 3 === 0 ? '#fb7185' : (i % 3 === 1 ? '#94a3b8' : '#38bdf8');
+                    ctx.beginPath();
+                    ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // 2. Lavagna della Somma degli Spin a destra
+                const boardLeft = w * 0.62;
+                const boardRight = w * 0.95;
+                const boardW = boardRight - boardLeft;
+                const boardTop = h * 0.16;
+                const boardH = h * 0.68;
+
+                ctx.fillStyle = '#131c31';
+                ctx.strokeStyle = badgeColor;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(boardLeft, boardTop, boardW, boardH, 12);
+                ctx.fill();
+                ctx.stroke();
+
+                const bCX = boardLeft + boardW / 2;
+                ctx.textAlign = 'center';
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.fillText('REGOLA DI COMPOSIZIONE', bCX, boardTop + 26);
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '700 28px "JetBrains Mono", monospace';
+                ctx.fillText(`${totFermions}`, bCX, boardTop + 68);
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(`Fermioni costituenti (${totFermions % 2 === 0 ? 'PARI' : 'DISPARI'})`, bCX, boardTop + 88);
+
+                // Linea separatrice
+                ctx.strokeStyle = '#1e2c4a';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(boardLeft + 18, boardTop + 106);
+                ctx.lineTo(boardRight - 18, boardTop + 106);
+                ctx.stroke();
+
+                // Risultato: Bosone o Fermione
+                ctx.fillStyle = badgeColor;
+                ctx.font = '700 20px Inter, sans-serif';
+                ctx.fillText(isBoson ? 'BOSONE COMPOSITO' : 'FERMIONE COMPOSITO', bCX, boardTop + 142);
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 12px "JetBrains Mono", monospace';
+                ctx.fillText(isBoson ? 'Spin Totale = INTERO' : 'Spin Totale = SEMI-INTERO', bCX, boardTop + 168);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(
+                    isBoson ? 'Può condensare nello stesso stato!' : 'Obbedisce al Principio di Pauli',
+                    bCX,
+                    boardTop + 196
+                );
+            }
+        };
+
+        // =========================================================================
+        // 7. CONTROLLI DINAMICI, METRICHE E SFIDA RAPIDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'spin') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Scegli la Particella</label>
+                        <div class="grid grid-cols-1 gap-1.5">
+                            ${Object.values(SPIN_PARTICLES).map(p => `
+                                <button data-sp="${p.id}" class="sp-part-btn px-3 py-2 rounded-lg text-xs font-medium border text-left flex items-center justify-between transition ${simSpin.particleKey === p.id ? 'bg-sky-500/20 border-qtm-cyan text-sky-200' : 'bg-lab-900 hover:bg-lab-700 border-lab-600 text-slate-300'}">
+                                    <span>${p.name} — <strong>${p.family}</strong></span>
+                                    <span class="font-mono text-[11px]" style="color: ${p.color}">s = ${p.spinNum === 0.5 ? '1/2' : p.spinNum}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="sp-angle-slider" class="font-medium text-slate-300">Angolo di Rotazione</label>
+                            <span id="sp-angle-val" class="font-mono text-qtm-cyan">${Math.round(simSpin.angleDeg)}°</span>
+                        </div>
+                        <input id="sp-angle-slider" type="range" min="0" max="720" step="5" value="${Math.round(simSpin.angleDeg)}" class="w-full">
+                        <div class="grid grid-cols-5 gap-1 mt-2">
+                            ${[0, 180, 360, 540, 720].map(deg => `
+                                <button data-deg="${deg}" class="sp-deg-btn py-1.5 rounded text-[11px] font-mono bg-lab-900 hover:bg-lab-700 border border-lab-600 text-slate-200">
+                                    ${deg}°
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="sp-auto-btn" class="w-full px-3 py-2 rounded-lg text-xs font-semibold border transition ${simSpin.autoRotate ? 'bg-emerald-500/20 border-qtm-emerald text-emerald-200' : 'bg-lab-900 hover:bg-lab-700 border-lab-600 text-slate-200'}">
+                            Rotazione Automatica: ${simSpin.autoRotate ? 'ATTIVA' : 'FERMA'}
+                        </button>
+                    </div>
+                `;
+
+                document.querySelectorAll('.sp-part-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simSpin.particleKey = btn.dataset.sp;
+                        renderControlsForTab('spin');
+                        updateMetricsPanel();
+                    });
+                });
+
+                const slider = document.getElementById('sp-angle-slider');
+                slider.addEventListener('input', (e) => {
+                    simSpin.autoRotate = false;
+                    simSpin.angleDeg = Number(e.target.value);
+                    document.getElementById('sp-angle-val').textContent = `${simSpin.angleDeg}°`;
+                    renderControlsForTab('spin');
+                });
+
+                document.querySelectorAll('.sp-deg-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simSpin.autoRotate = false;
+                        simSpin.angleDeg = Number(btn.dataset.deg);
+                        renderControlsForTab('spin');
+                    });
+                });
+
+                document.getElementById('sp-auto-btn').addEventListener('click', () => {
+                    simSpin.autoRotate = !simSpin.autoRotate;
+                    renderControlsForTab('spin');
+                });
+            }
+
+            if (tab === 'hotel') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Famiglia di Particelle</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="ht-mode-ferm" class="px-3 py-2 rounded-lg text-xs font-semibold border transition ${simHotel.mode === 'fermions' ? 'bg-sky-500/20 border-qtm-cyan text-sky-200' : 'bg-lab-900 border-lab-600 text-slate-300'}">
+                                Fermioni (Pauli)
+                            </button>
+                            <button id="ht-mode-bos" class="px-3 py-2 rounded-lg text-xs font-semibold border transition ${simHotel.mode === 'bosons' ? 'bg-amber-500/20 border-qtm-amber text-amber-200' : 'bg-lab-900 border-lab-600 text-slate-300'}">
+                                Bosoni (Gregari)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="ht-add-btn" class="px-3 py-2.5 rounded-lg text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-qtm-emerald transition">
+                            + Aggiungi Particella
+                        </button>
+                        <button id="ht-rem-btn" class="px-3 py-2.5 rounded-lg text-xs font-medium bg-lab-900 hover:bg-lab-700 text-slate-200 border border-lab-600 transition">
+                            − Rimuovi Particella
+                        </button>
+                    </div>
+
+                    ${simHotel.mode === 'bosons' ? `
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="ht-temp-slider" class="font-medium text-slate-300">Temperatura (T)</label>
+                                <span id="ht-temp-val" class="font-mono text-qtm-amber">${simHotel.temperatureK} K ${simHotel.temperatureK <= 25 ? '(Condensato BEC!)' : ''}</span>
+                            </div>
+                            <input id="ht-temp-slider" type="range" min="0" max="300" step="5" value="${simHotel.temperatureK}" class="w-full">
+                            <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                                <span>0 K (Condensato BEC)</span>
+                                <span>300 K (Ambiente)</span>
+                            </div>
+                        </div>
+                    ` : ''}
+                `;
+
+                document.getElementById('ht-mode-ferm').addEventListener('click', () => {
+                    simHotel.setMode('fermions');
+                    renderControlsForTab('hotel');
+                    updateMetricsPanel();
+                });
+
+                document.getElementById('ht-mode-bos').addEventListener('click', () => {
+                    simHotel.setMode('bosons');
+                    renderControlsForTab('hotel');
+                    updateMetricsPanel();
+                });
+
+                document.getElementById('ht-add-btn').addEventListener('click', () => {
+                    simHotel.addParticle();
+                    updateMetricsPanel();
+                });
+
+                document.getElementById('ht-rem-btn').addEventListener('click', () => {
+                    simHotel.removeParticle();
+                    updateMetricsPanel();
+                });
+
+                const tempSlider = document.getElementById('ht-temp-slider');
+                if (tempSlider) {
+                    tempSlider.addEventListener('input', (e) => {
+                        simHotel.temperatureK = Number(e.target.value);
+                        simHotel.rebalanceBosonsByTemp();
+                        document.getElementById('ht-temp-val').textContent = `${simHotel.temperatureK} K ${simHotel.temperatureK <= 25 ? '(Condensato BEC!)' : ''}`;
+                        updateMetricsPanel();
+                    });
+                }
+            }
+
+            if (tab === 'swap') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Coppia di Particelle Identiche</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="sw-bos-btn" class="px-3 py-2 rounded-lg text-xs font-semibold border transition ${simSwap.particleType === 'bosons' ? 'bg-amber-500/20 border-qtm-amber text-amber-200' : 'bg-lab-900 border-lab-600 text-slate-300'}">
+                                2 Fotoni (Bosoni)
+                            </button>
+                            <button id="sw-ferm-btn" class="px-3 py-2 rounded-lg text-xs font-semibold border transition ${simSwap.particleType === 'fermions' ? 'bg-sky-500/20 border-qtm-cyan text-sky-200' : 'bg-lab-900 border-lab-600 text-slate-300'}">
+                                2 Elettroni (Fermioni)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button id="sw-launch-1" class="px-3 py-2.5 rounded-lg text-xs font-medium bg-lab-900 hover:bg-lab-700 text-slate-200 border border-lab-600 transition">
+                            Lancia 1 Coppia
+                        </button>
+                        <button id="sw-launch-100" class="px-3 py-2.5 rounded-lg text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-qtm-cyan transition">
+                            Lancia 100 Coppie
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('sw-bos-btn').addEventListener('click', () => {
+                    simSwap.particleType = 'bosons';
+                    simSwap.resetStats();
+                    simSwap.launchSinglePair();
+                    renderControlsForTab('swap');
+                    updateMetricsPanel();
+                });
+
+                document.getElementById('sw-ferm-btn').addEventListener('click', () => {
+                    simSwap.particleType = 'fermions';
+                    simSwap.resetStats();
+                    simSwap.launchSinglePair();
+                    renderControlsForTab('swap');
+                    updateMetricsPanel();
+                });
+
+                document.getElementById('sw-launch-1').addEventListener('click', () => {
+                    simSwap.launchSinglePair();
+                });
+
+                document.getElementById('sw-launch-100').addEventListener('click', () => {
+                    simSwap.runBatch100();
+                });
+            }
+
+            if (tab === 'composites') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Scegli una Particella o Atomo Composto</label>
+                        <div class="grid grid-cols-1 gap-1.5">
+                            ${COMPOSITE_PRESETS.map(pr => `
+                                <button data-comp="${pr.id}" class="cmp-preset-btn px-3 py-2 rounded-lg text-xs font-medium border text-left transition ${simComposites.customPresetId === pr.id ? 'bg-amber-500/20 border-qtm-amber text-amber-200' : 'bg-lab-900 hover:bg-lab-700 border-lab-600 text-slate-300'}">
+                                    ${pr.name}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="pt-1">
+                        <label class="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">Oppure modifica i Fermioni dell'atomo</label>
+                        <div class="grid grid-cols-3 gap-1.5 text-center font-mono text-xs">
+                            <div class="bg-lab-900 p-2 rounded-lg border border-lab-700">
+                                <div class="text-rose-300 text-[10px]">Protoni</div>
+                                <div class="flex items-center justify-center gap-1.5 mt-1">
+                                    <button id="cmp-p-minus" class="w-6 h-6 rounded bg-lab-800 border border-lab-600">−</button>
+                                    <span>${simComposites.protons}</span>
+                                    <button id="cmp-p-plus" class="w-6 h-6 rounded bg-lab-800 border border-lab-600">+</button>
+                                </div>
+                            </div>
+                            <div class="bg-lab-900 p-2 rounded-lg border border-lab-700">
+                                <div class="text-slate-300 text-[10px]">Neutroni</div>
+                                <div class="flex items-center justify-center gap-1.5 mt-1">
+                                    <button id="cmp-n-minus" class="w-6 h-6 rounded bg-lab-800 border border-lab-600">−</button>
+                                    <span>${simComposites.neutrons}</span>
+                                    <button id="cmp-n-plus" class="w-6 h-6 rounded bg-lab-800 border border-lab-600">+</button>
+                                </div>
+                            </div>
+                            <div class="bg-lab-900 p-2 rounded-lg border border-lab-700">
+                                <div class="text-sky-300 text-[10px]">Elettroni</div>
+                                <div class="flex items-center justify-center gap-1.5 mt-1">
+                                    <button id="cmp-e-minus" class="w-6 h-6 rounded bg-lab-800 border border-lab-600">−</button>
+                                    <span>${simComposites.electrons}</span>
+                                    <button id="cmp-e-plus" class="w-6 h-6 rounded bg-lab-800 border border-lab-600">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                document.querySelectorAll('.cmp-preset-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simComposites.loadPreset(btn.dataset.comp);
+                        renderControlsForTab('composites');
+                        updateMetricsPanel();
+                    });
+                });
+
+                const updateCustomAtom = () => {
+                    simComposites.customPresetId = 'custom';
+                    simComposites.overrideFermionCount = null;
+                    renderControlsForTab('composites');
+                    updateMetricsPanel();
+                };
+
+                document.getElementById('cmp-p-minus').addEventListener('click', () => { if (simComposites.protons > 0) { simComposites.protons--; updateCustomAtom(); } });
+                document.getElementById('cmp-p-plus').addEventListener('click', () => { if (simComposites.protons < 40) { simComposites.protons++; updateCustomAtom(); } });
+                document.getElementById('cmp-n-minus').addEventListener('click', () => { if (simComposites.neutrons > 0) { simComposites.neutrons--; updateCustomAtom(); } });
+                document.getElementById('cmp-n-plus').addEventListener('click', () => { if (simComposites.neutrons < 60) { simComposites.neutrons++; updateCustomAtom(); } });
+                document.getElementById('cmp-e-minus').addEventListener('click', () => { if (simComposites.electrons > 0) { simComposites.electrons--; updateCustomAtom(); } });
+                document.getElementById('cmp-e-plus').addEventListener('click', () => { if (simComposites.electrons < 40) { simComposites.electrons++; updateCustomAtom(); } });
+            }
+        }
+
+        function updateMetricsPanel() {
+            const tab = appState.activeTab;
+
+            if (tab === 'spin') {
+                const p = simSpin.getParticle();
+                ui.metricsPanel.innerHTML = `
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2.5">
+                        Carta d'Identità dello Spin
+                    </h3>
+                    <div class="space-y-2 text-xs">
+                        <div class="flex justify-between bg-lab-900 px-3 py-2 rounded-lg border border-lab-700">
+                            <span class="text-slate-400">Particella:</span>
+                            <span class="font-semibold text-slate-100">${p.name}</span>
+                        </div>
+                        <div class="flex justify-between bg-lab-900 px-3 py-2 rounded-lg border border-lab-700 font-mono">
+                            <span class="text-slate-400">Famiglia:</span>
+                            <span style="color: ${p.color}" class="font-semibold">${p.family}</span>
+                        </div>
+                        <div class="flex justify-between bg-lab-900 px-3 py-2 rounded-lg border border-lab-700 font-mono">
+                            <span class="text-slate-400">Giro per tornare a +1:</span>
+                            <span class="text-slate-100 font-semibold">${p.periodDeg}°</span>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed pt-1">${p.desc}</p>
+                    </div>
+                `;
+            } else if (tab === 'hotel') {
+                const count = simHotel.particles.length;
+                const isFerm = simHotel.mode === 'fermions';
+                const levelsUsed = isFerm ? Math.ceil(count / 2) : (simHotel.isBECActive() ? 1 : new Set(simHotel.particles.map(x => x.level)).size);
+
+                ui.metricsPanel.innerHTML = `
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2.5">
+                        Registro dell'Albergo Quantistico
+                    </h3>
+                    <div class="space-y-2 text-xs font-mono">
+                        <div class="flex justify-between bg-lab-900 px-3 py-2 rounded-lg border border-lab-700">
+                            <span class="text-slate-400">Particelle ospitate:</span>
+                            <span class="text-slate-100 font-semibold">${count}</span>
+                        </div>
+                        <div class="flex justify-between bg-lab-900 px-3 py-2 rounded-lg border border-lab-700">
+                            <span class="text-slate-400">Piani energetici occupati:</span>
+                            <span class="${isFerm ? 'text-qtm-cyan' : 'text-qtm-amber'} font-semibold">${levelsUsed} su 5</span>
+                        </div>
+                        <div class="flex justify-between bg-lab-900 px-3 py-2 rounded-lg border border-lab-700">
+                            <span class="text-slate-400">Regola attiva:</span>
+                            <span class="text-slate-200">${isFerm ? 'Max 2 per piano (Pauli)' : 'Illimitati sullo stesso piano'}</span>
+                        </div>
+                    </div>
+                `;
+            } else if (tab === 'swap') {
+                const isBos = simSwap.particleType === 'bosons';
+                ui.metricsPanel.innerHTML = `
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2.5">
+                        Statistica Interferenza a Due Particelle
+                    </h3>
+                    <div class="space-y-2 text-xs font-mono">
+                        <div class="flex justify-between bg-lab-900 px-3 py-2 rounded-lg border border-lab-700">
+                            <span class="text-slate-400">Coppie analizzate:</span>
+                            <span class="text-slate-100 font-semibold">${simSwap.stats.totalPairs}</span>
+                        </div>
+                        <div class="flex justify-between bg-lab-900 px-3 py-2 rounded-lg border border-lab-700">
+                            <span class="text-amber-300">Uscite INSIEME (Bunching):</span>
+                            <span class="font-semibold">${simSwap.stats.bunched}</span>
+                        </div>
+                        <div class="flex justify-between bg-lab-900 px-3 py-2 rounded-lg border border-lab-700">
+                            <span class="text-sky-300">Uscite SEPARATE (Antibunching):</span>
+                            <span class="font-semibold">${simSwap.stats.separated}</span>
+                        </div>
+                        <p class="font-sans text-xs text-slate-300 pt-1">
+                            ${isBos
+                                ? 'I Bosoni amano stare nello stesso stato: escono sempre in coppia dallo stesso rivelatore.'
+                                : 'I Fermioni non possono condividere lo stesso stato finale: escono sempre in rivelatori separati.'}
+                        </p>
+                    </div>
+                `;
+            } else if (tab === 'composites') {
+                const preset = COMPOSITE_PRESETS.find(p => p.id === simComposites.customPresetId);
+                const tot = simComposites.getTotalFermions();
+                const isBos = simComposites.isCompositeBoson();
+
+                ui.metricsPanel.innerHTML = `
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">
+                        Verdetto Quantistico
+                    </h3>
+                    <div class="space-y-2 text-xs">
+                        <div class="flex justify-between bg-lab-900 px-3 py-2 rounded-lg border border-lab-700 font-mono">
+                            <span class="text-slate-400">Fermioni totali:</span>
+                            <span class="text-slate-100 font-semibold">${tot} (${tot % 2 === 0 ? 'Numero Pari' : 'Numero Dispari'})</span>
+                        </div>
+                        <div class="flex justify-between bg-lab-900 px-3 py-2 rounded-lg border border-lab-700 font-mono">
+                            <span class="text-slate-400">Comportamento:</span>
+                            <span class="font-semibold ${isBos ? 'text-qtm-amber' : 'text-qtm-cyan'}">${isBos ? 'BOSONE' : 'FERMIONE'}</span>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed pt-1">
+                            ${preset ? preset.desc : `Combinando ${tot} fermioni (${tot % 2 === 0 ? 'numero pari' : 'numero dispari'}), l'oggetto composto ha spin ${isBos ? 'intero (Bosone)' : 'semi-intero (Fermione)'}.`}
+                        </p>
+                    </div>
+                `;
+            }
+        }
+
+        function renderChallengePanel(tab) {
+            const ch = MODULES_CONTENT[tab].challenge;
+            ui.challengePanel.innerHTML = `
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="w-1.5 h-4 rounded-full bg-qtm-emerald"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-qtm-emerald font-semibold">
+                        Verifica Rapida
+                    </h3>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-200 font-medium mb-3">${ch.question}</p>
+                <div class="space-y-1.5">
+                    ${ch.options.map((opt, i) => `
+                        <button data-opt="${i}" class="ch-opt-btn w-full px-3 py-2 rounded-lg text-xs text-left bg-lab-800 hover:bg-lab-700 border border-lab-600 text-slate-200 transition">
+                            ${opt.text}
+                        </button>
+                    `).join('')}
+                </div>
+                <div id="ch-feedback" class="hidden mt-3 text-xs p-2.5 rounded-lg border"></div>
+            `;
+
+            document.querySelectorAll('.ch-opt-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const idx = Number(btn.dataset.opt);
+                    const chosen = ch.options[idx];
+                    const fb = document.getElementById('ch-feedback');
+                    fb.classList.remove('hidden');
+
+                    if (chosen.correct) {
+                        fb.className = 'mt-3 text-xs p-2.5 rounded-lg border bg-emerald-950/40 border-qtm-emerald text-emerald-200';
+                        fb.textContent = ch.explanation;
+                    } else {
+                        fb.className = 'mt-3 text-xs p-2.5 rounded-lg border bg-rose-950/40 border-qtm-rose text-rose-200';
+                        fb.textContent = 'Non proprio! Osserva la simulazione qui sopra e riprova.';
+                    }
+                });
+            });
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+
+            if (tab === 'spin') {
+                const p = simSpin.getParticle();
+                const ph = simSpin.getPhaseFactor();
+                ui.telemetryBar.innerHTML = `
+                    <span>Particella: <strong style="color: ${p.color}">${p.name}</strong> (Spin ${p.spinLabel})</span>
+                    <span>Angolo: <strong class="text-slate-100">${Math.round(simSpin.angleDeg)}°</strong> · Fase ψ: <strong class="${ph >= 0 ? 'text-qtm-emerald' : 'text-qtm-rose'}">${ph >= 0 ? '+' + ph.toFixed(2) : ph.toFixed(2)}</strong></span>
+                `;
+            } else if (tab === 'hotel') {
+                ui.telemetryBar.innerHTML = `
+                    <span>Modalità: <strong class="${simHotel.mode === 'fermions' ? 'text-qtm-cyan' : 'text-qtm-amber'}">${simHotel.mode === 'fermions' ? 'Fermioni (Esclusione di Pauli)' : 'Bosoni (Condensazione)'}</strong></span>
+                    <span>Particelle: <strong class="text-slate-100">${simHotel.particles.length}</strong></span>
+                `;
+            } else if (tab === 'swap') {
+                ui.telemetryBar.innerHTML = `
+                    <span>Simmetria: <strong class="${simSwap.particleType === 'bosons' ? 'text-qtm-amber' : 'text-qtm-cyan'}">${simSwap.particleType === 'bosons' ? 'ψ(1,2) = +ψ(2,1) (Simmetrica)' : 'ψ(1,2) = −ψ(2,1) (Antisimmetrica)'}</strong></span>
+                    <span>Esito: <strong class="text-slate-100">${simSwap.particleType === 'bosons' ? 'Bunching (Insieme)' : 'Antibunching (Separati)'}</strong></span>
+                `;
+            } else if (tab === 'composites') {
+                const tot = simComposites.getTotalFermions();
+                const isBos = simComposites.isCompositeBoson();
+                ui.telemetryBar.innerHTML = `
+                    <span>Fermioni interni: <strong class="text-slate-100">${tot}</strong></span>
+                    <span>Natura composta: <strong class="${isBos ? 'text-qtm-amber' : 'text-qtm-cyan'}">${isBos ? 'BOSONE (Spin Intero)' : 'FERMIONE (Spin Semi-intero)'}</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-qtm-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-lab-800/60 border-lab-700 text-slate-400 hover:text-slate-200 hover:bg-lab-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.expHeading;
+            ui.expBody.innerHTML = content.body;
+            ui.univHeading.textContent = content.univHeading;
+            ui.univBody.innerHTML = content.univBody;
+
+            renderControlsForTab(tabName);
+            updateMetricsPanel();
+            renderChallengePanel(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveModule() {
+            if (appState.activeTab === 'spin') simSpin.init();
+            if (appState.activeTab === 'hotel') simHotel.init();
+            if (appState.activeTab === 'swap') simSwap.init();
+            if (appState.activeTab === 'composites') simComposites.init();
+
+            renderControlsForTab(appState.activeTab);
+            updateMetricsPanel();
+            renderChallengePanel(appState.activeTab);
+            updateTelemetry();
+        }
+
+        // =========================================================================
+        // 8. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE A 60 FPS
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveModule);
+        });
+
+        function drawLabBackground() {
+            ctx.fillStyle = '#070c18';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (appState.activeTab === 'spin') simSpin.update(dt);
+            if (appState.activeTab === 'hotel') simHotel.update(dt);
+            if (appState.activeTab === 'swap') simSwap.update(dt);
+            if (appState.activeTab === 'composites') simComposites.update(dt);
+
+            drawLabBackground();
+
+            if (appState.activeTab === 'spin') simSpin.draw();
+            if (appState.activeTab === 'hotel') simHotel.draw();
+            if (appState.activeTab === 'swap') simSwap.draw();
+            if (appState.activeTab === 'composites') simComposites.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simSpin.init();
+            simHotel.init();
+            simSwap.init();
+            simComposites.init();
+            switchTab('spin');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

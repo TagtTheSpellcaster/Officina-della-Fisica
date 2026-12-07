@@ -1,0 +1,1824 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio: Destino dell'Universo</title>
+    <!-- Caricamento di Tailwind CSS per la struttura responsive e il design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Laboratorio: Destino dell'Universo
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Cosmologia &amp; Termodinamica
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Evoluzione futura del cosmo: espansione eterna (Big Freeze), energia fantasma (Big Rip), collasso/rimbalzo e falso vuoto
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (visibili su mobile in alto) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Moduli Sperimentali -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="bigfreeze" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Big Freeze (Morte Termica)
+                </button>
+                <button data-tab="bigrip" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Big Rip (Grande Strappo)
+                </button>
+                <button data-tab="bigcrunch" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Big Crunch e Big Bounce
+                </button>
+                <button data-tab="falsevacuum" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Falso Vuoto e Confronto Scenari
+                </button>
+            </nav>
+
+            <!-- Controlli globali Desktop -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Teoria -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Big Freeze (Morte Termica) — Espansione Eterna e Le Ere dell'Universo</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[60%] text-right">
+                        Scorri il tempo logaritmico log₁₀(t) da 10¹⁰ anni fino a 10¹⁰⁰ anni
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[380px] sm:h-[470px] lg:h-[540px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS per ciascun modulo -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente per il modulo attivo -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione Teorica ("Cosa succede?") -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa succede? Raffreddamento Cosmico e Morte Termica (w = −1)
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo tecnico e formule -->
+                </div>
+            </div>
+
+            <!-- Riquadro Approfondimento / "Nota Tecnica & Applicazioni" -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Nota Tecnica &amp; Applicazioni
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Collegamento storico e osservativo -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LABORATORIO: DESTINO DELL'UNIVERSO
+     * Applicazione educativa interattiva a file singolo con 4 moduli sperimentali:
+     * 1. Big Freeze (Morte Termica): espansione eterna ΛCDM (w = -1), orizzonte degli eventi e 4 ere cosmiche fino a 10^100 anni
+     * 2. Big Rip (Grande Strappo): energia fantasma (w < -1), divergenza a(t) in tempo finito t_rip e disgregazione delle scale legate
+     * 3. Big Crunch e Big Bounce: geometria chiusa (Ω_m > 1), punto di turnaround (H = 0) e rimbalzo quantistico di Planck
+     * 4. Falso Vuoto e Confronto Scenari: potenziale asimmetrico V(φ), nucleazione della bolla a velocità c e tabella comparativa
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. STATO GLOBALE E RIFERIMENTI DOM
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'bigfreeze', // 'bigfreeze' | 'bigrip' | 'bigcrunch' | 'falsevacuum'
+            paused: false,
+            width: 800,
+            height: 520,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            pointer: {
+                isDown: false,
+                currX: 0,
+                currY: 0
+            }
+        };
+
+        // =========================================================================
+        // 2. CONTENUTI TEORICI DEI QUATTRO MODULI ("Cosa succede?" e "Nota Tecnica")
+        // =========================================================================
+        const MODULES_CONTENT = {
+            bigfreeze: {
+                title: '1. Big Freeze (Morte Termica) — Espansione Eterna e Le Ere dell\'Universo',
+                hint: 'Scorri il tempo logaritmico log₁₀(t) da 10¹⁰ anni fino a 10¹⁰⁰ anni',
+                heading: 'Cosa succede? Raffreddamento Cosmico e Morte Termica (w = −1)',
+                body: `
+                    <p>Se l'energia oscura è una costante cosmologica con equazione di stato <strong>w = &minus;1</strong> (modello <strong>&Lambda;CDM</strong>), l'universo si espanderà per sempre in modo esponenziale (<strong>a(t) &prop; e<sup>H<sub>&Lambda;</sub>t</sup></strong>). Man mano che lo spazio si dilata, la temperatura della radiazione cosmica scende asintoticamente verso lo zero assoluto:</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        T<sub>CMB</sub>(t) &prop; 1 / a(t) &rarr; 0 K &nbsp;&nbsp;|&nbsp;&nbsp; &Delta;S &ge; 0 &rarr; S<sub>max</sub> (Equilibrio Termodinamico)
+                    </p>
+                    <p>Secondo la cronologia di Adams e Laughlin, il cosmo attraversa quattro grandi fasi: l'<strong>Era Stellare</strong> (fino a 10<sup>14</sup> anni), l'<strong>Era Degenere</strong> (nane brune, nane bianche, stelle di neutroni e buchi neri fino a 10<sup>40</sup> anni), l'<strong>Era dei Buchi Neri</strong> (evaporazione per <em>radiazione di Hawking</em> fino a 10<sup>100</sup> anni) e l'<strong>Era Oscura</strong> finale priva di energia libera utilizzabile.</p>
+                `,
+                didYouKnow: 'In un universo dominato da una costante cosmologica Λ > 0 esiste un orizzonte degli eventi cosmologico di raggio R_H = c / H_Λ ≈ 16,5 miliardi di anni luce: a causa dell\'effetto Gibbons-Hawking, l\'orizzonte stesso emette una debolissima radiazione termica di temperatura T_GH ≈ 10⁻³⁰ K, fissando un pavimento termodinamico non nullo.'
+            },
+            bigrip: {
+                title: '2. Big Rip (Grande Strappo) — Energia Fantasma (w < −1)',
+                hint: 'Regola il parametro w < −1 e avanza il tempo cosmico fino alla singolarità t_rip',
+                heading: 'Cosa succede? Quando la Densità di Energia Oscura Cresce nel Tempo',
+                body: `
+                    <p>Se l'energia oscura avesse un'equazione di stato <strong>w = P / (&rho;c&sup2;) &lt; &minus;1</strong> (detta <em>energia fantasma</em>), la sua densità di energia non resterebbe costante ma aumenterebbe con l'espansione dello spazio, portando il fattore di scala a divergere all'infinito in un <strong>tempo finito t<sub>rip</sub></strong>:</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        &rho;<sub>DE</sub>(a) &prop; a<sup>&minus;3(1+w)</sup> &nbsp;(cresce per w &lt; &minus;1) &nbsp;&nbsp;|&nbsp;&nbsp; t<sub>rip</sub> &minus; t<sub>0</sub> &approx; (2 / 3|1 + w|) H<sub>0</sub><sup>&minus;1</sup>
+                    </p>
+                    <p>La repulsione gravitazionale diventa così intensa da superare progressivamente tutte le forze di legame dell'universo in ordine gerarchico: prima si disgregano gli <strong>ammassi di galassie</strong>, poi le <strong>galassie</strong>, quindi i <strong>sistemi planetari</strong>, i corpi solidi e infine gli <strong>atomi e i nuclei</strong> pochi istanti prima di t<sub>rip</sub>.</p>
+                `,
+                didYouKnow: 'Per w = −1,5 il Big Rip avverrebbe tra circa 22 miliardi di anni: la Via Lattea si disintegrerebbe 60 milioni di anni prima della fine, la Terra esploderebbe 30 minuti prima e gli atomi verrebbero strappati 10⁻¹⁹ secondi prima di t_rip. Le misure attuali di Planck + BAO + Supernovae Ia vincolano w = −1,03 ± 0,03.'
+            },
+            bigcrunch: {
+                title: '3. Big Crunch e Big Bounce — Universo Chiuso (Ω_m > 1) e Rimbalzo Quantistico',
+                hint: 'Aumenta Ω_m > 1 e confronta il Big Crunch classico con il Big Bounce ciclico',
+                heading: 'Cosa succede? Inversione dell\'Espansione (Turnaround) e Collasso',
+                body: `
+                    <p>Se la densità complessiva dell'universo supera la densità critica (<strong>&Omega;<sub>tot</sub> &gt; 1</strong>, geometria sferica chiusa con curvatura k = +1) e l'energia oscura è assente o decade nel tempo, l'attrazione gravitazionale arresta l'espansione al <strong>punto di turnaround (H = 0)</strong> e inverte il moto:</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        H&sup2; = H<sub>0</sub>&sup2; [ &Omega;<sub>m</sub> a<sup>&minus;3</sup> + (1 &minus; &Omega;<sub>m</sub>) a<sup>&minus;2</sup> ] = 0 &nbsp;&rArr;&nbsp; a<sub>max</sub> = &Omega;<sub>m</sub> / (&Omega;<sub>m</sub> &minus; 1)
+                    </p>
+                    <p>Durante la contrazione le galassie mostrano <strong>blueshift</strong> e la radiazione cosmica si riscalda (<strong>T &prop; 1/a</strong>). Nel <strong>Big Crunch</strong> classico tutto collassa in una singolarità finale; nella <strong>Loop Quantum Cosmology (Big Bounce)</strong>, invece, effetti gravitazionali quantistici alla densità di Planck (&rho;<sub>Pl</sub>) generano una repulsione che fa rimbalzare il cosmo in un nuovo Big Bang.</p>
+                `,
+                didYouKnow: 'In un universo in contrazione verso il Big Crunch, circa 100.000 anni prima del collasso finale la radiazione cosmica di fondo raggiungerebbe i 3.000 K (il cielo notturno diventerebbe luminoso come la superficie di una stella) e pochi minuti prima della fine la temperatura supererebbe quella del nucleo solare.'
+            },
+            falsevacuum: {
+                title: '4. Falso Vuoto e Confronto Scenari — Metastabilità Quantistica del Vuoto',
+                hint: 'Innesca il tunneling quantistico del falso vuoto o confronta i 5 scenari cosmologici',
+                heading: 'Cosa succede? Nucleazione di una Bolla di Vero Vuoto a Velocità c',
+                body: `
+                    <p>In teoria quantistica dei campi, lo stato di vuoto del nostro universo (determinato dal valore di aspettazione del <strong>campo di Higgs</strong>) potrebbe non essere il minimo assoluto di energia, ma un <strong>falso vuoto metastabile</strong> separato da una barriera di potenziale da un <em>vero vuoto</em> a energia inferiore:</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        &Gamma; / V &prop; A &middot; exp(&minus;S<sub>E</sub> / &hbar;) &nbsp;&nbsp;|&nbsp;&nbsp; v<sub>parete bolla</sub> &rarr; c
+                    </p>
+                    <p>Per effetto <strong>tunnel quantistico</strong>, in un punto casuale dello spazio può nucleare una bolla di vero vuoto che si espande quasi alla velocità della luce <strong>c</strong>. Al suo interno le masse delle particelle elementari e le costanti di accoppiamento delle forze cambiano istantaneamente, rendendo impossibile la chimica attuale.</p>
+                `,
+                didYouKnow: 'Combinando le misure di precisione della massa del bosone di Higgs (125,25 GeV) e del quark top (172,7 GeV) al CERN LHC, i fisici hanno calcolato che il vuoto elettrodebole si trova proprio nella regione di metastabilità: il tempo medio di decadimento stimato supera però di moltissimi ordini di grandezza l\'età attuale dell\'universo (τ > 10¹⁰⁰ anni).'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO MODULI DI SIMULAZIONE
+        // =========================================================================
+
+        // -------------------------------------------------------------------------
+        // MODULO 1: BIG FREEZE (MORTE TERMICA E LE 4 ERE DELL'UNIVERSO)
+        // -------------------------------------------------------------------------
+        const simBigFreeze = {
+            logTimeYr: 10.14,       // log10(t [anni]): da 10.0 (10^10 yr) fino a 100.0 (10^100 yr)
+            autoAdvance: true,
+            galaxies: [],           // Galassie esterne che escono dall'orizzonte degli eventi cosmico
+            stars: [],              // Stelle del Gruppo Locale che evolvono in resti degeneri e buchi neri
+            hawkingPhotons: [],     // Fotoni emessi per evaporazione di Hawking dei buchi neri
+
+            init() {
+                this.logTimeYr = 10.14; // Oggi: 10^10.14 ≈ 13.8 miliardi di anni
+                this.autoAdvance = true;
+                this.hawkingPhotons = [];
+
+                // 14 galassie esterne al Gruppo Locale trascinate oltre l'orizzonte degli eventi
+                this.galaxies = [];
+                for (let i = 0; i < 14; i++) {
+                    const ang = (i / 14) * Math.PI * 2 + 0.2;
+                    const baseDist = 0.24 + (i % 4) * 0.14;
+                    this.galaxies.push({ ang, baseDist });
+                }
+
+                // 28 stelle/oggetti nel Gruppo Locale fuso ("Milkomeda")
+                this.stars = [];
+                for (let i = 0; i < 28; i++) {
+                    const ang = Math.random() * Math.PI * 2;
+                    const r = 0.04 + Math.pow(Math.random(), 0.7) * 0.22;
+                    this.stars.push({
+                        ang,
+                        r,
+                        omega: (0.4 + Math.random() * 0.5) * (i % 2 === 0 ? 1 : -1),
+                        isMassive: i < 5 // I 5 oggetti più massicci formano buchi neri supermassicci/stellari
+                    });
+                }
+            },
+
+            // Identifica l'era cosmica corrente secondo la scala log10(t [anni])
+            getEraInfo(lt) {
+                if (lt < 14.0) {
+                    return {
+                        index: 0,
+                        name: '1. Era Stellare (10⁶ – 10¹⁴ anni)',
+                        shortName: 'Era Stellare',
+                        color: '#fbbf24',
+                        desc: 'Stelle attive brillano nelle galassie; le galassie lontane escono dall\'orizzonte.'
+                    };
+                } else if (lt < 40.0) {
+                    return {
+                        index: 1,
+                        name: '2. Era Degenere (10¹⁴ – 10⁴⁰ anni)',
+                        shortName: 'Era Degenere',
+                        color: '#38bdf8',
+                        desc: 'Idrogeno esaurito: restano nane brune, nane bianche, stelle di neutroni e buchi neri.'
+                    };
+                } else if (lt < 98.0) {
+                    return {
+                        index: 2,
+                        name: '3. Era dei Buchi Neri (10⁴⁰ – 10¹⁰⁰ anni)',
+                        shortName: 'Era Buchi Neri',
+                        color: '#a78bfa',
+                        desc: 'Dominano i buchi neri che evaporano lentamente tramite radiazione di Hawking.'
+                    };
+                } else {
+                    return {
+                        index: 3,
+                        name: '4. Era Oscura / Morte Termica (> 10¹⁰⁰ anni)',
+                        shortName: 'Era Oscura',
+                        color: '#94a3b8',
+                        desc: 'Fotoni diluiti, elettroni e positroni isolati: entropia massima, T → 0 K.'
+                    };
+                }
+            },
+
+            // Temperatura CMB formattata in notazione scientifica leggibile
+            formatCMBTemp(lt) {
+                if (lt <= 10.2) return '2,725 K';
+                // Dopo l'inizio del dominio di Λ (10 Gyr), a(t) cresce esponenzialmente
+                // log10(T_CMB) scende rapidamente verso il pavimento di Gibbons-Hawking (~10^-30 K)
+                const logT = Math.max(-30, 0.435 - (lt - 10.14) * 1.45);
+                if (logT > -3) {
+                    return `${Math.pow(10, logT).toFixed(3)} K`;
+                }
+                return `10^(${Math.round(logT)}) K`;
+            },
+
+            // Percentuale didattica di entropia verso l'equilibrio termodinamico massimo (S / S_max)
+            getEntropyPercent(lt) {
+                const frac = Math.min(1.0, Math.max(0.05, (lt - 10.0) / 90.0));
+                return Math.round(12 + Math.pow(frac, 0.65) * 88);
+            },
+
+            update(dt) {
+                if (this.autoAdvance) {
+                    this.logTimeYr += dt * 4.8;
+                    if (this.logTimeYr > 100.0) {
+                        this.logTimeYr = 10.14;
+                    }
+                }
+
+                for (const st of this.stars) {
+                    st.ang += st.omega * dt * 0.4;
+                }
+
+                // Durante l'Era dei Buchi Neri (40 < log10 t < 98), emetti fotoni di radiazione di Hawking
+                if (this.logTimeYr >= 40.0 && this.logTimeYr < 98.0 && Math.random() < 0.35) {
+                    const ang = Math.random() * Math.PI * 2;
+                    this.hawkingPhotons.push({
+                        r: 10,
+                        ang,
+                        vr: 42 + Math.random() * 35,
+                        life: 1.0
+                    });
+                }
+
+                for (let i = this.hawkingPhotons.length - 1; i >= 0; i--) {
+                    const ph = this.hawkingPhotons[i];
+                    ph.r += ph.vr * dt;
+                    ph.life -= dt * 0.75;
+                    if (ph.life <= 0) this.hawkingPhotons.splice(i, 1);
+                }
+            },
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const lt = this.logTimeYr;
+                const era = this.getEraInfo(lt);
+
+                // --- PARTE SUPERIORE (56%): ORIZZONTE COSMOLOGICO E STATO DELLA MATERIA ---
+                const topH = h * 0.56;
+                const cx = w * 0.50;
+                const cy = topH * 0.52;
+                const horizonR = Math.min(w * 0.38, topH * 0.42);
+
+                // Cerchio dell'Orizzonte degli Eventi Cosmologico (R_H = c / H_Λ)
+                ctx.save();
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.42)';
+                ctx.setLineDash([5, 4]);
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(cx, cy, horizonR, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.75)';
+                ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('ORIZZONTE DEGLI EVENTI COSMOLOGICO (R_H = c / H_Λ)', cx, cy - horizonR - 7);
+
+                // Galassie esterne che recedono esponenzialmente oltre l'orizzonte già entro 10^11.5 anni
+                const expBoost = Math.pow(10, Math.min(3.0, Math.max(0, (lt - 10.14) * 1.6)));
+                for (const gal of this.galaxies) {
+                    const dist = gal.baseDist * horizonR * expBoost;
+                    if (dist < horizonR * 1.18) {
+                        const gx = cx + Math.cos(gal.ang) * dist;
+                        const gy = cy + Math.sin(gal.ang) * dist;
+                        const fading = dist > horizonR * 0.85 ? Math.max(0, 1 - (dist - horizonR * 0.85) / (horizonR * 0.33)) : 1;
+                        ctx.fillStyle = `rgba(251, 113, 133, ${0.85 * fading})`;
+                        ctx.beginPath();
+                        ctx.arc(gx, gy, 3.6, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                // Gruppo Locale fuso al centro (rimane legato gravitazionalmente)
+                for (const st of this.stars) {
+                    const sx = cx + Math.cos(st.ang) * (st.r * horizonR);
+                    const sy = cy + Math.sin(st.ang) * (st.r * horizonR);
+
+                    if (era.index === 0) {
+                        // Stelle attive luminose
+                        ctx.fillStyle = st.isMassive ? '#38bdf8' : '#fbbf24';
+                        ctx.beginPath();
+                        ctx.arc(sx, sy, st.isMassive ? 3.2 : 2.3, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else if (era.index === 1) {
+                        // Resti degeneri freddi (nane bianche/brune) e buchi neri
+                        ctx.fillStyle = st.isMassive ? '#a78bfa' : 'rgba(148, 163, 184, 0.55)';
+                        ctx.beginPath();
+                        ctx.arc(sx, sy, st.isMassive ? 3.6 : 1.7, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else if (era.index === 2 && st.isMassive) {
+                        // Solo i buchi neri sopravvivono e irradiano Hawking
+                        ctx.fillStyle = '#07090e';
+                        ctx.strokeStyle = '#a78bfa';
+                        ctx.lineWidth = 1.8;
+                        ctx.beginPath();
+                        ctx.arc(sx, sy, 4.8, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+                    }
+                }
+
+                // Fotoni di radiazione di Hawking durante l'Era dei Buchi Neri
+                for (const ph of this.hawkingPhotons) {
+                    const px = cx + Math.cos(ph.ang) * ph.r;
+                    const py = cy + Math.sin(ph.ang) * ph.r;
+                    ctx.globalAlpha = Math.max(0, ph.life);
+                    ctx.fillStyle = '#a78bfa';
+                    ctx.beginPath();
+                    ctx.arc(px, py, 2.0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.globalAlpha = 1.0;
+
+                // Se siamo nell'Era Oscura (> 10^98 anni), mostra solo fotoni estremamente stirati e diluiti
+                if (era.index === 3) {
+                    ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
+                    ctx.font = '11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Vuoto quasi assoluto: fotoni stirati (λ → ∞) e leptoni isolati', cx, cy + 4);
+                }
+                ctx.restore();
+
+                // --- PARTE INFERIORE (44%): CRONOLOGIA LOGARITMICA DELLE 4 ERE COSMICHE ---
+                const bX = 18;
+                const bY = topH + 4;
+                const bW = w - 36;
+                const bH = h - bY - 14;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bX, bY, bW, bH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = era.color;
+                ctx.font = '700 11.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(era.name, bX + 14, bY + 20);
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '10.5px Inter, sans-serif';
+                ctx.fillText(era.desc, bX + 14, bY + 37);
+
+                // Barra delle 4 Ere su scala logaritmica log10(t) ∈ [10 .. 100]
+                const barX = bX + 14;
+                const barW = bW - 28;
+                const barY = bY + 52;
+                const barH = 22;
+
+                const erasSegments = [
+                    { start: 10, end: 14, label: 'Stellare', col: 'rgba(251, 191, 36, 0.35)' },
+                    { start: 14, end: 40, label: 'Degenere', col: 'rgba(56, 189, 248, 0.32)' },
+                    { start: 40, end: 98, label: 'Buchi Neri (Hawking)', col: 'rgba(167, 139, 250, 0.32)' },
+                    { start: 98, end: 100, label: 'Oscura', col: 'rgba(148, 163, 184, 0.35)' }
+                ];
+
+                erasSegments.forEach(seg => {
+                    const x1 = barX + ((seg.start - 10) / 90) * barW;
+                    const x2 = barX + ((seg.end - 10) / 90) * barW;
+                    ctx.fillStyle = seg.col;
+                    ctx.fillRect(x1, barY, Math.max(2, x2 - x1), barH);
+                    ctx.strokeStyle = '#33415c';
+                    ctx.strokeRect(x1, barY, Math.max(2, x2 - x1), barH);
+
+                    if (x2 - x1 > 44) {
+                        ctx.fillStyle = '#f8fafc';
+                        ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(seg.label, (x1 + x2) * 0.5, barY + 14);
+                    }
+                });
+
+                // Cursore temporale logaritmico
+                const curX = barX + ((lt - 10) / 90) * barW;
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.moveTo(curX, barY - 5);
+                ctx.lineTo(curX, barY + barH + 5);
+                ctx.stroke();
+
+                // Tacche logaritmiche sottostanti
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                [10, 20, 40, 60, 80, 100].forEach(tk => {
+                    const tx = barX + ((tk - 10) / 90) * barW;
+                    ctx.fillText(`10^${tk} yr`, tx, barY + barH + 17);
+                });
+
+                // Barra entropia S / S_max
+                const entPct = this.getEntropyPercent(lt);
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillText(`Entropia Cosmica verso Equilibrio Termodinamico (S / S_max): ${entPct}%`, barX, bY + bH - 12);
+            }
+        };
+
+        // -------------------------------------------------------------------------
+        // MODULO 2: BIG RIP (GRANDE STRAPPO ED ENERGIA FANTASMA w < -1)
+        // -------------------------------------------------------------------------
+        const simBigRip = {
+            wPhantom: -1.25,        // Equazione di stato w ∈ [-1.50 .. -1.00]
+            ripProgress: 0.45,      // Progresso normalizzato verso t_rip [0.00 .. 0.99]
+            autoPlay: true,
+            orbitAngle: 0.0,
+
+            init() {
+                this.wPhantom = -1.25;
+                this.ripProgress = 0.20;
+                this.autoPlay = true;
+                this.orbitAngle = 0.0;
+            },
+
+            // Calcola il tempo rimanente al Big Rip in Gyr: t_rip - t_0 ≈ (2 / (3 |1 + w|)) * 14.4 Gyr
+            getTimeToRipGyr() {
+                const absOnePlusW = Math.abs(1.0 + this.wPhantom);
+                if (absOnePlusW < 0.005) return Infinity;
+                return (2.0 / (3.0 * absOnePlusW)) * 14.4;
+            },
+
+            // Determina quali sistemi legati sono già stati disgregati al ripProgress corrente
+            getDisruptionStatus() {
+                if (this.wPhantom >= -1.005) {
+                    return {
+                        level: 0,
+                        label: 'Nessun Big Rip (w = −1): galassie, stelle e atomi restano legati per sempre.'
+                    };
+                }
+                const p = this.ripProgress;
+                if (p < 0.35) {
+                    return { level: 0, label: 'Fase 0: Tutti i sistemi (Ammassi, Galassie, Pianeti, Atomi) sono ancora legati.' };
+                } else if (p < 0.60) {
+                    return { level: 1, label: 'Fase 1 (~60 Myr prima): Disgregazione degli Ammassi di Galassie!' };
+                } else if (p < 0.80) {
+                    return { level: 2, label: 'Fase 2 (~30 Myr prima): La Via Lattea e le galassie si strappano!' };
+                } else if (p < 0.93) {
+                    return { level: 3, label: 'Fase 3 (~3 mesi prima): I pianeti vengono strappati dalle orbite stellari!' };
+                } else {
+                    return { level: 4, label: 'Fase 4 (10⁻¹⁹ s prima di t_rip): Disgregazione di atomi e nuclei!' };
+                }
+            },
+
+            update(dt) {
+                this.orbitAngle += dt * 1.8;
+                if (this.autoPlay) {
+                    this.ripProgress += dt * 0.14;
+                    if (this.ripProgress > 0.98) {
+                        this.ripProgress = 0.05;
+                    }
+                }
+            },
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const midX = w * 0.48;
+
+                const status = this.getDisruptionStatus();
+                const isPhantom = this.wPhantom < -1.005;
+
+                // --- LATO SINISTRO: GERARCHIA DEI SISTEMI LEGATI (AMMASSO -> GALASSIA -> PIANETA -> ATOMO) ---
+                const boxX = 16;
+                const boxY = 16;
+                const boxW = midX - 24;
+                const boxH = h - 32;
+
+                ctx.fillStyle = '#090d16';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(boxX, boxY, boxW, boxH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                const tiers = [
+                    { lvl: 1, title: '1. Ammasso di Galassie', scale: 'Scala ~10 Mpc', col: '#38bdf8' },
+                    { lvl: 2, title: '2. Galassia a Spirale', scale: 'Scala ~30 kpc', col: '#a78bfa' },
+                    { lvl: 3, title: '3. Sistema Planetario', scale: 'Scala ~1 UA', col: '#fbbf24' },
+                    { lvl: 4, title: '4. Atomo e Legami Chimici', scale: 'Scala ~10⁻¹⁰ m', col: '#34d399' }
+                ];
+
+                const rowH = (boxH - 24) / 4;
+                tiers.forEach((tr, idx) => {
+                    const ry = boxY + 12 + idx * rowH;
+                    const tornApart = isPhantom && status.level >= tr.lvl;
+
+                    ctx.fillStyle = tornApart ? 'rgba(251, 113, 133, 0.10)' : 'rgba(21, 28, 42, 0.65)';
+                    ctx.strokeStyle = tornApart ? 'rgba(251, 113, 133, 0.55)' : '#212b40';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.roundRect(boxX + 10, ry + 3, boxW - 20, rowH - 8, 8);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Testi descrittivi a sinistra della riga
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = tornApart ? '#fb7185' : tr.col;
+                    ctx.font = '700 10.5px Inter, sans-serif';
+                    ctx.fillText(tr.title, boxX + 20, ry + 21);
+
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '9.5px "JetBrains Mono", monospace';
+                    ctx.fillText(
+                        tornApart ? 'STATO: STRAPPATO (F_phantom > F_legame)' : `${tr.scale} — Legato`,
+                        boxX + 20,
+                        ry + 37
+                    );
+
+                    // Icona animata del sistema a destra della riga
+                    const iconCX = boxX + boxW - 44;
+                    const iconCY = ry + rowH * 0.5;
+                    const spread = tornApart ? 1.95 : 1.0;
+
+                    ctx.fillStyle = tr.col;
+                    ctx.beginPath();
+                    ctx.arc(iconCX, iconCY, 4, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    for (let k = 0; k < 4; k++) {
+                        const a = this.orbitAngle * (tornApart ? 0.3 : 1.0) + (k * Math.PI * 0.5);
+                        const orbR = 11 * spread;
+                        const px = iconCX + Math.cos(a) * orbR;
+                        const py = iconCY + Math.sin(a) * orbR;
+                        ctx.fillStyle = tornApart ? '#fb7185' : '#e2e8f0';
+                        ctx.beginPath();
+                        ctx.arc(px, py, 2.3, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                });
+
+                // --- LATO DESTRO: CURVA DI CRESCITA DI a(t) E DENSITÀ FANTASMA ρ_DE(t) ---
+                const gX = midX + 2;
+                const gY = 16;
+                const gW = w - gX - 16;
+                const gH = h - 32;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(gX, gY, gW, gH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Divergenza del Fattore di Scala a(t) verso t_rip', gX + 14, gY + 20);
+
+                const pLeft = gX + 44;
+                const pRight = gX + gW - 22;
+                const pTop = gY + 42;
+                const pBottom = gY + gH - 44;
+                const pW = pRight - pLeft;
+                const pH = pBottom - pTop;
+
+                // Asintoto verticale t_rip se w < -1
+                if (isPhantom) {
+                    ctx.strokeStyle = '#fb7185';
+                    ctx.setLineDash([5, 4]);
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.moveTo(pRight, pTop);
+                    ctx.lineTo(pRight, pBottom);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.fillStyle = '#fb7185';
+                    ctx.font = '700 9.5px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'right';
+                    ctx.fillText('Asintoto t_rip (a → ∞)', pRight - 4, pTop - 6);
+                }
+
+                // Assi
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(pLeft, pTop);
+                ctx.lineTo(pLeft, pBottom);
+                ctx.lineTo(pRight, pBottom);
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                ctx.fillText('∞', pLeft - 6, pTop + 6);
+                ctx.fillText('a₀', pLeft - 6, pBottom);
+
+                // Curva di riferimento ΛCDM (w = -1, esponenziale senza asintoto finito)
+                ctx.save();
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                for (let i = 0; i <= 50; i++) {
+                    const u = i / 50;
+                    const yFrac = Math.min(0.65, (Math.exp(u * 1.4) - 1) / 4.8);
+                    const px = pLeft + u * pW;
+                    const py = pBottom - yFrac * pH;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.restore();
+
+                // Curva Big Rip: a(u) ∝ (1 - u)^(-2 / (3 |1 + w|))
+                const absOnePlusW = Math.abs(1.0 + this.wPhantom);
+                const exponent = isPhantom ? Math.min(2.5, 2.0 / (3.0 * absOnePlusW)) : 0;
+
+                ctx.strokeStyle = isPhantom ? '#fb7185' : '#38bdf8';
+                ctx.lineWidth = 2.6;
+                ctx.beginPath();
+                for (let i = 0; i <= 70; i++) {
+                    const u = (i / 70) * 0.97;
+                    let yFrac;
+                    if (!isPhantom) {
+                        yFrac = Math.min(0.65, (Math.exp(u * 1.4) - 1) / 4.8);
+                    } else {
+                        const aRatio = Math.pow(1.0 - u, -exponent);
+                        yFrac = Math.min(1.0, (aRatio - 1.0) / 14.0);
+                    }
+                    const px = pLeft + u * pW;
+                    const py = pBottom - yFrac * pH;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // Cursore temporale corrente
+                const uCur = Math.min(0.97, this.ripProgress);
+                const curPx = pLeft + uCur * pW;
+                const curYFrac = !isPhantom
+                    ? Math.min(0.65, (Math.exp(uCur * 1.4) - 1) / 4.8)
+                    : Math.min(1.0, (Math.pow(1.0 - uCur, -exponent) - 1.0) / 14.0);
+                const curPy = pBottom - curYFrac * pH;
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(curPx, curPy, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Stato narrativo in basso nel grafico
+                ctx.fillStyle = isPhantom ? '#fb7185' : '#34d399';
+                ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(status.label, gX + 14, gY + gH - 14);
+            }
+        };
+
+        // -------------------------------------------------------------------------
+        // MODULO 3: BIG CRUNCH E BIG BOUNCE (UNIVERSO CHIUSO Ω_m > 1)
+        // -------------------------------------------------------------------------
+        const simBigCrunch = {
+            omegaMatter: 1.50,      // Densità materia Ω_m ∈ [0.80 .. 2.20] (> 1 universo chiuso)
+            bounceMode: true,       // true = Big Bounce (rimbalzo quantistico) | false = Big Crunch classico
+            phaseU: 0.35,           // Avanzamento ciclo [0.02 .. 0.98]
+            autoPlay: true,
+            galaxies: [],
+
+            init() {
+                this.omegaMatter = 1.50;
+                this.bounceMode = true;
+                this.phaseU = 0.25;
+                this.autoPlay = true;
+
+                this.galaxies = [];
+                for (let i = 0; i < 24; i++) {
+                    const ang = (i / 24) * Math.PI * 2 + (i % 3) * 0.15;
+                    const radFrac = 0.22 + (i % 5) * 0.16;
+                    this.galaxies.push({ ang, radFrac });
+                }
+            },
+
+            // Fattore di scala massimo al turnaround: a_max = Ω_m / (Ω_m - 1) (limitato visivamente)
+            getMaxScaleFactor() {
+                if (this.omegaMatter <= 1.02) return 2.6;
+                return Math.min(2.4, Math.max(0.75, (this.omegaMatter / (this.omegaMatter - 1.0)) * 0.55));
+            },
+
+            // Calcola a(u) lungo il ciclo u ∈ [0 .. 1]
+            scaleAt(u) {
+                const aMax = this.getMaxScaleFactor();
+                if (this.omegaMatter <= 1.02) {
+                    // Universo aperto/piatto senza Λ: espansione continua decelerata
+                    return Math.pow(u, 2 / 3) * aMax;
+                }
+                // Ciclo chiuso: espansione fino al turnaround (u = 0.5), poi contrazione verso u = 1.0
+                const minA = this.bounceMode ? 0.14 : 0.02;
+                const sinArc = Math.sin(u * Math.PI);
+                return minA + (aMax - minA) * Math.pow(Math.max(0, sinArc), 0.78);
+            },
+
+            update(dt) {
+                if (this.autoPlay) {
+                    this.phaseU += dt * 0.16;
+                    if (this.phaseU > 0.99) {
+                        this.phaseU = this.bounceMode ? 0.01 : 0.02;
+                    }
+                }
+            },
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const midX = w * 0.46;
+
+                const aCur = this.scaleAt(this.phaseU);
+                const aMax = this.getMaxScaleFactor();
+                const isClosed = this.omegaMatter > 1.02;
+                const isContracting = isClosed && this.phaseU > 0.50;
+
+                // --- LATO SINISTRO: UNIVERSO IN ESPANSIONE / CONTRAZIONE E SHIFT SPETTRALE ---
+                const boxX = 16;
+                const boxY = 16;
+                const boxW = midX - 24;
+                const boxH = h - 32;
+                const cx = boxX + boxW * 0.5;
+                const cy = boxY + boxH * 0.52;
+                const maxVisR = Math.min(boxW, boxH) * 0.42;
+
+                // Sfondo termico che si riscalda (T ∝ 1/a) durante il collasso verso Crunch/Bounce
+                const heatFrac = Math.max(0, Math.min(1, 1.0 - aCur / Math.max(0.5, aMax)));
+                ctx.fillStyle = '#090d16';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(boxX, boxY, boxW, boxH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                if (heatFrac > 0.35) {
+                    const heatGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, maxVisR);
+                    heatGrad.addColorStop(0.0, `rgba(251, 113, 133, ${(heatFrac - 0.35) * 0.65})`);
+                    heatGrad.addColorStop(0.7, `rgba(251, 191, 36, ${(heatFrac - 0.35) * 0.25})`);
+                    heatGrad.addColorStop(1.0, 'rgba(7, 9, 14, 0)');
+                    ctx.fillStyle = heatGrad;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, maxVisR, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Cerchio raggio massimo al turnaround (a_max)
+                if (isClosed) {
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                    ctx.setLineDash([4, 4]);
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, maxVisR, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                // Confine corrente della regione cosmica
+                const curVisR = Math.max(14, (aCur / Math.max(0.5, aMax)) * maxVisR);
+                ctx.strokeStyle = isContracting ? '#38bdf8' : '#fbbf24';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.arc(cx, cy, curVisR, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Galassie: rosso (redshift) in espansione, azzurro/ciano (blueshift) in contrazione
+                const galColor = isContracting ? '#38bdf8' : '#fb7185';
+                for (const g of this.galaxies) {
+                    const gr = g.radFrac * curVisR;
+                    const gx = cx + Math.cos(g.ang) * gr;
+                    const gy = cy + Math.sin(g.ang) * gr;
+                    ctx.fillStyle = galColor;
+                    ctx.beginPath();
+                    ctx.arc(gx, gy, 3.2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Etichetta fase dinamica in alto a sinistra
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.85)';
+                ctx.fillRect(boxX + 10, boxY + 10, boxW - 20, 38);
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillStyle = isContracting ? '#38bdf8' : '#fbbf24';
+                ctx.fillText(
+                    isContracting
+                        ? 'CONTRAZIONE (Blueshift, T ∝ 1/a sale)'
+                        : 'ESPANSIONE DECELERATA (Redshift)',
+                    boxX + 16,
+                    boxY + 26
+                );
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9.5px "JetBrains Mono", monospace';
+                const tempK = Math.max(2.7, 2.725 / Math.max(0.03, aCur));
+                ctx.fillText(`Temperatura fondo cosmico: ${tempK > 1000 ? `${Math.round(tempK)} K` : `${tempK.toFixed(1)} K`}`, boxX + 16, boxY + 41);
+
+                // --- LATO DESTRO: GRAFICO DEL FATTORE DI SCALA a(t) E RIMBALZO QUANTISTICO ---
+                const gX = midX + 2;
+                const gY = 16;
+                const gW = w - gX - 16;
+                const gH = h - 32;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(gX, gY, gW, gH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(
+                    this.bounceMode ? 'Ciclo Big Bounce (Loop Quantum Cosmology)' : 'Traiettoria Big Crunch (Singolarità Finale)',
+                    gX + 14,
+                    gY + 20
+                );
+
+                const pLeft = gX + 42;
+                const pRight = gX + gW - 18;
+                const pTop = gY + 42;
+                const pBottom = gY + gH - 34;
+                const pW = pRight - pLeft;
+                const pH = pBottom - pTop;
+
+                // Linea densità critica di Planck (soglia rimbalzo quantistico)
+                if (this.bounceMode) {
+                    const planckY = pBottom - (0.14 / 2.5) * pH;
+                    ctx.strokeStyle = 'rgba(52, 211, 153, 0.5)';
+                    ctx.setLineDash([4, 4]);
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.moveTo(pLeft, planckY);
+                    ctx.lineTo(pRight, planckY);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.fillStyle = '#34d399';
+                    ctx.font = '9px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'right';
+                    ctx.fillText('Scala di Planck (Rimbalzo)', pRight - 4, planckY - 4);
+                }
+
+                // Assi
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(pLeft, pTop);
+                ctx.lineTo(pLeft, pBottom);
+                ctx.lineTo(pRight, pBottom);
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                ctx.fillText('a_max', pLeft - 5, pTop + 6);
+                ctx.fillText('0', pLeft - 5, pBottom);
+
+                ctx.textAlign = 'center';
+                ctx.fillText('Tempo cosmico t →', pLeft + pW * 0.5, pBottom + 24);
+
+                // Curva a(t)
+                ctx.strokeStyle = this.bounceMode ? '#34d399' : '#fb7185';
+                ctx.lineWidth = 2.6;
+                ctx.beginPath();
+                for (let i = 0; i <= 80; i++) {
+                    const u = i / 80;
+                    const aVal = this.scaleAt(u);
+                    const px = pLeft + u * pW;
+                    const py = pBottom - Math.min(1, aVal / 2.5) * pH;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // Punto Turnaround (u = 0.5)
+                if (isClosed) {
+                    const tx = pLeft + 0.5 * pW;
+                    const ty = pBottom - Math.min(1, aMax / 2.5) * pH;
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.beginPath();
+                    ctx.arc(tx, ty, 4.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.font = '9.5px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Turnaround (H=0)', tx, ty - 8);
+                }
+
+                // Cursore corrente
+                const curPx = pLeft + this.phaseU * pW;
+                const curPy = pBottom - Math.min(1, aCur / 2.5) * pH;
+                ctx.fillStyle = '#38bdf8';
+                ctx.strokeStyle = '#f8fafc';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(curPx, curPy, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            }
+        };
+
+        // -------------------------------------------------------------------------
+        // MODULO 4: FALSO VUOTO E CONFRONTO SCENARI COSMOLOGICI
+        // -------------------------------------------------------------------------
+        const simFalseVacuum = {
+            nucleated: false,       // Bolla di vero vuoto nucleata
+            bubbleRadius: 0.0,      // Raggio espansione bolla a velocità c [0 .. 1]
+            highlightedRow: 0,      // Riga evidenziata nella tabella comparativa [0 .. 4]
+
+            init() {
+                this.nucleated = false;
+                this.bubbleRadius = 0.0;
+                this.highlightedRow = 0;
+            },
+
+            triggerTunneling() {
+                this.nucleated = true;
+                this.bubbleRadius = 0.02;
+                this.highlightedRow = 4; // Evidenzia Falso Vuoto nella tabella
+            },
+
+            update(dt) {
+                if (this.nucleated) {
+                    this.bubbleRadius += dt * 0.28;
+                    if (this.bubbleRadius > 1.25) {
+                        this.bubbleRadius = 1.25;
+                    }
+                }
+            },
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const midX = w * 0.44;
+
+                // --- LATO SINISTRO: POTENZIALE V(φ) E BOLLA DI VERO VUOTO A VELOCITÀ c ---
+                const leftX = 16;
+                const leftW = midX - 24;
+
+                // 1. Riquadro superiore sinistro: Potenziale asimmetrico V(φ) del campo di Higgs
+                const potY = 16;
+                const potH = h * 0.44;
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(leftX, potY, leftW, potH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 10.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Potenziale Quantistico V(φ): Falso vs Vero Vuoto', leftX + 12, potY + 18);
+
+                const pL = leftX + 26;
+                const pR = leftX + leftW - 18;
+                const pT = potY + 34;
+                const pB = potY + potH - 22;
+                const pW = pR - pL;
+                const pH = pB - pT;
+
+                // Curva potenziale asimmetrico con minimo locale a u=0.28 e minimo globale a u=0.76
+                const potFunc = (u) => {
+                    const x = (u - 0.5) * 3.2;
+                    return 0.45 + 0.22 * Math.pow(x, 4) - 0.48 * Math.pow(x, 2) - 0.16 * x;
+                };
+
+                ctx.strokeStyle = '#a78bfa';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                for (let i = 0; i <= 70; i++) {
+                    const u = i / 70;
+                    const v = potFunc(u);
+                    const px = pL + u * pW;
+                    const py = pB - Math.max(0.05, Math.min(0.95, v)) * pH;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // Posizioni minimo locale (Falso Vuoto) e minimo globale (Vero Vuoto)
+                const falseX = pL + 0.26 * pW;
+                const falseY = pB - potFunc(0.26) * pH;
+                const trueX = pL + 0.76 * pW;
+                const trueY = pB - potFunc(0.76) * pH;
+
+                // Freccia tunneling quantistico
+                ctx.strokeStyle = '#38bdf8';
+                ctx.setLineDash([3, 3]);
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.moveTo(falseX, falseY);
+                ctx.lineTo(trueX, falseY);
+                ctx.lineTo(trueX, trueY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 9px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Falso Vuoto', falseX, falseY + 14);
+                ctx.fillStyle = '#34d399';
+                ctx.fillText('Vero Vuoto', trueX, trueY + 13);
+
+                // Sfera stato del vuoto
+                const stateX = this.nucleated ? trueX : falseX;
+                const stateY = this.nucleated ? trueY : falseY;
+                ctx.fillStyle = this.nucleated ? '#34d399' : '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(stateX, stateY - 5, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 2. Riquadro inferiore sinistro: Spaziotempo e Bolla in espansione a velocità c
+                const spY = potY + potH + 10;
+                const spH = h - spY - 14;
+                const spCX = leftX + leftW * 0.5;
+                const spCY = spY + spH * 0.54;
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.roundRect(leftX, spY, leftW, spH, 10);
+                ctx.fillStyle = '#090d16';
+                ctx.fill();
+                ctx.strokeStyle = '#212b40';
+                ctx.stroke();
+                ctx.clip();
+
+                // Griglia del falso vuoto attuale
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.16)';
+                ctx.lineWidth = 1;
+                for (let gx = leftX + 20; gx < leftX + leftW; gx += 24) {
+                    ctx.beginPath();
+                    ctx.moveTo(gx, spY);
+                    ctx.lineTo(gx, spY + spH);
+                    ctx.stroke();
+                }
+                for (let gy = spY + 20; gy < spY + spH; gy += 24) {
+                    ctx.beginPath();
+                    ctx.moveTo(leftX, gy);
+                    ctx.lineTo(leftX + leftW, gy);
+                    ctx.stroke();
+                }
+
+                if (this.nucleated) {
+                    const maxR = Math.hypot(leftW, spH) * 0.65;
+                    const bR = this.bubbleRadius * maxR;
+
+                    const bGrad = ctx.createRadialGradient(spCX, spCY, 2, spCX, spCY, bR);
+                    bGrad.addColorStop(0.0, 'rgba(52, 211, 153, 0.25)');
+                    bGrad.addColorStop(0.85, 'rgba(56, 189, 248, 0.35)');
+                    bGrad.addColorStop(1.0, 'rgba(251, 113, 133, 0.85)');
+                    ctx.fillStyle = bGrad;
+                    ctx.beginPath();
+                    ctx.arc(spCX, spCY, bR, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.strokeStyle = '#fb7185';
+                    ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    ctx.arc(spCX, spCY, bR, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.font = '700 10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('BOLLA DI VERO VUOTO (v → c)', spCX, spY + 18);
+                } else {
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Vuoto metastabile attuale (τ > 10¹⁰⁰ yr)', spCX, spY + 18);
+                }
+                ctx.restore();
+
+                // --- LATO DESTRO: TABELLA COMPARATIVA DEGLI SCENARI COSMOLOGICI ---
+                const tX = midX + 2;
+                const tY = 16;
+                const tW = w - tX - 16;
+                const tH = h - 32;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(tX, tY, tW, tH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '700 11.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Matrice Comparativa dei Destini Cosmici', tX + 14, tY + 22);
+
+                const scenarios = [
+                    {
+                        name: '1. Big Freeze (ΛCDM)',
+                        param: 'w = −1, Ω_tot = 1',
+                        scale: 'a(t) ∝ e^(Ht) → ∞',
+                        thermo: 'T → 0 K, Entropia max (S_max)',
+                        time: '10¹⁴ – 10¹⁰⁰ anni',
+                        col: '#38bdf8'
+                    },
+                    {
+                        name: '2. Big Rip (Fantasma)',
+                        param: 'w < −1 (ρ_DE cresce)',
+                        scale: 'a(t) → ∞ in tempo finito',
+                        thermo: 'Disgregazione strutture e atomi',
+                        time: 't_rip finito (se w < −1)',
+                        col: '#fb7185'
+                    },
+                    {
+                        name: '3. Big Crunch (Chiuso)',
+                        param: 'Ω_m > 1, Λ ≤ 0',
+                        scale: 'Espansione → Turnaround → 0',
+                        thermo: 'T ∝ 1/a → ∞ (Singolarità)',
+                        time: 'Decine/centinaia di Gyr',
+                        col: '#fbbf24'
+                    },
+                    {
+                        name: '4. Big Bounce (Ciclico)',
+                        param: 'Gravità Quantistica (LQC)',
+                        scale: 'Contrazione → Rimbalzo → Ciclo',
+                        thermo: 'Densità limitata a ρ_Planck',
+                        time: 'Cicli cosmici ricorrenti',
+                        col: '#34d399'
+                    },
+                    {
+                        name: '5. Decadimento Falso Vuoto',
+                        param: 'Vuoto Higgs metastabile',
+                        scale: 'Bolla di vero vuoto a v → c',
+                        thermo: 'Nuove costanti fisiche fondamentali',
+                        time: 'Probabilistico (τ > 10¹⁰⁰ yr)',
+                        col: '#a78bfa'
+                    }
+                ];
+
+                const cardStartY = tY + 36;
+                const cardH = (tH - 46) / scenarios.length;
+
+                scenarios.forEach((sc, idx) => {
+                    const cyCard = cardStartY + idx * cardH;
+                    const isSel = this.highlightedRow === idx;
+
+                    ctx.fillStyle = isSel ? 'rgba(56, 189, 248, 0.14)' : 'rgba(21, 28, 42, 0.55)';
+                    ctx.strokeStyle = isSel ? sc.col : '#212b40';
+                    ctx.lineWidth = isSel ? 1.5 : 1;
+                    ctx.beginPath();
+                    ctx.roundRect(tX + 12, cyCard + 2, tW - 24, cardH - 6, 8);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = sc.col;
+                    ctx.font = '700 10.5px Inter, sans-serif';
+                    ctx.fillText(sc.name, tX + 20, cyCard + 18);
+
+                    ctx.textAlign = 'right';
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                    ctx.fillText(sc.param, tX + tW - 20, cyCard + 18);
+
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '9.5px "JetBrains Mono", monospace';
+                    ctx.fillText(`${sc.scale}  |  ${sc.thermo}`, tX + 20, cyCard + 35);
+                    ctx.fillStyle = '#64748b';
+                    ctx.fillText(`Orizzonte temporale: ${sc.time}`, tX + 20, cyCard + 50);
+                });
+            }
+        };
+
+        // =========================================================================
+        // 4. GESTIONE INTERFACCIA E CONTROLLI DINAMICI PER SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'bigfreeze') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="bf-time-slider" class="font-medium text-slate-300">Epoca Cosmica Futura log<sub>10</sub>(t / anni)</label>
+                            <span id="bf-time-val" class="font-mono text-accent-cyan">10<sup>${simBigFreeze.logTimeYr.toFixed(1)}</sup> anni</span>
+                        </div>
+                        <input id="bf-time-slider" type="range" min="10.0" max="100.0" step="0.2" value="${simBigFreeze.logTimeYr}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Salto Rapido alle Ere Cosmiche</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button data-lt="10.14" class="bf-era-btn px-2.5 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-amber-200 border border-space-600 transition">
+                                Oggi (10<sup>10,1</sup> yr)
+                            </button>
+                            <button data-lt="22.0" class="bf-era-btn px-2.5 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-sky-200 border border-space-600 transition">
+                                Era Degenere (10<sup>22</sup> yr)
+                            </button>
+                            <button data-lt="68.0" class="bf-era-btn px-2.5 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-violet-200 border border-space-600 transition">
+                                Era Buchi Neri (10<sup>68</sup> yr)
+                            </button>
+                            <button data-lt="100.0" class="bf-era-btn px-2.5 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                                Era Oscura (10<sup>100</sup> yr)
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('bf-time-slider').addEventListener('input', (e) => {
+                    simBigFreeze.autoAdvance = false;
+                    simBigFreeze.logTimeYr = Number(e.target.value);
+                    document.getElementById('bf-time-val').innerHTML = `10<sup>${simBigFreeze.logTimeYr.toFixed(1)}</sup> anni`;
+                });
+
+                document.querySelectorAll('.bf-era-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simBigFreeze.autoAdvance = false;
+                        simBigFreeze.logTimeYr = Number(btn.dataset.lt);
+                        document.getElementById('bf-time-slider').value = simBigFreeze.logTimeYr;
+                        document.getElementById('bf-time-val').innerHTML = `10<sup>${simBigFreeze.logTimeYr.toFixed(1)}</sup> anni`;
+                    });
+                });
+            }
+
+            if (tab === 'bigrip') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="br-w-slider" class="font-medium text-slate-300">Equazione di Stato (w = P / &rho;c&sup2;)</label>
+                            <span id="br-w-val" class="font-mono text-accent-rose">${simBigRip.wPhantom.toFixed(2)}</span>
+                        </div>
+                        <input id="br-w-slider" type="range" min="-1.50" max="-1.00" step="0.01" value="${simBigRip.wPhantom}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="br-prog-slider" class="font-medium text-slate-300">Avanzamento verso t<sub>rip</sub></label>
+                            <span id="br-prog-val" class="font-mono text-accent-amber">${Math.round(simBigRip.ripProgress * 100)}%</span>
+                        </div>
+                        <input id="br-prog-slider" type="range" min="0" max="98" step="1" value="${Math.round(simBigRip.ripProgress * 100)}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Preset Rapidi Equazione di Stato</label>
+                        <div class="grid grid-cols-1 gap-1.5">
+                            <button data-w="-1.00" class="br-preset-btn px-3 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-sky-200 border border-space-600 transition text-left">
+                                w = &minus;1,00 &mdash; Costante Cosmologica (Nessun Big Rip)
+                            </button>
+                            <button data-w="-1.15" class="br-preset-btn px-3 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-amber-200 border border-space-600 transition text-left">
+                                w = &minus;1,15 &mdash; Energia Fantasma Moderata (t<sub>rip</sub> &approx; 64 Gyr)
+                            </button>
+                            <button data-w="-1.35" class="br-preset-btn px-3 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-rose-200 border border-space-600 transition text-left">
+                                w = &minus;1,35 &mdash; Energia Fantasma Rapida (t<sub>rip</sub> &approx; 27 Gyr)
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('br-w-slider').addEventListener('input', (e) => {
+                    simBigRip.wPhantom = Number(e.target.value);
+                    document.getElementById('br-w-val').textContent = simBigRip.wPhantom.toFixed(2);
+                });
+                document.getElementById('br-prog-slider').addEventListener('input', (e) => {
+                    simBigRip.autoPlay = false;
+                    simBigRip.ripProgress = Number(e.target.value) / 100.0;
+                    document.getElementById('br-prog-val').textContent = `${Math.round(simBigRip.ripProgress * 100)}%`;
+                });
+                document.querySelectorAll('.br-preset-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simBigRip.wPhantom = Number(btn.dataset.w);
+                        simBigRip.ripProgress = 0.05;
+                        simBigRip.autoPlay = true;
+                        renderControlsForTab('bigrip');
+                    });
+                });
+            }
+
+            if (tab === 'bigcrunch') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Fisica alla Scala di Planck</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="bc-mode-crunch" class="px-3 py-2 rounded-lg text-xs font-semibold border transition ${!simBigCrunch.bounceMode ? 'bg-rose-500/20 border-accent-rose text-rose-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Big Crunch Classico
+                            </button>
+                            <button id="bc-mode-bounce" class="px-3 py-2 rounded-lg text-xs font-semibold border transition ${simBigCrunch.bounceMode ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Big Bounce (Ciclico)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="bc-om-slider" class="font-medium text-slate-300">Densità di Materia (&Omega;<sub>m</sub>)</label>
+                            <span id="bc-om-val" class="font-mono text-accent-amber">${simBigCrunch.omegaMatter.toFixed(2)} ${simBigCrunch.omegaMatter > 1 ? '(Chiuso)' : '(Aperto)'}</span>
+                        </div>
+                        <input id="bc-om-slider" type="range" min="0.80" max="2.20" step="0.05" value="${simBigCrunch.omegaMatter}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="bc-phase-slider" class="font-medium text-slate-300">Fase Ciclo Cosmico</label>
+                            <span id="bc-phase-val" class="font-mono text-accent-cyan">${Math.round(simBigCrunch.phaseU * 100)}%</span>
+                        </div>
+                        <input id="bc-phase-slider" type="range" min="2" max="98" step="1" value="${Math.round(simBigCrunch.phaseU * 100)}" class="w-full">
+                    </div>
+                `;
+
+                document.getElementById('bc-mode-crunch').addEventListener('click', () => {
+                    simBigCrunch.bounceMode = false;
+                    renderControlsForTab('bigcrunch');
+                });
+                document.getElementById('bc-mode-bounce').addEventListener('click', () => {
+                    simBigCrunch.bounceMode = true;
+                    renderControlsForTab('bigcrunch');
+                });
+                document.getElementById('bc-om-slider').addEventListener('input', (e) => {
+                    simBigCrunch.omegaMatter = Number(e.target.value);
+                    document.getElementById('bc-om-val').textContent = `${simBigCrunch.omegaMatter.toFixed(2)} ${simBigCrunch.omegaMatter > 1 ? '(Chiuso)' : '(Aperto)'}`;
+                });
+                document.getElementById('bc-phase-slider').addEventListener('input', (e) => {
+                    simBigCrunch.autoPlay = false;
+                    simBigCrunch.phaseU = Number(e.target.value) / 100.0;
+                    document.getElementById('bc-phase-val').textContent = `${Math.round(simBigCrunch.phaseU * 100)}%`;
+                });
+            }
+
+            if (tab === 'falsevacuum') {
+                ui.controlsContainer.innerHTML = `
+                    <div class="space-y-2">
+                        <button id="fv-nucleate-btn" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-semibold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-accent-rose transition">
+                            Innesca Tunneling Quantistico del Falso Vuoto
+                        </button>
+                        <button id="fv-restore-btn" class="w-full px-3.5 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                            Ripristina Vuoto Metastabile Attuale
+                        </button>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Evidenzia Scenario nella Tabella</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button data-row="0" class="fv-row-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-sky-200 border border-space-600 transition">1. Big Freeze</button>
+                            <button data-row="1" class="fv-row-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-rose-200 border border-space-600 transition">2. Big Rip</button>
+                            <button data-row="2" class="fv-row-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-amber-200 border border-space-600 transition">3. Big Crunch</button>
+                            <button data-row="3" class="fv-row-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-emerald-200 border border-space-600 transition">4. Big Bounce</button>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('fv-nucleate-btn').addEventListener('click', () => {
+                    simFalseVacuum.triggerTunneling();
+                });
+                document.getElementById('fv-restore-btn').addEventListener('click', () => {
+                    simFalseVacuum.init();
+                });
+                document.querySelectorAll('.fv-row-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simFalseVacuum.highlightedRow = Number(btn.dataset.row);
+                    });
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+            if (tab === 'bigfreeze') {
+                const lt = simBigFreeze.logTimeYr;
+                const slider = document.getElementById('bf-time-slider');
+                const valEl = document.getElementById('bf-time-val');
+                if (slider && simBigFreeze.autoAdvance) {
+                    slider.value = lt.toFixed(1);
+                    if (valEl) valEl.innerHTML = `10<sup>${lt.toFixed(1)}</sup> anni`;
+                }
+                const era = simBigFreeze.getEraInfo(lt);
+                ui.telemetryBar.innerHTML = `
+                    <span>Era: <strong style="color:${era.color}">${era.shortName}</strong></span>
+                    <span>Temperatura T<sub>CMB</sub>: <strong class="text-sky-300">${simBigFreeze.formatCMBTemp(lt)}</strong> &nbsp;|&nbsp; Entropia: <strong class="text-emerald-300">${simBigFreeze.getEntropyPercent(lt)}%</strong></span>
+                `;
+            } else if (tab === 'bigrip') {
+                const slider = document.getElementById('br-prog-slider');
+                const valEl = document.getElementById('br-prog-val');
+                if (slider && simBigRip.autoPlay) {
+                    slider.value = Math.round(simBigRip.ripProgress * 100);
+                    if (valEl) valEl.textContent = `${Math.round(simBigRip.ripProgress * 100)}%`;
+                }
+                const tRip = simBigRip.getTimeToRipGyr();
+                ui.telemetryBar.innerHTML = `
+                    <span>Parametro w = <strong class="text-rose-300">${simBigRip.wPhantom.toFixed(2)}</strong></span>
+                    <span>Tempo stimato al Big Rip (t<sub>rip</sub> &minus; t<sub>0</sub>): <strong class="text-amber-300">${isFinite(tRip) ? `${tRip.toFixed(1)} miliardi di anni` : 'Infinito (Nessun Big Rip)'}</strong></span>
+                `;
+            } else if (tab === 'bigcrunch') {
+                const slider = document.getElementById('bc-phase-slider');
+                const valEl = document.getElementById('bc-phase-val');
+                if (slider && simBigCrunch.autoPlay) {
+                    slider.value = Math.round(simBigCrunch.phaseU * 100);
+                    if (valEl) valEl.textContent = `${Math.round(simBigCrunch.phaseU * 100)}%`;
+                }
+                const isClosed = simBigCrunch.omegaMatter > 1.02;
+                const phaseLabel = !isClosed
+                    ? 'Espansione Eterna (Ω_m ≤ 1)'
+                    : (simBigCrunch.phaseU < 0.5 ? 'Espansione verso Turnaround' : 'Collasso verso Crunch/Bounce');
+                ui.telemetryBar.innerHTML = `
+                    <span>&Omega;<sub>m</sub> = <strong class="text-amber-300">${simBigCrunch.omegaMatter.toFixed(2)}</strong> &nbsp;|&nbsp; a(t) = <strong class="text-sky-300">${simBigCrunch.scaleAt(simBigCrunch.phaseU).toFixed(2)}</strong></span>
+                    <span>Dinamica: <strong class="text-emerald-300">${phaseLabel}</strong></span>
+                `;
+            } else if (tab === 'falsevacuum') {
+                ui.telemetryBar.innerHTML = `
+                    <span>Stato del Vuoto: <strong class="${simFalseVacuum.nucleated ? 'text-rose-300' : 'text-emerald-300'}">${simFalseVacuum.nucleated ? 'Bolla di Vero Vuoto in espansione (v → c)' : 'Falso Vuoto Metastabile (Higgs)'}</strong></span>
+                    <span>Tempo decadimento stimato: <strong class="text-violet-300">&tau; &gt; 10<sup>100</sup> anni</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+            if (appState.activeTab === 'bigfreeze') simBigFreeze.init();
+            if (appState.activeTab === 'bigrip') simBigRip.init();
+            if (appState.activeTab === 'bigcrunch') simBigCrunch.init();
+            if (appState.activeTab === 'falsevacuum') simFalseVacuum.init();
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. INTERAZIONI DIRETTE MOUSE / TOUCH SUL CANVAS
+        // =========================================================================
+        function getCanvasCoords(evt) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function onPointerDown(evt) {
+            const pos = getCanvasCoords(evt);
+            appState.pointer.isDown = true;
+
+            if (appState.activeTab === 'falsevacuum') {
+                const w = appState.width;
+                const midX = w * 0.44;
+                if (pos.x < midX) {
+                    simFalseVacuum.triggerTunneling();
+                } else {
+                    const tY = 16;
+                    const tH = appState.height - 32;
+                    const cardStartY = tY + 36;
+                    const cardH = (tH - 46) / 5;
+                    const rowIdx = Math.floor((pos.y - cardStartY) / cardH);
+                    if (rowIdx >= 0 && rowIdx < 5) {
+                        simFalseVacuum.highlightedRow = rowIdx;
+                    }
+                }
+            }
+        }
+
+        function onPointerUp() {
+            appState.pointer.isDown = false;
+        }
+
+        canvas.addEventListener('mousedown', onPointerDown);
+        window.addEventListener('mouseup', onPointerUp);
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.target === canvas) e.preventDefault();
+            onPointerDown(e);
+        }, { passive: false });
+        window.addEventListener('touchend', onPointerUp);
+
+        // =========================================================================
+        // 6. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawLabBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            // Griglia millimetrata tecnica discreta
+            ctx.strokeStyle = 'rgba(33, 43, 64, 0.28)';
+            ctx.lineWidth = 1;
+            const step = 36;
+            for (let x = step; x < appState.width; x += step) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, appState.height);
+                ctx.stroke();
+            }
+            for (let y = step; y < appState.height; y += step) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(appState.width, y);
+                ctx.stroke();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                if (appState.activeTab === 'bigfreeze') simBigFreeze.update(dt);
+                if (appState.activeTab === 'bigrip') simBigRip.update(dt);
+                if (appState.activeTab === 'bigcrunch') simBigCrunch.update(dt);
+                if (appState.activeTab === 'falsevacuum') simFalseVacuum.update(dt);
+            }
+
+            drawLabBackground();
+
+            if (appState.activeTab === 'bigfreeze') simBigFreeze.draw();
+            if (appState.activeTab === 'bigrip') simBigRip.draw();
+            if (appState.activeTab === 'bigcrunch') simBigCrunch.draw();
+            if (appState.activeTab === 'falsevacuum') simFalseVacuum.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simBigFreeze.init();
+            simBigRip.init();
+            simBigCrunch.init();
+            simFalseVacuum.init();
+            switchTab('bigfreeze');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teoria del Tutto — Laboratorio Interattivo</title>
+    <!-- Caricamento di Tailwind CSS per la struttura responsive e il design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Stili essenziali per slider, scrollbar e canvas senza sbavature */
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        /* Scrollbar sobria per il pannello laterale */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Teoria del Tutto — Laboratorio Interattivo
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Simulatore ToE
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Dal conflitto tra Relatività Generale e Meccanica Quantistica ai candidati per l'unificazione fondamentale
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (visibili su mobile in alto) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Esperimenti -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="conflict" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Il Grande Conflitto
+                </button>
+                <button data-tab="unification" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. La Scala dell'Unificazione
+                </button>
+                <button data-tab="candidates" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. I Due Candidati Principali
+                </button>
+                <button data-tab="enigmas" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Cosa Deve Spiegare una ToE
+                </button>
+            </nav>
+
+            <!-- Controlli globali Desktop -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Spiegazioni -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7/8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Il Grande Conflitto</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[60%] text-right">
+                        Zooma dalla scala cosmica alla scala di Planck (10⁻³⁵ m)
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[350px] sm:h-[440px] lg:h-[520px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300 tabular-nums">
+                    <!-- Popolato dinamicamente da JS per ciascun modulo -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (5/4 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente per il modulo attivo -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa succede" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa succede?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico chiaro -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Collegamento alla realtà -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * TEORIA DEL TUTTO — LABORATORIO INTERATTIVO
+     * Applicazione educativa interattiva a file singolo.
+     * Gestisce 4 simulazioni fisiche su Canvas HTML5 con supporto mouse e touch.
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. STATO GLOBALE E RIFERIMENTI DOM
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'conflict', // 'conflict' | 'unification' | 'candidates' | 'enigmas'
+            paused: false,
+            width: 800,
+            height: 500,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            pointer: {
+                isDown: false,
+                startX: 0,
+                startY: 0,
+                currX: 0,
+                currY: 0
+            }
+        };
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO MODULI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            conflict: {
+                title: '1. Il Grande Conflitto — Relatività Generale vs Meccanica Quantistica',
+                hint: 'Usa lo slider di scala da 10²⁶ m (Cosmo) fino a 10⁻³⁵ m (Scala di Planck)',
+                heading: 'Cosa succede? Perché i due pilastri della fisica entrano in rotta di collisione',
+                body: `
+                    <p>La fisica moderna poggia su due teorie straordinarie ma incompatibili. La <strong>Relatività Generale</strong> descrive la gravità e il cosmo come un tessuto spaziotemporale <em>continuo, liscio e deterministico</em>. Il <strong>Modello Standard (Meccanica Quantistica)</strong> descrive invece le particelle e le altre tre forze attraverso campi discreti governati dal <em>Principio di Indeterminazione di Heisenberg</em>.</p>
+                    <p>Finché osserviamo stelle (grandi e pesanti) o atomi (piccoli e leggeri), ciascuna teoria lavora nel proprio dominio. Ma vicino al centro di un <strong>buco nero</strong> o al <strong>Big Bang</strong>, una massa enorme è compressa nella <strong>Scala di Planck (10⁻³⁵ m)</strong>: qui le violente fluttuazioni quantistiche (<em>schiuma quantistica</em>) strappano la geometria liscia di Einstein generando infiniti matematici non eliminabili.</p>
+                `,
+                didYouKnow: 'La lunghezza di Planck (circa 1,6 × 10⁻³⁵ metri) è talmente minuscola che, se un singolo protone venisse ingrandito fino a raggiungere le dimensioni dell\'intero universo osservabile, la lunghezza di Planck sarebbe comunque più piccola di un normale atomo di idrogeno.'
+            },
+            unification: {
+                title: '2. La Scala dell\'Unificazione — Convergenza delle Forze Fondamentali',
+                hint: 'Aumenta l\'energia fino a 10¹⁹ GeV e attiva la Supersimmetria (SUSY)',
+                heading: 'Cosa succede? Quattro forze distinte che diventano una sola ad alte energie',
+                body: `
+                    <p>A temperature ordinarie le quattro forze della natura appaiono completamente diverse: la <strong>forza forte</strong> (α₃) tiene uniti i quark, la <strong>forza debole</strong> (α₂) governa i decadimenti radioattivi, l'<strong>elettromagnetismo</strong> (α₁) lega gli atomi e la <strong>gravità</strong> (G·E²) plasma le galassie.</p>
+                    <p>Nella fisica quantistica, però, l'intensità delle forze non è costante ma varia con l'energia delle collisioni. Aumentando la temperatura verso quella dell'universo primordiale: a <strong>100 GeV</strong> elettromagnetismo e forza debole si fondono nella <em>forza elettrodebole</em>; a <strong>10¹⁶ GeV</strong> convergono con la forza forte nella <em>Grande Unificazione (GUT)</em>; infine alla <strong>Scala di Planck (10¹⁹ GeV)</strong> anche la gravità raggiunge la stessa intensità.</p>
+                `,
+                didYouKnow: 'Senza l\'introduzione di nuove particelle oltre il Modello Standard, le tre curve delle forze quantistiche (α₁, α₂, α₃) si avvicinano moltissimo intorno a 10¹⁵–10¹⁶ GeV ma mancano di poco un punto d\'incontro esatto. Attivando la Supersimmetria (SUSY), le pendenze cambiano leggermente e le tre curve si incrociano con precisione in un unico vertice.'
+            },
+            candidates: {
+                title: '3. I Due Candidati Principali — Stringhe vs Gravità Quantistica a Loop',
+                hint: 'Confronta i due approcci e regola la frequenza armonica o la granularità dello spazio',
+                heading: 'Cosa succede? Due strade diverse per quantizzare la gravità',
+                body: `
+                    <p>Per costruire una Teoria del Tutto, i fisici seguono principalmente due strategie opposte sulla natura dello spaziotempo:</p>
+                    <p>La <strong>Teoria delle Stringhe / Teoria M</strong> mantiene uno spaziotempo continuo ma sostituisce le particelle puntiformi con <em>filamenti vibranti unidimensionali</em> immersi in 10 o 11 dimensioni (6 o 7 delle quali arrotolate su se stesse): ogni modo di vibrazione corrisponde a una particella diversa, e l'anello chiuso a spin 2 è automaticamente il <strong>gravitone</strong>. La <strong>Gravità Quantistica a Loop (LQG)</strong>, invece, quantizza direttamente lo spazio stesso: a livello fondamentale lo spazio è una <em>rete discreta di quanti di area e volume</em> (reti di spin) che solo su larga scala appare continuo.</p>
+                `,
+                didYouKnow: 'La Teoria delle Stringhe unifica tutte le particelle e tutte le forze (inclusa la gravità) in un unico schema, ma richiede dimensioni extra e supersimmetria non ancora osservate agli acceleratori. La Gravità Quantistica a Loop non richiede dimensioni extra, ma finora quantizza la sola gravità senza includere naturalmente le altre forze del Modello Standard.'
+            },
+            enigmas: {
+                title: '4. Cosa Deve Spiegare una ToE — I 4 Enigmi Aperti della Fisica',
+                hint: 'Seleziona ciascun enigma e confronta le teorie attuali con una ToE completa',
+                heading: 'Cosa succede? Il banco di prova di una vera Teoria del Tutto',
+                body: `
+                    <p>Una Teoria del Tutto non deve limitarsi a produrre formule eleganti: per essere considerata completa e fisicamente valida deve risolvere i quattro grandi problemi lasciati aperti dalla Relatività Generale e dal Modello Standard:</p>
+                    <p><strong>1) Singolarità</strong>: eliminare la densità infinita al centro dei buchi neri e al Big Bang sostituendola con un nucleo quantistico finito (<em>Big Bounce</em>). <strong>2) Energia Oscura</strong>: spiegare perché l'espansione cosmica accelera senza l'errore di 10¹²⁰ ordini di grandezza del vuoto quantistico. <strong>3) Materia Oscura</strong>: identificare le particelle o gli effetti gravitazionali che tengono unite le galassie. <strong>4) Costanti Fondamentali</strong>: dedurre perché <em>c</em>, <em>h</em>, <em>G</em> e le masse dei quark hanno proprio i valori misurati.</p>
+                `,
+                didYouKnow: 'Il problema della costante cosmologica (Energia Oscura) è spesso definito la peggiore predizione teorica nella storia della fisica: se si calcola l\'energia del vuoto quantistico sommando le fluttuazioni dei campi noti fino alla scala di Planck, si ottiene un valore 10¹²⁰ volte più grande di quello effettivamente osservato dai telescopi.'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO MODULI DI SIMULAZIONE
+        // =========================================================================
+
+        // --- Modulo 1: Il Grande Conflitto (Scala da 10^26 m a 10^-35 m) ---
+        const simConflict = {
+            // exponent va da +26 (Cosmo) fino a -35 (Scala di Planck)
+            exponent: 6,
+            phase: 0,
+            init() {
+                this.exponent = 6;
+            },
+            getScaleMetadata() {
+                const exp = Math.round(this.exponent);
+                if (exp >= 15) {
+                    return {
+                        label: 'Scala Cosmica / Galattica',
+                        regime: 'Relatività Generale Dominante',
+                        color: '#38bdf8',
+                        fluctuationPct: 0
+                    };
+                }
+                if (exp >= 0) {
+                    return {
+                        label: 'Scala Planetaria / Umana',
+                        regime: 'Relatività Generale + Fisica Classica',
+                        color: '#34d399',
+                        fluctuationPct: 2
+                    };
+                }
+                if (exp >= -18) {
+                    return {
+                        label: 'Scala Atomica e Subnucleare',
+                        regime: 'Modello Standard (Meccanica Quantistica)',
+                        color: '#a78bfa',
+                        fluctuationPct: Math.round(((0 - exp) / 35) * 45)
+                    };
+                }
+                if (exp >= -31) {
+                    return {
+                        label: 'Regime Sub-Planckiano (Alte Energie)',
+                        regime: 'Effetti Gravito-Quantistici Nascenti',
+                        color: '#fbbf24',
+                        fluctuationPct: Math.round(((0 - exp) / 35) * 78)
+                    };
+                }
+                return {
+                    label: 'Scala di Planck / Singolarità',
+                    regime: 'ZONA DI CONFLITTO (Infiniti Matematici)',
+                    color: '#fb7185',
+                    fluctuationPct: 100
+                };
+            },
+            update(dt) {
+                this.phase += dt * 3.8;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const meta = this.getScaleMetadata();
+                // Progresso normalizzato verso la scala di Planck: 0 (10^26 m) -> 1 (10^-35 m)
+                const planckProgress = Math.max(0, Math.min(1, (26 - this.exponent) / 61));
+                const conflictIntensity = Math.max(0, (planckProgress - 0.72) / 0.28);
+
+                // Layout: Sinistra Reticolo Spaziotemporale (Relatività Generale), Destra Campo Quantistico (Indeterminazione)
+                const splitX = w * 0.50;
+                const leftCx = w * 0.26;
+                const rightCx = w * 0.74;
+                const cy = h * 0.48;
+
+                // Separatore centrale
+                ctx.strokeStyle = conflictIntensity > 0.3 ? 'rgba(251, 113, 133, 0.55)' : 'rgba(51, 65, 92, 0.5)';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(splitX, 26);
+                ctx.lineTo(splitX, h - 56);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // --- LATO SINISTRO: TESSUTO SPAZIOTEMPORALE DI EINSTEIN ---
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText('Relatività Generale (Geometria)', leftCx, 30);
+
+                const gridW = Math.min(w * 0.40, 260);
+                const gridH = Math.min(h * 0.44, 210);
+                const gLeft = leftCx - gridW * 0.5;
+                const gTop = cy - gridH * 0.45;
+                const cols = 10;
+                const rows = 8;
+
+                // Pozzo gravitazionale al centro + disturbo della schiuma quantistica vicino a Planck
+                const wellDepth = 26 + planckProgress * 22;
+                const foamAmp = Math.pow(planckProgress, 3) * 18;
+
+                ctx.strokeStyle = conflictIntensity > 0.4 ? '#fb7185' : 'rgba(56, 189, 248, 0.55)';
+                ctx.lineWidth = 1.3;
+
+                // Linee orizzontali della griglia
+                for (let r = 0; r <= rows; r++) {
+                    ctx.beginPath();
+                    for (let c = 0; c <= cols * 2; c++) {
+                        const u = c / (cols * 2);
+                        const v = r / rows;
+                        const bx = gLeft + u * gridW;
+                        const by = gTop + v * gridH;
+                        const dx = bx - leftCx;
+                        const dy = by - (gTop + gridH * 0.5);
+                        const dist = Math.hypot(dx, dy);
+                        const pull = wellDepth * Math.exp(-(dist * dist) / (gridW * gridW * 0.14));
+                        const foam = foamAmp * Math.sin(u * 19 + this.phase * 2.4 + r * 3) * Math.cos(v * 15 - this.phase * 1.9);
+                        const px = bx + foam * 0.5;
+                        const py = by + pull + foam;
+                        if (c === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+                }
+
+                // Linee verticali della griglia
+                for (let c = 0; c <= cols; c++) {
+                    ctx.beginPath();
+                    for (let r = 0; r <= rows * 2; r++) {
+                        const u = c / cols;
+                        const v = r / (rows * 2);
+                        const bx = gLeft + u * gridW;
+                        const by = gTop + v * gridH;
+                        const dx = bx - leftCx;
+                        const dy = by - (gTop + gridH * 0.5);
+                        const dist = Math.hypot(dx, dy);
+                        const pull = wellDepth * Math.exp(-(dist * dist) / (gridW * gridW * 0.14));
+                        const foam = foamAmp * Math.sin(u * 19 + this.phase * 2.4 + r * 1.5) * Math.cos(v * 15 - this.phase * 1.9);
+                        const px = bx + foam * 0.5;
+                        const py = by + pull + foam;
+                        if (r === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+                }
+
+                // Corpo massivo / Orizzonte al centro del pozzo
+                const coreR = Math.max(5, 16 - planckProgress * 9);
+                ctx.fillStyle = conflictIntensity > 0.4 ? '#fb7185' : '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(leftCx, gTop + gridH * 0.5 + wellDepth * 0.65, coreR, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(
+                    conflictIntensity > 0.4 ? 'Geometria strappata dalla schiuma quantistica' : 'Spaziotempo continuo e liscio',
+                    leftCx,
+                    h - 68
+                );
+
+                // --- LATO DESTRO: CAMPO QUANTISTICO E PRINCIPIO DI INDETERMINAZIONE ---
+                ctx.fillStyle = '#a78bfa';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText('Meccanica Quantistica (Campi)', rightCx, 30);
+
+                // Pacchetto d'onda + fluttuazioni del vuoto ΔE · Δt ≥ ħ/2
+                const waveW = Math.min(w * 0.40, 250);
+                const waveLeft = rightCx - waveW * 0.5;
+                const qAmp = 14 + planckProgress * 46;
+                const freq = 4 + planckProgress * 16;
+
+                // Alone di probabilità |ψ(x)|²
+                ctx.fillStyle = conflictIntensity > 0.4 ? 'rgba(251, 113, 133, 0.16)' : 'rgba(167, 139, 250, 0.16)';
+                ctx.beginPath();
+                ctx.moveTo(waveLeft, cy);
+                for (let i = 0; i <= 80; i++) {
+                    const u = i / 80;
+                    const x = waveLeft + u * waveW;
+                    const env = Math.exp(-Math.pow((u - 0.5) / 0.28, 2));
+                    const y = cy - env * qAmp * (0.7 + 0.3 * Math.sin(u * Math.PI * freq + this.phase * 2));
+                    ctx.lineTo(x, y);
+                }
+                for (let i = 80; i >= 0; i--) {
+                    const u = i / 80;
+                    const x = waveLeft + u * waveW;
+                    const env = Math.exp(-Math.pow((u - 0.5) / 0.28, 2));
+                    const y = cy + env * qAmp * (0.7 + 0.3 * Math.sin(u * Math.PI * freq + this.phase * 2));
+                    ctx.lineTo(x, y);
+                }
+                ctx.closePath();
+                ctx.fill();
+
+                // Onda oscillante principale
+                ctx.strokeStyle = conflictIntensity > 0.4 ? '#fb7185' : '#a78bfa';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                for (let i = 0; i <= 90; i++) {
+                    const u = i / 90;
+                    const x = waveLeft + u * waveW;
+                    const env = Math.exp(-Math.pow((u - 0.5) / 0.32, 2));
+                    const noise = Math.pow(planckProgress, 2) * 14 * Math.sin(u * 43 - this.phase * 3.5);
+                    const y = cy + env * qAmp * Math.sin(u * Math.PI * freq - this.phase * 2.2) + noise;
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+
+                // Coppie virtuali che emergono dal vuoto quantistico ad alte energie
+                const virtualPairs = Math.floor(planckProgress * 10);
+                for (let k = 0; k < virtualPairs; k++) {
+                    const ang = this.phase * 1.4 + k * 1.7;
+                    const rx = rightCx + Math.cos(ang * 1.3) * (waveW * 0.34);
+                    const ry = cy + Math.sin(ang * 1.7) * 58;
+                    ctx.fillStyle = k % 2 === 0 ? '#38bdf8' : '#fbbf24';
+                    ctx.beginPath();
+                    ctx.arc(rx, ry, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(
+                    conflictIntensity > 0.4 ? 'Fluttuazioni energetiche infinite (ΔE → ∞)' : 'Onde di probabilità e quanti discreti',
+                    rightCx,
+                    h - 68
+                );
+
+                // --- BARRA INFERIORE DI STATO DEL CONFLITTO ---
+                const boxW = Math.min(w - 36, 560);
+                const boxH = 42;
+                const boxX = (w - boxW) * 0.5;
+                const boxY = h - boxH - 12;
+
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = meta.color;
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.roundRect(boxX, boxY, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = meta.color;
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(`10^(${Math.round(this.exponent)}) m — ${meta.label}: ${meta.regime}`, w * 0.5, boxY + 25);
+            }
+        };
+
+        // --- Modulo 2: La Scala dell'Unificazione (Costanti di Accoppiamento vs Energia) ---
+        const simUnification = {
+            logEnergy: 2.0, // log10(E in GeV): da 2 (100 GeV) a 19 (10^19 GeV Planck)
+            susyEnabled: false,
+            init() {
+                this.logEnergy = 2.0;
+                this.susyEnabled = false;
+            },
+            // Calcola gli inversi delle costanti di accoppiamento 1/alpha_i(logE)
+            // Grafico standard dell'unificazione (1/alpha sull'asse Y vs log10(E) sull'asse X)
+            getCouplings(logE) {
+                const t = Math.max(2, Math.min(19, logE));
+                let invA1, invA2, invA3;
+
+                if (!this.susyEnabled) {
+                    // Senza SUSY: convergenza approssimata intorno a logE = 15..16 (triangolo di mancato incontro)
+                    invA1 = 59.0 - 1.95 * (t - 2);
+                    invA2 = 29.6 + 0.32 * (t - 2);
+                    invA3 = 8.5 + 1.85 * (t - 2);
+                } else {
+                    // Con Supersimmetria (SUSY sopra 10^3 GeV): le tre rette convergono esattamente a logE = 16, 1/alpha = 24.5!
+                    const susyOnset = 3.0;
+                    if (t <= susyOnset) {
+                        invA1 = 59.0 - 1.95 * (t - 2);
+                        invA2 = 29.6 + 0.32 * (t - 2);
+                        invA3 = 8.5 + 1.85 * (t - 2);
+                    } else {
+                        const dt = t - susyOnset;
+                        // Valori a t = 3: a1 = 57.05, a2 = 29.92, a3 = 10.35 -> convergono tutti a 24.5 a t = 16 (dt = 13)
+                        invA1 = 57.05 - ((57.05 - 24.5) / 13) * dt;
+                        invA2 = 29.92 - ((29.92 - 24.5) / 13) * dt;
+                        invA3 = 10.35 + ((24.5 - 10.35) / 13) * dt;
+                    }
+                }
+
+                // Gravità effettiva: 1 / alpha_G = (E_Planck / E)^2 -> scende rapidamente fino a raggiungere ~24 a logE = 19!
+                const invAG = Math.min(72, 24.5 + 2.8 * (19 - t));
+
+                return { invA1, invA2, invA3, invAG };
+            },
+            getMilestone(logE) {
+                if (logE < 2.3) return { name: 'Regime Elettrodebole (~100 GeV)', desc: 'Elettromagnetismo + Forza Debole unificati (Bosoni W, Z, γ)', color: '#38bdf8' };
+                if (logE < 15.2) return { name: 'Deserto Energetico / Scala TeV', desc: '3 forze quantistiche separate + Gravità molto più debole', color: '#a78bfa' };
+                if (logE < 18.2) return { name: 'Grande Unificazione — GUT (~10¹⁶ GeV)', desc: this.susyEnabled ? 'α₁ = α₂ = α₃ convergono in un\'unica Forza Elettronucleare!' : 'Convergenza approssimata delle tre forze quantistiche', color: '#34d399' };
+                return { name: 'Scala di Planck — Teoria del Tutto (~10¹⁹ GeV)', desc: 'Tutte e 4 le forze (inclusa la Gravità) hanno pari intensità!', color: '#fbbf24' };
+            },
+            update() {
+                // Aggiornato direttamente dai controlli interattivi
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                const gLeft = w * 0.12;
+                const gRight = w * 0.90;
+                const gTop = h * 0.14;
+                const gBot = h * 0.76;
+                const gW = gRight - gLeft;
+                const gH = gBot - gTop;
+
+                const eToX = (le) => gLeft + ((le - 2) / 17) * gW;
+                // Y invertito: 1/alpha piccolo (forza intensa) in alto, 1/alpha grande (forza debole) in basso
+                const invAToY = (val) => gTop + ((val - 5) / 65) * gH;
+
+                // Griglia di riferimento
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.42)';
+                ctx.lineWidth = 1;
+                [10, 25, 40, 55, 70].forEach(v => {
+                    const y = invAToY(v);
+                    ctx.beginPath();
+                    ctx.moveTo(gLeft, y);
+                    ctx.lineTo(gRight, y);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'right';
+                    ctx.fillText(v.toString(), gLeft - 8, y + 3.5);
+                });
+
+                // Tacche logaritmiche sull'asse X
+                [2, 6, 10, 14, 16, 19].forEach(le => {
+                    const x = eToX(le);
+                    ctx.strokeStyle = (le === 16 || le === 19) ? 'rgba(251, 191, 36, 0.35)' : 'rgba(51, 65, 92, 0.42)';
+                    if (le === 16 || le === 19) ctx.setLineDash([3, 3]);
+                    ctx.beginPath();
+                    ctx.moveTo(x, gTop);
+                    ctx.lineTo(x, gBot);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.fillStyle = (le === 16 || le === 19) ? '#fbbf24' : '#94a3b8';
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`10^${le}`, x, gBot + 15);
+                });
+
+                // Disegna le 4 curve delle forze fondamentali
+                const curves = [
+                    { key: 'invA1', color: '#38bdf8', label: 'α₁ Elettromagnetica' },
+                    { key: 'invA2', color: '#a78bfa', label: 'α₂ Forza Debole' },
+                    { key: 'invA3', color: '#34d399', label: 'α₃ Forza Forte' },
+                    { key: 'invAG', color: '#fb7185', label: 'α_G Gravità (G·E²)' }
+                ];
+
+                for (const c of curves) {
+                    ctx.strokeStyle = c.color;
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    const steps = 85;
+                    for (let i = 0; i <= steps; i++) {
+                        const le = 2 + (i / steps) * 17;
+                        const vals = this.getCouplings(le);
+                        const px = eToX(le);
+                        const py = Math.max(gTop, Math.min(gBot, invAToY(vals[c.key])));
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+                }
+
+                // Evidenzia il vertice GUT a 10^16 GeV se SUSY è attiva
+                if (this.susyEnabled) {
+                    const gutX = eToX(16);
+                    const gutY = invAToY(24.5);
+                    ctx.fillStyle = '#34d399';
+                    ctx.beginPath();
+                    ctx.arc(gutX, gutY, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.font = '600 10px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Vertice GUT (SUSY)', gutX, gutY - 11);
+                }
+
+                // Cursore verticale all'energia selezionata logEnergy
+                const curX = eToX(this.logEnergy);
+                const curVals = this.getCouplings(this.logEnergy);
+
+                ctx.strokeStyle = '#f8fafc';
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([4, 3]);
+                ctx.beginPath();
+                ctx.moveTo(curX, gTop);
+                ctx.lineTo(curX, gBot);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Pallini sulle 4 curve all'energia attuale
+                curves.forEach(c => {
+                    const py = Math.max(gTop, Math.min(gBot, invAToY(curVals[c.key])));
+                    ctx.fillStyle = c.color;
+                    ctx.beginPath();
+                    ctx.arc(curX, py, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                // Assi cartesiani principali
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(gLeft, gTop);
+                ctx.lineTo(gLeft, gBot);
+                ctx.lineTo(gRight, gBot);
+                ctx.stroke();
+
+                // Etichette assi
+                ctx.save();
+                ctx.translate(gLeft - 32, gTop + gH * 0.5);
+                ctx.rotate(-Math.PI / 2);
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Inverso Accoppiamento (1 / αᵢ)', 0, 0);
+                ctx.restore();
+
+                // Legenda compatta in alto sul canvas
+                const legItems = [
+                    { col: '#38bdf8', txt: 'α₁ EM' },
+                    { col: '#a78bfa', txt: 'α₂ Debole' },
+                    { col: '#34d399', txt: 'α₃ Forte' },
+                    { col: '#fb7185', txt: 'α_G Gravità' }
+                ];
+                let lx = gLeft + 8;
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                for (const item of legItems) {
+                    ctx.fillStyle = item.col;
+                    ctx.fillRect(lx, 18, 10, 10);
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.fillText(item.txt, lx + 14, 27);
+                    lx += Math.min(115, gW * 0.24);
+                }
+
+                // Scheda tappa storica in basso
+                const mile = this.getMilestone(this.logEnergy);
+                const cardW = Math.min(w - 36, 580);
+                const cardH = 48;
+                const cardX = (w - cardW) * 0.5;
+                const cardY = h - cardH - 10;
+
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = mile.color;
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.roundRect(cardX, cardY, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = mile.color;
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(mile.name, w * 0.5, cardY + 19);
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(mile.desc, w * 0.5, cardY + 37);
+            }
+        };
+
+        // --- Modulo 3: I Due Candidati Principali (Stringhe vs Loop Quantum Gravity) ---
+        const simCandidates = {
+            candidate: 'strings', // 'strings' | 'lqg'
+            harmonic: 1,          // 1, 2, 3, 4 (per Stringhe)
+            gridDensity: 4,       // 2 .. 10 (per LQG: granularità vs spazio liscio)
+            phase: 0,
+            init() {
+                this.candidate = 'strings';
+                this.harmonic = 1;
+                this.gridDensity = 4;
+            },
+            getStringParticle() {
+                const table = {
+                    1: { name: 'Gravitone (Stringa Chiusa)', mass: '0 eV/c²', spin: 'Spin 2 (Gravità)', color: '#fbbf24' },
+                    2: { name: 'Fotone / Bosone di Gauge', mass: '0 eV/c²', spin: 'Spin 1 (Forze)', color: '#38bdf8' },
+                    3: { name: 'Elettrone / Quark Leggero', mass: '0,511 MeV/c²', spin: 'Spin 1/2 (Materia)', color: '#34d399' },
+                    4: { name: 'Stato Massivo di Kaluza-Klein', mass: '~10¹⁸ GeV/c²', spin: 'Spin 2+ (Eccitato)', color: '#a78bfa' }
+                };
+                return table[this.harmonic];
+            },
+            update(dt) {
+                this.phase += dt * 3.6;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                if (this.candidate === 'strings') {
+                    // === MODALITÀ A: TEORIA DELLE STRINGHE / TEORIA M ===
+                    const leftCx = w * 0.30;
+                    const rightCx = w * 0.72;
+                    const cy = h * 0.46;
+                    const pInfo = this.getStringParticle();
+
+                    // Separatore centrale
+                    ctx.strokeStyle = 'rgba(51, 65, 92, 0.5)';
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(w * 0.52, 26);
+                    ctx.lineTo(w * 0.52, h - 68);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // --- SINISTRA: STRINGA CHIUSA VIBRANTE ---
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = '600 12px Inter, sans-serif';
+                    ctx.fillText('Filamento Vibrante 1D (Anello Chiuso)', leftCx, 30);
+
+                    const baseR = Math.min(w * 0.14, h * 0.21);
+                    const lobes = this.harmonic + 1;
+                    const osc = Math.sin(this.phase * (0.8 + this.harmonic * 0.35));
+
+                    // Circonferenza di riferimento
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+                    ctx.setLineDash([3, 3]);
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.arc(leftCx, cy, baseR, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // Anello vibrante
+                    ctx.strokeStyle = pInfo.color;
+                    ctx.lineWidth = 3.2;
+                    ctx.beginPath();
+                    const steps = 120;
+                    for (let i = 0; i <= steps; i++) {
+                        const theta = (i / steps) * Math.PI * 2;
+                        const r = baseR + Math.cos(lobes * theta) * (14 / Math.sqrt(this.harmonic)) * osc;
+                        const px = leftCx + Math.cos(theta) * r;
+                        const py = cy + Math.sin(theta) * r;
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.closePath();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '11px "JetBrains Mono", monospace';
+                    ctx.fillText(`Armonica n = ${this.harmonic} (${lobes} lobi)`, leftCx, cy + baseR + 28);
+
+                    // --- DESTRA: SPAZIOTEMPO CONTINUO 10D/11D CON VARIETÀ DI CALABI-YAU ARROTOLATA ---
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = '600 12px Inter, sans-serif';
+                    ctx.fillText('Spazio Continuo + 6 Dimensioni Extra', rightCx, 30);
+
+                    const cyR = Math.min(w * 0.14, h * 0.21);
+                    ctx.save();
+                    ctx.translate(rightCx, cy);
+                    for (let k = 0; k < 5; k++) {
+                        ctx.save();
+                        ctx.rotate(this.phase * 0.18 + (k * Math.PI * 2) / 5);
+                        ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+                        ctx.strokeStyle = k % 2 === 0 ? 'rgba(56, 189, 248, 0.7)' : 'rgba(167, 139, 250, 0.65)';
+                        ctx.lineWidth = 1.4;
+                        ctx.beginPath();
+                        ctx.ellipse(0, 0, cyR * 0.88, cyR * 0.42, 0.2, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                    ctx.restore();
+
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '11px "JetBrains Mono", monospace';
+                    ctx.fillText('Compattificazione Calabi-Yau (10⁻³⁵ m)', rightCx, cy + cyR + 28);
+
+                    // --- SCHEDA INFERIORE PARTICELLA GENERATA ---
+                    const cardW = Math.min(w - 36, 560);
+                    const cardH = 46;
+                    const cardX = (w - cardW) * 0.5;
+                    const cardY = h - cardH - 12;
+
+                    ctx.fillStyle = '#0d111a';
+                    ctx.strokeStyle = pInfo.color;
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.roundRect(cardX, cardY, cardW, cardH, 8);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = pInfo.color;
+                    ctx.font = '600 12px Inter, sans-serif';
+                    ctx.fillText(`Modo di vibrazione → ${pInfo.name} · ${pInfo.spin} · Massa ${pInfo.mass}`, w * 0.5, cardY + 27);
+
+                } else {
+                    // === MODALITÀ B: GRAVITÀ QUANTISTICA A LOOP (LQG - RETE DI SPIN DISCRETA) ===
+                    const cx = w * 0.50;
+                    const cy = h * 0.45;
+                    const netW = Math.min(w * 0.74, 460);
+                    const netH = Math.min(h * 0.54, 250);
+                    const startX = cx - netW * 0.5;
+                    const startY = cy - netH * 0.5;
+
+                    const cols = this.gridDensity + 2; // da 4 a 12 colonne
+                    const rows = Math.max(3, Math.round(cols * 0.6));
+                    const isSmoothMacro = this.gridDensity >= 8;
+
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = '600 12px Inter, sans-serif';
+                    ctx.fillText(
+                        isSmoothMacro
+                            ? 'Rete di Spin ad Alta Densità: Emerge lo Spazio Liscio Macroscopico'
+                            : 'Rete di Spin (Spin Network): Quanti Discreti di Area e Volume',
+                        cx,
+                        28
+                    );
+
+                    // Genera nodi della rete di spin (atomi di volume) con lieve deformazione gravitazionale al centro
+                    const nodes = [];
+                    for (let r = 0; r < rows; r++) {
+                        const rowArr = [];
+                        for (let c = 0; c < cols; c++) {
+                            const u = c / (cols - 1);
+                            const v = r / (rows - 1);
+                            const bx = startX + u * netW;
+                            const by = startY + v * netH;
+                            const dx = bx - cx;
+                            const dy = by - cy;
+                            const dist = Math.hypot(dx, dy);
+                            // Curvatura gravitazionale discreta dei collegamenti
+                            const warp = 18 * Math.exp(-(dist * dist) / (netW * netW * 0.14));
+                            const pulse = Math.sin(this.phase + r * 1.3 + c * 1.7) * (isSmoothMacro ? 0.8 : 2.5);
+                            rowArr.push({ x: bx + pulse, y: by + warp + pulse });
+                        }
+                        nodes.push(rowArr);
+                    }
+
+                    // Disegna i collegamenti quantizzati (quanti di area con spin j = 1/2, 1, 3/2)
+                    for (let r = 0; r < rows; r++) {
+                        for (let c = 0; c < cols; c++) {
+                            const curr = nodes[r][c];
+                            if (c + 1 < cols) {
+                                const right = nodes[r][c + 1];
+                                ctx.strokeStyle = isSmoothMacro ? 'rgba(56, 189, 248, 0.45)' : '#38bdf8';
+                                ctx.lineWidth = isSmoothMacro ? 1.2 : 2.2;
+                                ctx.beginPath();
+                                ctx.moveTo(curr.x, curr.y);
+                                ctx.lineTo(right.x, right.y);
+                                ctx.stroke();
+                            }
+                            if (r + 1 < rows) {
+                                const down = nodes[r + 1][c];
+                                ctx.strokeStyle = isSmoothMacro ? 'rgba(167, 139, 250, 0.45)' : '#a78bfa';
+                                ctx.lineWidth = isSmoothMacro ? 1.2 : 2.2;
+                                ctx.beginPath();
+                                ctx.moveTo(curr.x, curr.y);
+                                ctx.lineTo(down.x, down.y);
+                                ctx.stroke();
+                            }
+                        }
+                    }
+
+                    // Disegna i nodi (quanti di volume) se non siamo ancora al limite continuo
+                    const nodeR = Math.max(1.8, 6.5 - this.gridDensity * 0.5);
+                    for (let r = 0; r < rows; r++) {
+                        for (let c = 0; c < cols; c++) {
+                            const n = nodes[r][c];
+                            ctx.fillStyle = '#fbbf24';
+                            ctx.beginPath();
+                            ctx.arc(n.x, n.y, nodeR, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    }
+
+                    // Scheda informativa inferiore
+                    const cardW = Math.min(w - 36, 560);
+                    const cardH = 46;
+                    const cardX = (w - cardW) * 0.5;
+                    const cardY = h - cardH - 12;
+
+                    ctx.fillStyle = '#0d111a';
+                    ctx.strokeStyle = '#34d399';
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.roundRect(cardX, cardY, cardW, cardH, 8);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#34d399';
+                    ctx.font = '600 12px Inter, sans-serif';
+                    ctx.fillText(
+                        `Nodi (Quanti di Volume): ${cols * rows} · Area minima quantizzata A₀ ≈ 10⁻⁷⁰ m²`,
+                        w * 0.5,
+                        cardY + 27
+                    );
+                }
+            }
+        };
+
+        // --- Modulo 4: Cosa Deve Spiegare una ToE (I 4 Enigmi Aperti) ---
+        const simEnigmas = {
+            enigma: 'singularity', // 'singularity' | 'darkenergy' | 'darkmatter' | 'constants'
+            toeResolved: true,     // Confronto tra Teorie Attuali (false) vs ToE Completa (true)
+            phase: 0,
+            init() {
+                this.enigma = 'singularity';
+                this.toeResolved = true;
+            },
+            update(dt) {
+                this.phase += dt * 2.4;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const cx = w * 0.50;
+                const cy = h * 0.45;
+                const resolved = this.toeResolved;
+
+                if (this.enigma === 'singularity') {
+                    // ENIGMA 1: SINGOLARITÀ DEL BIG BANG / BUCHI NERI -> BIG BOUNCE QUANTISTICO
+                    const gLeft = w * 0.14;
+                    const gRight = w * 0.86;
+                    const gW = gRight - gLeft;
+                    const maxHalfH = h * 0.25;
+
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = '600 13px Inter, sans-serif';
+                    ctx.fillText(
+                        resolved
+                            ? 'Soluzione ToE: Rimbalzo Quantistico ("Big Bounce" — Densità Finita)'
+                            : 'Teorie Attuali (Relatività Generale): Singolarità (Densità → ∞)',
+                        cx,
+                        30
+                    );
+
+                    // Profilo del raggio dell'universo R(t) prima e dopo t = 0
+                    ctx.fillStyle = resolved ? 'rgba(52, 211, 153, 0.12)' : 'rgba(251, 113, 133, 0.12)';
+                    ctx.strokeStyle = resolved ? '#34d399' : '#fb7185';
+                    ctx.lineWidth = 2.5;
+
+                    ctx.beginPath();
+                    const steps = 80;
+                    for (let i = 0; i <= steps; i++) {
+                        const u = (i / steps) * 2 - 1; // -1 .. +1 (t < 0 contrazione, t = 0 punto minimo, t > 0 espansione)
+                        const x = cx + u * (gW * 0.5);
+                        const minNeck = resolved ? 24 : 0; // In ToE il raggio non scende mai a zero!
+                        const neckH = minNeck + Math.pow(Math.abs(u), 1.35) * (maxHalfH - minNeck);
+                        if (i === 0) ctx.moveTo(x, cy - neckH);
+                        else ctx.lineTo(x, cy - neckH);
+                    }
+                    for (let i = steps; i >= 0; i--) {
+                        const u = (i / steps) * 2 - 1;
+                        const x = cx + u * (gW * 0.5);
+                        const minNeck = resolved ? 24 : 0;
+                        const neckH = minNeck + Math.pow(Math.abs(u), 1.35) * (maxHalfH - minNeck);
+                        ctx.lineTo(x, cy + neckH);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Nucleo centrale at t = 0
+                    ctx.fillStyle = resolved ? '#34d399' : '#fb7185';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, resolved ? 10 : 5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.fillText(
+                        resolved ? 'ρ_max = ρ_Planck (Finita · Repulsione Quantistica)' : 'R = 0 · ρ = ∞ (Rottura delle equazioni)',
+                        cx,
+                        cy + maxHalfH + 22
+                    );
+
+                } else if (this.enigma === 'darkenergy') {
+                    // ENIGMA 2: ENERGIA OSCURA E COSTANTE COSMOLOGICA
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = '600 13px Inter, sans-serif';
+                    ctx.fillText(
+                        resolved
+                            ? 'Soluzione ToE: Cancellazione del Vuoto → Espansione Accelerata Osservata'
+                            : 'Teorie Attuali: Discrepanza di 10¹²⁰ tra Vuoto Quantistico e Cosmologia',
+                        cx,
+                        30
+                    );
+
+                    // Griglia spaziale che si espande con accelerazione controllata (ToE) vs esplosione istantanea
+                    const pulse = (this.phase * 0.35) % 1;
+                    const ringCount = 4;
+                    for (let r = 1; r <= ringCount; r++) {
+                        const norm = ((r - 1 + pulse) / ringCount);
+                        const radius = 26 + Math.pow(norm, resolved ? 1.5 : 0.65) * Math.min(w * 0.32, h * 0.30);
+                        ctx.strokeStyle = resolved
+                            ? `rgba(56, 189, 248, ${1 - norm * 0.8})`
+                            : `rgba(251, 113, 133, ${1 - norm * 0.8})`;
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
+
+                    // Galassie che si allontanano
+                    for (let g = 0; g < 8; g++) {
+                        const ang = (g * Math.PI * 2) / 8;
+                        const dist = 42 + pulse * 85;
+                        const gx = cx + Math.cos(ang) * dist;
+                        const gy = cy + Math.sin(ang) * dist;
+                        ctx.fillStyle = '#fbbf24';
+                        ctx.beginPath();
+                        ctx.arc(gx, gy, 4, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    ctx.fillStyle = resolved ? '#38bdf8' : '#fb7185';
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.fillText(
+                        resolved ? 'Λ_osservata ≈ 10⁻¹²² M_Planck⁴ (Spiegata naturalmente)' : 'Errore predittivo: ρ_vuoto (QFT) = 10¹²⁰ × ρ_osservata!',
+                        cx,
+                        h - 68
+                    );
+
+                } else if (this.enigma === 'darkmatter') {
+                    // ENIGMA 3: MATERIA OSCURA E CURVE DI ROTAZIONE GALATTICA
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = '600 13px Inter, sans-serif';
+                    ctx.fillText(
+                        resolved
+                            ? 'Soluzione ToE: Alone di Materia Oscura / Gravità Estesa → Rotazione Piatta'
+                            : 'Solo Materia Visibile (Newton/Einstein): Stelle Esterne Troppo Veloci',
+                        cx,
+                        30
+                    );
+
+                    // Alone di materia oscura (visibile solo se resolved = true)
+                    const maxR = Math.min(w * 0.28, h * 0.28);
+                    if (resolved) {
+                        const haloGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, maxR * 1.35);
+                        haloGrad.addColorStop(0, 'rgba(167, 139, 250, 0.30)');
+                        haloGrad.addColorStop(1, 'rgba(167, 139, 250, 0)');
+                        ctx.fillStyle = haloGrad;
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, maxR * 1.35, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    // Nucleo galattico luminoso
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 12, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Stelle in orbita a diversi raggi (velocità piatta se ToE, decadimento kepleriano 1/sqrt(r) se solo visibile)
+                    const orbits = [0.35, 0.62, 0.90];
+                    orbits.forEach((frac, idx) => {
+                        const r = maxR * frac;
+                        ctx.strokeStyle = 'rgba(148, 163, 184, 0.24)';
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                        ctx.stroke();
+
+                        const omega = resolved ? (1.2 / frac) : (1.2 / Math.pow(frac, 1.5));
+                        const ang = this.phase * omega * 0.55 + idx * 2.1;
+                        const sx = cx + Math.cos(ang) * r;
+                        const sy = cy + Math.sin(ang) * r;
+
+                        ctx.fillStyle = '#38bdf8';
+                        ctx.beginPath();
+                        ctx.arc(sx, sy, 4.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+
+                    ctx.fillStyle = resolved ? '#c4b5fd' : '#fb7185';
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.fillText(
+                        resolved ? 'v(r) ≈ costante fino ai bordi galattici (85% massa non barionica)' : 'Senza materia oscura la galassia si disgrega per forza centrifuga',
+                        cx,
+                        h - 68
+                    );
+
+                } else if (this.enigma === 'constants') {
+                    // ENIGMA 4: ORIGINE DELLE COSTANTI FONDAMENTALI (c, h, G, alpha)
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = '600 13px Inter, sans-serif';
+                    ctx.fillText(
+                        resolved
+                            ? 'Soluzione ToE: Costanti Dedotte dalla Geometria Fondamentale'
+                            : 'Teorie Attuali: ~26 Parametri Liberi Inseriti "a Mano" dagli Esperimenti',
+                        cx,
+                        30
+                    );
+
+                    const constants = [
+                        { sym: 'c', val: '299.792.458 m/s', name: 'Velocità luce', col: '#38bdf8' },
+                        { sym: 'ħ', val: '1,054 × 10⁻³⁴ J·s', name: 'Quanto d\'azione', col: '#a78bfa' },
+                        { sym: 'G', val: '6,674 × 10⁻¹¹ SI', name: 'Costante gravità', col: '#fbbf24' },
+                        { sym: 'α', val: '1 / 137,036', name: 'Struttura fine', col: '#34d399' }
+                    ];
+
+                    const nodeR = Math.min(w * 0.25, h * 0.24);
+                    constants.forEach((item, idx) => {
+                        const ang = -Math.PI / 4 + (idx * Math.PI) / 2;
+                        const nx = cx + Math.cos(ang) * nodeR;
+                        const ny = cy + Math.sin(ang) * nodeR;
+
+                        // Se resolved = true, un unico nucleo centrale genera e collega tutte le costanti!
+                        if (resolved) {
+                            ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+                            ctx.lineWidth = 2;
+                            ctx.beginPath();
+                            ctx.moveTo(cx, cy);
+                            ctx.lineTo(nx, ny);
+                            ctx.stroke();
+                        }
+
+                        ctx.fillStyle = '#0d111a';
+                        ctx.strokeStyle = item.col;
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.arc(nx, ny, 24, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+
+                        ctx.fillStyle = item.col;
+                        ctx.font = '700 14px "JetBrains Mono", monospace';
+                        ctx.fillText(item.sym, nx, ny + 5);
+
+                        ctx.fillStyle = '#cbd5e1';
+                        ctx.font = '10px "JetBrains Mono", monospace';
+                        ctx.fillText(item.val, nx, ny + 38);
+                    });
+
+                    // Nucleo centrale generatore (ToE) vs punto interrogativo (Modello Standard)
+                    ctx.fillStyle = resolved ? '#fbbf24' : '#1e293b';
+                    ctx.strokeStyle = resolved ? '#f8fafc' : '#fb7185';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = resolved ? '#07090e' : '#fb7185';
+                    ctx.font = '700 12px "JetBrains Mono", monospace';
+                    ctx.fillText(resolved ? 'ToE' : '?', cx, cy + 4);
+                }
+
+                // Barra di riepilogo inferiore comune
+                const cardW = Math.min(w - 36, 560);
+                const cardH = 42;
+                const cardX = (w - cardW) * 0.5;
+                const cardY = h - cardH - 12;
+
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = resolved ? '#34d399' : '#fb7185';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.roundRect(cardX, cardY, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = resolved ? '#34d399' : '#fb7185';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(
+                    resolved
+                        ? 'Modalità: Previsione di una Teoria del Tutto Unificata (Coerente su tutte le scale)'
+                        : 'Modalità: Limiti delle Teorie Attuali (Modello Standard + Relatività Generale separate)',
+                    w * 0.5,
+                    cardY + 25
+                );
+            }
+        };
+
+        // =========================================================================
+        // 4. GESTIONE INTERFACCIA E CONTROLLI DINAMICI PER SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'conflict') {
+                const exp = Math.round(simConflict.exponent);
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="conf-scale-slider" class="font-medium text-slate-300">Scala di Osservazione (Metri)</label>
+                            <span id="conf-scale-val" class="font-mono text-accent-cyan">10^(${exp}) m</span>
+                        </div>
+                        <input id="conf-scale-slider" type="range" min="-35" max="26" step="1" value="${exp}" class="w-full">
+                        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                            <span>10⁻³⁵ m (Planck)</span>
+                            <span>10⁻¹⁰ m (Atomo)</span>
+                            <span>10²⁶ m (Cosmo)</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 pt-1">
+                        <button id="btn-scale-cosmo" class="px-2.5 py-2 rounded-lg text-xs font-medium bg-sky-500/20 border border-accent-cyan text-sky-200 transition">
+                            Cosmo (10²⁴ m)
+                        </button>
+                        <button id="btn-scale-atom" class="px-2.5 py-2 rounded-lg text-xs font-medium bg-violet-500/20 border border-accent-violet text-violet-200 transition">
+                            Atomo (10⁻¹⁰ m)
+                        </button>
+                        <button id="btn-scale-planck" class="px-2.5 py-2 rounded-lg text-xs font-medium bg-rose-500/20 border border-accent-rose text-rose-200 transition">
+                            Planck (10⁻³⁵ m)
+                        </button>
+                    </div>
+                `;
+
+                const slider = document.getElementById('conf-scale-slider');
+                slider.addEventListener('input', (e) => {
+                    simConflict.exponent = Number(e.target.value);
+                    document.getElementById('conf-scale-val').textContent = `10^(${simConflict.exponent}) m`;
+                });
+                document.getElementById('btn-scale-cosmo').addEventListener('click', () => {
+                    simConflict.exponent = 24;
+                    slider.value = 24;
+                    document.getElementById('conf-scale-val').textContent = '10^(24) m';
+                });
+                document.getElementById('btn-scale-atom').addEventListener('click', () => {
+                    simConflict.exponent = -10;
+                    slider.value = -10;
+                    document.getElementById('conf-scale-val').textContent = '10^(-10) m';
+                });
+                document.getElementById('btn-scale-planck').addEventListener('click', () => {
+                    simConflict.exponent = -35;
+                    slider.value = -35;
+                    document.getElementById('conf-scale-val').textContent = '10^(-35) m';
+                });
+            }
+
+            if (tab === 'unification') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="uni-energy-slider" class="font-medium text-slate-300">Energia dell'Universo (GeV)</label>
+                            <span id="uni-energy-val" class="font-mono text-accent-amber">10^(${simUnification.logEnergy.toFixed(1)}) GeV</span>
+                        </div>
+                        <input id="uni-energy-slider" type="range" min="2" max="19" step="0.2" value="${simUnification.logEnergy}" class="w-full">
+                        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                            <span>10² GeV (EW)</span>
+                            <span>10¹⁶ GeV (GUT)</span>
+                            <span>10¹⁹ GeV (ToE)</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2">
+                        <button id="btn-uni-ew" class="px-2 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                            Elettrodebole
+                        </button>
+                        <button id="btn-uni-gut" class="px-2 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                            Scala GUT
+                        </button>
+                        <button id="btn-uni-planck" class="px-2 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                            Scala Planck
+                        </button>
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="btn-toggle-susy" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-medium border transition ${simUnification.susyEnabled ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-200'}">
+                            ${simUnification.susyEnabled ? 'Supersimmetria (SUSY): ATTIVA (Convergenza Esatta)' : 'Attiva Supersimmetria (SUSY)'}
+                        </button>
+                    </div>
+                `;
+
+                const slider = document.getElementById('uni-energy-slider');
+                slider.addEventListener('input', (e) => {
+                    simUnification.logEnergy = Number(e.target.value);
+                    document.getElementById('uni-energy-val').textContent = `10^(${simUnification.logEnergy.toFixed(1)}) GeV`;
+                });
+                document.getElementById('btn-uni-ew').addEventListener('click', () => {
+                    simUnification.logEnergy = 2.0;
+                    slider.value = 2.0;
+                    document.getElementById('uni-energy-val').textContent = '10^(2.0) GeV';
+                });
+                document.getElementById('btn-uni-gut').addEventListener('click', () => {
+                    simUnification.logEnergy = 16.0;
+                    slider.value = 16.0;
+                    document.getElementById('uni-energy-val').textContent = '10^(16.0) GeV';
+                });
+                document.getElementById('btn-uni-planck').addEventListener('click', () => {
+                    simUnification.logEnergy = 19.0;
+                    slider.value = 19.0;
+                    document.getElementById('uni-energy-val').textContent = '10^(19.0) GeV';
+                });
+                document.getElementById('btn-toggle-susy').addEventListener('click', () => {
+                    simUnification.susyEnabled = !simUnification.susyEnabled;
+                    renderControlsForTab('unification');
+                });
+            }
+
+            if (tab === 'candidates') {
+                const isStrings = simCandidates.candidate === 'strings';
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Candidato alla Gravità Quantistica</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="cand-strings" class="px-3 py-2.5 rounded-lg text-xs font-medium border transition ${isStrings ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Teoria delle Stringhe / M
+                            </button>
+                            <button id="cand-lqg" class="px-3 py-2.5 rounded-lg text-xs font-medium border transition ${!isStrings ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Gravità Quantistica a Loop
+                            </button>
+                        </div>
+                    </div>
+
+                    ${isStrings ? `
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-2">Modo di Vibrazione Armonico della Stringa</label>
+                            <div class="grid grid-cols-4 gap-2">
+                                ${[1, 2, 3, 4].map(n => `
+                                    <button data-harm="${n}" class="cand-harm-btn px-2.5 py-2 rounded-lg text-xs font-mono font-medium border transition ${simCandidates.harmonic === n ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                        n = ${n}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : `
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="lqg-density-slider" class="font-medium text-slate-300">Risoluzione Rete di Spin (Scala)</label>
+                                <span id="lqg-density-val" class="font-mono text-accent-cyan">${simCandidates.gridDensity >= 8 ? 'Scala Macroscopica' : 'Scala di Planck'}</span>
+                            </div>
+                            <input id="lqg-density-slider" type="range" min="2" max="10" step="1" value="${simCandidates.gridDensity}" class="w-full">
+                            <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                                <span>Spazio granulare discreto</span>
+                                <span>Spazio apparentemente liscio</span>
+                            </div>
+                        </div>
+                    `}
+                `;
+
+                document.getElementById('cand-strings').addEventListener('click', () => {
+                    simCandidates.candidate = 'strings';
+                    renderControlsForTab('candidates');
+                });
+                document.getElementById('cand-lqg').addEventListener('click', () => {
+                    simCandidates.candidate = 'lqg';
+                    renderControlsForTab('candidates');
+                });
+
+                if (isStrings) {
+                    document.querySelectorAll('.cand-harm-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            simCandidates.harmonic = Number(btn.dataset.harm);
+                            renderControlsForTab('candidates');
+                        });
+                    });
+                } else {
+                    const dSlider = document.getElementById('lqg-density-slider');
+                    dSlider.addEventListener('input', (e) => {
+                        simCandidates.gridDensity = Number(e.target.value);
+                        document.getElementById('lqg-density-val').textContent = simCandidates.gridDensity >= 8 ? 'Scala Macroscopica' : 'Scala di Planck';
+                    });
+                }
+            }
+
+            if (tab === 'enigmas') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Seleziona l'Enigma Aperto da Analizzare</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button data-enig="singularity" class="enig-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simEnigmas.enigma === 'singularity' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                1. Singolarità Big Bang
+                            </button>
+                            <button data-enig="darkenergy" class="enig-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simEnigmas.enigma === 'darkenergy' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                2. Energia Oscura (Λ)
+                            </button>
+                            <button data-enig="darkmatter" class="enig-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simEnigmas.enigma === 'darkmatter' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                3. Materia Oscura
+                            </button>
+                            <button data-enig="constants" class="enig-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simEnigmas.enigma === 'constants' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                4. Costanti Fondamentali
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Quadro Teorico Applicato</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="enig-mode-curr" class="px-3 py-2.5 rounded-lg text-xs font-medium border transition ${!simEnigmas.toeResolved ? 'bg-rose-500/20 border-accent-rose text-rose-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Teorie Attuali (Incomplete)
+                            </button>
+                            <button id="enig-mode-toe" class="px-3 py-2.5 rounded-lg text-xs font-medium border transition ${simEnigmas.toeResolved ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Previsione ToE Completa
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                document.querySelectorAll('.enig-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simEnigmas.enigma = btn.dataset.enig;
+                        renderControlsForTab('enigmas');
+                    });
+                });
+                document.getElementById('enig-mode-curr').addEventListener('click', () => {
+                    simEnigmas.toeResolved = false;
+                    renderControlsForTab('enigmas');
+                });
+                document.getElementById('enig-mode-toe').addEventListener('click', () => {
+                    simEnigmas.toeResolved = true;
+                    renderControlsForTab('enigmas');
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+            if (tab === 'conflict') {
+                const meta = simConflict.getScaleMetadata();
+                ui.telemetryBar.innerHTML = `
+                    <span>Scala: <strong class="text-sky-300">10^(${Math.round(simConflict.exponent)}) m</strong></span>
+                    <span>Fluttuazioni Quantistiche: <strong class="text-amber-300">${meta.fluctuationPct}%</strong></span>
+                    <span>Regime: <strong style="color:${meta.color}">${meta.regime}</strong></span>
+                `;
+            } else if (tab === 'unification') {
+                const c = simUnification.getCouplings(simUnification.logEnergy);
+                ui.telemetryBar.innerHTML = `
+                    <span>E: <strong class="text-amber-300">10^(${simUnification.logEnergy.toFixed(1)}) GeV</strong></span>
+                    <span>1/α₁: <strong class="text-sky-300">${c.invA1.toFixed(1)}</strong> · 1/α₂: <strong class="text-violet-300">${c.invA2.toFixed(1)}</strong> · 1/α₃: <strong class="text-emerald-300">${c.invA3.toFixed(1)}</strong></span>
+                `;
+            } else if (tab === 'candidates') {
+                if (simCandidates.candidate === 'strings') {
+                    const p = simCandidates.getStringParticle();
+                    ui.telemetryBar.innerHTML = `
+                        <span>Approccio: <strong class="text-amber-300">Teoria delle Stringhe (10D/11D)</strong></span>
+                        <span>Particella: <strong class="text-sky-300">${p.name}</strong></span>
+                    `;
+                } else {
+                    ui.telemetryBar.innerHTML = `
+                        <span>Approccio: <strong class="text-sky-300">Gravità Quantistica a Loop (4D)</strong></span>
+                        <span>Struttura spazio: <strong class="text-emerald-300">${simCandidates.gridDensity >= 8 ? 'Limite Continuo' : 'Rete di Spin Discreta'}</strong></span>
+                    `;
+                }
+            } else if (tab === 'enigmas') {
+                const names = {
+                    singularity: 'Singolarità Big Bang / Buchi Neri',
+                    darkenergy: 'Energia Oscura (Λ)',
+                    darkmatter: 'Materia Oscura Galattica',
+                    constants: 'Costanti Fondamentali (c, ħ, G, α)'
+                };
+                ui.telemetryBar.innerHTML = `
+                    <span>Enigma: <strong class="text-sky-300">${names[simEnigmas.enigma]}</strong></span>
+                    <span>Stato: <strong class="${simEnigmas.toeResolved ? 'text-emerald-300' : 'text-rose-400'}">${simEnigmas.toeResolved ? 'Risolto nella ToE' : 'Divergenza / Parametro Libero'}</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+            if (appState.activeTab === 'conflict') simConflict.init();
+            if (appState.activeTab === 'unification') simUnification.init();
+            if (appState.activeTab === 'candidates') simCandidates.init();
+            if (appState.activeTab === 'enigmas') simEnigmas.init();
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. GESTIONE INTERAZIONI MOUSE / TOUCH SUL CANVAS
+        // =========================================================================
+        function getCanvasCoords(evt) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function updateUnificationFromPointer(px) {
+            const gLeft = appState.width * 0.12;
+            const gRight = appState.width * 0.90;
+            const frac = Math.max(0, Math.min(1, (px - gLeft) / (gRight - gLeft)));
+            simUnification.logEnergy = 2 + frac * 17;
+
+            const slider = document.getElementById('uni-energy-slider');
+            const valEl = document.getElementById('uni-energy-val');
+            if (slider && valEl) {
+                slider.value = simUnification.logEnergy.toFixed(1);
+                valEl.textContent = `10^(${simUnification.logEnergy.toFixed(1)}) GeV`;
+            }
+        }
+
+        function onPointerDown(evt) {
+            const pos = getCanvasCoords(evt);
+            appState.pointer.isDown = true;
+            appState.pointer.startX = pos.x;
+            appState.pointer.startY = pos.y;
+            appState.pointer.currX = pos.x;
+            appState.pointer.currY = pos.y;
+
+            if (appState.activeTab === 'unification') {
+                updateUnificationFromPointer(pos.x);
+            }
+        }
+
+        function onPointerMove(evt) {
+            if (!appState.pointer.isDown) return;
+            const pos = getCanvasCoords(evt);
+            appState.pointer.currX = pos.x;
+            appState.pointer.currY = pos.y;
+
+            if (appState.activeTab === 'unification') {
+                updateUnificationFromPointer(pos.x);
+            }
+        }
+
+        function onPointerUp() {
+            appState.pointer.isDown = false;
+        }
+
+        canvas.addEventListener('mousedown', onPointerDown);
+        window.addEventListener('mousemove', onPointerMove);
+        window.addEventListener('mouseup', onPointerUp);
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.target === canvas) e.preventDefault();
+            onPointerDown(e);
+        }, { passive: false });
+        window.addEventListener('touchmove', (e) => {
+            if (appState.pointer.isDown) onPointerMove(e);
+        }, { passive: false });
+        window.addEventListener('touchend', onPointerUp);
+
+        // =========================================================================
+        // 6. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawStarfieldBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            ctx.fillStyle = 'rgba(226, 232, 240, 0.22)';
+            for (let i = 0; i < 45; i++) {
+                const sx = ((i * 197) % 1000) / 1000 * appState.width;
+                const sy = ((i * 313) % 1000) / 1000 * appState.height;
+                const sr = (i % 3 === 0) ? 1.3 : 0.8;
+                ctx.beginPath();
+                ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                if (appState.activeTab === 'conflict') simConflict.update(dt);
+                if (appState.activeTab === 'unification') simUnification.update(dt);
+                if (appState.activeTab === 'candidates') simCandidates.update(dt);
+                if (appState.activeTab === 'enigmas') simEnigmas.update(dt);
+            }
+
+            drawStarfieldBackground();
+
+            if (appState.activeTab === 'conflict') simConflict.draw();
+            if (appState.activeTab === 'unification') simUnification.draw();
+            if (appState.activeTab === 'candidates') simCandidates.draw();
+            if (appState.activeTab === 'enigmas') simEnigmas.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simConflict.init();
+            simUnification.init();
+            simCandidates.init();
+            simEnigmas.init();
+            switchTab('conflict');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

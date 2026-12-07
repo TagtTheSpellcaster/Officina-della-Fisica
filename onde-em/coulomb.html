@@ -1,0 +1,2080 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio di Elettrostatica e Legge di Coulomb</title>
+    <!-- Caricamento di Tailwind CSS per la struttura responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Cariche Elettriche e Legge di Coulomb
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Elettrizzazione per strofinio, contatto e induzione, conduttori e isolanti, legge di Coulomb e sovrapposizione
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (Mobile) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Esperimenti -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="electrification" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Cariche ed Elettrizzazione
+                </button>
+                <button data-tab="materials" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Conduttori e Isolanti
+                </button>
+                <button data-tab="coulomb" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Legge di Coulomb
+                </button>
+                <button data-tab="superposition" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Principio di Sovrapposizione
+                </button>
+            </nav>
+
+            <!-- Controlli globali (Desktop) -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Spiegazioni -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Cariche ed Elettrizzazione</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[55%] text-right">
+                        Trascina gli oggetti sul canvas o usa i pulsanti dell'esperimento
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[350px] sm:h-[440px] lg:h-[515px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa sta succedendo?" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa sta succedendo?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Curiosità scientifica reale -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LABORATORIO DI ELETTROSTATICA E LEGGE DI COULOMB
+     * Applicazione didattica interattiva a file singolo in italiano.
+     * Calcoli fisici rigorosi nelle unità del Sistema Internazionale (C, uC, m, N, N*m^2/C^2).
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. COSTANTI FISICHE E FUNZIONI DI UTILITÀ
+        // =========================================================================
+        const K_COULOMB = 8.98755179e9; // Costante di Coulomb (N * m^2 / C^2)
+
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'electrification', // 'electrification' | 'materials' | 'coulomb' | 'superposition'
+            paused: false,
+            width: 800,
+            height: 515,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0
+        };
+
+        // Formattazione numerica italiana con virgola decimale
+        function fmtIt(num, decimals = 2, showPlus = false) {
+            if (!Number.isFinite(num)) return '0';
+            const clean = Math.abs(num) < Math.pow(10, -decimals - 1) ? 0 : num;
+            const prefix = showPlus && clean > 0 ? '+' : '';
+            return prefix + clean.toFixed(decimals).replace('.', ',');
+        }
+
+        // Formattazione scientifica compatta in stile italiano
+        function fmtSciIt(num, decimals = 2) {
+            if (!Number.isFinite(num) || num === 0) return '0';
+            const exp = Math.floor(Math.log10(Math.abs(num)));
+            const mantissa = num / Math.pow(10, exp);
+            const supDigits = {
+                '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³',
+                '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹'
+            };
+            const expStr = String(exp).split('').map(c => supDigits[c] || c).join('');
+            return `${mantissa.toFixed(decimals).replace('.', ',')} × 10${expStr}`;
+        }
+
+        // Disegna un vettore con punta a freccia ed etichetta
+        function drawVector(x1, y1, x2, y2, color, label, labelOffset = { x: 0, y: -12 }, dashed = false) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            if (len < 3) return;
+
+            const angle = Math.atan2(dy, dx);
+            const headLen = Math.min(11, Math.max(7, len * 0.24));
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = dashed ? 2.1 : 2.4;
+            if (dashed) ctx.setLineDash([5, 4]);
+
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2 - Math.cos(angle) * (headLen * 0.65), y2 - Math.sin(angle) * (headLen * 0.65));
+            ctx.stroke();
+
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(
+                x2 - headLen * Math.cos(angle - Math.PI / 6),
+                y2 - headLen * Math.sin(angle - Math.PI / 6)
+            );
+            ctx.lineTo(
+                x2 - headLen * Math.cos(angle + Math.PI / 6),
+                y2 - headLen * Math.sin(angle + Math.PI / 6)
+            );
+            ctx.closePath();
+            ctx.fill();
+
+            if (label) {
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                const mx = (x1 + x2) / 2 + labelOffset.x;
+                const my = (y1 + y2) / 2 + labelOffset.y;
+                ctx.fillText(label, mx, my);
+            }
+            ctx.restore();
+        }
+
+        // Disegna un simbolo di carica elementare (+ rosa o - ciano)
+        function drawElementaryCharge(x, y, sign, radius = 6.5) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            if (sign > 0) {
+                ctx.fillStyle = 'rgba(251, 113, 133, 0.25)';
+                ctx.strokeStyle = '#fb7185';
+            } else {
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+                ctx.strokeStyle = '#38bdf8';
+            }
+            ctx.lineWidth = 1.4;
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.strokeStyle = sign > 0 ? '#fecdd3' : '#bae6fd';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(x - radius * 0.5, y);
+            ctx.lineTo(x + radius * 0.5, y);
+            if (sign > 0) {
+                ctx.moveTo(x, y - radius * 0.5);
+                ctx.lineTo(x, y + radius * 0.5);
+            }
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO LABORATORI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            electrification: {
+                title: '1. Cariche ed Elettrizzazione',
+                hint: 'Trascina gli oggetti sul canvas o utilizza i pulsanti dell\'esperimento',
+                heading: 'Cosa sta succedendo? Conservazione della carica e trasferimento di elettroni',
+                body: `
+                    <p>Nella materia ordinaria i <strong>protoni (+)</strong> sono vincolati nei nuclei atomici, mentre gli <strong>elettroni (−)</strong> più esterni possono spostarsi da un corpo all'altro. In ogni processo di elettrizzazione vale il <strong>Principio di Conservazione della Carica Elettrica</strong>: la carica totale del sistema isolato resta costante (<strong>Q_tot = Q₁ + Q₂ = cost</strong>).</p>
+                    <p><strong>Strofinio:</strong> sfregando il panno di lana sulla bacchetta di PVC, gli elettroni migrano dalla lana al PVC (che diventa negativo −, mentre la lana resta positiva +).<br>
+                    <strong>Contatto:</strong> toccando una sfera neutra con una sfera carica, gli elettroni si ridistribuiscono fino ad uguagliare il potenziale, lasciando entrambe le sfere cariche dello stesso segno (repulsione).<br>
+                    <strong>Induzione:</strong> avvicinando senza contatto una bacchetta negativa, gli elettroni liberi nella sfera conduttrice fuggono sul lato opposto; collegando a terra, tali elettroni defluiscono al suolo e la sfera resta carica positivamente.</p>
+                `,
+                didYouKnow: 'La parola "elettricità" deriva dal greco antico "élektron" (ambra): già nel VI secolo a.C. il filosofo Talete di Mileto aveva osservato che strofinando un pezzo d\'ambra fossile con un panno di lana, l\'ambra acquistava la proprietà di attirare pagliuzze e piume leggere.'
+            },
+            materials: {
+                title: '2. Conduttori e Isolanti',
+                hint: 'Avvicina o inverti la carica esterna Q_ext per confrontare rame e isolanti',
+                heading: 'Cosa sta succedendo? Elettroni delocalizzati vs dipoli atomici orientati',
+                body: `
+                    <p>Nei <strong>conduttori metallici</strong> (come il rame), gli elettroni di valenza formano un "mare di elettroni" liberi di muoversi attraverso tutto il reticolo cristallino. Sotto l'azione di una carica esterna, essi migrano rapidamente accumulandosi sulle superfici fino a creare un campo interno opposto che annulla esattamente quello esterno: all'equilibrio elettrostatico vale sempre <strong>E_interno = 0 N/C</strong>.</p>
+                    <p>Negli <strong>isolanti (dielettrici)</strong> come il vetro o i polimeri, ogni elettrone resta legato al proprio atomo. Il campo esterno <strong>E₀</strong> deforma leggermente le nuvole elettroniche orientando i <strong>dipoli atomici</strong>: si manifesta una carica di polarizzazione superficiale, ma il campo interno non si annulla (<strong>E_interno = E₀ / ε_r</strong>, dove ε_r è la costante dielettrica relativa).</p>
+                `,
+                didYouKnow: 'Il principio per cui il campo elettrostatico all\'interno di un conduttore chiuso è nullo (E_interno = 0) è alla base della Gabbia di Faraday: per questo motivo l\'abitacolo metallico di un\'automobile o la fusoliera di un aereo proteggono perfettamente i passeggeri anche se vengono colpiti direttamente da un fulmine.'
+            },
+            coulomb: {
+                title: '3. Legge di Coulomb',
+                hint: 'Trascina orizzontalmente q₁ o q₂ sul canvas oppure usa gli slider',
+                heading: 'Cosa sta succedendo? Forza elettrostatica e legge dell\'inverso del quadrato',
+                body: `
+                    <p>La <strong>Legge di Coulomb</strong> stabilisce che due cariche puntiformi <strong>q₁</strong> e <strong>q₂</strong> poste nel vuoto a distanza <strong>r</strong> interagiscono lungo la loro congiungente con una forza di modulo <strong>F = k_e · |q₁ · q₂| / r²</strong>, dove <strong>k_e = 8,99 × 10⁹ N·m²/C²</strong>.</p>
+                    <p>Per il <strong>Terzo Principio della Dinamica</strong>, le due forze <strong>F₁₂</strong> e <strong>F₂₁</strong> hanno sempre <strong>uguale intensità e verso opposto</strong> (attrattiva se q₁ e q₂ hanno segno discorde, repulsiva se hanno segno concorde). Come mostrato dal grafico inferiore, dimezzando la distanza (<strong>r/2</strong>) la forza quadruplica (<strong>4F</strong>), mentre raddoppiandola (<strong>2r</strong>) si riduce a un quarto (<strong>F/4</strong>).</p>
+                `,
+                didYouKnow: 'A livello atomico, tra il protone e l\'elettrone di un atomo di idrogeno l\'attrazione elettrostatica di Coulomb è circa 2,3 × 10³⁹ volte più intensa della loro reciproca attrazione gravitazionale: ecco perché in fisica atomica e molecolare la gravità è completamente trascurabile rispetto alla forza elettrica!'
+            },
+            superposition: {
+                title: '4. Principio di Sovrapposizione',
+                hint: 'Trascina liberamente in 2D la carica esploratrice q₀ e le sorgenti q₁, q₂, q₃',
+                heading: 'Cosa sta succedendo? Somma vettoriale delle forze elettrostatiche',
+                body: `
+                    <p>Quando su una carica di prova <strong>q₀</strong> agiscono contemporaneamente più cariche sorgenti <strong>q₁, q₂, …, q_n</strong>, la forza elettrica totale <strong>F_ris</strong> è data dalla <strong>somma vettoriale</strong> delle singole forze coulombiane esercitate da ciascuna carica come se fosse sola: <strong>F_ris = F₁ + F₂ + … + F_n</strong>.</p>
+                    <p>Sul piano cartesiano xy la risultante si calcola sommando separatamente le componenti orizzontali e verticali: <strong>F_x = Σ F_ix</strong> e <strong>F_y = Σ F_iy</strong>, da cui si ricavano il modulo <strong>|F_ris| = √(F_x² + F_y²)</strong> e l'angolo di direzione <strong>θ = atan2(F_y, F_x)</strong>.</p>
+                `,
+                didYouKnow: 'In un cristallo ionico come il cloruro di sodio (il comune sale da cucina), ogni ione sodio Na⁺ è circondato da miliardi di ioni positivi e negativi: la coesione e la forma cubica del cristallo nascono proprio dall\'equilibrio stabile determinato dal principio di sovrapposizione delle forze coulombiane.'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO LABORATORI
+        // =========================================================================
+
+        // --- LABORATORIO 1: CARICHE ED ELETTRIZZAZIONE ---
+        const simElectrification = {
+            subMode: 'friction', // 'friction' | 'contact' | 'induction'
+            // 1a) Strofinio
+            clothX: 0.32,        // Posizione orizzontale normalizzata panno [0.22 .. 0.78]
+            clothY: 0.34,
+            transferredElectrons: 0, // [0 .. 6]
+            lastRubDir: 0,
+            draggingItem: null,
+            // 1b) Contatto
+            sphere1X: 0.28,      // Sfera sinistra (inizialmente -6e)
+            sphere2X: 0.68,      // Sfera destra (inizialmente 0e)
+            q1Units: -6,         // Carica netta in unità elementari e
+            q2Units: 0,
+            contactDone: false,
+            repelVel: 0,
+            // 1c) Induzione
+            rodIndX: 0.24,       // Bacchetta negativa a sinistra [0.16 .. 0.44]
+            grounded: false,     // Interruttore messa a terra
+            sphereIndCharge: 0,  // Carica netta sfera conduttrice (0 neutra, +4 dopo terra e rimozione)
+            electronsEscapedToGround: false,
+            init() {
+                this.draggingItem = null;
+                // Reset Strofinio
+                this.clothX = 0.30;
+                this.clothY = 0.33;
+                this.transferredElectrons = 0;
+                this.lastRubDir = 0;
+                // Reset Contatto
+                this.sphere1X = 0.28;
+                this.sphere2X = 0.68;
+                this.q1Units = -6;
+                this.q2Units = 0;
+                this.contactDone = false;
+                this.repelVel = 0;
+                // Reset Induzione
+                this.rodIndX = 0.22;
+                this.grounded = false;
+                this.sphereIndCharge = 0;
+                this.electronsEscapedToGround = false;
+            },
+            performRubStep() {
+                if (this.transferredElectrons < 6) {
+                    this.transferredElectrons += 1;
+                    this.clothX = 0.34 + (this.transferredElectrons % 2) * 0.26;
+                }
+            },
+            performContact() {
+                this.sphere1X = 0.455;
+                this.sphere2X = 0.545;
+                if (!this.contactDone) {
+                    const tot = this.q1Units + this.q2Units;
+                    this.q1Units = tot / 2;
+                    this.q2Units = tot / 2;
+                    this.contactDone = true;
+                    this.repelVel = 0.16;
+                }
+            },
+            toggleGround() {
+                this.grounded = !this.grounded;
+                const proximity = Math.max(0, Math.min(1, (this.rodIndX - 0.16) / (0.43 - 0.16)));
+                if (this.grounded && proximity > 0.55 && !this.electronsEscapedToGround) {
+                    // Gli elettroni respinti dalla bacchetta negativa fluiscono a terra
+                    this.electronsEscapedToGround = true;
+                    this.sphereIndCharge = +4;
+                }
+            },
+            removeRodAfterGround() {
+                if (this.grounded) {
+                    this.grounded = false;
+                }
+                this.rodIndX = 0.16;
+            },
+            update(dt) {
+                if (this.subMode === 'contact' && this.contactDone && this.repelVel > 0) {
+                    this.sphere1X = Math.max(0.26, this.sphere1X - this.repelVel * dt);
+                    this.sphere2X = Math.min(0.74, this.sphere2X + this.repelVel * dt);
+                    this.repelVel = Math.max(0, this.repelVel - 0.12 * dt);
+                }
+                if (this.subMode === 'induction') {
+                    const proximity = Math.max(0, Math.min(1, (this.rodIndX - 0.16) / (0.43 - 0.16)));
+                    if (this.grounded && proximity > 0.55 && !this.electronsEscapedToGround) {
+                        this.electronsEscapedToGround = true;
+                        this.sphereIndCharge = +4;
+                    }
+                }
+            },
+            draw() {
+                if (this.subMode === 'friction') this.drawFriction();
+                else if (this.subMode === 'contact') this.drawContact();
+                else this.drawInduction();
+            },
+            drawFriction() {
+                const w = appState.width;
+                const h = appState.height;
+
+                // Bacchetta di PVC/Ebanite al centro (inizialmente 6 protoni e 6 elettroni -> Q = 0)
+                const rodW = Math.min(340, w * 0.56);
+                const rodH = 44;
+                const rodX = w * 0.5 - rodW / 2;
+                const rodY = h * 0.56;
+
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = this.transferredElectrons > 0 ? '#38bdf8' : '#64748b';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.roundRect(rodX, rodY, rodW, rodH, 22);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(
+                    `Bacchetta di PVC (Carica netta: ${this.transferredElectrons === 0 ? '0 e (Neutra)' : `−${this.transferredElectrons} e`})`,
+                    w * 0.5,
+                    rodY + rodH + 22
+                );
+
+                // Cariche sulla bacchetta: 6 protoni fissi + (6 + transferredElectrons) elettroni
+                const rodProtons = 6;
+                const rodElectrons = 6 + this.transferredElectrons;
+                for (let i = 0; i < rodProtons; i++) {
+                    const cx = rodX + 32 + (i / (rodProtons - 1)) * (rodW - 64);
+                    drawElementaryCharge(cx, rodY + 14, +1, 5.8);
+                }
+                for (let i = 0; i < rodElectrons; i++) {
+                    const cx = rodX + 24 + (i / Math.max(1, rodElectrons - 1)) * (rodW - 48);
+                    drawElementaryCharge(cx, rodY + 31, -1, 5.8);
+                }
+
+                // Panno di lana trascinabile sopra la bacchetta
+                const clothW = 148;
+                const clothH = 74;
+                const cPx = this.clothX * w - clothW / 2;
+                const cPy = this.clothY * h - clothH / 2;
+
+                ctx.fillStyle = 'rgba(33, 43, 64, 0.92)';
+                ctx.strokeStyle = this.transferredElectrons > 0 ? '#fb7185' : '#94a3b8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(cPx, cPy, clothW, clothH, 12);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(
+                    `Panno di Lana (${this.transferredElectrons === 0 ? '0 e (Neutro)' : `+${this.transferredElectrons} e`})`,
+                    this.clothX * w,
+                    cPy - 10
+                );
+
+                // Cariche sul panno: 6 protoni fissi + (6 - transferredElectrons) elettroni
+                const clothProtons = 6;
+                const clothElectrons = 6 - this.transferredElectrons;
+                for (let i = 0; i < clothProtons; i++) {
+                    const cx = cPx + 22 + (i / (clothProtons - 1)) * (clothW - 44);
+                    drawElementaryCharge(cx, cPy + 24, +1, 5.8);
+                }
+                for (let i = 0; i < clothElectrons; i++) {
+                    const cx = cPx + 22 + (i / (clothProtons - 1)) * (clothW - 44);
+                    drawElementaryCharge(cx, cPy + 50, -1, 5.8);
+                }
+
+                // Barra di conservazione della carica totale in basso
+                this.drawChargeFooter(
+                    `Conservazione Carica: Q_panno (+${this.transferredElectrons}e) + Q_PVC (−${this.transferredElectrons}e) = Q_tot (0e)`
+                );
+            },
+            drawContact() {
+                const w = appState.width;
+                const h = appState.height;
+                const cy = h * 0.44;
+                const rSphere = 44;
+
+                const x1 = this.sphere1X * w;
+                const x2 = this.sphere2X * w;
+
+                // Disegno due sfere conduttrici su piedistalli isolanti
+                this.drawConductingSphereWithStand(x1, cy, rSphere, 'Sfera A', this.q1Units);
+                this.drawConductingSphereWithStand(x2, cy, rSphere, 'Sfera B', this.q2Units);
+
+                // Frecce di repulsione se entrambe cariche dello stesso segno dopo il contatto
+                if (this.contactDone && this.q1Units !== 0) {
+                    drawVector(x1 - rSphere - 8, cy, x1 - rSphere - 56, cy, '#fbbf24', 'F_rep', { x: 0, y: -12 });
+                    drawVector(x2 + rSphere + 8, cy, x2 + rSphere + 56, cy, '#fbbf24', 'F_rep', { x: 0, y: -12 });
+                }
+
+                const statusMsg = this.contactDone
+                    ? `Contatto avvenuto: carica ripartita equamente (Q_A = ${fmtIt(this.q1Units, 0, true)}e, Q_B = ${fmtIt(this.q2Units, 0, true)}e) → Repulsione`
+                    : 'Avvicina Sfera A (carica −6e) a Sfera B (neutra 0e) per osservare il trasferimento per contatto';
+                this.drawChargeFooter(statusMsg);
+            },
+            drawInduction() {
+                const w = appState.width;
+                const h = appState.height;
+                const cy = h * 0.44;
+                const rSphere = 52;
+                const sphereX = w * 0.62;
+
+                // Bacchetta carica negativamente (-6e) a sinistra
+                const rodW = 135;
+                const rodH = 38;
+                const rodRightX = this.rodIndX * w + rodW / 2;
+                const rodLeftX = rodRightX - rodW;
+
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.roundRect(rodLeftX, cy - rodH / 2, rodW, rodH, 18);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#bae6fd';
+                ctx.font = '600 10.5px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Bacchetta (−6e)', (rodLeftX + rodRightX) / 2, cy - rodH / 2 - 11);
+
+                for (let i = 0; i < 6; i++) {
+                    const cx = rodLeftX + 18 + (i / 5) * (rodW - 36);
+                    drawElementaryCharge(cx, cy, -1, 5.5);
+                }
+
+                // Sfera conduttrice su supporto isolante
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(sphereX, cy + rSphere);
+                ctx.lineTo(sphereX, cy + rSphere + 64);
+                ctx.moveTo(sphereX - 28, cy + rSphere + 64);
+                ctx.lineTo(sphereX + 28, cy + rSphere + 64);
+                ctx.stroke();
+
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = this.sphereIndCharge > 0 ? '#fb7185' : '#94a3b8';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.arc(sphereX, cy, rSphere, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Polarizzazione indotta in funzione della vicinanza della bacchetta
+                const proximity = Math.max(0, Math.min(1, (this.rodIndX - 0.16) / (0.43 - 0.16)));
+                const shiftPx = proximity * 26;
+
+                // 4 cariche positive fisse nel reticolo
+                const posOffsets = [
+                    { dx: -16, dy: -22 }, { dx: -16, dy: 22 },
+                    { dx: 12, dy: -16 },  { dx: 12, dy: 16 }
+                ];
+                posOffsets.forEach(p => {
+                    drawElementaryCharge(sphereX + p.dx, cy + p.dy, +1, 5.5);
+                });
+
+                // Elettroni mobili (4 se non scaricati a terra, 0 se scaricati a terra)
+                if (!this.electronsEscapedToGround) {
+                    const negOffsets = [
+                        { dx: -12, dy: -14 }, { dx: -12, dy: 14 },
+                        { dx: 14, dy: -22 },  { dx: 14, dy: 22 }
+                    ];
+                    negOffsets.forEach(n => {
+                        drawElementaryCharge(sphereX + n.dx + shiftPx, cy + n.dy, -1, 5.5);
+                    });
+                }
+
+                // Filo di messa a terra a destra della sfera
+                if (this.grounded) {
+                    const gStartX = sphereX + rSphere;
+                    const gEndX = sphereX + rSphere + 56;
+                    const gBotY = cy + 68;
+                    ctx.strokeStyle = '#34d399';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(gStartX, cy);
+                    ctx.lineTo(gEndX, cy);
+                    ctx.lineTo(gEndX, gBotY);
+                    // Simbolo terra (3 trattini orizzontali decrescenti)
+                    ctx.moveTo(gEndX - 14, gBotY);
+                    ctx.lineTo(gEndX + 14, gBotY);
+                    ctx.moveTo(gEndX - 9, gBotY + 5);
+                    ctx.lineTo(gEndX + 9, gBotY + 5);
+                    ctx.moveTo(gEndX - 4, gBotY + 10);
+                    ctx.lineTo(gEndX + 4, gBotY + 10);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#34d399';
+                    ctx.font = '600 10px "JetBrains Mono", monospace';
+                    ctx.fillText('TERRA (e⁻ defluiti)', gEndX, gBotY + 24);
+                }
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(
+                    `Sfera Conduttrice (Carica netta: ${this.sphereIndCharge > 0 ? `+${this.sphereIndCharge} e` : '0 e'})`,
+                    sphereX,
+                    cy - rSphere - 14
+                );
+
+                const footerTxt = this.electronsEscapedToGround
+                    ? 'Elettroni scaricati a terra: scollega la terra e allontana la bacchetta → Sfera carica +4e!'
+                    : (proximity > 0.55
+                        ? 'Polarizzazione indotta attiva: premi "Collega a Terra" per far defluire gli elettroni respinti'
+                        : 'Avvicina la bacchetta negativa alla sfera per indurre la separazione delle cariche');
+                this.drawChargeFooter(footerTxt);
+            },
+            drawConductingSphereWithStand(cx, cy, r, label, netUnits) {
+                // Piedistallo isolante
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy + r);
+                ctx.lineTo(cx, cy + r + 58);
+                ctx.moveTo(cx - 24, cy + r + 58);
+                ctx.lineTo(cx + 24, cy + r + 58);
+                ctx.stroke();
+
+                // Sfera metallica
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = netUnits < 0 ? '#38bdf8' : (netUnits > 0 ? '#fb7185' : '#94a3b8');
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Disposizione simmetrica cariche nette sulla superficie
+                const count = Math.abs(netUnits);
+                const sign = netUnits < 0 ? -1 : 1;
+                for (let i = 0; i < count; i++) {
+                    const ang = (i / count) * Math.PI * 2 - Math.PI / 2;
+                    drawElementaryCharge(cx + Math.cos(ang) * (r * 0.62), cy + Math.sin(ang) * (r * 0.62), sign, 5.5);
+                }
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(`${label} (${netUnits === 0 ? '0 e' : `${fmtIt(netUnits, 0, true)} e`})`, cx, cy - r - 12);
+            },
+            drawChargeFooter(text) {
+                const w = appState.width;
+                const h = appState.height;
+                const cardW = Math.min(580, w * 0.92);
+                const cardH = 38;
+                const x = w * 0.5 - cardW / 2;
+                const y = h - cardH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(x, y, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(text, w * 0.5, y + 23);
+            },
+            handlePointer(clientX, clientY, isDown) {
+                if (appState.activeTab !== 'electrification') return;
+                const rect = canvas.getBoundingClientRect();
+                const px = clientX - rect.left;
+                const py = clientY - rect.top;
+                const nx = Math.max(0.14, Math.min(0.86, px / appState.width));
+                const ny = Math.max(0.16, Math.min(0.75, py / appState.height));
+
+                if (isDown) {
+                    if (this.subMode === 'friction') {
+                        if (Math.hypot(px - this.clothX * appState.width, py - this.clothY * appState.height) < 75) {
+                            this.draggingItem = 'cloth';
+                        }
+                    } else if (this.subMode === 'contact') {
+                        if (Math.hypot(px - this.sphere1X * appState.width, py - appState.height * 0.44) < 55) {
+                            this.draggingItem = 'sphere1';
+                        }
+                    } else if (this.subMode === 'induction') {
+                        if (Math.hypot(px - this.rodIndX * appState.width, py - appState.height * 0.44) < 75) {
+                            this.draggingItem = 'rodInd';
+                        }
+                    }
+                } else if (this.draggingItem) {
+                    if (this.draggingItem === 'cloth') {
+                        const dx = nx - this.clothX;
+                        this.clothX = Math.max(0.24, Math.min(0.76, nx));
+                        this.clothY = Math.max(0.24, Math.min(0.52, ny));
+                        // Se il panno è vicino alla bacchetta (ny > 0.36) e cambia direzione di sfregamento
+                        if (this.clothY > 0.36 && Math.abs(dx) > 0.006) {
+                            const dir = Math.sign(dx);
+                            if (dir !== this.lastRubDir && this.transferredElectrons < 6) {
+                                this.transferredElectrons += 1;
+                                this.lastRubDir = dir;
+                            }
+                        }
+                    } else if (this.draggingItem === 'sphere1') {
+                        this.sphere1X = Math.max(0.20, Math.min(this.sphere2X - 0.08, nx));
+                        if (this.sphere2X - this.sphere1X <= 0.11 && !this.contactDone) {
+                            this.performContact();
+                        }
+                    } else if (this.draggingItem === 'rodInd') {
+                        this.rodIndX = Math.max(0.16, Math.min(0.43, nx));
+                    }
+                }
+            }
+        };
+
+        // --- LABORATORIO 2: CONDUTTORI E ISOLANTI ---
+        const MATERIALS_DATA = {
+            copper: { name: 'Rame (Conduttore Metallico)', isConductor: true, epsR: Infinity, color: '#38bdf8' },
+            glass:  { name: 'Vetro (Isolante Dielettrico)', isConductor: false, epsR: 5.0, color: '#a78bfa' },
+            polymer:{ name: 'Polietilene (Isolante Dielettrico)', isConductor: false, epsR: 2.3, color: '#34d399' }
+        };
+
+        const simMaterials = {
+            materialKey: 'copper', // 'copper' | 'glass' | 'polymer'
+            extSign: +1,           // +1 (Carica esterna positiva) | -1 (Carica esterna negativa)
+            extDistNorm: 0.65,     // Prossimità carica esterna [0.0 .. 1.0]
+            draggingExt: false,
+            init() {
+                this.materialKey = 'copper';
+                this.extSign = +1;
+                this.extDistNorm = 0.70;
+                this.draggingExt = false;
+            },
+            getMetrics() {
+                const mat = MATERIALS_DATA[this.materialKey];
+                const eExternal = Math.round(200 + this.extDistNorm * 800); // N/C [200 .. 1000]
+                const eInternal = mat.isConductor ? 0 : eExternal / mat.epsR;
+                return { mat, eExternal, eInternal };
+            },
+            update() {
+                // Risposta microscopica calcolata in tempo reale
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const m = this.getMetrics();
+
+                // Carica esterna Q_ext a sinistra, campione di materiale al centro-destra
+                const slabLeft = w * 0.42;
+                const slabW = Math.min(280, w * 0.44);
+                const slabTop = h * 0.22;
+                const slabH = h * 0.48;
+
+                // Posizione carica esterna Q_ext
+                const minExtX = w * 0.12;
+                const maxExtX = slabLeft - 46;
+                const extX = minExtX + this.extDistNorm * (maxExtX - minExtX);
+                const extY = slabTop + slabH * 0.5;
+
+                // Titolo materiale
+                ctx.fillStyle = m.mat.color;
+                ctx.font = '700 12px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(m.mat.name, slabLeft + slabW / 2, slabTop - 16);
+
+                // Campione materiale (lastra rettangolare)
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = m.mat.color;
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.roundRect(slabLeft, slabTop, slabW, slabH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                // Linee del campo elettrico esterno E_0 (freccie orizzontali tra Q_ext e la lastra)
+                const eArrowColor = this.extSign > 0 ? 'rgba(251, 113, 133, 0.5)' : 'rgba(56, 189, 248, 0.5)';
+                [-0.28, 0, 0.28].forEach(fracY => {
+                    const ay = extY + fracY * slabH;
+                    if (this.extSign > 0) {
+                        drawVector(extX + 26, ay, slabLeft - 8, ay, eArrowColor, '');
+                    } else {
+                        drawVector(slabLeft - 8, ay, extX + 26, ay, eArrowColor, '');
+                    }
+                });
+
+                // Carica esterna Q_ext (trascinabile)
+                ctx.fillStyle = this.extSign > 0 ? 'rgba(251, 113, 133, 0.22)' : 'rgba(56, 189, 248, 0.22)';
+                ctx.strokeStyle = this.extSign > 0 ? '#fb7185' : '#38bdf8';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(extX, extY, 22, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '700 13px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(this.extSign > 0 ? '+Q' : '−Q', extX, extY + 4.5);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillText(`E₀ = ${m.eExternal} N/C`, (extX + slabLeft) / 2, extY - slabH * 0.36);
+
+                // --- STRUTTURA MICROSCOPICA INTERNA (5 colonne x 4 righe di atomi) ---
+                const cols = 5;
+                const rows = 4;
+                const padX = 34;
+                const padY = 30;
+                const stepX = (slabW - 2 * padX) / (cols - 1);
+                const stepY = (slabH - 2 * padY) / (rows - 1);
+
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        const ax = slabLeft + padX + c * stepX;
+                        const ay = slabTop + padY + r * stepY;
+
+                        // Ione positivo fisso nel reticolo cristallino
+                        drawElementaryCharge(ax, ay, +1, 6.2);
+
+                        if (m.mat.isConductor) {
+                            // CONDUTTORE: Gli elettroni di conduzione migrano verso la superficie sinistra (se Q_ext > 0)
+                            // o verso la superficie destra (se Q_ext < 0), lasciando l'interno schermato!
+                            const migration = -this.extSign * this.extDistNorm * (slabW * 0.36);
+                            const ex = Math.max(slabLeft + 14, Math.min(slabLeft + slabW - 14, ax + migration));
+                            drawElementaryCharge(ex, ay + 6, -1, 5.2);
+                        } else {
+                            // ISOLANTE: Gli elettroni restano legati ai rispettivi atomi formando dipoli orientati
+                            const dipoleShift = -this.extSign * this.extDistNorm * (13 / Math.sqrt(m.mat.epsR));
+                            // Guscio ovale del dipolo atomico polarizzato
+                            ctx.strokeStyle = 'rgba(167, 139, 250, 0.35)';
+                            ctx.lineWidth = 1.2;
+                            ctx.beginPath();
+                            ctx.ellipse(ax + dipoleShift * 0.5, ay, 13 + Math.abs(dipoleShift) * 0.4, 9.5, 0, 0, Math.PI * 2);
+                            ctx.stroke();
+
+                            drawElementaryCharge(ax + dipoleShift, ay, -1, 4.8);
+                        }
+                    }
+                }
+
+                // --- RIQUADRO INFERIORE: MISURA CAMPO ELETTRICO INTERNO E_interno ---
+                const cardW = Math.min(560, w * 0.90);
+                const cardH = 56;
+                const cx = w * 0.5 - cardW / 2;
+                const cy = h - cardH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(cx, cy, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.font = '600 11.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                if (m.mat.isConductor) {
+                    ctx.fillStyle = '#34d399';
+                    ctx.fillText(
+                        `Equilibrio Elettrostatico nel Conduttore: E_interno = 0 N/C (Schermatura totale)`,
+                        w * 0.5,
+                        cy + 22
+                    );
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '10.5px Inter, sans-serif';
+                    ctx.fillText(
+                        'Gli elettroni liberi si accumulano sulla superficie fino ad annullare esattamente il campo esterno E₀.',
+                        w * 0.5,
+                        cy + 42
+                    );
+                } else {
+                    ctx.fillStyle = '#c4b5fd';
+                    ctx.fillText(
+                        `Polarizzazione nell'Isolante (ε_r = ${fmtIt(m.mat.epsR, 1)}): E_interno = E₀ / ε_r = ${fmtIt(m.eInternal, 0)} N/C`,
+                        w * 0.5,
+                        cy + 22
+                    );
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '10.5px Inter, sans-serif';
+                    ctx.fillText(
+                        'Gli elettroni restano legati ai nuclei: si formano dipoli orientati che riducono il campo senza annullarlo.',
+                        w * 0.5,
+                        cy + 42
+                    );
+                }
+            },
+            handlePointer(clientX, clientY, isDown) {
+                if (appState.activeTab !== 'materials') return;
+                const rect = canvas.getBoundingClientRect();
+                const px = clientX - rect.left;
+                const py = clientY - rect.top;
+
+                const slabLeft = appState.width * 0.42;
+                const minExtX = appState.width * 0.12;
+                const maxExtX = slabLeft - 46;
+                const extX = minExtX + this.extDistNorm * (maxExtX - minExtX);
+                const extY = appState.height * 0.46;
+
+                if (isDown) {
+                    if (Math.hypot(px - extX, py - extY) < 42) {
+                        this.draggingExt = true;
+                    }
+                } else if (this.draggingExt) {
+                    const norm = (px - minExtX) / (maxExtX - minExtX);
+                    this.extDistNorm = Math.max(0.0, Math.min(1.0, Number(norm.toFixed(2))));
+                    const slider = document.getElementById('mat-dist');
+                    const valEl = document.getElementById('mat-dist-val');
+                    if (slider) slider.value = this.extDistNorm;
+                    if (valEl) valEl.textContent = `${Math.round(this.extDistNorm * 100)}%`;
+                }
+            }
+        };
+
+        // --- LABORATORIO 3: LEGGE DI COULOMB (ISPIRATO A COULOMBSLAW.SVG) ---
+        const simCoulomb = {
+            q1MicroC: 4.0,       // Carica q1 in uC [-10 .. +10]
+            q2MicroC: -6.0,      // Carica q2 in uC [-10 .. +10]
+            distCm: 30,          // Distanza r in cm [10 .. 60]
+            draggingCharge: 0,   // 0: nessuna, 1: q1, 2: q2
+            init() {
+                this.q1MicroC = 4.0;
+                this.q2MicroC = -6.0;
+                this.distCm = 30;
+                this.draggingCharge = 0;
+            },
+            getMetrics() {
+                const q1C = this.q1MicroC * 1e-6;
+                const q2C = this.q2MicroC * 1e-6;
+                const rMeters = this.distCm / 100;
+                const forceN = (K_COULOMB * Math.abs(q1C * q2C)) / (rMeters * rMeters);
+                const prod = this.q1MicroC * this.q2MicroC;
+                const interaction = Math.abs(prod) < 0.001
+                    ? 'Nessuna forza (q₁·q₂ = 0)'
+                    : (prod < 0 ? 'Attrattiva (cariche opposte)' : 'Repulsiva (cariche concordi)');
+                return { q1C, q2C, rMeters, forceN, prod, interaction };
+            },
+            update() {
+                // Aggiornamento continuo immediato
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const m = this.getMetrics();
+
+                // Sezione superiore (56%): asse orizzontale con q1, q2, vettori F21, F12 e righello r
+                const axisY = h * 0.29;
+                const centerX = w * 0.5;
+                const maxSpanPx = w * 0.72;
+                const rNorm = (this.distCm - 10) / (60 - 10);
+                const sepPx = maxSpanPx * (0.24 + rNorm * 0.72);
+
+                const x1 = centerX - sepPx * 0.5;
+                const x2 = centerX + sepPx * 0.5;
+
+                // Linea congiungente tratteggiata e linee verticali di quota
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.3)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(x1, axisY);
+                ctx.lineTo(x2, axisY);
+                ctx.moveTo(x1, axisY + 24);
+                ctx.lineTo(x1, axisY + 60);
+                ctx.moveTo(x2, axisY + 24);
+                ctx.lineTo(x2, axisY + 60);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Righello quota distanza r
+                const dimY = axisY + 52;
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(x1, dimY);
+                ctx.lineTo(x2, dimY);
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`r = ${this.distCm} cm = ${fmtIt(m.rMeters, 2)} m`, centerX, dimY - 8);
+
+                // Disegno sfere cariche q1 e q2
+                const r1Px = 18 + Math.abs(this.q1MicroC) * 0.7;
+                const r2Px = 18 + Math.abs(this.q2MicroC) * 0.7;
+
+                this.drawPointChargeSphere(x1, axisY, r1Px, 'q₁', this.q1MicroC, this.draggingCharge === 1);
+                this.drawPointChargeSphere(x2, axisY, r2Px, 'q₂', this.q2MicroC, this.draggingCharge === 2);
+
+                // Vettori Forza F21 (su q1) e F12 (su q2): uguale modulo, verso opposto
+                if (m.forceN > 0.0001) {
+                    const isAttractive = m.prod < 0;
+                    const refForce = 2.4; // N (es. 4 uC e -6 uC a 30 cm -> 2.40 N)
+                    const vecLen = Math.max(24, Math.min(sepPx * 0.44, 54 * Math.sqrt(m.forceN / refForce)));
+                    const vecColor = isAttractive ? '#34d399' : '#fbbf24';
+
+                    if (isAttractive) {
+                        // Frecce rivolte l'una verso l'altra
+                        drawVector(x1 + r1Px + 4, axisY, x1 + r1Px + 4 + vecLen, axisY, vecColor, 'F₂₁', { x: 0, y: -13 });
+                        drawVector(x2 - r2Px - 4, axisY, x2 - r2Px - 4 - vecLen, axisY, vecColor, 'F₁₂', { x: 0, y: -13 });
+                    } else {
+                        // Frecce rivolte verso l'esterno (repulsione)
+                        drawVector(x1 - r1Px - 4, axisY, x1 - r1Px - 4 - vecLen, axisY, vecColor, 'F₂₁', { x: 0, y: -13 });
+                        drawVector(x2 + r2Px + 4, axisY, x2 + r2Px + 4 + vecLen, axisY, vecColor, 'F₁₂', { x: 0, y: -13 });
+                    }
+                }
+
+                // Intestazione superiore: intensità e natura della forza
+                ctx.fillStyle = m.prod < 0 ? '#34d399' : (m.prod > 0 ? '#fbbf24' : '#94a3b8');
+                ctx.font = '700 12px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(`|F₁₂| = |F₂₁| = ${fmtIt(m.forceN, 2)} N  ·  ${m.interaction}`, centerX, 24);
+
+                // --- SEZIONE INFERIORE: GRAFICO F(r) = k_e · |q₁·q₂| / r² (INVERSO DEL QUADRATO) ---
+                const gLeft = w * 0.10;
+                const gRight = w * 0.90;
+                const gTop = h * 0.55;
+                const gBot = h - 16;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(gLeft, gTop, gRight - gLeft, gBot - gTop, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Legge dell\'Inverso del Quadrato: F(r) = k_e · |q₁·q₂| / r²', gLeft + 14, gTop + 18);
+
+                const pLeft = gLeft + 42;
+                const pRight = gRight - 20;
+                const pTop = gTop + 32;
+                const pBot = gBot - 22;
+                const pW = pRight - pLeft;
+                const pH = pBot - pTop;
+
+                // Assi del grafico
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(pLeft, pTop);
+                ctx.lineTo(pLeft, pBot);
+                ctx.lineTo(pRight, pBot);
+                ctx.stroke();
+
+                // Curva F(r) da r = 10 cm a r = 60 cm
+                const rMinCm = 10;
+                const rMaxCm = 60;
+                const fMaxPlot = Math.max(0.5, (K_COULOMB * Math.abs(m.q1C * m.q2C)) / Math.pow(rMinCm / 100, 2));
+
+                if (m.forceN > 0) {
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    const steps = 60;
+                    for (let i = 0; i <= steps; i++) {
+                        const rCmVal = rMinCm + (i / steps) * (rMaxCm - rMinCm);
+                        const fVal = (K_COULOMB * Math.abs(m.q1C * m.q2C)) / Math.pow(rCmVal / 100, 2);
+                        const px = pLeft + (i / steps) * pW;
+                        const py = pBot - (fVal / fMaxPlot) * pH;
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+
+                    // Punto operativo corrente
+                    const curPx = pLeft + ((this.distCm - rMinCm) / (rMaxCm - rMinCm)) * pW;
+                    const curPy = pBot - (m.forceN / fMaxPlot) * pH;
+
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+                    ctx.setLineDash([3, 3]);
+                    ctx.beginPath();
+                    ctx.moveTo(curPx, pBot);
+                    ctx.lineTo(curPx, curPy);
+                    ctx.lineTo(pLeft, curPy);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.beginPath();
+                    ctx.arc(curPx, curPy, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('10 cm', pLeft, pBot + 14);
+                ctx.fillText('35 cm', pLeft + pW * 0.5, pBot + 14);
+                ctx.fillText('60 cm', pRight, pBot + 14);
+            },
+            drawPointChargeSphere(cx, cy, r, name, qMicroC, isSelected) {
+                const isPos = qMicroC > 0;
+                const isNeg = qMicroC < 0;
+                const baseColor = isPos ? '#fb7185' : (isNeg ? '#38bdf8' : '#94a3b8');
+                const coreColor = isPos ? '#9f1239' : (isNeg ? '#075985' : '#33415c');
+
+                const grad = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, 2, cx, cy, r);
+                grad.addColorStop(0, baseColor);
+                grad.addColorStop(1, coreColor);
+
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = isSelected ? '#fbbf24' : baseColor;
+                ctx.lineWidth = isSelected ? 2.6 : 1.8;
+                ctx.stroke();
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '700 13px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(isPos ? '+' : (isNeg ? '−' : '0'), cx, cy + 4.5);
+
+                ctx.fillStyle = baseColor;
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.fillText(`${name} = ${fmtIt(qMicroC, 1, true)} µC`, cx, cy - r - 12);
+            },
+            handlePointer(clientX, clientY, isDown) {
+                if (appState.activeTab !== 'coulomb') return;
+                const rect = canvas.getBoundingClientRect();
+                const px = clientX - rect.left;
+                const py = clientY - rect.top;
+
+                const axisY = appState.height * 0.29;
+                const centerX = appState.width * 0.5;
+                const maxSpanPx = appState.width * 0.72;
+                const rNorm = (this.distCm - 10) / 50;
+                const sepPx = maxSpanPx * (0.24 + rNorm * 0.72);
+                const x1 = centerX - sepPx * 0.5;
+                const x2 = centerX + sepPx * 0.5;
+
+                if (isDown) {
+                    if (Math.hypot(px - x1, py - axisY) < 38) {
+                        this.draggingCharge = 1;
+                    } else if (Math.hypot(px - x2, py - axisY) < 38) {
+                        this.draggingCharge = 2;
+                    }
+                } else if (this.draggingCharge !== 0) {
+                    const halfDistPx = Math.abs(px - centerX);
+                    const newSepPx = Math.max(maxSpanPx * 0.24, Math.min(maxSpanPx * 0.96, halfDistPx * 2));
+                    const newNorm = (newSepPx / maxSpanPx - 0.24) / 0.72;
+                    this.distCm = Math.round(10 + newNorm * 50);
+
+                    const slider = document.getElementById('cou-dist');
+                    const valEl = document.getElementById('cou-dist-val');
+                    if (slider) slider.value = this.distCm;
+                    if (valEl) valEl.textContent = `${this.distCm} cm`;
+                }
+            }
+        };
+
+        // --- LABORATORIO 4: PRINCIPIO DI SOVRAPPOSIZIONE DELLE FORZE ---
+        const simSuperposition = {
+            numSources: 2,       // 2 | 3 sorgenti
+            q0MicroC: +1.0,      // Carica esploratrice q0 in uC [-3 .. +3]
+            q0: { x: 0.0, y: 0.35 },
+            sources: [
+                { id: 'q₁', qMicroC: +4.0, x: -0.45, y: -0.25, color: '#fb7185' },
+                { id: 'q₂', qMicroC: -4.0, x: +0.45, y: -0.25, color: '#38bdf8' },
+                { id: 'q₃', qMicroC: +3.0, x: 0.00, y: +0.55, color: '#a78bfa' }
+            ],
+            draggingTarget: null, // 'q0' | 0 | 1 | 2
+            init() {
+                this.numSources = 2;
+                this.q0MicroC = +1.0;
+                this.q0 = { x: 0.0, y: 0.35 };
+                this.sources[0] = { id: 'q₁', qMicroC: +4.0, x: -0.45, y: -0.25, color: '#fb7185' };
+                this.sources[1] = { id: 'q₂', qMicroC: -4.0, x: +0.45, y: -0.25, color: '#38bdf8' };
+                this.sources[2] = { id: 'q₃', qMicroC: +3.0, x: 0.00, y: +0.55, color: '#a78bfa' };
+                this.draggingTarget = null;
+            },
+            applyPreset(name) {
+                if (name === 'dipole') {
+                    this.numSources = 2;
+                    this.q0MicroC = +1.0;
+                    this.sources[0].qMicroC = +4.0;
+                    this.sources[0].x = -0.45;
+                    this.sources[0].y = -0.20;
+                    this.sources[1].qMicroC = -4.0;
+                    this.sources[1].x = +0.45;
+                    this.sources[1].y = -0.20;
+                    this.q0 = { x: 0.0, y: 0.35 };
+                } else if (name === 'equilibrium') {
+                    // Due cariche identiche: al centro esatto (0, 0) le forze si annullano (F_ris = 0)
+                    this.numSources = 2;
+                    this.q0MicroC = +1.0;
+                    this.sources[0].qMicroC = +4.0;
+                    this.sources[0].x = -0.50;
+                    this.sources[0].y = 0.00;
+                    this.sources[1].qMicroC = +4.0;
+                    this.sources[1].x = +0.50;
+                    this.sources[1].y = 0.00;
+                    this.q0 = { x: 0.0, y: 0.0 };
+                } else if (name === 'triangle') {
+                    this.numSources = 3;
+                    this.q0MicroC = +1.0;
+                    this.sources[0].qMicroC = +4.0;
+                    this.sources[0].x = -0.50;
+                    this.sources[0].y = -0.35;
+                    this.sources[1].qMicroC = +4.0;
+                    this.sources[1].x = +0.50;
+                    this.sources[1].y = -0.35;
+                    this.sources[2].qMicroC = -4.0;
+                    this.sources[2].x = 0.00;
+                    this.sources[2].y = +0.52;
+                    this.q0 = { x: 0.0, y: 0.05 };
+                }
+            },
+            computeForces() {
+                const components = [];
+                let fxTot = 0;
+                let fyTot = 0;
+                const q0C = this.q0MicroC * 1e-6;
+
+                for (let i = 0; i < this.numSources; i++) {
+                    const src = this.sources[i];
+                    const dx = this.q0.x - src.x;
+                    const dy = this.q0.y - src.y;
+                    const r2 = Math.max(0.015, dx * dx + dy * dy);
+                    const r = Math.sqrt(r2);
+                    const qiC = src.qMicroC * 1e-6;
+
+                    // F_i = k_e * q0 * qi / r^2 * versore(r_i -> r_0)
+                    const signedMag = (K_COULOMB * q0C * qiC) / r2;
+                    const fx = signedMag * (dx / r);
+                    const fy = signedMag * (dy / r);
+
+                    fxTot += fx;
+                    fyTot += fy;
+                    components.push({
+                        id: src.id,
+                        fLabel: `F${i + 1}`,
+                        fx,
+                        fy,
+                        mag: Math.abs(signedMag),
+                        color: src.color
+                    });
+                }
+
+                const fResMag = Math.hypot(fxTot, fyTot);
+                const angleDeg = fResMag > 1e-6 ? (Math.atan2(fyTot, fxTot) * 180) / Math.PI : 0;
+                return { components, fxTot, fyTot, fResMag, angleDeg };
+            },
+            getCoordTransform() {
+                const w = appState.width;
+                const h = appState.height;
+                const cx = w * 0.5;
+                const cy = h * 0.48;
+                // Scala: 1.0 metro = 220 px (adattiva allo schermo)
+                const scalePxPerMeter = Math.min(w * 0.38, h * 0.38);
+                return {
+                    cx,
+                    cy,
+                    scale: scalePxPerMeter,
+                    toPxX: (xm) => cx + xm * scalePxPerMeter,
+                    toPxY: (ym) => cy - ym * scalePxPerMeter,
+                    toMetersX: (px) => (px - cx) / scalePxPerMeter,
+                    toMetersY: (py) => (cy - py) / scalePxPerMeter
+                };
+            },
+            update() {
+                // Posizioni interattive
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const tr = this.getCoordTransform();
+                const res = this.computeForces();
+
+                // Assi cartesiani x, y in metri
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(w * 0.06, tr.cy);
+                ctx.lineTo(w * 0.94, tr.cy);
+                ctx.moveTo(tr.cx, h * 0.08);
+                ctx.lineTo(tr.cx, h * 0.86);
+                ctx.stroke();
+
+                // Tacche graduate ogni 0.5 m
+                ctx.fillStyle = '#64748b';
+                ctx.font = '9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                [-1.0, -0.5, 0.5, 1.0].forEach(valM => {
+                    const px = tr.toPxX(valM);
+                    if (px > w * 0.08 && px < w * 0.92) {
+                        ctx.beginPath();
+                        ctx.moveTo(px, tr.cy - 4);
+                        ctx.lineTo(px, tr.cy + 4);
+                        ctx.stroke();
+                        ctx.fillText(`${fmtIt(valM, 1)}m`, px, tr.cy + 15);
+                    }
+                });
+
+                const q0PxX = tr.toPxX(this.q0.x);
+                const q0PxY = tr.toPxY(this.q0.y);
+
+                // Linee di congiunzione tratteggiate dalle sorgenti a q0
+                for (let i = 0; i < this.numSources; i++) {
+                    const src = this.sources[i];
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+                    ctx.setLineDash([4, 4]);
+                    ctx.lineWidth = 1.1;
+                    ctx.beginPath();
+                    ctx.moveTo(tr.toPxX(src.x), tr.toPxY(src.y));
+                    ctx.lineTo(q0PxX, q0PxY);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                // Disegno cariche sorgenti q1, q2, (q3)
+                for (let i = 0; i < this.numSources; i++) {
+                    const src = this.sources[i];
+                    const sx = tr.toPxX(src.x);
+                    const sy = tr.toPxY(src.y);
+
+                    ctx.fillStyle = '#151c2a';
+                    ctx.strokeStyle = src.color;
+                    ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, 18, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.font = '700 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(src.id, sx, sy + 4);
+
+                    ctx.fillStyle = src.color;
+                    ctx.font = '600 10px "JetBrains Mono", monospace';
+                    ctx.fillText(`${fmtIt(src.qMicroC, 1, true)} µC`, sx, sy - 24);
+                }
+
+                // Disegno carica esploratrice q0
+                ctx.fillStyle = 'rgba(251, 191, 36, 0.22)';
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(q0PxX, q0PxY, 15, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#fef08a';
+                ctx.font = '700 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('q₀', q0PxX, q0PxY + 4);
+
+                // --- VETTORI COMPONENTE F_i, COSTRUZIONE PARALLELOGRAMMA E VETTORE RISULTANTE F_ris ---
+                const fVisualScale = 320; // px per Newton (adattato all'ordine di ~0.1 - 0.5 N)
+                const clampVec = (fx, fy) => {
+                    const len = Math.hypot(fx * fVisualScale, fy * fVisualScale);
+                    const maxPx = 135;
+                    if (len <= maxPx) return { vx: fx * fVisualScale, vy: -fy * fVisualScale };
+                    const ratio = maxPx / len;
+                    return { vx: fx * fVisualScale * ratio, vy: -fy * fVisualScale * ratio };
+                };
+
+                // Costruzione del parallelogramma vettoriale per 2 sorgenti
+                if (this.numSources === 2 && res.components.length === 2) {
+                    const v1 = clampVec(res.components[0].fx, res.components[0].fy);
+                    const v2 = clampVec(res.components[1].fx, res.components[1].fy);
+                    const tip1X = q0PxX + v1.vx;
+                    const tip1Y = q0PxY + v1.vy;
+                    const tip2X = q0PxX + v2.vx;
+                    const tip2Y = q0PxY + v2.vy;
+                    const tipSumX = q0PxX + v1.vx + v2.vx;
+                    const tipSumY = q0PxY + v1.vy + v2.vy;
+
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+                    ctx.setLineDash([3, 3]);
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.moveTo(tip1X, tip1Y);
+                    ctx.lineTo(tipSumX, tipSumY);
+                    ctx.lineTo(tip2X, tip2Y);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                // Disegna singoli vettori F_1, F_2, (F_3)
+                res.components.forEach(c => {
+                    const v = clampVec(c.fx, c.fy);
+                    drawVector(
+                        q0PxX,
+                        q0PxY,
+                        q0PxX + v.vx,
+                        q0PxY + v.vy,
+                        c.color,
+                        `${c.fLabel} (${fmtIt(c.mag, 2)}N)`,
+                        { x: 0, y: -11 }
+                    );
+                });
+
+                // Disegna vettore forza risultante F_ris in evidenza (Ambra/Verde)
+                if (res.fResMag > 0.002) {
+                    const vRes = clampVec(res.fxTot, res.fyTot);
+                    drawVector(
+                        q0PxX,
+                        q0PxY,
+                        q0PxX + vRes.vx,
+                        q0PxY + vRes.vy,
+                        '#34d399',
+                        `F_ris = ${fmtIt(res.fResMag, 2)} N`,
+                        { x: 0, y: 14 }
+                    );
+                } else {
+                    ctx.fillStyle = '#34d399';
+                    ctx.font = '700 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('EQUILIBRIO ELETTROSTATICO: F_ris = 0,00 N', q0PxX, q0PxY - 26);
+                }
+
+                // --- RIQUADRO INFERIORE: DECOMPOSIZIONE CARTESIANA (F_x, F_y) E MODULO ---
+                const cardW = Math.min(560, w * 0.92);
+                const cardH = 44;
+                const cx = w * 0.5 - cardW / 2;
+                const cy = h - cardH - 10;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(cx, cy, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillText(
+                    `F_x = ${fmtIt(res.fxTot, 3, true)} N  |  F_y = ${fmtIt(res.fyTot, 3, true)} N  |  |F_ris| = ${fmtIt(res.fResMag, 3)} N  |  θ = ${fmtIt(res.angleDeg, 1)}°`,
+                    w * 0.5,
+                    cy + 26
+                );
+            },
+            handlePointer(clientX, clientY, isDown) {
+                if (appState.activeTab !== 'superposition') return;
+                const rect = canvas.getBoundingClientRect();
+                const px = clientX - rect.left;
+                const py = clientY - rect.top;
+                const tr = this.getCoordTransform();
+
+                if (isDown) {
+                    // Controlla prima la carica esploratrice q0
+                    if (Math.hypot(px - tr.toPxX(this.q0.x), py - tr.toPxY(this.q0.y)) < 28) {
+                        this.draggingTarget = 'q0';
+                        return;
+                    }
+                    // Poi controlla le cariche sorgenti
+                    for (let i = 0; i < this.numSources; i++) {
+                        const src = this.sources[i];
+                        if (Math.hypot(px - tr.toPxX(src.x), py - tr.toPxY(src.y)) < 28) {
+                            this.draggingTarget = i;
+                            return;
+                        }
+                    }
+                } else if (this.draggingTarget !== null) {
+                    const mx = Math.max(-1.05, Math.min(1.05, tr.toMetersX(px)));
+                    const my = Math.max(-0.70, Math.min(0.75, tr.toMetersY(py)));
+                    if (this.draggingTarget === 'q0') {
+                        this.q0.x = Number(mx.toFixed(2));
+                        this.q0.y = Number(my.toFixed(2));
+                    } else {
+                        this.sources[this.draggingTarget].x = Number(mx.toFixed(2));
+                        this.sources[this.draggingTarget].y = Number(my.toFixed(2));
+                    }
+                }
+            }
+        };
+
+        // =========================================================================
+        // 4. CONTROLLI DINAMICI E TELEMETRIA PER CIASCUNA SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'electrification') {
+                let modeSpecificHtml = '';
+                if (simElectrification.subMode === 'friction') {
+                    modeSpecificHtml = `
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Trascina il panno di lana avanti e indietro sopra la bacchetta di PVC per trasferire elettroni, oppure usa il pulsante qui sotto.
+                        </p>
+                        <button id="el-rub-btn" class="w-full px-4 py-2.5 rounded-lg text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-accent-cyan transition">
+                            Esegui Strofinio (Trasferisci e⁻)
+                        </button>
+                    `;
+                } else if (simElectrification.subMode === 'contact') {
+                    modeSpecificHtml = `
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Trascina la Sfera A (carica −6e) fino a toccare la Sfera B (neutra 0e), oppure attiva direttamente il contatto.
+                        </p>
+                        <button id="el-contact-btn" class="w-full px-4 py-2.5 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-accent-amber transition">
+                            Metti a Contatto le Sfere
+                        </button>
+                    `;
+                } else {
+                    modeSpecificHtml = `
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="el-ind-pos" class="font-medium text-slate-300">Distanza bacchetta negativa</label>
+                                <span id="el-ind-val" class="font-mono text-accent-cyan">${simElectrification.rodIndX > 0.34 ? 'Vicina (Polarizzata)' : 'Lontana'}</span>
+                            </div>
+                            <input id="el-ind-pos" type="range" min="0.16" max="0.43" step="0.01" value="${simElectrification.rodIndX}" class="w-full">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="el-ground-btn" class="px-3 py-2.5 rounded-lg text-xs font-semibold border transition ${simElectrification.grounded ? 'bg-emerald-500/25 border-accent-emerald text-emerald-200' : 'bg-space-800 border-space-600 text-slate-200 hover:bg-space-700'}">
+                                ${simElectrification.grounded ? 'Scollega Terra' : 'Collega a Terra (Scarica)'}
+                            </button>
+                            <button id="el-removerod-btn" class="px-3 py-2.5 rounded-lg text-xs font-semibold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-accent-rose transition">
+                                Allontana Bacchetta
+                            </button>
+                        </div>
+                    `;
+                }
+
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Metodo di Elettrizzazione</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button data-emode="friction" class="el-mode px-2 py-2 rounded-lg text-xs font-medium border transition ${simElectrification.subMode === 'friction' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Strofinio</button>
+                            <button data-emode="contact" class="el-mode px-2 py-2 rounded-lg text-xs font-medium border transition ${simElectrification.subMode === 'contact' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Contatto</button>
+                            <button data-emode="induction" class="el-mode px-2 py-2 rounded-lg text-xs font-medium border transition ${simElectrification.subMode === 'induction' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Induzione</button>
+                        </div>
+                    </div>
+                    ${modeSpecificHtml}
+                `;
+
+                document.querySelectorAll('.el-mode').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simElectrification.subMode = btn.dataset.emode;
+                        simElectrification.init();
+                        renderControlsForTab('electrification');
+                    });
+                });
+
+                if (simElectrification.subMode === 'friction') {
+                    document.getElementById('el-rub-btn').addEventListener('click', () => {
+                        simElectrification.performRubStep();
+                    });
+                } else if (simElectrification.subMode === 'contact') {
+                    document.getElementById('el-contact-btn').addEventListener('click', () => {
+                        simElectrification.performContact();
+                    });
+                } else {
+                    document.getElementById('el-ind-pos').addEventListener('input', (e) => {
+                        simElectrification.rodIndX = Number(e.target.value);
+                        document.getElementById('el-ind-val').textContent = simElectrification.rodIndX > 0.34 ? 'Vicina (Polarizzata)' : 'Lontana';
+                    });
+                    document.getElementById('el-ground-btn').addEventListener('click', () => {
+                        simElectrification.toggleGround();
+                        renderControlsForTab('electrification');
+                    });
+                    document.getElementById('el-removerod-btn').addEventListener('click', () => {
+                        simElectrification.removeRodAfterGround();
+                        renderControlsForTab('electrification');
+                    });
+                }
+            }
+
+            if (tab === 'materials') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Materiale del Campione</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button data-mat="copper" class="mat-btn px-2 py-2 rounded-lg text-xs font-medium border transition ${simMaterials.materialKey === 'copper' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Rame (Cond.)</button>
+                            <button data-mat="glass" class="mat-btn px-2 py-2 rounded-lg text-xs font-medium border transition ${simMaterials.materialKey === 'glass' ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 border-space-600 text-slate-300'}">Vetro (ε_r=5)</button>
+                            <button data-mat="polymer" class="mat-btn px-2 py-2 rounded-lg text-xs font-medium border transition ${simMaterials.materialKey === 'polymer' ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 border-space-600 text-slate-300'}">Polimero (2,3)</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Segno Carica Inducente Esterna (Q_ext)</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button data-sign="1" class="mat-sign px-3 py-2 rounded-lg text-xs font-semibold border transition ${simMaterials.extSign > 0 ? 'bg-rose-500/20 border-accent-rose text-rose-200' : 'bg-space-800 border-space-600 text-slate-300'}">Positiva (+Q)</button>
+                            <button data-sign="-1" class="mat-sign px-3 py-2 rounded-lg text-xs font-semibold border transition ${simMaterials.extSign < 0 ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Negativa (−Q)</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="mat-dist" class="font-medium text-slate-300">Intensità / Prossimità campo E₀</label>
+                            <span id="mat-dist-val" class="font-mono text-accent-amber">${Math.round(simMaterials.extDistNorm * 100)}%</span>
+                        </div>
+                        <input id="mat-dist" type="range" min="0" max="1" step="0.05" value="${simMaterials.extDistNorm}" class="w-full">
+                    </div>
+                `;
+
+                document.querySelectorAll('.mat-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simMaterials.materialKey = btn.dataset.mat;
+                        renderControlsForTab('materials');
+                    });
+                });
+                document.querySelectorAll('.mat-sign').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simMaterials.extSign = Number(btn.dataset.sign);
+                        renderControlsForTab('materials');
+                    });
+                });
+                document.getElementById('mat-dist').addEventListener('input', (e) => {
+                    simMaterials.extDistNorm = Number(e.target.value);
+                    document.getElementById('mat-dist-val').textContent = `${Math.round(simMaterials.extDistNorm * 100)}%`;
+                });
+            }
+
+            if (tab === 'coulomb') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="cou-q1" class="font-medium text-slate-300">Carica q₁</label>
+                            <span id="cou-q1-val" class="font-mono text-accent-rose">${fmtIt(simCoulomb.q1MicroC, 1, true)} µC</span>
+                        </div>
+                        <input id="cou-q1" type="range" min="-10" max="10" step="0.5" value="${simCoulomb.q1MicroC}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="cou-q2" class="font-medium text-slate-300">Carica q₂</label>
+                            <span id="cou-q2-val" class="font-mono text-accent-cyan">${fmtIt(simCoulomb.q2MicroC, 1, true)} µC</span>
+                        </div>
+                        <input id="cou-q2" type="range" min="-10" max="10" step="0.5" value="${simCoulomb.q2MicroC}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="cou-dist" class="font-medium text-slate-300">Distanza tra le cariche (r)</label>
+                            <span id="cou-dist-val" class="font-mono text-accent-amber">${simCoulomb.distCm} cm</span>
+                        </div>
+                        <input id="cou-dist" type="range" min="10" max="60" step="1" value="${simCoulomb.distCm}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Verifica legge dell'inverso del quadrato (1/r²)</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="cou-half-r" class="px-3 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-emerald-300 border border-space-600 transition">Dimezza r (r/2 → 4F)</button>
+                            <button id="cou-double-r" class="px-3 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-amber-300 border border-space-600 transition">Raddoppia r (2r → F/4)</button>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('cou-q1').addEventListener('input', (e) => {
+                    simCoulomb.q1MicroC = Number(e.target.value);
+                    document.getElementById('cou-q1-val').textContent = `${fmtIt(simCoulomb.q1MicroC, 1, true)} µC`;
+                });
+                document.getElementById('cou-q2').addEventListener('input', (e) => {
+                    simCoulomb.q2MicroC = Number(e.target.value);
+                    document.getElementById('cou-q2-val').textContent = `${fmtIt(simCoulomb.q2MicroC, 1, true)} µC`;
+                });
+                document.getElementById('cou-dist').addEventListener('input', (e) => {
+                    simCoulomb.distCm = Number(e.target.value);
+                    document.getElementById('cou-dist-val').textContent = `${simCoulomb.distCm} cm`;
+                });
+                document.getElementById('cou-half-r').addEventListener('click', () => {
+                    simCoulomb.distCm = Math.max(10, Math.round(simCoulomb.distCm / 2));
+                    renderControlsForTab('coulomb');
+                });
+                document.getElementById('cou-double-r').addEventListener('click', () => {
+                    simCoulomb.distCm = Math.min(60, Math.round(simCoulomb.distCm * 2));
+                    renderControlsForTab('coulomb');
+                });
+            }
+
+            if (tab === 'superposition') {
+                const s3Row = simSuperposition.numSources === 3 ? `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="sup-q3" class="font-medium text-slate-300">Sorgente q₃</label>
+                            <span id="sup-q3-val" class="font-mono text-accent-violet">${fmtIt(simSuperposition.sources[2].qMicroC, 1, true)} µC</span>
+                        </div>
+                        <input id="sup-q3" type="range" min="-8" max="8" step="0.5" value="${simSuperposition.sources[2].qMicroC}" class="w-full">
+                    </div>
+                ` : '';
+
+                ui.controlsContainer.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-medium text-slate-300">Numero cariche sorgenti</span>
+                        <div class="flex gap-1.5">
+                            <button data-nsrc="2" class="sup-nsrc px-3 py-1 rounded-lg text-xs font-mono border transition ${simSuperposition.numSources === 2 ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">2 Sorgenti</button>
+                            <button data-nsrc="3" class="sup-nsrc px-3 py-1 rounded-lg text-xs font-mono border transition ${simSuperposition.numSources === 3 ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">3 Sorgenti</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="sup-q0" class="font-medium text-slate-300">Carica esploratrice (q₀)</label>
+                            <span id="sup-q0-val" class="font-mono text-accent-amber">${fmtIt(simSuperposition.q0MicroC, 1, true)} µC</span>
+                        </div>
+                        <input id="sup-q0" type="range" min="-3" max="3" step="0.5" value="${simSuperposition.q0MicroC}" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="sup-q1" class="font-medium text-slate-300">Sorgente q₁</label>
+                                <span id="sup-q1-val" class="font-mono text-accent-rose">${fmtIt(simSuperposition.sources[0].qMicroC, 1, true)} µC</span>
+                            </div>
+                            <input id="sup-q1" type="range" min="-8" max="8" step="0.5" value="${simSuperposition.sources[0].qMicroC}" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="sup-q2" class="font-medium text-slate-300">Sorgente q₂</label>
+                                <span id="sup-q2-val" class="font-mono text-accent-cyan">${fmtIt(simSuperposition.sources[1].qMicroC, 1, true)} µC</span>
+                            </div>
+                            <input id="sup-q2" type="range" min="-8" max="8" step="0.5" value="${simSuperposition.sources[1].qMicroC}" class="w-full">
+                        </div>
+                    </div>
+
+                    ${s3Row}
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Configurazioni geometriche</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button data-spreset="dipole" class="sup-preset px-2 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-sky-300 border border-space-600 transition">Dipolo</button>
+                            <button data-spreset="equilibrium" class="sup-preset px-2 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-emerald-300 border border-space-600 transition">Equilibrio</button>
+                            <button data-spreset="triangle" class="sup-preset px-2 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-violet-300 border border-space-600 transition">Triangolo</button>
+                        </div>
+                    </div>
+                `;
+
+                document.querySelectorAll('.sup-nsrc').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simSuperposition.numSources = Number(btn.dataset.nsrc);
+                        renderControlsForTab('superposition');
+                    });
+                });
+                document.getElementById('sup-q0').addEventListener('input', (e) => {
+                    simSuperposition.q0MicroC = Number(e.target.value);
+                    document.getElementById('sup-q0-val').textContent = `${fmtIt(simSuperposition.q0MicroC, 1, true)} µC`;
+                });
+                document.getElementById('sup-q1').addEventListener('input', (e) => {
+                    simSuperposition.sources[0].qMicroC = Number(e.target.value);
+                    document.getElementById('sup-q1-val').textContent = `${fmtIt(simSuperposition.sources[0].qMicroC, 1, true)} µC`;
+                });
+                document.getElementById('sup-q2').addEventListener('input', (e) => {
+                    simSuperposition.sources[1].qMicroC = Number(e.target.value);
+                    document.getElementById('sup-q2-val').textContent = `${fmtIt(simSuperposition.sources[1].qMicroC, 1, true)} µC`;
+                });
+                if (simSuperposition.numSources === 3) {
+                    document.getElementById('sup-q3').addEventListener('input', (e) => {
+                        simSuperposition.sources[2].qMicroC = Number(e.target.value);
+                        document.getElementById('sup-q3-val').textContent = `${fmtIt(simSuperposition.sources[2].qMicroC, 1, true)} µC`;
+                    });
+                }
+                document.querySelectorAll('.sup-preset').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simSuperposition.applyPreset(btn.dataset.spreset);
+                        renderControlsForTab('superposition');
+                    });
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+
+            if (tab === 'electrification') {
+                if (simElectrification.subMode === 'friction') {
+                    const n = simElectrification.transferredElectrons;
+                    ui.telemetryBar.innerHTML = `
+                        <span>Q_panno = <strong class="text-rose-300">+${n} e</strong></span>
+                        <span>Q_PVC = <strong class="text-sky-300">−${n} e</strong></span>
+                        <span>Q_totale = <strong class="text-emerald-300">0 e (Conservata)</strong></span>
+                    `;
+                } else if (simElectrification.subMode === 'contact') {
+                    ui.telemetryBar.innerHTML = `
+                        <span>Q_A = <strong class="text-sky-300">${fmtIt(simElectrification.q1Units, 0, true)} e</strong></span>
+                        <span>Q_B = <strong class="text-sky-300">${fmtIt(simElectrification.q2Units, 0, true)} e</strong></span>
+                        <span>Q_totale = <strong class="text-emerald-300">−6 e (Conservata)</strong></span>
+                    `;
+                } else {
+                    ui.telemetryBar.innerHTML = `
+                        <span>Q_bacchetta = <strong class="text-sky-300">−6 e</strong></span>
+                        <span>Terra: <strong class="${simElectrification.grounded ? 'text-emerald-300' : 'text-slate-400'}">${simElectrification.grounded ? 'Collegata' : 'Scollegata'}</strong></span>
+                        <span>Q_sfera = <strong class="text-rose-300">${fmtIt(simElectrification.sphereIndCharge, 0, true)} e</strong></span>
+                    `;
+                }
+            } else if (tab === 'materials') {
+                const m = simMaterials.getMetrics();
+                ui.telemetryBar.innerHTML = `
+                    <span>E₀ (esterno) = <strong class="text-amber-300">${m.eExternal} N/C</strong></span>
+                    <span>E_interno = <strong class="${m.mat.isConductor ? 'text-emerald-300' : 'text-violet-300'}">${fmtIt(m.eInternal, 0)} N/C</strong></span>
+                    <span>Regime: <strong class="text-slate-100">${m.mat.isConductor ? 'Schermatura Conduttore' : 'Polarizzazione Dielettrica'}</strong></span>
+                `;
+            } else if (tab === 'coulomb') {
+                const m = simCoulomb.getMetrics();
+                ui.telemetryBar.innerHTML = `
+                    <span>k_e = <strong class="text-slate-200">8,99×10⁹ N·m²/C²</strong></span>
+                    <span>r = <strong class="text-amber-300">${fmtIt(m.rMeters, 2)} m</strong></span>
+                    <span>|F₁₂| = |F₂₁| = <strong class="text-emerald-300">${fmtIt(m.forceN, 2)} N</strong></span>
+                `;
+            } else if (tab === 'superposition') {
+                const res = simSuperposition.computeForces();
+                ui.telemetryBar.innerHTML = `
+                    <span>F_x = <strong class="text-sky-300">${fmtIt(res.fxTot, 3, true)} N</strong></span>
+                    <span>F_y = <strong class="text-violet-300">${fmtIt(res.fyTot, 3, true)} N</strong></span>
+                    <span>|F_ris| = <strong class="text-emerald-300">${fmtIt(res.fResMag, 3)} N</strong></span>
+                    <span>θ = <strong class="text-amber-300">${fmtIt(res.angleDeg, 1)}°</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            if (tabName === 'electrification') simElectrification.init();
+            if (tabName === 'materials') simMaterials.init();
+            if (tabName === 'coulomb') simCoulomb.init();
+            if (tabName === 'superposition') simSuperposition.init();
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+            if (appState.activeTab === 'electrification') simElectrification.init();
+            if (appState.activeTab === 'materials') simMaterials.init();
+            if (appState.activeTab === 'coulomb') simCoulomb.init();
+            if (appState.activeTab === 'superposition') simSuperposition.init();
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. EVENTI TOUCH/MOUSE SU CANVAS E CICLO DI ANIMAZIONE
+        // =========================================================================
+        canvas.addEventListener('pointerdown', (e) => {
+            simElectrification.handlePointer(e.clientX, e.clientY, true);
+            simMaterials.handlePointer(e.clientX, e.clientY, true);
+            simCoulomb.handlePointer(e.clientX, e.clientY, true);
+            simSuperposition.handlePointer(e.clientX, e.clientY, true);
+        });
+        window.addEventListener('pointermove', (e) => {
+            simElectrification.handlePointer(e.clientX, e.clientY, false);
+            simMaterials.handlePointer(e.clientX, e.clientY, false);
+            simCoulomb.handlePointer(e.clientX, e.clientY, false);
+            simSuperposition.handlePointer(e.clientX, e.clientY, false);
+        });
+        window.addEventListener('pointerup', () => {
+            simElectrification.draggingItem = null;
+            simMaterials.draggingExt = false;
+            simCoulomb.draggingCharge = 0;
+            simSuperposition.draggingTarget = null;
+        });
+
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawLabGridBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            // Griglia cartesiana millimetrata sobria
+            ctx.strokeStyle = 'rgba(33, 43, 64, 0.35)';
+            ctx.lineWidth = 1;
+            const step = 36;
+            for (let x = 0; x < appState.width; x += step) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, appState.height);
+                ctx.stroke();
+            }
+            for (let y = 0; y < appState.height; y += step) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(appState.width, y);
+                ctx.stroke();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                if (appState.activeTab === 'electrification') simElectrification.update(dt);
+                if (appState.activeTab === 'materials') simMaterials.update(dt);
+                if (appState.activeTab === 'coulomb') simCoulomb.update(dt);
+                if (appState.activeTab === 'superposition') simSuperposition.update(dt);
+            }
+
+            drawLabGridBackground();
+
+            if (appState.activeTab === 'electrification') simElectrification.draw();
+            if (appState.activeTab === 'materials') simMaterials.draw();
+            if (appState.activeTab === 'coulomb') simCoulomb.draw();
+            if (appState.activeTab === 'superposition') simSuperposition.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simElectrification.init();
+            simMaterials.init();
+            simCoulomb.init();
+            simSuperposition.init();
+            switchTab('electrification');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

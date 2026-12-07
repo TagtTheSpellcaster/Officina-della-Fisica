@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio di Inflazione Cosmica</title>
+    <!-- Caricamento di Tailwind CSS per la struttura responsive e il design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Inflazione Cosmica
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Espansione accelerata primordiale, dinamica del campo inflatone e soluzioni ai paradossi del Big Bang
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (visibili su mobile in alto) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Moduli Sperimentali -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="slowroll" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Campo Inflatone e Slow-Roll
+                </button>
+                <button data-tab="horizon" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Problema dell'Orizzonte
+                </button>
+                <button data-tab="flatness" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Problema della Piattezza (&Omega; &rarr; 1)
+                </button>
+                <button data-tab="monopoles" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Monopoli e Fluttuazioni Quantistiche
+                </button>
+            </nav>
+
+            <!-- Controlli globali Desktop -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Teoria -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Campo Inflatone &phi;, Potenziale V(&phi;) e Reheating</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[60%] text-right">
+                        Regola pendenza del plateau e numero di e-foldings N
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[380px] sm:h-[470px] lg:h-[540px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS per ciascun modulo -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente per il modulo attivo -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione Teorica -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Dinamica Slow-Roll e Reheating Primordiale
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo tecnico e formule -->
+                </div>
+            </div>
+
+            <!-- Riquadro Approfondimento / Nota Tecnica -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Nota Tecnica &amp; Applicazioni
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Collegamento applicativo -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LABORATORIO DI INFLAZIONE COSMICA
+     * Applicazione interattiva a file singolo con 4 moduli sperimentali:
+     * 1. Campo Inflatone e Slow-Roll: dinamica φ sul potenziale a plateau V(φ), a(t) ∝ e^(Ht), Reheating
+     * 2. Problema dell'Orizzonte: coni di luce / orizzonti causali CMB A e CMB B con e senza inflazione
+     * 3. Problema della Piattezza (Ω → 1): attrattore piatto |Ω - 1| ∝ 1/(a²H²) e geometria spaziale (k = +1, 0, -1)
+     * 4. Monopoli e Fluttuazioni Quantistiche: diluizione difetti GUT e^-3N e semi Δφ → ΔT/T ~ 10^-5
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. STATO GLOBALE E RIFERIMENTI DOM
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'slowroll', // 'slowroll' | 'horizon' | 'flatness' | 'monopoles'
+            paused: false,
+            width: 800,
+            height: 520,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            pointer: {
+                isDown: false,
+                startX: 0,
+                startY: 0,
+                currX: 0,
+                currY: 0
+            }
+        };
+
+        // =========================================================================
+        // 2. CONTENUTI TEORICI DEI QUATTRO MODULI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            slowroll: {
+                title: '1. Campo Inflatone φ, Potenziale V(φ) e Reheating',
+                hint: 'Regola la pendenza del plateau e il numero target di e-foldings N',
+                heading: 'Dinamica Slow-Roll e Reheating Primordiale',
+                body: `
+                    <p>Tra <strong>10<sup>&minus;36</sup> s</strong> e <strong>10<sup>&minus;32</sup> s</strong> dopo il Big Bang, l'universo era dominato dall'energia potenziale <strong>V(&phi;)</strong> di un campo scalare primordiale chiamato <em>inflatone</em>. Finché il campo rotola lentamente su un plateau piatto (&dot;&phi;&sup2; &ll; V(&phi;)), l'equazione di stato assume pressione negativa <strong>p &approx; &minus;&rho;</strong>:</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        H&sup2; &approx; V(&phi;) / (3M<sub>Pl</sub>&sup2;) &nbsp;&nbsp;|&nbsp;&nbsp; a(t) &prop; e<sup>H&middot;t</sup> = e<sup>N</sup>
+                    </p>
+                    <p>Quando &phi; raggiunge il bordo ripido del plateau, lo <em>slow-roll</em> termina: il campo oscilla nel minimo del potenziale (<strong>Reheating</strong>), decadendo in particelle relativistiche e inaugurando l'era calda della radiazione.</p>
+                `,
+                didYouKnow: 'Un singolo "e-folding" (N = 1) corrisponde a una crescita del fattore di scala pari a e ≈ 2,718. Per risolvere i problemi cosmologici classici occorrono almeno N ≈ 50–60 e-foldings, equivalenti a una dilatazione lineare superiore a e⁶⁰ ≈ 1,14 × 10²⁶ volte in meno di 10⁻³² secondi.'
+            },
+            horizon: {
+                title: '2. Problema dell\'Orizzonte e Coni di Luce Causali',
+                hint: 'Attiva o disattiva l\'inflazione e scorri il tempo cosmico verso la CMB',
+                heading: 'Equilibrio Termico su Scale Apparentemente Disconnesse',
+                body: `
+                    <p>La Radiazione Cosmica di Fondo (CMB), emessa 380.000 anni dopo il Big Bang (z &approx; 1090), mostra la medesima temperatura <strong>T = 2,725 K</strong> in ogni direzione con variazioni inferiori a 1 parte su 100.000.</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        d<sub>H</sub>(t) = a(t) &int;<sub>0</sub><sup>t</sup> c dt&prime; / a(t&prime;) &nbsp;&nbsp;|&nbsp;&nbsp; &theta;<sub>orizzonte,CMB</sub> &approx; 1,1&deg;
+                    </p>
+                    <p>Nel Big Bang standard (senza inflazione), due punti opposti del cielo (<strong>CMB A</strong> e <strong>CMB B</strong>, separati da 180&deg;) avevano coni di luce del passato disgiunti: non avrebbero mai potuto scambiarsi segnali prima dell'emissione della CMB. L'inflazione risolve il paradosso stirando una minuscola regione inizialmente causale e termalizzata oltre l'intero universo osservabile.</p>
+                `,
+                didYouKnow: 'Nel diagramma conforme spazio-temporale, l\'inflazione estende il tempo conforme η verso valori negativi prima del Big Bang caldo (η = 0), permettendo ai coni di luce passati di CMB A e CMB B di intersecarsi ampiamente durante l\'era inflazionaria.'
+            },
+            flatness: {
+                title: '3. Problema della Piattezza (Attrattore Ω → 1)',
+                hint: 'Seleziona la curvatura iniziale k (+1, 0, -1) e confronta Inflazione ON vs OFF',
+                heading: 'Perché la Geometria dell\'Universo è Euclidea',
+                body: `
+                    <p>L'equazione di Friedmann può essere riscritta in funzione del parametro di densità <strong>&Omega;(t) = &rho;(t) / &rho;<sub>crit</sub>(t)</strong> e della curvatura spaziale <strong>k &isin; {+1, 0, &minus;1}</strong>:</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        |&Omega;(t) &minus; 1| = |k| c&sup2; / [a(t)&sup2; H(t)&sup2;] &prop; e<sup>&minus;2N</sup> (durante inflazione)
+                    </p>
+                    <p>In un universo dominato da radiazione o materia, <strong>a&sup2;H&sup2; decresce</strong> nel tempo: &Omega; = 1 è un punto di equilibrio instabile e qualsiasi minima deviazione iniziale diverge. Durante l'inflazione (H &approx; costante, a &prop; e<sup>Ht</sup>), il denominatore esplode spingendo <strong>&Omega; &rarr; 1</strong> con precisione estrema, proprio come la superficie di una sfera dilatata enormemente appare localmente piatta.</p>
+                `,
+                didYouKnow: 'Le osservazioni combinando Planck, oscillazioni acustiche barioniche (BAO) e supernovae Ia vincolano la curvatura odierna a |Ω_k,0| < 0,005. Senza inflazione, all\'epoca di Planck (10⁻⁴³ s) Ω avrebbe dovuto coincidere con 1 entro 1 parte su 10⁶⁰ per non collassare o svuotarsi prima di oggi.'
+            },
+            monopoles: {
+                title: '4. Diluizione dei Monopoli GUT e Fluttuazioni Quantistiche',
+                hint: 'Regola N e-foldings e l\'ampiezza quantistica Δφ per generare i semi delle galassie',
+                heading: 'Dalla Scala di Planck alle Strutture Cosmiche',
+                body: `
+                    <p>L'inflazione risolve il <strong>problema dei monopoli magnetici</strong> previsti dalle Teorie di Grande Unificazione (GUT): l'espansione esponenziale diluisce la densità numerica di qualsiasi relitto topologico pre-inflazionario come <strong>n<sub>mon</sub> &prop; a<sup>&minus;3</sup> &prop; e<sup>&minus;3N</sup></strong>, lasciando meno di un monopolo nell'intero volume di Hubble attuale.</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        n<sub>mon</sub>(N) = n<sub>0</sub> e<sup>&minus;3N</sup> &nbsp;&nbsp;|&nbsp;&nbsp; &Delta;T / T &sim; H&sup2; / (2&pi; &dot;&phi;) &approx; 10<sup>&minus;5</sup>
+                    </p>
+                    <p>Contemporaneamente, le <strong>fluttuazioni quantistiche microscopiche</strong> del campo inflatone (&Delta;&phi;) vengono stirate oltre l'orizzonte di Hubble, congelandosi come perturbazioni di densità classiche quasi invarianti di scala che daranno origine alle galassie e agli ammassi.</p>
+                `,
+                didYouKnow: 'Lo spettro delle perturbazioni primordiali generato dall\'inflazione prevede un indice spettrale scalare leggermente inferiore a 1 (n_s ≈ 0,965) a causa del lento rotolamento sul plateau: la misura di Planck (n_s = 0,9649 ± 0,0042) costituisce una delle conferme più stringenti dei modelli inflazionari a plateau.'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO MODULI DI SIMULAZIONE
+        // =========================================================================
+
+        // -------------------------------------------------------------------------
+        // MODULO 1: CAMPO INFLATONE E SLOW-ROLL + REHEATING
+        // -------------------------------------------------------------------------
+        const simSlowRoll = {
+            slopeFactor: 1.0,       // Pendenza del plateau [0.5 .. 1.8]
+            targetEFolds: 60,       // Numero di e-foldings totali target [40 .. 80]
+            phi: 0.14,              // Posizione normalizzata del campo φ ∈ [0.10 .. 1.00]
+            velPhi: 0.0,            // Velocità del campo dφ/dt
+            phaseStage: 'slowroll', // 'slowroll' | 'waterfall' | 'reheating'
+            accumulatedN: 0.0,      // e-foldings accumulati N = ln(a / a_i)
+            reheatTimer: 0.0,
+            particles: [],          // Particelle di radiazione generate nel reheating
+            historyLogA: [],        // Traccia storica di log10(a/a_i)
+
+            init() {
+                this.slopeFactor = 1.0;
+                this.targetEFolds = 60;
+                this.restartRun();
+            },
+
+            restartRun() {
+                this.phi = 0.14;
+                this.velPhi = 0.018 * this.slopeFactor;
+                this.phaseStage = 'slowroll';
+                this.accumulatedN = 0.0;
+                this.reheatTimer = 0.0;
+                this.particles = [];
+                this.historyLogA = [{ step: 0, logA: 0 }];
+            },
+
+            // Potenziale a plateau stile Starobinsky: V(φ) = V0 * (1 - exp(-k * (φ_min - φ)))²
+            // Normalizzato con minimo della buca a φ_min = 0.84
+            potentialAt(x) {
+                const phiMin = 0.84;
+                if (x <= phiMin) {
+                    const dist = phiMin - x;
+                    // Plateau piatto per x < 0.62, poi discesa ripida verso x = 0.84
+                    const steepness = 6.2 / Math.pow(this.slopeFactor, 0.35);
+                    const term = 1.0 - Math.exp(-steepness * dist);
+                    return 0.84 * term * term + 0.06;
+                } else {
+                    // Parete destra della buca di potenziale per le oscillazioni di reheating
+                    const dx = x - phiMin;
+                    return 0.06 + 24.0 * dx * dx;
+                }
+            },
+
+            // Derivata dV/dφ per il moto con attrito di Hubble (3H dφ/dt + V'(φ) = 0)
+            dPotentialAt(x) {
+                const eps = 0.002;
+                return (this.potentialAt(x + eps) - this.potentialAt(x - eps)) / (2 * eps);
+            },
+
+            // Parametro lento ε_V ≈ 0.5 * (V'/V)² normalizzato per telemetria
+            getSlowRollEpsilon() {
+                if (this.phaseStage === 'reheating') return 1.0;
+                const v = Math.max(0.08, this.potentialAt(this.phi));
+                const dv = Math.abs(this.dPotentialAt(this.phi));
+                return Math.min(1.2, 0.12 * (dv / v) * (dv / v));
+            },
+
+            update(dt) {
+                const phiMin = 0.84;
+                const edgePhi = 0.66;
+
+                if (this.phaseStage === 'slowroll') {
+                    // Rotolamento lento sul plateau: avanza in modo che l'intera corsa su plateau produca targetEFolds
+                    const baseSpeed = 0.085 * Math.pow(this.slopeFactor, 0.65);
+                    const dV = this.dPotentialAt(this.phi);
+                    const speed = baseSpeed + Math.abs(dV) * 0.045;
+                    this.phi += speed * dt;
+
+                    // Incremento e-foldings proporzionale al tempo trascorso sul plateau
+                    const progressPlateau = Math.min(1, Math.max(0, (this.phi - 0.14) / (edgePhi - 0.14)));
+                    this.accumulatedN = progressPlateau * this.targetEFolds;
+
+                    if (this.phi >= edgePhi) {
+                        this.phaseStage = 'waterfall';
+                        this.velPhi = speed;
+                    }
+                } else if (this.phaseStage === 'waterfall') {
+                    // Caduta rapida nella buca del minimo (fine dell'inflazione)
+                    const dV = this.dPotentialAt(this.phi);
+                    this.velPhi += (-dV * 2.6 - 1.2 * this.velPhi) * dt;
+                    this.phi += this.velPhi * dt;
+                    this.accumulatedN = Math.min(this.targetEFolds + 1.5, this.accumulatedN + dt * 1.5);
+
+                    if (this.phi >= phiMin) {
+                        this.phaseStage = 'reheating';
+                        this.reheatTimer = 0;
+                    }
+                } else if (this.phaseStage === 'reheating') {
+                    // Oscillazioni smorzate attorno a φ_min e creazione di particelle calde
+                    this.reheatTimer += dt;
+                    const dV = this.dPotentialAt(this.phi);
+                    const damping = 1.65;
+                    this.velPhi += (-dV * 3.4 - damping * this.velPhi) * dt;
+                    this.phi += this.velPhi * dt;
+
+                    // Espansione rallentata da radiazione (a ∝ t^(1/2))
+                    this.accumulatedN += dt * 0.35;
+
+                    // Emissione particelle relativistiche dal minimo oscillante
+                    if (this.reheatTimer < 4.5 && Math.random() < 0.55) {
+                        const ang = Math.random() * Math.PI * 2;
+                        const spd = 45 + Math.random() * 85;
+                        this.particles.push({
+                            dx: 0,
+                            dy: 0,
+                            vx: Math.cos(ang) * spd,
+                            vy: Math.sin(ang) * spd,
+                            life: 1.0,
+                            color: Math.random() < 0.5 ? '#fbbf24' : '#fb7185'
+                        });
+                    }
+                }
+
+                // Aggiorna particelle di reheating
+                for (let i = this.particles.length - 1; i >= 0; i--) {
+                    const p = this.particles[i];
+                    p.dx += p.vx * dt;
+                    p.dy += p.vy * dt;
+                    p.life -= dt * 0.65;
+                    if (p.life <= 0) this.particles.splice(i, 1);
+                }
+
+                // Registra log10(a/a_i) = N / ln(10)
+                const logA = this.accumulatedN / Math.LN10;
+                this.historyLogA.push({ logA });
+                if (this.historyLogA.length > 140) {
+                    this.historyLogA.shift();
+                }
+            },
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                // --- SEZIONE SUPERIORE (62%): CURVA DEL POTENZIALE V(φ) E STATO INFLATONE ---
+                const topH = h * 0.60;
+                const pLeft = 56;
+                const pRight = w - 28;
+                const pTop = 34;
+                const pBottom = topH - 28;
+                const pW = pRight - pLeft;
+                const pH = pBottom - pTop;
+
+                // Sfondo zone: Plateau Slow-Roll vs Buca Reheating
+                const edgeX = pLeft + 0.66 * pW;
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.05)';
+                ctx.fillRect(pLeft, pTop, edgeX - pLeft, pH);
+                ctx.fillStyle = 'rgba(251, 191, 36, 0.05)';
+                ctx.fillRect(edgeX, pTop, pRight - edgeX, pH);
+
+                // Linea separatrice fine slow-roll (ε ≈ 1)
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(edgeX, pTop);
+                ctx.lineTo(edgeX, pBottom);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText('REGIME SLOW-ROLL (V ≫ ½φ̇², p ≈ −ρ)', pLeft + 10, pTop + 14);
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.textAlign = 'right';
+                ctx.fillText('REHEATING (ε ≥ 1)', pRight - 10, pTop + 14);
+
+                // Assi cartesiani V(φ) vs φ
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(pLeft, pTop);
+                ctx.lineTo(pLeft, pBottom);
+                ctx.lineTo(pRight, pBottom);
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                ctx.fillText('V(φ)', pLeft - 8, pTop + 8);
+                ctx.fillText('0', pLeft - 8, pBottom + 3);
+                ctx.textAlign = 'center';
+                ctx.fillText('Campo scalare inflatone φ →', pLeft + pW * 0.5, pBottom + 18);
+
+                // Curva continua del potenziale V(φ)
+                ctx.strokeStyle = '#a78bfa';
+                ctx.lineWidth = 2.8;
+                ctx.beginPath();
+                const steps = 160;
+                for (let i = 0; i <= steps; i++) {
+                    const u = 0.04 + (i / steps) * 0.92;
+                    const v = this.potentialAt(u);
+                    const x = pLeft + u * pW;
+                    const y = pBottom - Math.min(1.0, v) * pH;
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+
+                // Posizione corrente del campo φ sulla curva V(φ)
+                const ballX = pLeft + this.phi * pW;
+                const ballY = pBottom - Math.min(1.0, this.potentialAt(this.phi)) * pH;
+
+                // Particelle irradiate durante il Reheating
+                for (const pt of this.particles) {
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, pt.life);
+                    ctx.fillStyle = pt.color;
+                    ctx.beginPath();
+                    ctx.arc(ballX + pt.dx, ballY + pt.dy, 2.6, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // Alone luminoso e sfera rappresentativa dello stato del campo φ
+                const glow = ctx.createRadialGradient(ballX, ballY, 2, ballX, ballY, 22);
+                const mainCol = this.phaseStage === 'reheating' ? '#fbbf24' : '#38bdf8';
+                glow.addColorStop(0, this.phaseStage === 'reheating' ? 'rgba(251, 191, 36, 0.7)' : 'rgba(56, 189, 248, 0.7)');
+                glow.addColorStop(1, 'rgba(7, 9, 14, 0)');
+                ctx.fillStyle = glow;
+                ctx.beginPath();
+                ctx.arc(ballX, ballY, 22, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = mainCol;
+                ctx.strokeStyle = '#f8fafc';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(ballX, ballY, 8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // --- SEZIONE INFERIORE (38%): CRESCITA ESPONENZIALE DEL FATTORE DI SCALA log10 a(t) ---
+                const bX = 18;
+                const bY = topH + 6;
+                const bW = w - 36;
+                const bH = h - bY - 14;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bX, bY, bW, bH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                const logA = this.accumulatedN / Math.LN10;
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(
+                    `Crescita Esponenziale: N = ${this.accumulatedN.toFixed(1)} e-foldings   |   Fattore di dilatazione a / a_i = 10^${logA.toFixed(1)}`,
+                    bX + 14,
+                    bY + 18
+                );
+
+                // Barra logaritmica di progresso rispetto ai 60 e-foldings canonici
+                const barX = bX + 14;
+                const barW = bW - 28;
+                const barY = bY + 32;
+                const barH = 16;
+
+                ctx.fillStyle = '#151c2a';
+                ctx.beginPath();
+                ctx.roundRect(barX, barY, barW, barH, 6);
+                ctx.fill();
+
+                const fillFrac = Math.min(1, this.accumulatedN / Math.max(40, this.targetEFolds));
+                ctx.fillStyle = this.phaseStage === 'reheating' ? '#34d399' : '#38bdf8';
+                ctx.beginPath();
+                ctx.roundRect(barX, barY, Math.max(6, barW * fillFrac), barH, 6);
+                ctx.fill();
+
+                // Tacca soglia minima 60 e-foldings
+                const ref60X = barX + Math.min(1, 60 / Math.max(60, this.targetEFolds)) * barW;
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(ref60X, barY - 3);
+                ctx.lineTo(ref60X, barY + barH + 3);
+                ctx.stroke();
+
+                // Grafico compatto della curva log10 a(t) in tempo reale
+                const gTop = barY + 26;
+                const gBottom = bY + bH - 12;
+                const gH = Math.max(24, gBottom - gTop);
+                const maxLogY = (this.targetEFolds + 4) / Math.LN10;
+
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                this.historyLogA.forEach((pt, idx) => {
+                    const px = barX + (idx / Math.max(1, this.historyLogA.length - 1)) * barW;
+                    const py = gBottom - Math.min(1, pt.logA / maxLogY) * gH;
+                    if (idx === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                });
+                ctx.stroke();
+            }
+        };
+
+        // -------------------------------------------------------------------------
+        // MODULO 2: PROBLEMA DELL'ORIZZONTE E CONI DI LUCE CAUSALI
+        // -------------------------------------------------------------------------
+        const simHorizon = {
+            inflationEnabled: true, // Confronto: Con Inflazione vs Senza Inflazione
+            cosmicProgress: 0.72,   // Posizione temporale osservativa [0.15 .. 1.00 = Oggi]
+            eFolds: 60,             // Numero di e-foldings [45 .. 75]
+
+            init() {
+                this.inflationEnabled = true;
+                this.cosmicProgress = 0.72;
+                this.eFolds = 60;
+            },
+
+            update() {},
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                const dLeft = 58;
+                const dRight = w - 26;
+                const dTop = 24;
+                const dBottom = h - 30;
+                const dW = dRight - dLeft;
+                const dH = dBottom - dTop;
+                const centerX = dLeft + dW * 0.50;
+
+                // Livelli orizzontali nel diagramma spazio-tempo conforme (coordinata comovente χ vs tempo conforme η):
+                // - Oggi (t_0 = 13.8 Gyr): dTop + 14
+                // - Emissione CMB (t = 380.000 yr, z = 1090): yCMB
+                // - Fine Inflazione / Reheating (t ≈ 10^-32 s): yReheat
+                // - Singolarità / Inizio spazio-tempo: dBottom
+                const yToday = dTop + 16;
+                const yCMB = dTop + dH * 0.34;
+                const yReheat = dTop + dH * 0.62;
+                const yStart = dBottom;
+
+                // Fasce di sfondo
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.75)';
+                ctx.fillRect(dLeft, yToday, dW, yCMB - yToday);
+
+                ctx.fillStyle = 'rgba(30, 41, 59, 0.35)';
+                ctx.fillRect(dLeft, yCMB, dW, yReheat - yCMB);
+
+                ctx.fillStyle = this.inflationEnabled ? 'rgba(56, 189, 248, 0.08)' : 'rgba(251, 113, 133, 0.05)';
+                ctx.fillRect(dLeft, yReheat, dW, yStart - yReheat);
+
+                // Linee epoche cosmiche
+                const drawEpochLine = (y, label, color) => {
+                    ctx.strokeStyle = color;
+                    ctx.setLineDash([4, 4]);
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.moveTo(dLeft, y);
+                    ctx.lineTo(dRight, y);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.fillStyle = color;
+                    ctx.font = '600 10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(label, dLeft + 8, y - 5);
+                };
+
+                drawEpochLine(yToday, 'OGGI (t₀ = 13,8 Gyr)', '#e2e8f0');
+                drawEpochLine(yCMB, 'SUPERFICIE ULTIMO SCATTERING — CMB (380.000 yr, T = 2,725 K)', '#fbbf24');
+                drawEpochLine(
+                    yReheat,
+                    this.inflationEnabled
+                        ? `FINE INFLAZIONE / REHEATING (10⁻³² s, N = ${this.eFolds} e-foldings)`
+                        : 'BIG BANG STANDARD (Nessuna era inflazionaria)',
+                    this.inflationEnabled ? '#38bdf8' : '#fb7185'
+                );
+
+                // Posizione comovente delle due regioni opposte della CMB osservate oggi (CMB A e CMB B)
+                const sepX = dW * 0.31;
+                const cmbAx = centerX - sepX;
+                const cmbBx = centerX + sepX;
+
+                // 1. Cono di luce del passato dell'Osservatore Oggi fino alla CMB (linee diagonali a 45° conformi)
+                ctx.save();
+                ctx.fillStyle = 'rgba(226, 232, 240, 0.06)';
+                ctx.beginPath();
+                ctx.moveTo(centerX, yToday);
+                ctx.lineTo(cmbAx, yCMB);
+                ctx.lineTo(cmbBx, yCMB);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.strokeStyle = 'rgba(226, 232, 240, 0.5)';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(centerX, yToday);
+                ctx.lineTo(cmbAx, yCMB);
+                ctx.moveTo(centerX, yToday);
+                ctx.lineTo(cmbBx, yCMB);
+                ctx.stroke();
+                ctx.restore();
+
+                // 2. Coni di luce del passato di CMB A e CMB B!
+                // Senza inflazione, il tempo conforme disponibile prima della CMB è piccolo: i coni terminano a yReheat
+                // senza toccarsi (apertura halfBaseSenza < sepX).
+                // Con inflazione, l'era inflazionaria estende il tempo conforme fino a yStart: i coni si incrociano ampiamente!
+                const coneBottomY = this.inflationEnabled ? yStart : yReheat;
+                const halfBaseWidth = this.inflationEnabled
+                    ? sepX * (1.15 + (this.eFolds - 45) * 0.015)
+                    : sepX * 0.42;
+
+                const drawPastLightCone = (apexX, colorFill, colorStroke) => {
+                    ctx.save();
+                    ctx.fillStyle = colorFill;
+                    ctx.beginPath();
+                    ctx.moveTo(apexX, yCMB);
+                    ctx.lineTo(Math.max(dLeft, apexX - halfBaseWidth), coneBottomY);
+                    ctx.lineTo(Math.min(dRight, apexX + halfBaseWidth), coneBottomY);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.strokeStyle = colorStroke;
+                    ctx.lineWidth = 1.8;
+                    ctx.beginPath();
+                    ctx.moveTo(apexX, yCMB);
+                    ctx.lineTo(Math.max(dLeft, apexX - halfBaseWidth), coneBottomY);
+                    ctx.moveTo(apexX, yCMB);
+                    ctx.lineTo(Math.min(dRight, apexX + halfBaseWidth), coneBottomY);
+                    ctx.stroke();
+                    ctx.restore();
+                };
+
+                drawPastLightCone(cmbAx, 'rgba(56, 189, 248, 0.16)', '#38bdf8');
+                drawPastLightCone(cmbBx, 'rgba(167, 139, 250, 0.16)', '#a78bfa');
+
+                // 3. Evidenziazione dell'eventuale regione di sovrapposizione causale (equilibrio termico)
+                const leftEdgeB = cmbBx - halfBaseWidth;
+                const rightEdgeA = cmbAx + halfBaseWidth;
+
+                if (this.inflationEnabled && rightEdgeA > leftEdgeB) {
+                    // Triangolo di intersezione causale tra CMB A e CMB B
+                    const slope = (coneBottomY - yCMB) / halfBaseWidth;
+                    const intersectY = yCMB + sepX * slope;
+
+                    ctx.save();
+                    ctx.fillStyle = 'rgba(52, 211, 153, 0.30)';
+                    ctx.beginPath();
+                    ctx.moveTo(centerX, intersectY);
+                    ctx.lineTo(leftEdgeB, coneBottomY);
+                    ctx.lineTo(rightEdgeA, coneBottomY);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.fillStyle = '#34d399';
+                    ctx.font = '700 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('ZONA DI CONTATTO CAUSALE', centerX, coneBottomY - 26);
+                    ctx.font = '10px Inter, sans-serif';
+                    ctx.fillText('Equilibrio termico stabilito prima dell\'inflazione', centerX, coneBottomY - 11);
+                    ctx.restore();
+                } else {
+                    ctx.save();
+                    ctx.fillStyle = '#fb7185';
+                    ctx.font = '700 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('NESSUN CONTATTO CAUSALE TRA CMB A E CMB B', centerX, coneBottomY + 18);
+                    ctx.font = '10px Inter, sans-serif';
+                    ctx.fillText('Orizzonti disgiunti (~1,1°): temperatura uniforme 2,725 K inspiegabile', centerX, coneBottomY + 34);
+                    ctx.restore();
+                }
+
+                // 4. Punti CMB A, CMB B e Osservatore Oggi
+                ctx.fillStyle = '#f8fafc';
+                ctx.beginPath();
+                ctx.arc(centerX, yToday, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.font = '600 10px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Osservatore (Terra)', centerX, yToday - 9);
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(cmbAx, yCMB, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillText('CMB A (2,725 K)', cmbAx - 16, yCMB - 10);
+
+                ctx.fillStyle = '#a78bfa';
+                ctx.beginPath();
+                ctx.arc(cmbBx, yCMB, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillText('CMB B (2,725 K)', cmbBx + 16, yCMB - 10);
+
+                // Asse verticale tempo conforme η
+                ctx.save();
+                ctx.translate(18, dTop + dH * 0.5);
+                ctx.rotate(-Math.PI / 2);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Tempo conforme η = ∫ dt / a(t) →', 0, 0);
+                ctx.restore();
+            }
+        };
+
+        // -------------------------------------------------------------------------
+        // MODULO 3: PROBLEMA DELLA PIATTEZZA (Ω → 1)
+        // -------------------------------------------------------------------------
+        const simFlatness = {
+            curvatureType: 'closed', // 'closed' (k=+1, Ω>1) | 'flat' (k=0, Ω=1) | 'open' (k=-1, Ω<1)
+            initialDev: 0.05,        // Deviazione iniziale |Ω_i - 1| [0.005 .. 0.20]
+            inflationOn: true,       // Inflazione attiva vs assente
+            simTime: 0.0,            // Tempo di evoluzione [0 .. 1]
+            autoRun: true,
+
+            init() {
+                this.curvatureType = 'closed';
+                this.initialDev = 0.05;
+                this.inflationOn = true;
+                this.simTime = 0.0;
+                this.autoRun = true;
+            },
+
+            // Calcola Ω(u) lungo il percorso temporale u ∈ [0..1]
+            omegaAt(u) {
+                if (this.curvatureType === 'flat') return 1.0;
+                const sign = this.curvatureType === 'closed' ? 1 : -1;
+
+                if (this.inflationOn) {
+                    // Durante l'inflazione |Ω - 1| decade esponenzialmente: exp(-14 * u)
+                    const dev = this.initialDev * Math.exp(-13.5 * u);
+                    return 1.0 + sign * dev;
+                } else {
+                    // Senza inflazione |Ω - 1| cresce rapidamente nell'era radiazione/materia
+                    const dev = this.initialDev * Math.exp(3.4 * u);
+                    return Math.max(0.02, Math.min(2.8, 1.0 + sign * dev));
+                }
+            },
+
+            update(dt) {
+                if (this.autoRun) {
+                    this.simTime += dt * 0.22;
+                    if (this.simTime > 1.0) {
+                        this.simTime = 0.0;
+                    }
+                }
+            },
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                // --- PARTE SUPERIORE (50%): RAPPRESENTAZIONE GEOMETRICA DELLA CURVATURA SPAZIALE ---
+                const topH = h * 0.48;
+                const centerX = w * 0.50;
+                const centerY = topH * 0.54;
+
+                const curOmega = this.omegaAt(this.simTime);
+                const dev = curOmega - 1.0; // >0 sferica, 0 piatta, <0 iperbolica
+
+                // Griglia spaziale deformata in base alla curvatura locale (dev)
+                ctx.save();
+                const gridW = Math.min(w * 0.72, 460);
+                const gridH = topH * 0.72;
+                const lines = 9;
+
+                ctx.strokeStyle = Math.abs(dev) < 0.004 ? '#34d399' : (dev > 0 ? '#fb7185' : '#38bdf8');
+                ctx.lineWidth = 1.6;
+
+                // Effetto lente / curvatura sulle linee verticali e orizzontali
+                const bendFactor = Math.max(-0.45, Math.min(0.45, dev * 0.55));
+
+                for (let i = 0; i <= lines; i++) {
+                    const u = (i / lines) * 2 - 1; // [-1 .. +1]
+                    ctx.beginPath();
+                    for (let s = 0; s <= 24; s++) {
+                        const v = (s / 24) * 2 - 1;
+                        // Curvatura positiva (sfera): linee convergono ai poli (1 - bend * v^2)
+                        // Curvatura negativa (iperbole): linee divergono ai bordi (1 - bend * v^2 con bend < 0)
+                        const warp = 1.0 - bendFactor * (v * v);
+                        const px = centerX + u * (gridW * 0.5) * warp;
+                        const py = centerY + v * (gridH * 0.5);
+                        if (s === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+
+                    // Linee orizzontali
+                    ctx.beginPath();
+                    for (let s = 0; s <= 24; s++) {
+                        const v = (s / 24) * 2 - 1;
+                        const warp = 1.0 - bendFactor * (v * v);
+                        const px = centerX + v * (gridW * 0.5);
+                        const py = centerY + u * (gridH * 0.5) * warp;
+                        if (s === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+                }
+
+                // Triangolo geodetico al centro per mostrare la somma degli angoli interni (α + β + γ)
+                const triR = Math.min(44, gridH * 0.28);
+                const p1 = { x: centerX, y: centerY - triR };
+                const p2 = { x: centerX - triR * 0.88, y: centerY + triR * 0.62 };
+                const p3 = { x: centerX + triR * 0.88, y: centerY + triR * 0.62 };
+
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.moveTo(p1.x, p1.y);
+                // Lati curvi verso l'esterno (sfera, >180°) o verso l'interno (sella, <180°)
+                const bulge = bendFactor * 26;
+                ctx.quadraticCurveTo(centerX - triR * 0.55 - bulge, centerY - triR * 0.1, p2.x, p2.y);
+                ctx.quadraticCurveTo(centerX, centerY + triR * 0.62 + bulge, p3.x, p3.y);
+                ctx.quadraticCurveTo(centerX + triR * 0.55 + bulge, centerY - triR * 0.1, p1.x, p1.y);
+                ctx.stroke();
+
+                const angleSumDeg = 180 + Math.round(dev * 48);
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`Somma angoli triangolo: ${angleSumDeg}°`, centerX, topH - 6);
+                ctx.restore();
+
+                // --- PARTE INFERIORE (50%): EVOLUZIONE TEMPORALE DEL PARAMETRO Ω(t) ---
+                const gX = 20;
+                const gY = topH + 8;
+                const gW = w - 40;
+                const gH = h - gY - 14;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(gX, gY, gW, gH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(
+                    `Evoluzione Parametro di Densità Ω(t) = ρ / ρ_crit   |   ${this.inflationOn ? 'Attrattore Piatto (Inflazione ON)' : 'Instabilità di Dicke (Inflazione OFF)'}`,
+                    gX + 14,
+                    gY + 18
+                );
+
+                const pLeft = gX + 52;
+                const pRight = gX + gW - 22;
+                const pTop = gY + 34;
+                const pBottom = gY + gH - 26;
+                const pW = pRight - pLeft;
+                const pH = pBottom - pTop;
+                const midY = (pTop + pBottom) * 0.5;
+
+                // Linea critica Ω = 1 (Universo Euclideo Piatto)
+                ctx.strokeStyle = '#34d399';
+                ctx.setLineDash([5, 4]);
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(pLeft, midY);
+                ctx.lineTo(pRight, midY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#34d399';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                ctx.fillText('Ω = 1.0', pLeft - 6, midY + 3);
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillText('2.0', pLeft - 6, pTop + 4);
+                ctx.fillText('0.0', pLeft - 6, pBottom);
+
+                // Curva Ω(t)
+                ctx.strokeStyle = this.inflationOn ? '#38bdf8' : '#fb7185';
+                ctx.lineWidth = 2.6;
+                ctx.beginPath();
+                const samples = 100;
+                for (let i = 0; i <= samples; i++) {
+                    const u = i / samples;
+                    const om = this.omegaAt(u);
+                    const px = pLeft + u * pW;
+                    const py = pBottom - Math.min(1, Math.max(0, om / 2.0)) * pH;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // Cursore corrente sul grafico
+                const curPx = pLeft + this.simTime * pW;
+                const curPy = pBottom - Math.min(1, Math.max(0, curOmega / 2.0)) * pH;
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(curPx, curPy, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Tempo cosmico →', pLeft + pW * 0.5, pBottom + 16);
+            }
+        };
+
+        // -------------------------------------------------------------------------
+        // MODULO 4: DILUIZIONE MONOPOLI GUT E FLUTTUAZIONI QUANTISTICHE
+        // -------------------------------------------------------------------------
+        const simMonopoles = {
+            eFolds: 60,             // Numero di e-foldings [0 .. 70]
+            quantumAmp: 1.0,        // Ampiezza relativa fluttuazioni Δφ [0.4 .. 1.8]
+            seed: 42,
+            monopolePositions: [],  // Posizioni normalizzate [0..1] dei monopoli pre-inflazione
+            cmbMapCells: [],        // Griglia 24x14 di anisotropie ΔT/T generate dai semi quantistici
+
+            init() {
+                this.eFolds = 60;
+                this.quantumAmp = 1.0;
+                this.regenerateSeeds();
+            },
+
+            regenerateSeeds() {
+                this.seed = Math.floor(Math.random() * 10000);
+                // Genera 32 monopoli magnetici GUT in una regione pre-inflazionaria
+                this.monopolePositions = [];
+                for (let i = 0; i < 32; i++) {
+                    this.monopolePositions.push({
+                        x: Math.random(),
+                        y: Math.random(),
+                        pol: i % 2 === 0 ? 'N' : 'S'
+                    });
+                }
+
+                // Genera campo di fluttuazioni quantistiche gaussiane multi-scala (spettro quasi-invariante)
+                const cols = 26;
+                const rows = 14;
+                this.cmbMapCells = [];
+                const phases = [
+                    Math.random() * 6.28,
+                    Math.random() * 6.28,
+                    Math.random() * 6.28,
+                    Math.random() * 6.28
+                ];
+                for (let r = 0; r < rows; r++) {
+                    const rowArr = [];
+                    for (let c = 0; c < cols; c++) {
+                        const u = c / cols;
+                        const v = r / rows;
+                        const val =
+                            Math.sin(u * 6.28 + phases[0]) * Math.cos(v * 6.28 + phases[1]) * 0.45 +
+                            Math.sin((u + v) * 12.56 + phases[2]) * 0.30 +
+                            Math.cos((u - v) * 18.84 + phases[3]) * 0.25;
+                        rowArr.push(val);
+                    }
+                    this.cmbMapCells.push(rowArr);
+                }
+            },
+
+            update() {},
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const midX = w * 0.50;
+
+                // Divisore verticale tra i due esperimenti affiancati
+                ctx.strokeStyle = '#212b40';
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(midX, 14);
+                ctx.lineTo(midX, h - 14);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // --- LATO SINISTRO: DILUIZIONE DEI MONOPOLI MAGNETICI GUT (n ∝ e^-3N) ---
+                const leftW = midX - 24;
+                const boxX = 16;
+                const boxY = 54;
+                const boxH = h * 0.52;
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fb7185';
+                ctx.font = '700 12px Inter, sans-serif';
+                ctx.fillText('A. DILUIZIONE MONOPOLI GUT', midX * 0.5, 24);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillText(`Densità relativa: e^(−3N) con N = ${this.eFolds}`, midX * 0.5, 40);
+
+                // Finestra dell'orizzonte osservabile attuale
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.roundRect(boxX, boxY, leftW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                // Fattore di dilatazione lineare visivo per mostrare lo svuotamento del volume
+                const stretch = 1.0 + (this.eFolds / 12) * (this.eFolds / 12);
+                const cxBox = boxX + leftW * 0.5;
+                const cyBox = boxY + boxH * 0.5;
+
+                let visibleMonopoles = 0;
+                for (const m of this.monopolePositions) {
+                    const mx = cxBox + (m.x - 0.5) * leftW * stretch;
+                    const my = cyBox + (m.y - 0.5) * boxH * stretch;
+                    if (mx >= boxX + 8 && mx <= boxX + leftW - 8 && my >= boxY + 8 && my <= boxY + boxH - 8) {
+                        visibleMonopoles++;
+                        ctx.fillStyle = m.pol === 'N' ? '#fb7185' : '#38bdf8';
+                        ctx.beginPath();
+                        ctx.arc(mx, my, 5, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.fillStyle = '#ffffff';
+                        ctx.font = '700 8px "JetBrains Mono", monospace';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(m.pol, mx, my);
+                    }
+                }
+
+                // Riquadro diagnostico inferiore sinistro
+                const infoY = boxY + boxH + 14;
+                const infoH = h - infoY - 14;
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.beginPath();
+                ctx.roundRect(boxX, infoY, leftW, infoH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'alphabetic';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText(`Monopoli nel volume osservabile: ${visibleMonopoles}`, boxX + 12, infoY + 20);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px Inter, sans-serif';
+                ctx.fillText(
+                    visibleMonopoles === 0
+                        ? 'Volume dilatato oltre la distanza media tra difetti.'
+                        : 'Aumenta N per osservare la diluizione esponenziale.',
+                    boxX + 12,
+                    infoY + 38
+                );
+
+                // --- LATO DESTRO: AMPLIFICAZIONE FLUTTUAZIONI QUANTISTICHE → SEMI CMB ---
+                const rightX = midX + 12;
+                const rightW = w - rightX - 16;
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '700 12px Inter, sans-serif';
+                ctx.fillText('B. FLUTTUAZIONI QUANTISTICHE → CMB', midX + (w - midX) * 0.5, 24);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                const deltaT = (1.8 * this.quantumAmp).toFixed(1);
+                ctx.fillText(`Anisotropie termiche ΔT/T ~ ${deltaT} × 10⁻⁵`, midX + (w - midX) * 0.5, 40);
+
+                // Mappa delle perturbazioni di densità / temperatura CMB
+                ctx.save();
+                ctx.beginPath();
+                ctx.roundRect(rightX, boxY, rightW, boxH, 8);
+                ctx.clip();
+
+                const rows = this.cmbMapCells.length;
+                const cols = this.cmbMapCells[0].length;
+                const cellW = rightW / cols;
+                const cellH = boxH / rows;
+
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        const rawVal = this.cmbMapCells[r][c] * this.quantumAmp;
+                        // Mappa cromatica CMB: zone più dense/fredde (blu/ciano) vs meno dense/calde (ambra/rosso)
+                        const norm = Math.max(-1, Math.min(1, rawVal));
+                        if (norm >= 0) {
+                            const intensity = Math.round(norm * 220);
+                            ctx.fillStyle = `rgb(${40 + intensity}, ${110 + Math.round(norm * 80)}, ${180 - Math.round(norm * 130)})`;
+                        } else {
+                            const intensity = Math.round(-norm * 160);
+                            ctx.fillStyle = `rgb(${20}, ${55 + Math.round(-norm * 60)}, ${120 + intensity})`;
+                        }
+                        ctx.fillRect(rightX + c * cellW, boxY + r * cellH, cellW + 0.8, cellH + 0.8);
+                    }
+                }
+                ctx.restore();
+
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.roundRect(rightX, boxY, rightW, boxH, 8);
+                ctx.stroke();
+
+                // Riquadro diagnostico inferiore destro
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.beginPath();
+                ctx.roundRect(rightX, infoY, rightW, infoH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText('Semi gravitazionali primordiali (Δφ)', rightX + 12, infoY + 20);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px Inter, sans-serif';
+                ctx.fillText('Le zone blu (sovradense) attraggono materia formando galassie.', rightX + 12, infoY + 38);
+            }
+        };
+
+        // =========================================================================
+        // 4. GESTIONE INTERFACCIA E CONTROLLI DINAMICI PER SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'slowroll') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="sr-slope-slider" class="font-medium text-slate-300">Pendenza del Plateau V(&phi;)</label>
+                            <span id="sr-slope-val" class="font-mono text-accent-cyan">${simSlowRoll.slopeFactor.toFixed(2)}x</span>
+                        </div>
+                        <input id="sr-slope-slider" type="range" min="0.5" max="1.8" step="0.05" value="${simSlowRoll.slopeFactor}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="sr-efolds-slider" class="font-medium text-slate-300">Numero Target di e-foldings (N)</label>
+                            <span id="sr-efolds-val" class="font-mono text-accent-emerald">${simSlowRoll.targetEFolds}</span>
+                        </div>
+                        <input id="sr-efolds-slider" type="range" min="40" max="80" step="2" value="${simSlowRoll.targetEFolds}" class="w-full">
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="sr-restart-btn" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-accent-cyan transition">
+                            Avvia / Ripeti Ciclo Inflazionario
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('sr-slope-slider').addEventListener('input', (e) => {
+                    simSlowRoll.slopeFactor = Number(e.target.value);
+                    document.getElementById('sr-slope-val').textContent = `${simSlowRoll.slopeFactor.toFixed(2)}x`;
+                });
+                document.getElementById('sr-efolds-slider').addEventListener('input', (e) => {
+                    simSlowRoll.targetEFolds = Number(e.target.value);
+                    document.getElementById('sr-efolds-val').textContent = `${simSlowRoll.targetEFolds}`;
+                });
+                document.getElementById('sr-restart-btn').addEventListener('click', () => {
+                    simSlowRoll.restartRun();
+                });
+            }
+
+            if (tab === 'horizon') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Scenario Cosmologico</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="hz-inf-on" class="px-3 py-2 rounded-lg text-xs font-semibold border transition ${simHorizon.inflationEnabled ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Con Inflazione
+                            </button>
+                            <button id="hz-inf-off" class="px-3 py-2 rounded-lg text-xs font-semibold border transition ${!simHorizon.inflationEnabled ? 'bg-rose-500/20 border-accent-rose text-rose-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Senza Inflazione
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="hz-efolds-slider" class="font-medium text-slate-300">Durata Inflazione (e-foldings N)</label>
+                            <span id="hz-efolds-val" class="font-mono text-accent-violet">${simHorizon.eFolds}</span>
+                        </div>
+                        <input id="hz-efolds-slider" type="range" min="45" max="75" step="1" value="${simHorizon.eFolds}" class="w-full" ${!simHorizon.inflationEnabled ? 'disabled' : ''}>
+                    </div>
+                `;
+
+                document.getElementById('hz-inf-on').addEventListener('click', () => {
+                    simHorizon.inflationEnabled = true;
+                    renderControlsForTab('horizon');
+                });
+                document.getElementById('hz-inf-off').addEventListener('click', () => {
+                    simHorizon.inflationEnabled = false;
+                    renderControlsForTab('horizon');
+                });
+                document.getElementById('hz-efolds-slider').addEventListener('input', (e) => {
+                    simHorizon.eFolds = Number(e.target.value);
+                    document.getElementById('hz-efolds-val').textContent = `${simHorizon.eFolds}`;
+                });
+            }
+
+            if (tab === 'flatness') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Geometria Spaziale Iniziale</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button data-curv="closed" class="fl-curv-btn px-2 py-2 rounded-lg text-xs font-medium border transition ${simFlatness.curvatureType === 'closed' ? 'bg-rose-500/20 border-accent-rose text-rose-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Chiuso (&Omega; &gt; 1)
+                            </button>
+                            <button data-curv="flat" class="fl-curv-btn px-2 py-2 rounded-lg text-xs font-medium border transition ${simFlatness.curvatureType === 'flat' ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Piatto (&Omega; = 1)
+                            </button>
+                            <button data-curv="open" class="fl-curv-btn px-2 py-2 rounded-lg text-xs font-medium border transition ${simFlatness.curvatureType === 'open' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Aperto (&Omega; &lt; 1)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="fl-dev-slider" class="font-medium text-slate-300">Deviazione Iniziale |&Omega;<sub>i</sub> &minus; 1|</label>
+                            <span id="fl-dev-val" class="font-mono text-accent-amber">${simFlatness.initialDev.toFixed(3)}</span>
+                        </div>
+                        <input id="fl-dev-slider" type="range" min="0.005" max="0.200" step="0.005" value="${simFlatness.initialDev}" class="w-full">
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="fl-toggle-inf" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-semibold border transition ${simFlatness.inflationOn ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-rose-500/20 border-accent-rose text-rose-200'}">
+                            Inflazione Primordiale: ${simFlatness.inflationOn ? 'ON (Attrattore Ω → 1)' : 'OFF (Divergenza da Ω = 1)'}
+                        </button>
+                    </div>
+                `;
+
+                document.querySelectorAll('.fl-curv-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simFlatness.curvatureType = btn.dataset.curv;
+                        simFlatness.simTime = 0;
+                        renderControlsForTab('flatness');
+                    });
+                });
+                document.getElementById('fl-dev-slider').addEventListener('input', (e) => {
+                    simFlatness.initialDev = Number(e.target.value);
+                    document.getElementById('fl-dev-val').textContent = simFlatness.initialDev.toFixed(3);
+                });
+                document.getElementById('fl-toggle-inf').addEventListener('click', () => {
+                    simFlatness.inflationOn = !simFlatness.inflationOn;
+                    simFlatness.simTime = 0;
+                    renderControlsForTab('flatness');
+                });
+            }
+
+            if (tab === 'monopoles') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="mn-efolds-slider" class="font-medium text-slate-300">Numero di e-foldings (N)</label>
+                            <span id="mn-efolds-val" class="font-mono text-accent-cyan">${simMonopoles.eFolds}</span>
+                        </div>
+                        <input id="mn-efolds-slider" type="range" min="0" max="65" step="1" value="${simMonopoles.eFolds}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="mn-qamp-slider" class="font-medium text-slate-300">Ampiezza Fluttuazioni Quantistiche (&Delta;&phi;)</label>
+                            <span id="mn-qamp-val" class="font-mono text-accent-amber">${simMonopoles.quantumAmp.toFixed(2)}x</span>
+                        </div>
+                        <input id="mn-qamp-slider" type="range" min="0.3" max="1.8" step="0.05" value="${simMonopoles.quantumAmp}" class="w-full">
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="mn-regen-btn" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-semibold bg-violet-500/20 hover:bg-violet-500/30 text-violet-200 border border-accent-violet transition">
+                            Genera Nuovo Seme Quantistico / Ridistribuisci Monopoli
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('mn-efolds-slider').addEventListener('input', (e) => {
+                    simMonopoles.eFolds = Number(e.target.value);
+                    document.getElementById('mn-efolds-val').textContent = `${simMonopoles.eFolds}`;
+                });
+                document.getElementById('mn-qamp-slider').addEventListener('input', (e) => {
+                    simMonopoles.quantumAmp = Number(e.target.value);
+                    document.getElementById('mn-qamp-val').textContent = `${simMonopoles.quantumAmp.toFixed(2)}x`;
+                });
+                document.getElementById('mn-regen-btn').addEventListener('click', () => {
+                    simMonopoles.regenerateSeeds();
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+            if (tab === 'slowroll') {
+                const eps = simSlowRoll.getSlowRollEpsilon();
+                const stageName = simSlowRoll.phaseStage === 'slowroll'
+                    ? 'Slow-Roll (Espansione esponenziale)'
+                    : (simSlowRoll.phaseStage === 'waterfall' ? 'Fine Slow-Roll' : 'Reheating (Creazione radiazione)');
+                ui.telemetryBar.innerHTML = `
+                    <span>Fase: <strong class="text-sky-300">${stageName}</strong></span>
+                    <span>Parametro &epsilon;<sub>V</sub>: <strong class="text-amber-300">${eps.toFixed(2)}</strong> &nbsp;|&nbsp; N = <strong class="text-emerald-300">${simSlowRoll.accumulatedN.toFixed(1)}</strong></span>
+                `;
+            } else if (tab === 'horizon') {
+                ui.telemetryBar.innerHTML = `
+                    <span>Stato causale CMB A &harr; B: <strong class="${simHorizon.inflationEnabled ? 'text-emerald-300' : 'text-rose-300'}">${simHorizon.inflationEnabled ? 'Connessi (Equilibrio 2,725 K)' : 'Disconnessi (Orizzonti ~1,1°)'}</strong></span>
+                    <span>Dilatazione: <strong class="text-sky-300">${simHorizon.inflationEnabled ? `e^${simHorizon.eFolds} ≈ 10^${(simHorizon.eFolds / Math.LN10).toFixed(0)}` : 'Nessuna'}</strong></span>
+                `;
+            } else if (tab === 'flatness') {
+                const curOmega = simFlatness.omegaAt(simFlatness.simTime);
+                const absDev = Math.abs(curOmega - 1.0);
+                ui.telemetryBar.innerHTML = `
+                    <span>Densità attuale &Omega;(t): <strong class="text-amber-300">${curOmega.toFixed(4)}</strong></span>
+                    <span>Deviazione |&Omega; &minus; 1|: <strong class="${absDev < 0.005 ? 'text-emerald-300' : 'text-rose-300'}">${absDev < 1e-4 ? '< 0.0001 (Piatto)' : absDev.toFixed(4)}</strong></span>
+                `;
+            } else if (tab === 'monopoles') {
+                const expFactor = (-3 * simMonopoles.eFolds) / Math.LN10;
+                ui.telemetryBar.innerHTML = `
+                    <span>Fattore diluizione monopoli: <strong class="text-rose-300">10^${expFactor.toFixed(1)}</strong></span>
+                    <span>Ampiezza semi CMB &Delta;T/T: <strong class="text-sky-300">${(1.8 * simMonopoles.quantumAmp).toFixed(1)} &times; 10<sup>&minus;5</sup></strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+            if (appState.activeTab === 'slowroll') simSlowRoll.init();
+            if (appState.activeTab === 'horizon') simHorizon.init();
+            if (appState.activeTab === 'flatness') simFlatness.init();
+            if (appState.activeTab === 'monopoles') simMonopoles.init();
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. INTERAZIONI DIRETTE MOUSE / TOUCH SUL CANVAS
+        // =========================================================================
+        function getCanvasCoords(evt) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function onPointerDown(evt) {
+            const pos = getCanvasCoords(evt);
+            appState.pointer.isDown = true;
+
+            if (appState.activeTab === 'slowroll') {
+                // Clic sulla curva superiore riavvia il ciclo di rotolamento
+                if (pos.y < appState.height * 0.60) {
+                    simSlowRoll.restartRun();
+                }
+            } else if (appState.activeTab === 'monopoles') {
+                // Clic sul canvas rigenera i semi quantistici e i monopoli
+                simMonopoles.regenerateSeeds();
+            }
+        }
+
+        function onPointerUp() {
+            appState.pointer.isDown = false;
+        }
+
+        canvas.addEventListener('mousedown', onPointerDown);
+        window.addEventListener('mouseup', onPointerUp);
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.target === canvas) e.preventDefault();
+            onPointerDown(e);
+        }, { passive: false });
+        window.addEventListener('touchend', onPointerUp);
+
+        // =========================================================================
+        // 6. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawLabBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            // Griglia millimetrata tecnica discreta
+            ctx.strokeStyle = 'rgba(33, 43, 64, 0.28)';
+            ctx.lineWidth = 1;
+            const step = 36;
+            for (let x = step; x < appState.width; x += step) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, appState.height);
+                ctx.stroke();
+            }
+            for (let y = step; y < appState.height; y += step) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(appState.width, y);
+                ctx.stroke();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                if (appState.activeTab === 'slowroll') simSlowRoll.update(dt);
+                if (appState.activeTab === 'horizon') simHorizon.update(dt);
+                if (appState.activeTab === 'flatness') simFlatness.update(dt);
+                if (appState.activeTab === 'monopoles') simMonopoles.update(dt);
+            }
+
+            drawLabBackground();
+
+            if (appState.activeTab === 'slowroll') simSlowRoll.draw();
+            if (appState.activeTab === 'horizon') simHorizon.draw();
+            if (appState.activeTab === 'flatness') simFlatness.draw();
+            if (appState.activeTab === 'monopoles') simMonopoles.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simSlowRoll.init();
+            simHorizon.init();
+            simFlatness.init();
+            simMonopoles.init();
+            switchTab('slowroll');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

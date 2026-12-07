@@ -1,0 +1,2330 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Le Leggi della Termodinamica - Laboratorio Interattivo</title>
+    <!-- Caricamento di Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono via Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione Fissa con 4 Schede di Navigazione e Controlli Pausa/Reset -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-amber inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Le Leggi della Termodinamica
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Primo Principio, trasformazioni del gas, Secondo Principio, macchine termiche e Ciclo di Carnot
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (Mobile) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Moduli -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="first_law" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Primo Principio
+                </button>
+                <button data-tab="transformations" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Le 4 Trasformazioni
+                </button>
+                <button data-tab="second_law" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Secondo Principio e Macchine
+                </button>
+                <button data-tab="carnot" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Ciclo di Carnot e Rendimento
+                </button>
+            </nav>
+
+            <!-- Controlli globali (Desktop) -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale a 12 Colonne: Canvas + Telemetria (7-8 col) | Controlli + Teoria (4-5 col) -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Primo Principio della Termodinamica</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[60%] text-right">
+                        Regola calore Q e lavoro W e applica un impulso per osservare Delta U = Q - W
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[380px] sm:h-[470px] lg:h-[545px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa sta succedendo?" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa sta succedendo?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Curiosità scientifica reale -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LE LEGGI DELLA TERMODINAMICA - LABORATORIO INTERATTIVO
+     * Applicazione educativa interattiva a file singolo in lingua italiana.
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. COSTANTI FISICHE E RIFERIMENTI DOM
+        // =========================================================================
+        const PHYS = {
+            R: 8.314462618,         // Costante universale dei gas [J/(mol·K)]
+            CV_MONO: 1.5 * 8.314462618, // Calore specifico molare a V costante [J/(mol·K)]
+            CP_MONO: 2.5 * 8.314462618, // Calore specifico molare a P costante [J/(mol·K)]
+            GAMMA_MONO: 5 / 3       // Indice adiabatico gamma = Cp / Cv = 1,667
+        };
+
+        const REAL_ENGINES = {
+            gasoline: {
+                id: 'gasoline',
+                name: 'Motore a Benzina (Ciclo Otto)',
+                etaReal: 0.28,
+                typicalRange: '25% – 30%',
+                note: 'Attriti meccanici, gas di scarico caldi e limitazioni sul rapporto di compressione riducono il rendimento effettivo.'
+            },
+            diesel: {
+                id: 'diesel',
+                name: 'Motore Diesel',
+                etaReal: 0.39,
+                typicalRange: '35% – 42%',
+                note: 'Il rapporto di compressione più elevato consente di recuperare più lavoro rispetto al motore a benzina.'
+            },
+            combined: {
+                id: 'combined',
+                name: 'Centrale a Ciclo Combinato',
+                etaReal: 0.60,
+                typicalRange: '58% – 62%',
+                note: 'Abbina una turbina a gas ad alta temperatura con una turbina a vapore che sfrutta il calore residuo dei fumi.'
+            }
+        };
+
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'first_law', // 'first_law' | 'transformations' | 'second_law' | 'carnot'
+            paused: false,
+            width: 800,
+            height: 540,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            time: 0
+        };
+
+        function formatIt(num, decimals = 1) {
+            if (!Number.isFinite(num)) return '∞';
+            return num.toFixed(decimals).replace('.', ',');
+        }
+
+        function formatSignedIt(num, decimals = 0) {
+            if (!Number.isFinite(num)) return '0';
+            const prefix = num > 0.001 ? '+' : '';
+            return prefix + num.toFixed(decimals).replace('.', ',');
+        }
+
+        // Mappa temperatura (K) in colore termico ad alto contrasto
+        function tempKToColor(tempK, alpha = 1) {
+            const u = Math.max(0, Math.min(1, (tempK - 180) / 620));
+            let r, g, b;
+            if (u < 0.35) {
+                const t = u / 0.35;
+                r = Math.round(56 + (52 - 56) * t);
+                g = Math.round(189 + (211 - 189) * t);
+                b = Math.round(248 + (153 - 248) * t);
+            } else if (u < 0.7) {
+                const t = (u - 0.35) / 0.35;
+                r = Math.round(52 + (251 - 52) * t);
+                g = Math.round(211 + (191 - 211) * t);
+                b = Math.round(153 + (36 - 153) * t);
+            } else {
+                const t = (u - 0.7) / 0.3;
+                r = Math.round(251 + (251 - 251) * t);
+                g = Math.round(191 + (113 - 191) * t);
+                b = Math.round(36 + (133 - 36) * t);
+            }
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+
+        function drawArrow(x1, y1, x2, y2, color, lineWidth = 2.4, headSize = 7) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            if (len < 3) return;
+            const ang = Math.atan2(dy, dx);
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = lineWidth;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - headSize * Math.cos(ang - 0.42), y2 - headSize * Math.sin(ang - 0.42));
+            ctx.lineTo(x2 - headSize * Math.cos(ang + 0.42), y2 - headSize * Math.sin(ang + 0.42));
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO MODULI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            first_law: {
+                title: '1. Primo Principio della Termodinamica',
+                hint: 'Regola calore Q e lavoro W e applica un impulso per osservare Delta U = Q - W',
+                heading: 'Cosa sta succedendo? Conservazione dell\'energia nei sistemi termodinamici',
+                body: `
+                    <p>Il <strong>Primo Principio della Termodinamica</strong> estende la legge di conservazione dell'energia ai fenomeni termici: la variazione dell'<strong>energia interna (ΔU)</strong> di un sistema è uguale alla differenza tra il <strong>calore scambiato (Q)</strong> con l'ambiente e il <strong>lavoro meccanico (W)</strong> compiuto dal sistema: <strong>ΔU = Q − W</strong>.</p>
+                    <p>Per un gas perfetto monoatomico (<em>n = 1,0 mol</em>), l'energia interna dipende esclusivamente dalla temperatura assoluta (<strong>U = 3/2 · n · R · T</strong>): se il gas assorbe calore (<strong>Q &gt; 0</strong>) senza espandersi, tutta l'energia aumenta ΔU e la temperatura sale; se invece si espande sollevando il pistone (<strong>W &gt; 0</strong>), spende parte della propria energia interna per compiere lavoro.</p>
+                `,
+                didYouKnow: 'Quando gonfi rapidamente la ruota di una bicicletta con una pompa manuale, senti il tubo diventare caldo: stai compiendo una compressione quasi adiabatica (Q ≈ 0) in cui subisci un lavoro negativo (W < 0). Per il Primo Principio, ΔU = −W > 0, quindi l\'energia interna e la temperatura dell\'aria salgono istantaneamente.'
+            },
+            transformations: {
+                title: '2. Le 4 Trasformazioni Termodinamiche',
+                hint: 'Scegli una trasformazione o trascina il pistone per esplorare P–V e lavoro sotteso',
+                heading: 'Cosa sta succedendo? Come cambia lo stato del gas lungo percorsi diversi',
+                body: `
+                    <p>Uno stesso gas può passare da uno stato iniziale a uno finale lungo quattro trasformazioni fondamentali: nell'<strong>isoterma (T = cost.)</strong> l'energia interna non varia (<strong>ΔU = 0</strong>) e tutto il calore assorbito diventa lavoro (<strong>Q = W</strong>); nell'<strong>isocora (V = cost.)</strong> il pistone è fermo (<strong>W = 0</strong>), perciò tutto il calore modifica l'energia interna (<strong>Q = ΔU</strong>).</p>
+                    <p>Nell'<strong>isobara (P = cost.)</strong> il gas scambia sia calore sia lavoro (<strong>W = P · ΔV</strong>, area di un rettangolo nel piano P–V); nell'<strong>adiabatica (Q = 0)</strong> le pareti sono isolate termicamente, quindi il gas può espandersi soltanto a spese della propria energia interna (<strong>ΔU = −W</strong>), raffreddandosi lungo una curva più ripida dell'isoterma.</p>
+                `,
+                didYouKnow: 'In qualsiasi trasformazione quasi-statica, l\'area geometrica compresa tra la curva nel diagramma Pressione–Volume e l\'asse orizzontale dei volumi corrisponde esattamente al lavoro termodinamico W = ∫ P dV scambiato dal gas con l\'ambiente esterno.'
+            },
+            second_law: {
+                title: '3. Secondo Principio: Motore Termico e Frigorifero',
+                hint: 'Regola T_H, T_C e il rendimento per osservare i flussi energetici e l\'entropia',
+                heading: 'Cosa sta succedendo? Perché non tutto il calore può diventare lavoro',
+                body: `
+                    <p>Il <strong>Secondo Principio della Termodinamica</strong> stabilisce la direzione naturale dei processi energetici. Secondo l'<strong>enunciato di Kelvin-Planck</strong>, è impossibile realizzare una macchina ciclica il cui unico risultato sia convertire integralmente in lavoro <strong>W</strong> il calore <strong>Q<sub>H</sub></strong> prelevato da un'unica sorgente calda: una parte <strong>Q<sub>C</sub> = Q<sub>H</sub> − W</strong> deve sempre essere ceduta a una sorgente fredda.</p>
+                    <p>Secondo l'<strong>enunciato di Clausius</strong>, è inoltre impossibile che il calore fluisca spontaneamente da un corpo freddo a uno caldo: per far funzionare un <strong>frigorifero</strong> o una pompa di calore occorre fornire un lavoro esterno <strong>W &gt; 0</strong> affinché il ciclo estragga <strong>Q<sub>C</sub></strong> dalla cella fredda e scarichi <strong>Q<sub>H</sub> = Q<sub>C</sub> + W</strong> nell'ambiente.</p>
+                `,
+                didYouKnow: 'Il Secondo Principio può essere espresso tramite l\'entropia S: in ogni trasformazione reale di un sistema isolato (macchina più sorgenti), la variazione complessiva di entropia dell\'universo è sempre positiva (ΔS_univ = Q_C/T_C − Q_H/T_H > 0) e si annulla soltanto nel caso limite di una trasformazione perfettamente reversibile.'
+            },
+            carnot: {
+                title: '4. Ciclo di Carnot e Rendimento Reale',
+                hint: 'Modifica T_H e T_C per confrontare il limite massimo di Carnot con le macchine reali',
+                heading: 'Cosa sta succedendo? Il limite invalicabile del Ciclo di Carnot',
+                body: `
+                    <p>Ideato dall'ingegnere francese <strong>Sadi Carnot</strong> nel 1824, il <strong>Ciclo di Carnot</strong> è una macchina termica reversibile composta da quattro trasformazioni ideali: <strong>1→2 espansione isoterma</strong> a T<sub>H</sub>, <strong>2→3 espansione adiabatica</strong> fino a T<sub>C</sub>, <strong>3→4 compressione isoterma</strong> a T<sub>C</sub> e <strong>4→1 compressione adiabatica</strong> che riporta il gas allo stato iniziale.</p>
+                    <p>Il suo rendimento dipende esclusivamente dalle temperature assolute delle due sorgenti: <strong>η<sub>Carnot</sub> = 1 − T<sub>C</sub> / T<sub>H</sub></strong>. Nessuna macchina termica reale operante tra le stesse due temperature può superare questo tetto teorico, perché attriti, turbolenze e scambi termici irreversibili riducono sempre il lavoro netto ottenuto.</p>
+                `,
+                didYouKnow: 'Sadi Carnot pubblicò la sua opera fondamentale "Riflessioni sulla potenza motrice del fuoco" a soli 28 anni, quando si credeva ancora che il calore fosse un fluido indistruttibile chiamato "calorico". Nonostante quella premessa errata, la sua formula del rendimento massimo è rimasta esatta e universale.'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO MODULI SPERIMENTALI
+        // =========================================================================
+
+        // --- TAB 1: PRIMO PRINCIPIO DELLA TERMODINAMICA (DELTA U = Q - W) ---
+        const simFirstLaw = {
+            mode: 'manual',         // 'manual' | 'isochoric' | 'adiabatic'
+            moles: 1.0,
+            tempK: 300,             // Temperatura attuale del gas (K)
+            volumeL: 12.0,          // Volume attuale del gas (L)
+            targetTempK: 300,
+            targetVolumeL: 12.0,
+            sliderQ: 1200,          // Calore impostato sullo slider (-3000 .. +3000 J)
+            sliderW: 500,           // Lavoro impostato sullo slider (-2500 .. +2500 J)
+            lastQ: 1200,
+            lastW: 500,
+            lastDeltaU: 700,
+            pulseTimer: 0,
+            particles: [],
+            init() {
+                this.mode = 'manual';
+                this.moles = 1.0;
+                this.tempK = 300;
+                this.volumeL = 12.0;
+                this.targetTempK = 300;
+                this.targetVolumeL = 12.0;
+                this.sliderQ = 1200;
+                this.sliderW = 500;
+                this.lastQ = 1200;
+                this.lastW = 500;
+                this.lastDeltaU = 700;
+                this.pulseTimer = 1.6;
+                this.buildParticles();
+            },
+            buildParticles() {
+                this.particles = [];
+                for (let i = 0; i < 40; i++) {
+                    const ang = Math.random() * Math.PI * 2;
+                    const spd = 0.25 + Math.random() * 0.22;
+                    this.particles.push({
+                        u: 0.08 + Math.random() * 0.84,
+                        v: 0.08 + Math.random() * 0.84,
+                        vx: Math.cos(ang) * spd,
+                        vy: Math.sin(ang) * spd
+                    });
+                }
+            },
+            getEffectiveQW() {
+                let q = this.sliderQ;
+                let w = this.sliderW;
+                if (this.mode === 'isochoric') w = 0;
+                if (this.mode === 'adiabatic') q = 0;
+                return { q, w, du: q - w };
+            },
+            getPressureKPa() {
+                // P = n R T / V -> [Pa] / 1000 = [kPa], con V in m^3 = volumeL * 0.001
+                return (this.moles * PHYS.R * this.tempK) / this.volumeL;
+            },
+            getInternalEnergyJ() {
+                return this.moles * PHYS.CV_MONO * this.tempK;
+            },
+            applyImpulse() {
+                const { q, w, du } = this.getEffectiveQW();
+                const dT = du / (this.moles * PHYS.CV_MONO);
+                const newT = Math.max(150, Math.min(850, this.tempK + dT));
+                // Variazione di volume coerente con il segno del lavoro W
+                const dV = (w / 1000) * 3.2;
+                const newV = this.mode === 'isochoric'
+                    ? this.volumeL
+                    : Math.max(5.0, Math.min(22.0, this.volumeL + dV));
+
+                this.targetTempK = newT;
+                this.targetVolumeL = newV;
+                this.lastQ = q;
+                this.lastW = w;
+                this.lastDeltaU = du;
+                this.pulseTimer = 2.0;
+            },
+            resetGasBaseline() {
+                this.tempK = 300;
+                this.volumeL = 12.0;
+                this.targetTempK = 300;
+                this.targetVolumeL = 12.0;
+                this.lastQ = 0;
+                this.lastW = 0;
+                this.lastDeltaU = 0;
+                this.pulseTimer = 0;
+            },
+            update(dt) {
+                // Interpolazione fluida verso temperatura e volume obiettivo
+                const rate = Math.min(1, dt * 4.5);
+                this.tempK += (this.targetTempK - this.tempK) * rate;
+                this.volumeL += (this.targetVolumeL - this.volumeL) * rate;
+
+                if (this.pulseTimer > 0) {
+                    this.pulseTimer = Math.max(0, this.pulseTimer - dt);
+                }
+
+                const speedScale = Math.sqrt(this.tempK / 300);
+                const volFrac = this.volumeL / 22.0;
+                for (let i = 0; i < this.particles.length; i++) {
+                    const p = this.particles[i];
+                    p.u += (p.vx * speedScale) * dt;
+                    p.v += ((p.vy * speedScale) / Math.max(0.25, volFrac)) * dt;
+                    if (p.u < 0.04) { p.u = 0.04; p.vx = Math.abs(p.vx); }
+                    if (p.u > 0.96) { p.u = 0.96; p.vx = -Math.abs(p.vx); }
+                    if (p.v < 0.04) { p.v = 0.04; p.vy = Math.abs(p.vy); }
+                    if (p.v > 0.96) { p.v = 0.96; p.vy = -Math.abs(p.vy); }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const topY = 28;
+                const botY = h - 78;
+                const gap = 14;
+
+                const leftW = Math.floor((w - 40 - gap) * 0.48);
+                const rightW = w - 40 - gap - leftW;
+                const leftX = 20;
+                const rightX = leftX + leftW + gap;
+
+                // 1. A sinistra: Cilindro verticale con sorgente termica, pesi sul pistone e vettori Q e W
+                this.drawCylinderStage(leftX, topY, leftW, botY - topY);
+
+                // 2. A destra: Bilancio Energetico a Barre (Q, W e Delta U = Q - W) + Stato Termodinamico
+                this.drawEnergyBalancePanel(rightX, topY, rightW, botY - topY);
+
+                // 3. Scheda informativa inferiore
+                const { q, w: workVal, du } = this.getEffectiveQW();
+                const boxW = Math.min(580, w * 0.94);
+                const boxH = 52;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#a78bfa';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#a78bfa';
+                ctx.font = '600 12px "JetBrains Mono", monospace';
+                ctx.fillText(
+                    `Primo Principio:  ΔU = Q − W = (${formatSignedIt(q, 0)} J) − (${formatSignedIt(workVal, 0)} J) = ${formatSignedIt(du, 0)} J`,
+                    w * 0.5,
+                    by + 20
+                );
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(
+                    `Stato attuale (n = 1,0 mol):  T = ${formatIt(this.tempK, 1)} K  ·  V = ${formatIt(this.volumeL, 1)} L  ·  P = ${formatIt(this.getPressureKPa(), 1)} kPa`,
+                    w * 0.5,
+                    by + 39
+                );
+            },
+            drawCylinderStage(px, py, pw, ph) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.68)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.8)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Sistema Gas Perfetto (n = 1,0 mol)', px + pw * 0.5, py + 18);
+
+                const { q, w: workVal } = this.getEffectiveQW();
+                const cylW = Math.min(132, pw * 0.48);
+                const cylX = px + pw * 0.5 - cylW * 0.5;
+                const cylBot = py + ph - 54;
+                const cylMaxH = ph - 118;
+                const cylTopMax = cylBot - cylMaxH;
+
+                const volFrac = this.volumeL / 22.0;
+                const activeH = Math.max(44, cylMaxH * volFrac);
+                const pistonY = cylBot - activeH;
+
+                // Contorno corsa massima
+                ctx.strokeStyle = 'rgba(100, 116, 139, 0.35)';
+                ctx.setLineDash([4, 4]);
+                ctx.strokeRect(cylX, cylTopMax, cylW, cylMaxH);
+                ctx.setLineDash([]);
+
+                // Camera attiva del gas
+                const col = tempKToColor(this.tempK, 1);
+                ctx.fillStyle = tempKToColor(this.tempK, 0.12);
+                ctx.fillRect(cylX, pistonY, cylW, activeH);
+
+                // Pareti laterali e base
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(cylX, pistonY);
+                ctx.lineTo(cylX, cylBot);
+                ctx.lineTo(cylX + cylW, cylBot);
+                ctx.lineTo(cylX + cylW, pistonY);
+                ctx.stroke();
+
+                // Pistone mobile
+                ctx.fillStyle = '#33415c';
+                ctx.strokeStyle = this.mode === 'isochoric' ? '#fb7185' : '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(cylX - 2, pistonY - 12, cylW + 4, 12, 3);
+                ctx.fill();
+                ctx.stroke();
+
+                // Pesi sul pistone (proporzionali al lavoro esterno / carico meccanico)
+                const numWeights = workVal < -800 ? 3 : (workVal < 200 ? 2 : 1);
+                ctx.fillStyle = '#475569';
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 1.2;
+                for (let k = 0; k < numWeights; k++) {
+                    const wy = pistonY - 21 - k * 9;
+                    ctx.beginPath();
+                    ctx.roundRect(cylX + cylW * 0.5 - 20, wy, 40, 8, 2);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+
+                // Particelle in movimento
+                ctx.fillStyle = col;
+                for (let i = 0; i < this.particles.length; i++) {
+                    const p = this.particles[i];
+                    const x = cylX + 4 + p.u * (cylW - 8);
+                    const y = pistonY + 4 + p.v * (activeH - 8);
+                    ctx.beginPath();
+                    ctx.arc(x, y, 3.4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Sorgente Termica Inferiore (Fiamma ambra se Q > 0, Ghiaccio cyan se Q < 0, Isolante se Q = 0)
+                const baseTop = cylBot + 6;
+                if (q > 20) {
+                    const flicker = Math.sin(appState.time * 20) * 2.5;
+                    for (let f = -1; f <= 1; f++) {
+                        const fx = cylX + cylW * 0.5 + f * 26;
+                        ctx.fillStyle = 'rgba(251, 191, 36, 0.88)';
+                        ctx.beginPath();
+                        ctx.moveTo(fx - 9, baseTop + 24);
+                        ctx.quadraticCurveTo(fx, baseTop + 2 + flicker, fx + 9, baseTop + 24);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                    // Frecce calore entrante Q > 0
+                    drawArrow(cylX - 18, baseTop + 16, cylX - 18, cylBot - 18, '#fbbf24', 2.6, 7);
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = '700 10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'right';
+                    ctx.fillText(`+Q`, cylX - 23, baseTop + 4);
+                } else if (q < -20) {
+                    ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(cylX + 6, baseTop + 4, cylW - 12, 18, 4);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Frecce calore ceduto Q < 0
+                    drawArrow(cylX - 18, cylBot - 18, cylX - 18, baseTop + 16, '#fb7185', 2.6, 7);
+                    ctx.fillStyle = '#fb7185';
+                    ctx.font = '700 10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'right';
+                    ctx.fillText(`-Q`, cylX - 23, baseTop + 4);
+                } else {
+                    ctx.fillStyle = 'rgba(100, 116, 139, 0.35)';
+                    ctx.fillRect(cylX + 4, baseTop + 4, cylW - 8, 12);
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '600 9px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Parete Adiabatica (Q = 0)', cylX + cylW * 0.5, baseTop + 28);
+                }
+
+                // Frecce Lavoro Meccanico W sul lato destro del pistone
+                const rightArrowX = cylX + cylW + 18;
+                if (workVal > 20) {
+                    drawArrow(rightArrowX, pistonY + 14, rightArrowX, pistonY - 24, '#34d399', 2.6, 7);
+                    ctx.fillStyle = '#34d399';
+                    ctx.font = '700 10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(`+W`, rightArrowX + 5, pistonY - 6);
+                } else if (workVal < -20) {
+                    drawArrow(rightArrowX, pistonY - 24, rightArrowX, pistonY + 14, '#38bdf8', 2.6, 7);
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.font = '700 10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(`-W`, rightArrowX + 5, pistonY - 6);
+                }
+            },
+            drawEnergyBalancePanel(px, py, pw, ph) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.68)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.8)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#a78bfa';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Bilancio Energetico: ΔU = Q − W', px + pw * 0.5, py + 18);
+
+                const { q, w: workVal, du } = this.getEffectiveQW();
+                const maxScale = 4500; // J
+
+                const chartTop = py + 38;
+                const chartBot = py + ph - 78;
+                const zeroY = (chartTop + chartBot) * 0.5;
+                const maxBarH = (chartBot - chartTop) * 0.44;
+
+                // Linea dello Zero (0 J)
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(px + 20, zeroY);
+                ctx.lineTo(px + pw - 20, zeroY);
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText('0 J', px + 22, zeroY - 4);
+
+                const items = [
+                    {
+                        label: 'Calore Q',
+                        val: q,
+                        color: q >= 0 ? '#fbbf24' : '#fb7185'
+                    },
+                    {
+                        label: 'Lavoro W',
+                        val: workVal,
+                        color: workVal >= 0 ? '#34d399' : '#38bdf8'
+                    },
+                    {
+                        label: 'Energia ΔU',
+                        val: du,
+                        color: '#a78bfa'
+                    }
+                ];
+
+                const colW = (pw - 56) / 3;
+                const barW = Math.min(44, colW * 0.62);
+
+                items.forEach((it, idx) => {
+                    const cx = px + 36 + colW * (idx + 0.5);
+                    const frac = Math.max(-1, Math.min(1, it.val / maxScale));
+                    const bh = Math.abs(frac) * maxBarH;
+
+                    ctx.fillStyle = it.color;
+                    ctx.beginPath();
+                    if (it.val >= 0) {
+                        ctx.roundRect(cx - barW * 0.5, zeroY - bh, barW, Math.max(3, bh), [4, 4, 0, 0]);
+                    } else {
+                        ctx.roundRect(cx - barW * 0.5, zeroY, barW, Math.max(3, bh), [0, 0, 4, 4]);
+                    }
+                    ctx.fill();
+
+                    // Valore numerico sopra o sotto la barra
+                    ctx.font = '700 10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    const valY = it.val >= 0 ? (zeroY - bh - 6) : (zeroY + bh + 13);
+                    ctx.fillText(`${formatSignedIt(it.val, 0)} J`, cx, valY);
+
+                    // Etichetta colonna in basso
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '600 10px Inter, sans-serif';
+                    ctx.fillText(it.label, cx, chartBot + 16);
+                });
+
+                // Riquadro energia interna totale U(T)
+                const uTotJ = this.getInternalEnergyJ();
+                ctx.fillStyle = 'rgba(21, 28, 42, 0.85)';
+                ctx.strokeStyle = 'rgba(167, 139, 250, 0.45)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(px + 14, py + ph - 48, pw - 28, 36, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`Energia Interna U = (3/2)·n·R·T = ${formatIt(uTotJ, 0)} J`, px + pw * 0.5, py + ph - 26);
+            }
+        };
+
+        // --- TAB 2: LE 4 TRASFORMAZIONI TERMODINAMICHE ---
+        const simTransformations = {
+            type: 'isothermal',     // 'isothermal' | 'isobaric' | 'isochoric' | 'adiabatic'
+            moles: 1.0,
+            vi: 10.0,               // Volume iniziale [L]
+            ti: 300,                // Temperatura iniziale [K]
+            ratio: 1.8,             // Rapporto finale (Vf/Vi oppure Tf/Ti per isocora) [0.5 .. 2.5]
+            progress: 1.0,          // Animazione 0 .. 1 lungo la curva
+            animating: false,
+            draggingPiston: false,
+            cylGeom: { left: 0, maxW: 0, top: 0, h: 0 },
+            particles: [],
+            init() {
+                this.type = 'isothermal';
+                this.moles = 1.0;
+                this.vi = 10.0;
+                this.ti = 300;
+                this.ratio = 1.8;
+                this.progress = 1.0;
+                this.animating = false;
+                this.draggingPiston = false;
+                this.buildParticles();
+            },
+            buildParticles() {
+                this.particles = [];
+                for (let i = 0; i < 38; i++) {
+                    const ang = Math.random() * Math.PI * 2;
+                    const spd = 0.25 + Math.random() * 0.22;
+                    this.particles.push({
+                        u: 0.08 + Math.random() * 0.84,
+                        v: 0.08 + Math.random() * 0.84,
+                        vx: Math.cos(ang) * spd,
+                        vy: Math.sin(ang) * spd
+                    });
+                }
+            },
+            triggerAnimation(targetRatio) {
+                this.ratio = targetRatio;
+                this.progress = 0;
+                this.animating = true;
+            },
+            // Calcolo dello stato a un generico avanzamento s in [0..1]
+            getStateAt(s) {
+                const pi = (this.moles * PHYS.R * this.ti) / this.vi; // kPa
+                const rCur = 1 + (this.ratio - 1) * s;
+
+                if (this.type === 'isothermal') {
+                    const V = this.vi * rCur;
+                    const T = this.ti;
+                    const P = pi / rCur;
+                    const W = this.moles * PHYS.R * this.ti * Math.log(rCur);
+                    const dU = 0;
+                    const Q = W;
+                    return { P, V, T, Q, W, dU };
+                } else if (this.type === 'isobaric') {
+                    const V = this.vi * rCur;
+                    const P = pi;
+                    const T = this.ti * rCur;
+                    // W = P * dV (con P in Pa = kPa*1000 e dV in m^3 = L*0.001 -> P_kPa * dV_L = Joule!)
+                    const W = pi * (V - this.vi);
+                    const dU = this.moles * PHYS.CV_MONO * (T - this.ti);
+                    const Q = dU + W;
+                    return { P, V, T, Q, W, dU };
+                } else if (this.type === 'isochoric') {
+                    const V = this.vi;
+                    const T = this.ti * rCur;
+                    const P = pi * rCur;
+                    const W = 0;
+                    const dU = this.moles * PHYS.CV_MONO * (T - this.ti);
+                    const Q = dU;
+                    return { P, V, T, Q, W, dU };
+                } else {
+                    // Adiabatica: P * V^gamma = cost, T * V^(gamma - 1) = cost
+                    const g = PHYS.GAMMA_MONO;
+                    const V = this.vi * rCur;
+                    const P = pi * Math.pow(this.vi / V, g);
+                    const T = this.ti * Math.pow(this.vi / V, g - 1);
+                    const Q = 0;
+                    const dU = this.moles * PHYS.CV_MONO * (T - this.ti);
+                    const W = -dU;
+                    return { P, V, T, Q, W, dU };
+                }
+            },
+            update(dt) {
+                if (this.animating) {
+                    this.progress += dt * 0.85;
+                    if (this.progress >= 1.0) {
+                        this.progress = 1.0;
+                        this.animating = false;
+                    }
+                }
+
+                const cur = this.getStateAt(this.progress);
+                const speedScale = Math.sqrt(cur.T / 300);
+                const volFrac = cur.V / 26.0;
+
+                for (let i = 0; i < this.particles.length; i++) {
+                    const p = this.particles[i];
+                    p.u += ((p.vx * speedScale) / Math.max(0.18, volFrac)) * dt;
+                    p.v += (p.vy * speedScale) * dt;
+                    if (p.u < 0.04) { p.u = 0.04; p.vx = Math.abs(p.vx); }
+                    if (p.u > 0.96) { p.u = 0.96; p.vx = -Math.abs(p.vx); }
+                    if (p.v < 0.04) { p.v = 0.04; p.vy = Math.abs(p.vy); }
+                    if (p.v > 0.96) { p.v = 0.96; p.vy = -Math.abs(p.vy); }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const topY = 28;
+                const botY = h - 78;
+                const gap = 14;
+
+                const leftW = Math.floor((w - 40 - gap) * 0.43);
+                const rightW = w - 40 - gap - leftW;
+                const leftX = 20;
+                const rightX = leftX + leftW + gap;
+
+                // 1. A sinistra: Cilindro con pistone mobile e parametri stato iniziale -> finale
+                this.drawCylinderPanel(leftX, topY, leftW, botY - topY);
+
+                // 2. A destra: Diagramma P-V con area sottesa (lavoro W = integrale P dV)
+                this.drawPVPanel(rightX, topY, rightW, botY - topY);
+
+                // 3. Scheda informativa inferiore
+                const st = this.getStateAt(this.progress);
+                const initSt = this.getStateAt(0);
+                const boxW = Math.min(600, w * 0.94);
+                const boxH = 52;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.fillText(
+                    `P: ${formatIt(initSt.P, 1)}→${formatIt(st.P, 1)} kPa  |  V: ${formatIt(initSt.V, 1)}→${formatIt(st.V, 1)} L  |  T: ${formatIt(initSt.T, 0)}→${formatIt(st.T, 0)} K`,
+                    w * 0.5,
+                    by + 20
+                );
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.fillText(
+                    `Q = ${formatSignedIt(st.Q, 0)} J    ·    W = ${formatSignedIt(st.W, 0)} J    ·    ΔU = ${formatSignedIt(st.dU, 0)} J`,
+                    w * 0.5,
+                    by + 39
+                );
+            },
+            drawCylinderPanel(px, py, pw, ph) {
+                const names = {
+                    isothermal: 'Isoterma (T = cost.)',
+                    isobaric: 'Isobara (P = cost.)',
+                    isochoric: 'Isocora (V = cost.)',
+                    adiabatic: 'Adiabatica (Q = 0)'
+                };
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.68)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.8)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(names[this.type], px + pw * 0.5, py + 18);
+
+                const cur = this.getStateAt(this.progress);
+                const cylLeft = px + 18;
+                const cylMaxW = pw - 52;
+                const cylTop = py + 44;
+                const cylH = ph - 122;
+                this.cylGeom = { left: cylLeft, maxW: cylMaxW, top: cylTop, h: cylH };
+
+                const volFrac = cur.V / 26.0;
+                const activeW = Math.max(34, cylMaxW * volFrac);
+                const pistonX = cylLeft + activeW;
+
+                // Contorno corsa massima
+                ctx.strokeStyle = 'rgba(100, 116, 139, 0.35)';
+                ctx.setLineDash([4, 4]);
+                ctx.strokeRect(cylLeft, cylTop, cylMaxW, cylH);
+                ctx.setLineDash([]);
+
+                // Camera gas
+                const col = tempKToColor(cur.T, 1);
+                ctx.fillStyle = tempKToColor(cur.T, 0.12);
+                ctx.fillRect(cylLeft, cylTop, activeW, cylH);
+
+                ctx.strokeStyle = this.type === 'adiabatic' ? '#a78bfa' : '#64748b';
+                ctx.lineWidth = this.type === 'adiabatic' ? 3.2 : 2.2;
+                ctx.beginPath();
+                ctx.moveTo(pistonX, cylTop);
+                ctx.lineTo(cylLeft, cylTop);
+                ctx.lineTo(cylLeft, cylTop + cylH);
+                ctx.lineTo(pistonX, cylTop + cylH);
+                ctx.stroke();
+
+                // Pistone
+                ctx.fillStyle = this.draggingPiston ? '#38bdf8' : '#33415c';
+                ctx.strokeStyle = this.type === 'isochoric' ? '#fb7185' : '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(pistonX, cylTop - 2, 12, cylH + 4, 3);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#475569';
+                ctx.fillRect(pistonX + 12, cylTop + cylH * 0.5 - 4, (cylLeft + cylMaxW + 16) - (pistonX + 12), 8);
+
+                // Particelle
+                ctx.fillStyle = col;
+                for (let i = 0; i < this.particles.length; i++) {
+                    const p = this.particles[i];
+                    const x = cylLeft + 4 + p.u * (activeW - 8);
+                    const y = cylTop + 4 + p.v * (cylH - 8);
+                    ctx.beginPath();
+                    ctx.arc(x, y, 3.3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Riepilogo verticale Q, W, Delta U sotto al cilindro
+                const statY = cylTop + cylH + 22;
+                ctx.textAlign = 'left';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillText(`Calore Q:   ${formatSignedIt(cur.Q, 0)} J`, px + 16, statY);
+                ctx.fillStyle = '#34d399';
+                ctx.fillText(`Lavoro W:   ${formatSignedIt(cur.W, 0)} J`, px + 16, statY + 17);
+                ctx.fillStyle = '#a78bfa';
+                ctx.fillText(`Energia ΔU: ${formatSignedIt(cur.dU, 0)} J`, px + 16, statY + 34);
+            },
+            drawPVPanel(px, py, pw, ph) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.68)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.8)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#34d399';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Diagramma P–V e Area Lavoro W = ∫ P dV', px + pw * 0.5, py + 18);
+
+                const left = px + 44;
+                const right = px + pw - 16;
+                const top = py + 34;
+                const bot = py + ph - 32;
+                const plotW = right - left;
+                const plotH = bot - top;
+
+                const vMin = 0, vMax = 26;
+                const pMin = 0, pMax = 650; // kPa
+
+                const vToX = (v) => left + ((v - vMin) / (vMax - vMin)) * plotW;
+                const pToY = (p) => bot - ((Math.min(pMax, Math.max(pMin, p)) - pMin) / (pMax - pMin)) * plotH;
+
+                // Griglia
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.45)';
+                ctx.lineWidth = 1;
+                [5, 10, 15, 20, 25].forEach(vv => {
+                    const xv = vToX(vv);
+                    ctx.beginPath();
+                    ctx.moveTo(xv, top);
+                    ctx.lineTo(xv, bot);
+                    ctx.stroke();
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '9px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`${vv}`, xv, bot + 13);
+                });
+                [150, 300, 450, 600].forEach(pp => {
+                    const yp = pToY(pp);
+                    ctx.beginPath();
+                    ctx.moveTo(left, yp);
+                    ctx.lineTo(right, yp);
+                    ctx.stroke();
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '9px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'right';
+                    ctx.fillText(`${pp}`, left - 5, yp + 3);
+                });
+
+                // Assi
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.65)';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.moveTo(left, top);
+                ctx.lineTo(left, bot);
+                ctx.lineTo(right, bot);
+                ctx.stroke();
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Volume V [L]', left + plotW * 0.5, bot + 25);
+
+                // Isoterma iniziale di riferimento (T = 300 K) tratteggiata
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1.3;
+                ctx.beginPath();
+                let startedIso = false;
+                for (let v = 3.8; v <= 25.5; v += 0.3) {
+                    const p = (this.moles * PHYS.R * this.ti) / v;
+                    if (p > pMax) continue;
+                    const x = vToX(v);
+                    const y = pToY(p);
+                    if (!startedIso) { ctx.moveTo(x, y); startedIso = true; }
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Campionamento curva fino all'avanzamento attuale this.progress
+                const steps = 40;
+                const pts = [];
+                for (let i = 0; i <= steps; i++) {
+                    const s = (i / steps) * this.progress;
+                    pts.push(this.getStateAt(s));
+                }
+
+                // Area sottesa sotto la curva P(V) (se W != 0)
+                if (this.type !== 'isochoric' && pts.length > 1) {
+                    const lastPt = pts[pts.length - 1];
+                    const firstPt = pts[0];
+                    const isExpansion = lastPt.V >= firstPt.V;
+                    ctx.fillStyle = isExpansion ? 'rgba(52, 211, 153, 0.18)' : 'rgba(56, 189, 248, 0.18)';
+                    ctx.beginPath();
+                    ctx.moveTo(vToX(firstPt.V), bot);
+                    pts.forEach(pt => ctx.lineTo(vToX(pt.V), pToY(pt.P)));
+                    ctx.lineTo(vToX(lastPt.V), bot);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                // Curva percorsa
+                const curveColors = {
+                    isothermal: '#38bdf8',
+                    isobaric: '#34d399',
+                    isochoric: '#fbbf24',
+                    adiabatic: '#a78bfa'
+                };
+                ctx.strokeStyle = curveColors[this.type];
+                ctx.lineWidth = 2.8;
+                ctx.beginPath();
+                pts.forEach((pt, idx) => {
+                    const x = vToX(pt.V);
+                    const y = pToY(pt.P);
+                    if (idx === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                });
+                ctx.stroke();
+
+                // Stato Iniziale (i)
+                const st0 = pts[0];
+                ctx.fillStyle = '#94a3b8';
+                ctx.beginPath();
+                ctx.arc(vToX(st0.V), pToY(st0.P), 4.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.font = '700 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText('i', vToX(st0.V) + 6, pToY(st0.P) - 5);
+
+                // Stato Attuale / Finale (f)
+                const stCur = pts[pts.length - 1];
+                ctx.fillStyle = '#fbbf24';
+                ctx.strokeStyle = '#07090e';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(vToX(stCur.V), pToY(stCur.P), 6.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            }
+        };
+
+        // --- TAB 3: SECONDO PRINCIPIO: MOTORE TERMICO E FRIGORIFERO ---
+        const simSecondLaw = {
+            machineMode: 'engine',  // 'engine' | 'refrigerator'
+            th: 700,                // Temperatura sorgente calda T_H (400 .. 1000 K)
+            tc: 300,                // Temperatura sorgente fredda T_C (250 .. 380 K)
+            qhEngine: 1000,         // Calore assorbito nel motore (500 .. 2000 J)
+            carnotFraction: 0.65,   // Frazione del limite di Carnot (0.20 .. 1.00)
+            qcFridge: 800,          // Calore estratto dalla cella fredda nel frigorifero (J)
+            flywheelAngle: 0,
+            flowPhase: 0,
+            init() {
+                this.machineMode = 'engine';
+                this.th = 700;
+                this.tc = 300;
+                this.qhEngine = 1000;
+                this.carnotFraction = 0.65;
+                this.qcFridge = 800;
+                this.flywheelAngle = 0;
+                this.flowPhase = 0;
+            },
+            getMetrics() {
+                const etaCarnot = 1 - this.tc / this.th;
+                const copCarnot = this.tc / (this.th - this.tc);
+
+                if (this.machineMode === 'engine') {
+                    const etaReal = etaCarnot * this.carnotFraction;
+                    const qH = this.qhEngine;
+                    const W = qH * etaReal;
+                    const qC = qH - W;
+                    const dSUniv = (qC / this.tc) - (qH / this.th); // >= 0
+                    return { etaCarnot, etaReal, copCarnot, copReal: 0, qH, qC, W, dSUniv };
+                } else {
+                    const copReal = copCarnot * this.carnotFraction;
+                    const qC = this.qcFridge;
+                    const W = qC / copReal;
+                    const qH = qC + W;
+                    const dSUniv = (qH / this.th) - (qC / this.tc); // >= 0
+                    return { etaCarnot, etaReal: 0, copCarnot, copReal, qH, qC, W, dSUniv };
+                }
+            },
+            update(dt) {
+                const m = this.getMetrics();
+                const speedFactor = this.machineMode === 'engine' ? (0.8 + m.etaReal * 3.0) : (0.8 + m.W / 900);
+                this.flywheelAngle += dt * 2.2 * speedFactor;
+                this.flowPhase = (this.flowPhase + dt * 1.4) % 1;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const m = this.getMetrics();
+                const isEngine = this.machineMode === 'engine';
+
+                const topY = 28;
+                const botY = h - 78;
+                const stageH = botY - topY;
+
+                // Sfondo diagramma termodinamico
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.55)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.75)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(20, topY, w - 40, stageH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                const centerX = w * 0.42;
+                const hotY = topY + 22;
+                const resH = 44;
+                const resW = Math.min(250, w * 0.44);
+                const coldY = botY - resH - 18;
+                const machineY = (hotY + resH + coldY) * 0.5;
+                const machineR = Math.min(44, stageH * 0.14);
+
+                // 1. Sorgente Calda (T_H) in alto
+                ctx.fillStyle = 'rgba(251, 191, 36, 0.18)';
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(centerX - resW * 0.5, hotY, resW, resH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '700 11.5px "JetBrains Mono", monospace';
+                ctx.fillText(`SORGENTE CALDA · T_H = ${this.th} K`, centerX, hotY + 18);
+                ctx.fillStyle = '#fde68a';
+                ctx.font = '10.5px Inter, sans-serif';
+                ctx.fillText(isEngine ? `Cede calore Q_H = ${formatIt(m.qH, 0)} J` : `Riceve calore Q_H = ${formatIt(m.qH, 0)} J`, centerX, hotY + 34);
+
+                // 2. Sorgente Fredda (T_C) in basso
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(centerX - resW * 0.5, coldY, resW, resH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '700 11.5px "JetBrains Mono", monospace';
+                ctx.fillText(`SORGENTE FREDDA · T_C = ${this.tc} K`, centerX, coldY + 18);
+                ctx.fillStyle = '#bae6fd';
+                ctx.font = '10.5px Inter, sans-serif';
+                ctx.fillText(isEngine ? `Riceve calore Q_C = ${formatIt(m.qC, 0)} J` : `Cede calore Q_C = ${formatIt(m.qC, 0)} J`, centerX, coldY + 34);
+
+                // 3. Tubi di flusso energetico proporzionali alle energie Q_H, Q_C e W
+                const maxQ = Math.max(1200, m.qH);
+                const wQH = Math.max(8, (m.qH / maxQ) * 32);
+                const wQC = Math.max(6, (m.qC / maxQ) * 32);
+                const wW = Math.max(6, (m.W / maxQ) * 32);
+
+                const workEndX = Math.min(w - 46, centerX + Math.max(145, w * 0.28));
+
+                if (isEngine) {
+                    // Flusso Q_H dall'alto verso la macchina
+                    this.drawEnergyPipe(centerX, hotY + resH, centerX, machineY - machineR, wQH, '#fbbf24', true);
+                    // Flusso Q_C dalla macchina verso la sorgente fredda
+                    this.drawEnergyPipe(centerX, machineY + machineR, centerX, coldY, wQC, '#fb7185', true);
+                    // Flusso Lavoro W dalla macchina verso destra
+                    this.drawEnergyPipe(centerX + machineR, machineY, workEndX, machineY, wW, '#34d399', false);
+                } else {
+                    // Frigorifero: Q_C dal basso verso la macchina, W da destra verso la macchina, Q_H verso l'alto
+                    this.drawEnergyPipe(centerX, coldY, centerX, machineY + machineR, wQC, '#38bdf8', true);
+                    this.drawEnergyPipe(workEndX, machineY, centerX + machineR, machineY, wW, '#34d399', false);
+                    this.drawEnergyPipe(centerX, machineY - machineR, centerX, hotY + resH, wQH, '#fbbf24', true);
+                }
+
+                // Etichette numeriche dei flussi
+                ctx.textAlign = 'left';
+                ctx.font = '700 10.5px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillText(`Q_H = ${formatIt(m.qH, 0)} J`, centerX + wQH * 0.5 + 10, (hotY + resH + machineY - machineR) * 0.5 + 4);
+
+                ctx.fillStyle = isEngine ? '#fb7185' : '#38bdf8';
+                ctx.fillText(`Q_C = ${formatIt(m.qC, 0)} J`, centerX + wQC * 0.5 + 10, (machineY + machineR + coldY) * 0.5 + 4);
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#34d399';
+                ctx.fillText(
+                    isEngine ? `Lavoro Utile W = ${formatIt(m.W, 0)} J` : `Lavoro Assorbito W = ${formatIt(m.W, 0)} J`,
+                    (centerX + machineR + workEndX) * 0.5,
+                    machineY - wW * 0.5 - 10
+                );
+
+                // 4. Macchina Ciclica Centrale (Volano / Rotore animato)
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = isEngine ? '#34d399' : '#a78bfa';
+                ctx.lineWidth = 2.6;
+                ctx.beginPath();
+                ctx.arc(centerX, machineY, machineR, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Raggi rotanti del volano
+                for (let r = 0; r < 4; r++) {
+                    const ang = this.flywheelAngle + (r * Math.PI) / 2;
+                    ctx.strokeStyle = isEngine ? 'rgba(52, 211, 153, 0.7)' : 'rgba(167, 139, 250, 0.7)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(centerX, machineY);
+                    ctx.lineTo(centerX + Math.cos(ang) * (machineR - 6), machineY + Math.sin(ang) * (machineR - 6));
+                    ctx.stroke();
+                }
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '700 10px "JetBrains Mono", monospace';
+                ctx.fillText(isEngine ? 'MOTORE' : 'FRIGO', centerX, machineY + 3);
+
+                // 5. Scheda informativa inferiore (Rendimento / COP + Entropia Universo)
+                const boxW = Math.min(600, w * 0.94);
+                const boxH = 52;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = isEngine ? '#34d399' : '#38bdf8';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                if (isEngine) {
+                    ctx.fillStyle = '#34d399';
+                    ctx.font = '600 11.5px "JetBrains Mono", monospace';
+                    ctx.fillText(
+                        `Rendimento η = W / Q_H = ${formatIt(m.etaReal * 100, 1)}%  (Limite Carnot = ${formatIt(m.etaCarnot * 100, 1)}%)`,
+                        w * 0.5,
+                        by + 20
+                    );
+                } else {
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.font = '600 11.5px "JetBrains Mono", monospace';
+                    ctx.fillText(
+                        `Coefficiente Prestazione COP_F = Q_C / W = ${formatIt(m.copReal, 2)}  (Limite Carnot = ${formatIt(m.copCarnot, 2)})`,
+                        w * 0.5,
+                        by + 20
+                    );
+                }
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(
+                    `Entropia Universo: ΔS_univ = ${formatSignedIt(m.dSUniv, 3)} J/K ${m.dSUniv < 0.0005 ? '(Processo limite reversibile)' : '(> 0: processo reale irreversibile)'}`,
+                    w * 0.5,
+                    by + 39
+                );
+            },
+            drawEnergyPipe(x1, y1, x2, y2, thickness, color, vertical) {
+                ctx.save();
+                ctx.strokeStyle = color;
+                ctx.globalAlpha = 0.22;
+                ctx.lineWidth = thickness;
+                ctx.lineCap = 'butt';
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+
+                // Particelle energetiche animate lungo il condotto
+                ctx.globalAlpha = 0.92;
+                ctx.fillStyle = color;
+                const count = 4;
+                for (let i = 0; i < count; i++) {
+                    const t = ((i / count) + this.flowPhase) % 1;
+                    const px = x1 + (x2 - x1) * t;
+                    const py = y1 + (y2 - y1) * t;
+                    ctx.beginPath();
+                    ctx.arc(px, py, Math.min(5.5, thickness * 0.28 + 1.8), 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Punta direzionale
+                const midX = (x1 + x2) * 0.5;
+                const midY = (y1 + y2) * 0.5;
+                const dx = x2 - x1;
+                const dy = y2 - y1;
+                const len = Math.hypot(dx, dy);
+                if (len > 16) {
+                    const ux = dx / len;
+                    const uy = dy / len;
+                    drawArrow(midX - ux * 8, midY - uy * 8, midX + ux * 10, midY + uy * 10, color, 2.2, 6);
+                }
+                ctx.restore();
+            }
+        };
+
+        // --- TAB 4: CICLO DI CARNOT E CONFRONTO CON MACCHINE REALI ---
+        const simCarnot = {
+            th: 650,                // Temperatura calda T_H (400 .. 1200 K)
+            tc: 300,                // Temperatura fredda T_C (200 .. 380 K)
+            expRatio: 2.4,          // Rapporto espansione isoterma V2 / V1 (1.5 .. 4.0)
+            engineKey: 'gasoline',  // 'gasoline' | 'diesel' | 'combined'
+            cyclePhase: 0,          // 0 .. 4 lungo i 4 rami del Ciclo di Carnot
+            moles: 1.0,
+            v1: 5.0,                // Volume iniziale V1 = 5,0 L
+            init() {
+                this.th = 650;
+                this.tc = 300;
+                this.expRatio = 2.4;
+                this.engineKey = 'gasoline';
+                this.cyclePhase = 0;
+            },
+            getCycleData() {
+                const g = PHYS.GAMMA_MONO;
+                const v1 = this.v1;
+                const v2 = v1 * this.expRatio;
+                // Lungo le adiabatiche 2->3 e 4->1: T_H * V2^(g-1) = T_C * V3^(g-1)
+                const adFactor = Math.pow(this.th / this.tc, 1 / (g - 1));
+                const v3 = v2 * adFactor;
+                const v4 = v1 * adFactor;
+
+                const p1 = (this.moles * PHYS.R * this.th) / v1; // kPa
+                const p2 = (this.moles * PHYS.R * this.th) / v2;
+                const p3 = (this.moles * PHYS.R * this.tc) / v3;
+                const p4 = (this.moles * PHYS.R * this.tc) / v4;
+
+                const qH = this.moles * PHYS.R * this.th * Math.log(this.expRatio); // J
+                const qC = this.moles * PHYS.R * this.tc * Math.log(this.expRatio); // J
+                const wNet = qH - qC;
+                const etaCarnot = 1 - this.tc / this.th;
+
+                return { v1, v2, v3, v4, p1, p2, p3, p4, qH, qC, wNet, etaCarnot };
+            },
+            getCurrentCycleState(data) {
+                const ph = this.cyclePhase;
+                const branch = Math.floor(ph) % 4;
+                const s = ph - Math.floor(ph);
+                const g = PHYS.GAMMA_MONO;
+
+                if (branch === 0) {
+                    // 1 -> 2 Espansione Isoterma a T_H
+                    const V = data.v1 * Math.pow(data.v2 / data.v1, s);
+                    const P = (this.moles * PHYS.R * this.th) / V;
+                    return { branch: 0, V, P, T: this.th, label: '1→2 Espansione Isoterma (T_H)' };
+                } else if (branch === 1) {
+                    // 2 -> 3 Espansione Adiabatica (Q = 0)
+                    const V = data.v2 * Math.pow(data.v3 / data.v2, s);
+                    const P = data.p2 * Math.pow(data.v2 / V, g);
+                    const T = this.th * Math.pow(data.v2 / V, g - 1);
+                    return { branch: 1, V, P, T, label: '2→3 Espansione Adiabatica (Q=0)' };
+                } else if (branch === 2) {
+                    // 3 -> 4 Compressione Isoterma a T_C
+                    const V = data.v3 * Math.pow(data.v4 / data.v3, s);
+                    const P = (this.moles * PHYS.R * this.tc) / V;
+                    return { branch: 2, V, P, T: this.tc, label: '3→4 Compressione Isoterma (T_C)' };
+                } else {
+                    // 4 -> 1 Compressione Adiabatica (Q = 0)
+                    const V = data.v4 * Math.pow(data.v1 / data.v4, s);
+                    const P = data.p4 * Math.pow(data.v4 / V, g);
+                    const T = this.tc * Math.pow(data.v4 / V, g - 1);
+                    return { branch: 3, V, P, T, label: '4→1 Compressione Adiabatica (Q=0)' };
+                }
+            },
+            update(dt) {
+                this.cyclePhase = (this.cyclePhase + dt * 0.72) % 4;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const topY = 28;
+                const botY = h - 78;
+                const gap = 14;
+
+                const leftW = Math.floor((w - 40 - gap) * 0.55);
+                const rightW = w - 40 - gap - leftW;
+                const leftX = 20;
+                const rightX = leftX + leftW + gap;
+
+                const data = this.getCycleData();
+                const cur = this.getCurrentCycleState(data);
+
+                // 1. A sinistra: Diagramma P-V del Ciclo di Carnot (4 rami + area W_ciclo) + Mini-cilindro sincronizzato
+                this.drawCarnotCyclePanel(leftX, topY, leftW, botY - topY, data, cur);
+
+                // 2. A destra: Grafico Rendimento di Carnot eta_C(T_H) e confronto con Macchina Reale
+                this.drawEfficiencyComparisonPanel(rightX, topY, rightW, botY - topY, data);
+
+                // 3. Scheda informativa inferiore
+                const eng = REAL_ENGINES[this.engineKey];
+                const boxW = Math.min(600, w * 0.94);
+                const boxH = 52;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 11.5px "JetBrains Mono", monospace';
+                ctx.fillText(
+                    `Ciclo di Carnot:  η_Carnot = 1 − T_C/T_H = ${formatIt(data.etaCarnot * 100, 1)}%   |   W_ciclo = Q_H − Q_C = ${formatIt(data.wNet, 0)} J`,
+                    w * 0.5,
+                    by + 20
+                );
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(
+                    `Fase attiva: ${cur.label} · Confronto: ${eng.name} (η_reale ≈ ${formatIt(eng.etaReal * 100, 0)}%)`,
+                    w * 0.5,
+                    by + 39
+                );
+            },
+            drawCarnotCyclePanel(px, py, pw, ph, data, cur) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.68)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.8)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText('Ciclo di Carnot (P–V)', px + 14, py + 18);
+
+                // Mini-cilindro sincronizzato in alto a destra nel riquadro
+                const mcW = 86;
+                const mcH = 26;
+                const mcX = px + pw - mcW - 14;
+                const mcY = py + 10;
+                const vNorm = Math.min(1, cur.V / Math.max(30, data.v3 * 1.1));
+                const activeMcW = Math.max(18, mcW * vNorm);
+
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 1.2;
+                ctx.strokeRect(mcX, mcY, mcW, mcH);
+                ctx.fillStyle = tempKToColor(cur.T, 0.35);
+                ctx.fillRect(mcX, mcY, activeMcW, mcH);
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillRect(mcX + activeMcW, mcY - 1, 4, mcH + 2);
+
+                const left = px + 40;
+                const right = px + pw - 16;
+                const top = py + 44;
+                const bot = py + ph - 32;
+                const plotW = right - left;
+                const plotH = bot - top;
+
+                const vMaxPlot = Math.max(32, data.v3 * 1.15);
+                const pMaxPlot = Math.max(1200, data.p1 * 1.12);
+
+                const vToX = (v) => left + (v / vMaxPlot) * plotW;
+                const pToY = (p) => bot - (Math.min(pMaxPlot, p) / pMaxPlot) * plotH;
+
+                // Assi
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+                ctx.lineWidth = 1.3;
+                ctx.beginPath();
+                ctx.moveTo(left, top);
+                ctx.lineTo(left, bot);
+                ctx.lineTo(right, bot);
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Volume V [L]', left + plotW * 0.5, bot + 18);
+
+                // Campionamento dei 4 rami
+                const pts12 = [], pts23 = [], pts34 = [], pts41 = [];
+                const g = PHYS.GAMMA_MONO;
+                for (let i = 0; i <= 24; i++) {
+                    const s = i / 24;
+                    const va = data.v1 * Math.pow(data.v2 / data.v1, s);
+                    pts12.push({ V: va, P: (this.moles * PHYS.R * this.th) / va });
+
+                    const vb = data.v2 * Math.pow(data.v3 / data.v2, s);
+                    pts23.push({ V: vb, P: data.p2 * Math.pow(data.v2 / vb, g) });
+
+                    const vc = data.v3 * Math.pow(data.v4 / data.v3, s);
+                    pts34.push({ V: vc, P: (this.moles * PHYS.R * this.tc) / vc });
+
+                    const vd = data.v4 * Math.pow(data.v1 / data.v4, s);
+                    pts41.push({ V: vd, P: data.p4 * Math.pow(data.v4 / vd, g) });
+                }
+
+                // Area interna racchiusa dal ciclo = Lavoro Netto W_ciclo
+                ctx.fillStyle = 'rgba(52, 211, 153, 0.16)';
+                ctx.beginPath();
+                [...pts12, ...pts23, ...pts34, ...pts41].forEach((pt, idx) => {
+                    const x = vToX(pt.V);
+                    const y = pToY(pt.P);
+                    if (idx === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                });
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = '#34d399';
+                ctx.font = '700 9.5px "JetBrains Mono", monospace';
+                ctx.fillText(`W_ciclo = ${formatIt(data.wNet, 0)} J`, vToX((data.v2 + data.v4) * 0.5), pToY((data.p2 + data.p4) * 0.5));
+
+                // Disegno dei 4 rami colorati distintamente
+                const drawBranch = (arr, col) => {
+                    ctx.strokeStyle = col;
+                    ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    arr.forEach((pt, idx) => {
+                        const x = vToX(pt.V);
+                        const y = pToY(pt.P);
+                        if (idx === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    });
+                    ctx.stroke();
+                };
+                drawBranch(pts12, '#fbbf24'); // 1->2 Isoterma T_H (ambra)
+                drawBranch(pts23, '#a78bfa'); // 2->3 Adiabatica (viola)
+                drawBranch(pts34, '#38bdf8'); // 3->4 Isoterma T_C (cyan)
+                drawBranch(pts41, '#a78bfa'); // 4->1 Adiabatica (viola)
+
+                // Vertici 1, 2, 3, 4
+                const verts = [
+                    { l: '1', V: data.v1, P: data.p1 },
+                    { l: '2', V: data.v2, P: data.p2 },
+                    { l: '3', V: data.v3, P: data.p3 },
+                    { l: '4', V: data.v4, P: data.p4 }
+                ];
+                verts.forEach(vt => {
+                    const vx = vToX(vt.V);
+                    const vy = pToY(vt.P);
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.beginPath();
+                    ctx.arc(vx, vy, 3.6, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillText(vt.l, vx + 6, vy - 4);
+                });
+
+                // Particella che percorre il ciclo
+                ctx.fillStyle = '#34d399';
+                ctx.strokeStyle = '#07090e';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(vToX(cur.V), pToY(cur.P), 6.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            },
+            drawEfficiencyComparisonPanel(px, py, pw, ph, data) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.68)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.8)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#34d399';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Rendimento Carnot vs Reale', px + pw * 0.5, py + 18);
+
+                const left = px + 36;
+                const right = px + pw - 16;
+                const top = py + 36;
+                const bot = py + ph - 74;
+                const plotW = right - left;
+                const plotH = bot - top;
+
+                const tMin = 300, tMax = 1200;
+                const tToX = (t) => left + ((t - tMin) / (tMax - tMin)) * plotW;
+                const eToY = (eta) => bot - Math.max(0, Math.min(1, eta)) * plotH;
+
+                // Assi
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+                ctx.lineWidth = 1.3;
+                ctx.beginPath();
+                ctx.moveTo(left, top);
+                ctx.lineTo(left, bot);
+                ctx.lineTo(right, bot);
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                [0, 0.25, 0.5, 0.75, 1.0].forEach(ev => {
+                    ctx.fillText(`${Math.round(ev * 100)}%`, left - 4, eToY(ev) + 3);
+                });
+
+                ctx.textAlign = 'center';
+                ctx.fillText('Temperatura Calda T_H [K]', left + plotW * 0.5, bot + 16);
+
+                // Zona proibita sopra la curva di Carnot (violazione II Principio)
+                ctx.fillStyle = 'rgba(251, 113, 133, 0.11)';
+                ctx.beginPath();
+                ctx.moveTo(left, top);
+                for (let t = Math.max(tMin, this.tc); t <= tMax; t += 25) {
+                    ctx.lineTo(tToX(t), eToY(1 - this.tc / t));
+                }
+                ctx.lineTo(right, top);
+                ctx.closePath();
+                ctx.fill();
+
+                // Curva limite di Carnot eta_C(T_H) = 1 - T_C / T_H
+                ctx.strokeStyle = '#fb7185';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                let started = false;
+                for (let t = Math.max(tMin, this.tc); t <= tMax; t += 15) {
+                    const x = tToX(t);
+                    const y = eToY(1 - this.tc / t);
+                    if (!started) { ctx.moveTo(x, y); started = true; }
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+
+                // Punto attuale di Carnot a T_H
+                const cx = tToX(this.th);
+                const cyCarnot = eToY(data.etaCarnot);
+                ctx.fillStyle = '#fb7185';
+                ctx.beginPath();
+                ctx.arc(cx, cyCarnot, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Punto della macchina reale selezionata (limitato fisicamente sotto Carnot)
+                const eng = REAL_ENGINES[this.engineKey];
+                const effRealCapped = Math.min(eng.etaReal, data.etaCarnot * 0.92);
+                const cyReal = eToY(effRealCapped);
+
+                ctx.strokeStyle = '#a78bfa';
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(cx, cyCarnot);
+                ctx.lineTo(cx, cyReal);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#34d399';
+                ctx.beginPath();
+                ctx.arc(cx, cyReal, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Legenda sintetica in basso
+                ctx.textAlign = 'left';
+                ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#fb7185';
+                ctx.fillText(`● Limite Carnot: ${formatIt(data.etaCarnot * 100, 1)}%`, px + 14, py + ph - 36);
+                ctx.fillStyle = '#34d399';
+                ctx.fillText(`● ${eng.name.split(' (')[0]}: ~${formatIt(effRealCapped * 100, 0)}%`, px + 14, py + ph - 18);
+            }
+        };
+
+        // =========================================================================
+        // 4. INTERAZIONE POINTER (TRASCINAMENTO PISTONE IN LE 4 TRASFORMAZIONI)
+        // =========================================================================
+        function getCanvasCoords(evt) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function handlePointerDown(evt) {
+            if (appState.activeTab !== 'transformations' || simTransformations.type === 'isochoric') return;
+            const pos = getCanvasCoords(evt);
+            const g = simTransformations.cylGeom;
+            if (pos.x >= g.left && pos.x <= g.left + g.maxW + 25 && pos.y >= g.top - 10 && pos.y <= g.top + g.h + 10) {
+                simTransformations.draggingPiston = true;
+                simTransformations.animating = false;
+                simTransformations.progress = 1.0;
+                updateTransPistonFromX(pos.x);
+            }
+        }
+
+        function handlePointerMove(evt) {
+            if (appState.activeTab !== 'transformations' || !simTransformations.draggingPiston) return;
+            const pos = getCanvasCoords(evt);
+            updateTransPistonFromX(pos.x);
+        }
+
+        function handlePointerUp() {
+            simTransformations.draggingPiston = false;
+        }
+
+        function updateTransPistonFromX(x) {
+            const g = simTransformations.cylGeom;
+            if (g.maxW <= 0) return;
+            const frac = Math.max(5.0 / 26.0, Math.min(25.0 / 26.0, (x - g.left) / g.maxW));
+            const targetV = frac * 26.0;
+            const newRatio = Math.max(0.5, Math.min(2.5, Math.round((targetV / simTransformations.vi) * 20) / 20));
+            simTransformations.ratio = newRatio;
+            const slider = document.getElementById('tr-ratio-slider');
+            const label = document.getElementById('tr-ratio-val');
+            if (slider) slider.value = newRatio;
+            if (label) label.textContent = `${formatIt(newRatio, 2)}×`;
+        }
+
+        canvas.addEventListener('mousedown', handlePointerDown);
+        window.addEventListener('mousemove', handlePointerMove);
+        window.addEventListener('mouseup', handlePointerUp);
+        canvas.addEventListener('touchstart', handlePointerDown, { passive: true });
+        window.addEventListener('touchmove', handlePointerMove, { passive: true });
+        window.addEventListener('touchend', handlePointerUp);
+
+        // =========================================================================
+        // 5. CONTROLLI DINAMICI E TELEMETRIA PER CIASCUNA SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'first_law') {
+                const modes = [
+                    { id: 'manual', label: 'Controllo Manuale Q e W' },
+                    { id: 'isochoric', label: 'Solo Calore a Volume Bloccato (W = 0)' },
+                    { id: 'adiabatic', label: 'Solo Lavoro Isolato Termicamente (Q = 0)' }
+                ];
+                const qDisabled = simFirstLaw.mode === 'adiabatic';
+                const wDisabled = simFirstLaw.mode === 'isochoric';
+
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Modalità di Scambio Energetico</label>
+                        <div class="grid grid-cols-1 gap-1.5">
+                            ${modes.map(m => `
+                                <button data-md="${m.id}" class="fl-mode-btn py-1.5 px-2.5 rounded-lg text-xs font-medium border transition text-left ${simFirstLaw.mode === m.id ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                    ${m.label}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="${qDisabled ? 'opacity-45 pointer-events-none' : ''}">
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="fl-q-slider" class="font-medium text-slate-300">Calore Scambiato (Q)</label>
+                            <span id="fl-q-val" class="font-mono text-accent-amber">${formatSignedIt(qDisabled ? 0 : simFirstLaw.sliderQ, 0)} J</span>
+                        </div>
+                        <input id="fl-q-slider" type="range" min="-3000" max="3000" step="100" value="${qDisabled ? 0 : simFirstLaw.sliderQ}" class="w-full">
+                    </div>
+
+                    <div class="${wDisabled ? 'opacity-45 pointer-events-none' : ''}">
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="fl-w-slider" class="font-medium text-slate-300">Lavoro Meccanico Gas (W)</label>
+                            <span id="fl-w-val" class="font-mono text-accent-emerald">${formatSignedIt(wDisabled ? 0 : simFirstLaw.sliderW, 0)} J</span>
+                        </div>
+                        <input id="fl-w-slider" type="range" min="-2500" max="2500" step="100" value="${wDisabled ? 0 : simFirstLaw.sliderW}" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button id="fl-apply-btn" class="py-2 px-2 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 border border-accent-amber text-amber-200 transition">
+                            Applica Impulso Energetico
+                        </button>
+                        <button id="fl-base-btn" class="py-2 px-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 border border-space-600 text-slate-300 transition">
+                            Ripristina 300 K
+                        </button>
+                    </div>
+                `;
+
+                document.querySelectorAll('.fl-mode-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simFirstLaw.mode = btn.dataset.md;
+                        renderControlsForTab('first_law');
+                    });
+                });
+
+                document.getElementById('fl-q-slider').addEventListener('input', (e) => {
+                    simFirstLaw.sliderQ = Number(e.target.value);
+                    document.getElementById('fl-q-val').textContent = `${formatSignedIt(simFirstLaw.sliderQ, 0)} J`;
+                });
+
+                document.getElementById('fl-w-slider').addEventListener('input', (e) => {
+                    simFirstLaw.sliderW = Number(e.target.value);
+                    document.getElementById('fl-w-val').textContent = `${formatSignedIt(simFirstLaw.sliderW, 0)} J`;
+                });
+
+                document.getElementById('fl-apply-btn').addEventListener('click', () => {
+                    simFirstLaw.applyImpulse();
+                });
+
+                document.getElementById('fl-base-btn').addEventListener('click', () => {
+                    simFirstLaw.resetGasBaseline();
+                });
+            }
+
+            if (tab === 'transformations') {
+                const types = [
+                    { id: 'isothermal', label: 'Isoterma (T = cost.)' },
+                    { id: 'isobaric', label: 'Isobara (P = cost.)' },
+                    { id: 'isochoric', label: 'Isocora (V = cost.)' },
+                    { id: 'adiabatic', label: 'Adiabatica (Q = 0)' }
+                ];
+                const isIsochoric = simTransformations.type === 'isochoric';
+
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Tipo di Trasformazione</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            ${types.map(t => `
+                                <button data-tp="${t.id}" class="tr-type-btn py-1.5 px-2 rounded-lg text-[11px] font-medium border transition text-left truncate ${simTransformations.type === t.id ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                    ${t.label}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="tr-ratio-slider" class="font-medium text-slate-300">
+                                ${isIsochoric ? 'Rapporto Temperatura (T_f / T_i)' : 'Rapporto Volume (V_f / V_i)'}
+                            </label>
+                            <span id="tr-ratio-val" class="font-mono text-accent-amber">${formatIt(simTransformations.ratio, 2)}×</span>
+                        </div>
+                        <input id="tr-ratio-slider" type="range" min="0.50" max="2.50" step="0.05" value="${simTransformations.ratio}" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button id="tr-exp-btn" class="py-2 px-2 rounded-lg text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 border border-accent-emerald text-emerald-200 transition">
+                            ${isIsochoric ? 'Esegui Riscaldamento (2,0×)' : 'Esegui Espansione (2,0×)'}
+                        </button>
+                        <button id="tr-comp-btn" class="py-2 px-2 rounded-lg text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 border border-accent-cyan text-sky-200 transition">
+                            ${isIsochoric ? 'Esegui Raffreddamento (0,6×)' : 'Esegui Compressione (0,6×)'}
+                        </button>
+                    </div>
+                `;
+
+                document.querySelectorAll('.tr-type-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simTransformations.type = btn.dataset.tp;
+                        simTransformations.progress = 1.0;
+                        renderControlsForTab('transformations');
+                    });
+                });
+
+                document.getElementById('tr-ratio-slider').addEventListener('input', (e) => {
+                    simTransformations.ratio = Number(e.target.value);
+                    simTransformations.animating = false;
+                    simTransformations.progress = 1.0;
+                    document.getElementById('tr-ratio-val').textContent = `${formatIt(simTransformations.ratio, 2)}×`;
+                });
+
+                document.getElementById('tr-exp-btn').addEventListener('click', () => {
+                    simTransformations.triggerAnimation(2.0);
+                    renderControlsForTab('transformations');
+                });
+
+                document.getElementById('tr-comp-btn').addEventListener('click', () => {
+                    simTransformations.triggerAnimation(0.6);
+                    renderControlsForTab('transformations');
+                });
+            }
+
+            if (tab === 'second_law') {
+                const isEngine = simSecondLaw.machineMode === 'engine';
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Configurazione Macchina Ciclica</label>
+                        <div class="grid grid-cols-1 gap-1.5">
+                            <button data-mm="engine" class="sl-mode-btn py-2 px-3 rounded-lg text-xs font-medium border transition text-left ${isEngine ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                Motore Termico (Calore → Lavoro)
+                            </button>
+                            <button data-mm="refrigerator" class="sl-mode-btn py-2 px-3 rounded-lg text-xs font-medium border transition text-left ${!isEngine ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                Frigorifero / Pompa di Calore (Lavoro → Calore)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="sl-th-slider" class="font-medium text-slate-300">Temperatura Sorgente Calda (T_H)</label>
+                            <span id="sl-th-val" class="font-mono text-accent-amber">${simSecondLaw.th} K</span>
+                        </div>
+                        <input id="sl-th-slider" type="range" min="400" max="1000" step="20" value="${simSecondLaw.th}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="sl-tc-slider" class="font-medium text-slate-300">Temperatura Sorgente Fredda (T_C)</label>
+                            <span id="sl-tc-val" class="font-mono text-accent-cyan">${simSecondLaw.tc} K</span>
+                        </div>
+                        <input id="sl-tc-slider" type="range" min="250" max="380" step="10" value="${simSecondLaw.tc}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="sl-frac-slider" class="font-medium text-slate-300">Efficienza Reale (% del Limite Carnot)</label>
+                            <span id="sl-frac-val" class="font-mono text-accent-emerald">${Math.round(simSecondLaw.carnotFraction * 100)}%</span>
+                        </div>
+                        <input id="sl-frac-slider" type="range" min="20" max="100" step="5" value="${Math.round(simSecondLaw.carnotFraction * 100)}" class="w-full">
+                    </div>
+
+                    ${isEngine ? `
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="sl-qh-slider" class="font-medium text-slate-300">Calore Assorbito (Q_H)</label>
+                                <span id="sl-qh-val" class="font-mono text-amber-300">${simSecondLaw.qhEngine} J</span>
+                            </div>
+                            <input id="sl-qh-slider" type="range" min="500" max="2000" step="100" value="${simSecondLaw.qhEngine}" class="w-full">
+                        </div>
+                    ` : ''}
+                `;
+
+                document.querySelectorAll('.sl-mode-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simSecondLaw.machineMode = btn.dataset.mm;
+                        renderControlsForTab('second_law');
+                    });
+                });
+
+                document.getElementById('sl-th-slider').addEventListener('input', (e) => {
+                    simSecondLaw.th = Number(e.target.value);
+                    document.getElementById('sl-th-val').textContent = `${simSecondLaw.th} K`;
+                });
+
+                document.getElementById('sl-tc-slider').addEventListener('input', (e) => {
+                    simSecondLaw.tc = Number(e.target.value);
+                    document.getElementById('sl-tc-val').textContent = `${simSecondLaw.tc} K`;
+                });
+
+                document.getElementById('sl-frac-slider').addEventListener('input', (e) => {
+                    simSecondLaw.carnotFraction = Number(e.target.value) / 100;
+                    document.getElementById('sl-frac-val').textContent = `${Math.round(simSecondLaw.carnotFraction * 100)}%`;
+                });
+
+                const qhSlider = document.getElementById('sl-qh-slider');
+                if (qhSlider) {
+                    qhSlider.addEventListener('input', (e) => {
+                        simSecondLaw.qhEngine = Number(e.target.value);
+                        document.getElementById('sl-qh-val').textContent = `${simSecondLaw.qhEngine} J`;
+                    });
+                }
+            }
+
+            if (tab === 'carnot') {
+                const engKeys = ['gasoline', 'diesel', 'combined'];
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="ca-th-slider" class="font-medium text-slate-300">Temperatura Sorgente Calda (T_H)</label>
+                            <span id="ca-th-val" class="font-mono text-accent-amber">${simCarnot.th} K</span>
+                        </div>
+                        <input id="ca-th-slider" type="range" min="400" max="1200" step="25" value="${simCarnot.th}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="ca-tc-slider" class="font-medium text-slate-300">Temperatura Sorgente Fredda (T_C)</label>
+                            <span id="ca-tc-val" class="font-mono text-accent-cyan">${simCarnot.tc} K</span>
+                        </div>
+                        <input id="ca-tc-slider" type="range" min="200" max="380" step="10" value="${simCarnot.tc}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="ca-rat-slider" class="font-medium text-slate-300">Rapporto Espansione Isoterma (V₂ / V₁)</label>
+                            <span id="ca-rat-val" class="font-mono text-accent-emerald">${formatIt(simCarnot.expRatio, 1)}×</span>
+                        </div>
+                        <input id="ca-rat-slider" type="range" min="1.5" max="4.0" step="0.1" value="${simCarnot.expRatio}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Confronto con Macchina Termica Reale</label>
+                        <div class="grid grid-cols-1 gap-1.5">
+                            ${engKeys.map(k => {
+                                const eng = REAL_ENGINES[k];
+                                const active = simCarnot.engineKey === k;
+                                return `
+                                    <button data-ek="${k}" class="ca-eng-btn py-1.5 px-2.5 rounded-lg text-xs font-medium border transition text-left ${active ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                        ${eng.name} (η ≈ ${eng.typicalRange})
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('ca-th-slider').addEventListener('input', (e) => {
+                    simCarnot.th = Number(e.target.value);
+                    document.getElementById('ca-th-val').textContent = `${simCarnot.th} K`;
+                });
+
+                document.getElementById('ca-tc-slider').addEventListener('input', (e) => {
+                    simCarnot.tc = Number(e.target.value);
+                    document.getElementById('ca-tc-val').textContent = `${simCarnot.tc} K`;
+                });
+
+                document.getElementById('ca-rat-slider').addEventListener('input', (e) => {
+                    simCarnot.expRatio = Number(e.target.value);
+                    document.getElementById('ca-rat-val').textContent = `${formatIt(simCarnot.expRatio, 1)}×`;
+                });
+
+                document.querySelectorAll('.ca-eng-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simCarnot.engineKey = btn.dataset.ek;
+                        renderControlsForTab('carnot');
+                    });
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+
+            if (tab === 'first_law') {
+                const { q, w, du } = simFirstLaw.getEffectiveQW();
+                ui.telemetryBar.innerHTML = `
+                    <span>Calore Q: <strong class="text-amber-300">${formatSignedIt(q, 0)} J</strong></span>
+                    <span>Lavoro W: <strong class="text-emerald-300">${formatSignedIt(w, 0)} J</strong></span>
+                    <span>Variazione ΔU: <strong class="text-violet-300">${formatSignedIt(du, 0)} J</strong></span>
+                `;
+            } else if (tab === 'transformations') {
+                const st = simTransformations.getStateAt(simTransformations.progress);
+                ui.telemetryBar.innerHTML = `
+                    <span>Pressione P: <strong class="text-sky-300">${formatIt(st.P, 1)} kPa</strong></span>
+                    <span>Volume V: <strong class="text-emerald-300">${formatIt(st.V, 1)} L</strong></span>
+                    <span>Temperatura T: <strong class="text-amber-300">${formatIt(st.T, 0)} K</strong></span>
+                `;
+            } else if (tab === 'second_law') {
+                const m = simSecondLaw.getMetrics();
+                if (simSecondLaw.machineMode === 'engine') {
+                    ui.telemetryBar.innerHTML = `
+                        <span>Rendimento η: <strong class="text-emerald-300">${formatIt(m.etaReal * 100, 1)}%</strong></span>
+                        <span>Limite Carnot: <strong class="text-rose-300">${formatIt(m.etaCarnot * 100, 1)}%</strong></span>
+                        <span>Calore ceduto Q_C: <strong class="text-sky-300">${formatIt(m.qC, 0)} J</strong></span>
+                    `;
+                } else {
+                    ui.telemetryBar.innerHTML = `
+                        <span>COP Frigorifero: <strong class="text-sky-300">${formatIt(m.copReal, 2)}</strong></span>
+                        <span>Limite Carnot: <strong class="text-rose-300">${formatIt(m.copCarnot, 2)}</strong></span>
+                        <span>Lavoro richiesto W: <strong class="text-emerald-300">${formatIt(m.W, 0)} J</strong></span>
+                    `;
+                }
+            } else if (tab === 'carnot') {
+                const d = simCarnot.getCycleData();
+                const eng = REAL_ENGINES[simCarnot.engineKey];
+                ui.telemetryBar.innerHTML = `
+                    <span>η_Carnot: <strong class="text-rose-300">${formatIt(d.etaCarnot * 100, 1)}%</strong></span>
+                    <span>η_Reale (${eng.name.split(' ')[1]}): <strong class="text-emerald-300">${formatIt(eng.etaReal * 100, 0)}%</strong></span>
+                    <span>W_ciclo: <strong class="text-amber-300">${formatIt(d.wNet, 0)} J</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+
+            if (appState.activeTab === 'first_law') simFirstLaw.init();
+            if (appState.activeTab === 'transformations') simTransformations.init();
+            if (appState.activeTab === 'second_law') simSecondLaw.init();
+            if (appState.activeTab === 'carnot') simCarnot.init();
+
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 6. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawSpaceBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            // Griglia sottile di laboratorio
+            ctx.strokeStyle = 'rgba(33, 43, 64, 0.25)';
+            ctx.lineWidth = 1;
+            const gridStep = 40;
+            for (let gx = gridStep; gx < appState.width; gx += gridStep) {
+                ctx.beginPath();
+                ctx.moveTo(gx, 0);
+                ctx.lineTo(gx, appState.height);
+                ctx.stroke();
+            }
+            for (let gy = gridStep; gy < appState.height; gy += gridStep) {
+                ctx.beginPath();
+                ctx.moveTo(0, gy);
+                ctx.lineTo(appState.width, gy);
+                ctx.stroke();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                appState.time += dt;
+                if (appState.activeTab === 'first_law') simFirstLaw.update(dt);
+                if (appState.activeTab === 'transformations') simTransformations.update(dt);
+                if (appState.activeTab === 'second_law') simSecondLaw.update(dt);
+                if (appState.activeTab === 'carnot') simCarnot.update(dt);
+            }
+
+            drawSpaceBackground();
+
+            if (appState.activeTab === 'first_law') simFirstLaw.draw();
+            if (appState.activeTab === 'transformations') simTransformations.draw();
+            if (appState.activeTab === 'second_law') simSecondLaw.draw();
+            if (appState.activeTab === 'carnot') simCarnot.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simFirstLaw.init();
+            simTransformations.init();
+            simSecondLaw.init();
+            simCarnot.init();
+            switchTab('first_law');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

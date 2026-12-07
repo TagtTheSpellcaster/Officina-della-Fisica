@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio della Teoria delle Stringhe</title>
+    <!-- Caricamento di Tailwind CSS per la struttura responsive e il design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Stili essenziali per slider, scrollbar e canvas senza sbavature */
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        /* Scrollbar sobria per il pannello laterale */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Laboratorio della Teoria delle Stringhe
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Esplora i filamenti vibranti, le dimensioni extra arrotolate e l'unificazione nella Teoria M
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (visibili su mobile in alto) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Esperimenti -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="vibrations" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Dai Punti alle Stringhe
+                </button>
+                <button data-tab="worldsheet" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Stringhe Aperte e Chiuse
+                </button>
+                <button data-tab="dimensions" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Dimensioni Extra Arrotolate
+                </button>
+                <button data-tab="mtheory" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Dualità e Teoria M
+                </button>
+            </nav>
+
+            <!-- Controlli globali Desktop -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Spiegazioni -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7/8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Dai Punti alle Stringhe</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[60%] text-right">
+                        Regola l'armonica di vibrazione e osserva la particella generata
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[340px] sm:h-[430px] lg:h-[510px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS per ciascun modulo -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (5/4 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente per il modulo attivo -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa succede" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa succede?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico chiaro -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Collegamento alla realtà -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LABORATORIO DELLA TEORIA DELLE STRINGHE
+     * Applicazione educativa interattiva a file singolo.
+     * Gestisce 4 simulazioni fisiche su Canvas HTML5 con supporto mouse e touch.
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. STATO GLOBALE E RIFERIMENTI DOM
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'vibrations', // 'vibrations' | 'worldsheet' | 'dimensions' | 'mtheory'
+            paused: false,
+            width: 800,
+            height: 500,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            pointer: {
+                isDown: false,
+                startX: 0,
+                startY: 0,
+                currX: 0,
+                currY: 0,
+                lastX: 0,
+                lastY: 0
+            }
+        };
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO MODULI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            vibrations: {
+                title: '1. Dai Punti alle Stringhe (Particelle come Corde Vibranti)',
+                hint: 'Scegli stringa aperta o chiusa e cambia frequenza e tensione',
+                heading: 'Cosa succede? La musica delle particelle elementari',
+                body: `
+                    <p>Nel Modello Standard della fisica, gli elettroni, i quark e i fotoni sono trattati come <strong>punti matematici senza dimensione</strong>. Questa semplificazione crea però infiniti matematici quando si tenta di unire la meccanica quantistica con la gravità di Einstein.</p>
+                    <p>La Teoria delle Stringhe sostituisce il punto con un minuscolo <strong>filamento unidimensionale vibrante</strong> (lungo circa 10⁻³⁵ metri, la lunghezza di Planck). Proprio come la corda di un violino produce note diverse a seconda di come vibra, <strong>ogni modo di vibrazione della stringa corrisponde a una particella elementare diversa</strong>: le armoniche basse danno origine a particelle leggere o prive di massa (come il fotone o il gravitone), mentre armoniche più alte producono particelle più massicce.</p>
+                `,
+                didYouKnow: 'La tensione di una stringa fondamentale è enorme: circa 10³⁹ tonnellate (1.000 miliardi di miliardi di miliardi di miliardi di tonnellate). È proprio questa tensione colossale a comprimere la stringa su una scala talmente minuscola da farla apparire, a tutti i nostri strumenti attuali, come un semplice punto.'
+            },
+            worldsheet: {
+                title: '2. Stringhe Aperte e Chiuse (Interazioni e Gravità)',
+                hint: 'Regola l\'energia e avvia la fusione delle stringhe o l\'emissione del gravitone',
+                heading: 'Cosa succede? Dal punto di collisione al foglio di universo',
+                body: `
+                    <p>Quando due particelle puntiformi si scontrano, l'interazione avviene in un singolo istante e luogo ben definito. Le stringhe, invece, tracciano nel tempo una superficie bidimensionale continua chiamata <strong>foglio di universo (worldsheet)</strong>: una striscia per le stringhe aperte e un tubo per quelle chiuse.</p>
+                    <p>Due stringhe aperte possono unire le proprie estremità e poi dividersi di nuovo, scambiando un bosone di forza (come un fotone). Ma una stringa aperta può anche <strong>chiudersi su se stessa formando un anello chiuso</strong>: questo anello vibra esattamente con le proprietà del <em>gravitone</em>, il mediatore della gravità, e non avendo estremità vincolate può staccarsi verso lo spazio extra.</p>
+                `,
+                didYouKnow: 'La Teoria delle Stringhe è l\'unica teoria fisica in cui la gravità non viene aggiunta a mano, ma emerge automaticamente: se imponi che le stringhe obbediscano alle leggi della meccanica quantistica e della relatività, nei loro modi di vibrazione chiusi compare inevitabilmente una particella priva di massa con spin 2, identica al gravitone previsto dalla Relatività Generale.'
+            },
+            dimensions: {
+                title: '3. Dimensioni Extra Arrotolate (Spazi di Calabi-Yau)',
+                hint: 'Aumenta lo zoom fino alla scala di Planck o ruota la varietà di Calabi-Yau',
+                heading: 'Cosa succede? Perché non vediamo le dimensioni nascoste',
+                body: `
+                    <p>Affinché le equazioni della Teoria delle Superstringhe siano matematicamente coerenti e prive di anomalie, lo spaziotempo deve avere <strong>10 dimensioni</strong>: il tempo, le 3 dimensioni spaziali che conosciamo e <strong>6 dimensioni spaziali extra</strong>.</p>
+                    <p>Per capire perché non le vediamo, immagina un cavo elettrico sospeso: da lontano sembra una semplice <em>linea unidimensionale (1D)</em>, ma se lo osservi con una potente lente scopri che ha anche una <em>circonferenza arrotolata (2D)</em> attorno a cui può camminare una formica. Allo stesso modo, in ogni punto del nostro universo le 6 dimensioni extra sono arrotolate in minuscole forme geometriche chiamate <strong>varietà di Calabi-Yau</strong>, la cui forma determina le masse e le cariche delle particelle.</p>
+                `,
+                didYouKnow: 'La forma esatta della varietà di Calabi-Yau agisce come la cassa di risonanza di uno strumento musicale: il numero di "buchi" (topologia) presenti in queste 6 dimensioni arrotolate stabilisce quante famiglie di particelle esistono nel nostro universo (per esempio perché esistono esattamente tre generazioni di quark e leptoni).'
+            },
+            mtheory: {
+                title: '4. Dualità e Teoria M (Brane e Unificazione)',
+                hint: 'Regola la costante di accoppiamento per esplorare dualità e D-brane',
+                heading: 'Cosa succede? Cinque teorie riunite in un unico quadro a 11 dimensioni',
+                body: `
+                    <p>All'inizio degli anni '90 esistevano cinque diverse versioni matematiche della teoria delle superstringhe (Tipo I, Tipo IIA, Tipo IIB, Eterotica-O ed Eterotica-E). Nel 1995 il fisico Edward Witten dimostrò che non erano teorie rivali, ma <strong>cinque diversi punti di vista della stessa teoria fondamentale a 11 dimensioni</strong>, chiamata <strong>Teoria M</strong>, collegati tra loro da trasformazioni dette <em>dualità</em> (T-dualità e S-dualità).</p>
+                    <p>In questo scenario a 11 dimensioni (il <em>Bulk</em>) esistono oggetti estesi chiamati <strong>D-brane</strong>. Le stringhe aperte (che formano la materia e le forze elettromagnetica e nucleari) hanno le estremità ancorate alla nostra <strong>D3-brana</strong> (il nostro universo osservabile), mentre le stringhe chiuse (i gravitoni) possono viaggiare liberamente nello spazio tra brane diverse.</p>
+                `,
+                didYouKnow: 'Questo modello "a brane" offre una spiegazione elegante del perché la gravità appaia così debole rispetto all\'elettromagnetismo: mentre i fotoni e gli elettroni restano intrappolati sulla nostra D3-brana senza potersi disperdere, i gravitoni (stringhe chiuse) si propagano anche nelle dimensioni extra del Bulk diluendo la propria intensità.'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO MODULI DI SIMULAZIONE
+        // =========================================================================
+
+        // --- Modulo 1: Dai Punti alle Stringhe ---
+        const simVibrations = {
+            stringType: 'open', // 'open' | 'closed'
+            harmonic: 1,        // 1, 2, 3, 4
+            tension: 55,        // 20 .. 100
+            phase: 0,
+            init() {
+                this.stringType = 'open';
+                this.harmonic = 1;
+                this.tension = 55;
+            },
+            getParticleInfo() {
+                const openCatalog = {
+                    1: { name: 'Fotone (γ)', mass: '0 MeV/c² (Massa nulla)', spin: '1 (Bosone vettore)', color: '#38bdf8' },
+                    2: { name: 'Elettrone (e⁻)', mass: '0,511 MeV/c²', spin: '1/2 (Fermione)', color: '#34d399' },
+                    3: { name: 'Quark Top (t)', mass: '173.000 MeV/c²', spin: '1/2 (Fermione)', color: '#fb7185' },
+                    4: { name: 'Bosone W / Z', mass: '~80.400 MeV/c²', spin: '1 (Bosone pesante)', color: '#a78bfa' }
+                };
+                const closedCatalog = {
+                    1: { name: 'Gravitone (G)', mass: '0 MeV/c² (Massa nulla)', spin: '2 (Tensore metrico)', color: '#fbbf24' },
+                    2: { name: 'Dilatone (Φ)', mass: 'Modo scalare fondamentale', spin: '0 (Scalare)', color: '#38bdf8' },
+                    3: { name: 'Modo Kaluza-Klein', mass: 'Stato eccitato compatto', spin: '2 (Torre massiva)', color: '#a78bfa' },
+                    4: { name: 'Stato di Planck', mass: '~10¹⁹ GeV/c²', spin: '4 (Risonanza alta)', color: '#fb7185' }
+                };
+                return this.stringType === 'open'
+                    ? openCatalog[this.harmonic]
+                    : closedCatalog[this.harmonic];
+            },
+            update(dt) {
+                const freqFactor = this.harmonic * (0.65 + (this.tension / 100) * 1.15);
+                this.phase += dt * 4.5 * freqFactor;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const info = this.getParticleInfo();
+
+                // Divisore centrale verticale: Sinistra = Visione Classica (Punto), Destra = Visione Stringhe
+                const splitX = w * 0.34;
+                const leftCx = splitX * 0.5;
+                const rightCx = splitX + (w - splitX) * 0.5;
+                const cy = h * 0.48;
+
+                // Linea separatrice discreta
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.55)';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(splitX, 24);
+                ctx.lineTo(splitX, h - 24);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // --- LATO SINISTRO: PARTICELLA PUNTIFORME CLASSICA ---
+                // Anelli di campo attorno al punto
+                for (let r = 22; r <= 66; r += 22) {
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.arc(leftCx, cy, r, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                // Punto 0D
+                ctx.fillStyle = info.color;
+                ctx.beginPath();
+                ctx.arc(leftCx, cy, 5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText('Modello Standard (0D)', leftCx, 34);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText('Particella puntiforme', leftCx, cy + 88);
+                ctx.fillText('Priva di struttura interna', leftCx, cy + 104);
+
+                // --- LATO DESTRO: STRINGA VIBRANTE (1D) ---
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(
+                    this.stringType === 'open' ? 'Stringa Aperta Vibrante (1D)' : 'Stringa Chiusa Vibrante (Anello 1D)',
+                    rightCx,
+                    34
+                );
+
+                // Ampiezza inversamente legata alla tensione (più tesa = vibrazioni più strette e rapide)
+                const amp = (52 - (this.tension / 100) * 24) / Math.sqrt(this.harmonic * 0.7);
+                const osc = Math.sin(this.phase);
+
+                if (this.stringType === 'open') {
+                    const spanW = Math.min(280, (w - splitX) * 0.72);
+                    const startX = rightCx - spanW * 0.5;
+                    const endX = rightCx + spanW * 0.5;
+
+                    // Asse di riposo tratteggiato
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(startX, cy);
+                    ctx.lineTo(endX, cy);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // Inviluppo massimo dell'onda stazionaria
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    for (let i = 0; i <= 80; i++) {
+                        const u = i / 80;
+                        const x = startX + u * spanW;
+                        const y = cy + Math.sin(u * Math.PI * this.harmonic) * amp;
+                        if (i === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.stroke();
+
+                    // Corda vibrante attiva
+                    ctx.strokeStyle = info.color;
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    for (let i = 0; i <= 90; i++) {
+                        const u = i / 90;
+                        const x = startX + u * spanW;
+                        const y = cy + Math.sin(u * Math.PI * this.harmonic) * amp * osc;
+                        if (i === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.stroke();
+
+                    // Estremità della stringa aperta (cariche / D-brana)
+                    [startX, endX].forEach(ex => {
+                        ctx.fillStyle = '#0d111a';
+                        ctx.strokeStyle = '#f8fafc';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.arc(ex, cy, 5.5, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+                    });
+
+                    // Evidenzia i nodi stazionari interni
+                    for (let k = 1; k < this.harmonic; k++) {
+                        const nx = startX + (k / this.harmonic) * spanW;
+                        ctx.fillStyle = 'rgba(248, 250, 252, 0.65)';
+                        ctx.beginPath();
+                        ctx.arc(nx, cy, 3, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                } else {
+                    // Stringa Chiusa (anello con armoniche angolari n + 1 lobi)
+                    const baseR = Math.min(82, (w - splitX) * 0.24);
+                    const lobes = this.harmonic + 1;
+                    const radialAmp = amp * 0.42;
+
+                    // Circonferenza di riposo
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+                    ctx.setLineDash([4, 4]);
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.arc(rightCx, cy, baseR, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // Anello vibrante (onda stazionaria + componente viaggiante)
+                    ctx.strokeStyle = info.color;
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    const steps = 140;
+                    for (let i = 0; i <= steps; i++) {
+                        const theta = (i / steps) * Math.PI * 2;
+                        const r = baseR + Math.cos(lobes * theta) * radialAmp * osc;
+                        const x = rightCx + Math.cos(theta) * r;
+                        const y = cy + Math.sin(theta) * r;
+                        if (i === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.closePath();
+                    ctx.stroke();
+                }
+
+                // Scheda identità particella risultante sotto la stringa
+                const cardW = Math.min(w - splitX - 36, 340);
+                const cardH = 54;
+                const cardX = rightCx - cardW * 0.5;
+                const cardY = h - cardH - 18;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = info.color;
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(cardX, cardY, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = info.color;
+                ctx.font = '600 13px Inter, sans-serif';
+                ctx.fillText(`Particella: ${info.name}`, rightCx, cardY + 21);
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.fillText(`${info.mass} · Spin ${info.spin}`, rightCx, cardY + 40);
+            }
+        };
+
+        // --- Modulo 2: Stringhe Aperte e Chiuse (Worldsheet e Gravitoni) ---
+        const simWorldsheet = {
+            experiment: 'fusion', // 'fusion' (fusione/scambio fotone) | 'graviton' (chiusura in gravitone verso spazio extra)
+            collisionEnergy: 65,  // 20 .. 100%
+            progress: 0,
+            running: true,
+            init() {
+                this.experiment = 'fusion';
+                this.collisionEnergy = 65;
+                this.progress = 0;
+                this.running = true;
+            },
+            triggerExperiment(type) {
+                this.experiment = type;
+                this.progress = 0;
+                this.running = true;
+            },
+            update(dt) {
+                if (!this.running) return;
+                const speed = 0.24 + (this.collisionEnergy / 100) * 0.24;
+                this.progress += dt * speed;
+                if (this.progress >= 1) {
+                    this.progress = 1;
+                    this.running = false;
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const p = this.progress;
+
+                if (this.experiment === 'fusion') {
+                    // ESPERIMENTO A: FUSIONE E DIVISIONE DI DUE STRINGHE APERTE (WORLDSHEET A PANTALONE/PONTE)
+                    const marginX = w * 0.14;
+                    const spanX = w - marginX * 2;
+                    const cy = h * 0.50;
+                    const sepY = h * 0.23;
+                    const strLen = 48;
+
+                    // Disegna il foglio di universo (Worldsheet) continuo da sinistra (t=0) a destra (t=1)
+                    // Due strisce aperte convergono in una singola stringa intermedia (t=0.35..0.65) e poi si ridividono
+                    const tCurX = marginX + p * spanX;
+
+                    // Superficie ombreggiata del worldsheet fino all'istante corrente p
+                    const steps = 60;
+                    const maxStep = Math.floor(steps * p);
+
+                    if (maxStep > 0) {
+                        // Disegna le due bande di worldsheet
+                        ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+                        ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+                        ctx.lineWidth = 1;
+
+                        // Banda superiore e inferiore
+                        for (const branch of [-1, 1]) {
+                            ctx.beginPath();
+                            for (let i = 0; i <= maxStep; i++) {
+                                const u = i / steps;
+                                const x = marginX + u * spanX;
+                                const mergeFactor = Math.exp(-Math.pow((u - 0.5) / 0.16, 2));
+                                const centerY = cy + branch * sepY * (1 - mergeFactor * 0.85);
+                                const yTop = centerY - strLen * 0.5;
+                                if (i === 0) ctx.moveTo(x, yTop);
+                                else ctx.lineTo(x, yTop);
+                            }
+                            for (let i = maxStep; i >= 0; i--) {
+                                const u = i / steps;
+                                const x = marginX + u * spanX;
+                                const mergeFactor = Math.exp(-Math.pow((u - 0.5) / 0.16, 2));
+                                const centerY = cy + branch * sepY * (1 - mergeFactor * 0.85);
+                                const yBot = centerY + strLen * 0.5;
+                                ctx.lineTo(x, yBot);
+                            }
+                            ctx.closePath();
+                            ctx.fill();
+                            ctx.stroke();
+                        }
+                    }
+
+                    // Istante centrale di fusione: bosone mediatore scambiato (Fotone)
+                    if (p > 0.36) {
+                        const midX = marginX + 0.5 * spanX;
+                        ctx.strokeStyle = '#fbbf24';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        for (let s = 0; s <= 20; s++) {
+                            const u = s / 20;
+                            const wy = (cy - 24) + u * 48;
+                            const wx = midX + Math.sin(u * Math.PI * 4) * 5;
+                            if (s === 0) ctx.moveTo(wx, wy);
+                            else ctx.lineTo(wx, wy);
+                        }
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#fbbf24';
+                        ctx.font = '600 11px Inter, sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('Fusione / Scambio Fotone', midX, cy - 52);
+                    }
+
+                    // Disegna le due stringhe vibranti all'istante corrente p
+                    const mergeNow = Math.exp(-Math.pow((p - 0.5) / 0.16, 2));
+                    for (const branch of [-1, 1]) {
+                        const centerY = cy + branch * sepY * (1 - mergeNow * 0.85);
+                        ctx.strokeStyle = branch < 0 ? '#38bdf8' : '#34d399';
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        for (let k = 0; k <= 24; k++) {
+                            const v = k / 24;
+                            const sy = (centerY - strLen * 0.5) + v * strLen;
+                            const sx = tCurX + Math.sin(v * Math.PI * 2 + p * 18) * (6 + (this.collisionEnergy / 100) * 6);
+                            if (k === 0) ctx.moveTo(sx, sy);
+                            else ctx.lineTo(sx, sy);
+                        }
+                        ctx.stroke();
+                    }
+
+                    // Asse temporale in basso
+                    ctx.strokeStyle = '#33415c';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(marginX, h - 32);
+                    ctx.lineTo(marginX + spanX, h - 32);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Evoluzione nel tempo → (Worldsheet bidimensionale continuo, nessuna singolarità puntiforme)', w * 0.5, h - 14);
+
+                } else {
+                    // ESPERIMENTO B: CHIUSURA DI UNA STRINGA APERTA E DISTACCO DI UN GRAVITONE NEL BULK
+                    const braneY = h * 0.68;
+                    const marginX = w * 0.12;
+                    const spanX = w - marginX * 2;
+
+                    // Disegna il piano della nostra D-brana (Universo osservabile 3D) in basso
+                    ctx.fillStyle = 'rgba(56, 189, 248, 0.10)';
+                    ctx.fillRect(marginX, braneY, spanX, 24);
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(marginX, braneY);
+                    ctx.lineTo(marginX + spanX, braneY);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.font = '600 11px Inter, sans-serif';
+                    ctx.textAlign = 'left';
+                    ctx.fillText('La nostra D-Brana (Universo osservabile: estremità vincolate)', marginX, braneY + 40);
+
+                    // Spazio extra (Bulk) sopra la brana
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.textAlign = 'right';
+                    ctx.fillText('Spazio Extra (Bulk): accessibile solo alle stringhe chiuse', marginX + spanX, 32);
+
+                    // Posizione X corrente lungo l'evoluzione temporale
+                    const curX = marginX + 40 + p * (spanX - 80);
+
+                    // Fase 1 (p < 0.45): Stringa aperta ad arco ancorata con entrambe le estremità alla brana
+                    // Fase 2 (p >= 0.45): Le due estremità si toccano, si stacca un anello chiuso (Gravitone) che sale nel Bulk!
+                    if (p < 0.45) {
+                        const pinch = p / 0.45; // 0 -> 1: le due estremità si avvicinano
+                        const footHalfSpan = 42 * (1 - pinch * 0.88);
+                        const archH = 64 + pinch * 18;
+
+                        ctx.strokeStyle = '#34d399';
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        for (let i = 0; i <= 40; i++) {
+                            const u = i / 40; // 0 .. 1
+                            const ang = Math.PI * (1 - u); // PI -> 0
+                            const sx = curX + Math.cos(ang) * footHalfSpan + Math.sin(u * Math.PI * 3 + p * 20) * 4;
+                            const sy = braneY - Math.sin(ang) * archH;
+                            if (i === 0) ctx.moveTo(sx, sy);
+                            else ctx.lineTo(sx, sy);
+                        }
+                        ctx.stroke();
+
+                        // Estremità ancorate sulla brana
+                        [curX - footHalfSpan, curX + footHalfSpan].forEach(fx => {
+                            ctx.fillStyle = '#f8fafc';
+                            ctx.beginPath();
+                            ctx.arc(fx, braneY, 5, 0, Math.PI * 2);
+                            ctx.fill();
+                        });
+                    } else {
+                        const releaseT = (p - 0.45) / 0.55; // 0 -> 1
+
+                        // Stringa aperta residua più piccola rimasta ancorata sulla brana
+                        ctx.strokeStyle = '#34d399';
+                        ctx.lineWidth = 2.5;
+                        ctx.beginPath();
+                        ctx.moveTo(curX - 24, braneY);
+                        ctx.quadraticCurveTo(curX, braneY - 22, curX + 24, braneY);
+                        ctx.stroke();
+
+                        [curX - 24, curX + 24].forEach(fx => {
+                            ctx.fillStyle = '#f8fafc';
+                            ctx.beginPath();
+                            ctx.arc(fx, braneY, 4.5, 0, Math.PI * 2);
+                            ctx.fill();
+                        });
+
+                        // Anello chiuso (Gravitone) che si stacca e si propaga nello spazio extra!
+                        const gravY = (braneY - 58) - releaseT * (braneY - 125);
+                        const gravR = 24;
+
+                        // Scia tubolare del gravitone nel Bulk
+                        ctx.strokeStyle = 'rgba(251, 191, 36, 0.25)';
+                        ctx.setLineDash([3, 3]);
+                        ctx.beginPath();
+                        ctx.moveTo(marginX + 40 + 0.45 * (spanX - 80), braneY - 58);
+                        ctx.lineTo(curX, gravY);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+
+                        // Stringa chiusa vibrante (Gravitone)
+                        ctx.strokeStyle = '#fbbf24';
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        for (let i = 0; i <= 60; i++) {
+                            const theta = (i / 60) * Math.PI * 2;
+                            const r = gravR + Math.cos(2 * theta) * Math.sin(p * 26) * 4.5;
+                            const gx = curX + Math.cos(theta) * r;
+                            const gy = gravY + Math.sin(theta) * r;
+                            if (i === 0) ctx.moveTo(gx, gy);
+                            else ctx.lineTo(gx, gy);
+                        }
+                        ctx.closePath();
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#fbbf24';
+                        ctx.font = '600 12px Inter, sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('Gravitone (Stringa Chiusa Libera)', curX, gravY - gravR - 12);
+                    }
+                }
+            }
+        };
+
+        // --- Modulo 3: Dimensioni Extra Arrotolate (Calabi-Yau) ---
+        const simDimensions = {
+            zoomLevel: 0.45,     // 0 (Macroscopico 1D) .. 1 (Scala di Planck 10^-35 m)
+            compactRadius: 55,   // 25 .. 90%
+            rotAngle: 0.4,
+            antAngle: 0,
+            init() {
+                this.zoomLevel = 0.45;
+                this.compactRadius = 55;
+                this.rotAngle = 0.4;
+                this.antAngle = 0;
+            },
+            update(dt) {
+                this.rotAngle += dt * 0.45;
+                this.antAngle += dt * 1.8;
+            },
+            // Disegna una proiezione geometrica 3D/6D stilizzata di una varietà di Calabi-Yau
+            drawCalabiYau(cx, cy, radius, angle) {
+                ctx.save();
+                ctx.translate(cx, cy);
+
+                // Disegna 6 lobi intrecciati (proiezione bidimensionale della quintica di Calabi-Yau)
+                const lobes = 5;
+                for (let k = 0; k < lobes; k++) {
+                    const baseRot = angle + (k * Math.PI * 2) / lobes;
+                    ctx.save();
+                    ctx.rotate(baseRot);
+
+                    // Superficie curva del lobo
+                    const grad = ctx.createLinearGradient(-radius, 0, radius, 0);
+                    grad.addColorStop(0, 'rgba(167, 139, 250, 0.22)');
+                    grad.addColorStop(0.5, 'rgba(56, 189, 248, 0.35)');
+                    grad.addColorStop(1, 'rgba(251, 191, 36, 0.22)');
+
+                    ctx.fillStyle = grad;
+                    ctx.strokeStyle = k % 2 === 0 ? 'rgba(167, 139, 250, 0.72)' : 'rgba(56, 189, 248, 0.65)';
+                    ctx.lineWidth = 1.4;
+
+                    ctx.beginPath();
+                    for (let i = 0; i <= 50; i++) {
+                        const t = (i / 50) * Math.PI * 2;
+                        const rx = Math.cos(t) * radius * 0.86;
+                        const ry = Math.sin(t) * radius * 0.42 + Math.sin(t * 2 + angle) * (radius * 0.16);
+                        if (i === 0) ctx.moveTo(rx, ry);
+                        else ctx.lineTo(rx, ry);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Reticolo interno del lobo
+                    ctx.strokeStyle = 'rgba(226, 232, 240, 0.14)';
+                    ctx.lineWidth = 0.8;
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, radius * 0.65, radius * 0.24, 0.25, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    ctx.restore();
+                }
+
+                // Stringa avvolta attorno a uno dei cicli interni
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, radius * 0.36, radius * 0.18, angle * 1.3, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.restore();
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const z = this.zoomLevel;
+
+                // Parte superiore: Analogia del Cavo Sospeso (da Linea 1D a Cilindro 2D con dimensione circolare)
+                const topCy = h * 0.27;
+                const cableLeft = w * 0.12;
+                const cableRight = w * 0.88;
+                const cableLen = cableRight - cableLeft;
+
+                // Lo spessore apparente del cavo cresce con lo zoom e con il raggio di compattificazione
+                const maxTubeR = 26 + (this.compactRadius / 100) * 26;
+                const apparentR = 1.5 + Math.pow(z, 1.5) * maxTubeR;
+
+                // Disegna il cilindro / cavo
+                if (apparentR < 4) {
+                    // Vista da lontano: appare come una semplice linea 1D
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.moveTo(cableLeft, topCy);
+                    ctx.lineTo(cableRight, topCy);
+                    ctx.stroke();
+                } else {
+                    // Vista ingrandita: emerge la seconda dimensione arrotolata (cilindro 2D)
+                    ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
+                    ctx.fillRect(cableLeft, topCy - apparentR, cableLen, apparentR * 2);
+
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(cableLeft, topCy - apparentR);
+                    ctx.lineTo(cableRight, topCy - apparentR);
+                    ctx.moveTo(cableLeft, topCy + apparentR);
+                    ctx.lineTo(cableRight, topCy + apparentR);
+                    ctx.stroke();
+
+                    // Anelli circonferenziali che mostrano la dimensione arrotolata
+                    for (let k = 0; k <= 5; k++) {
+                        const rx = cableLeft + (k / 5) * cableLen;
+                        ctx.strokeStyle = k === 3 ? '#fbbf24' : 'rgba(56, 189, 248, 0.35)';
+                        ctx.lineWidth = k === 3 ? 2 : 1;
+                        ctx.beginPath();
+                        ctx.ellipse(rx, topCy, apparentR * 0.35, apparentR, 0, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
+
+                    // Particella / Formica che percorre la dimensione circolare arrotolata
+                    const loopX = cableLeft + (3 / 5) * cableLen;
+                    const antX = loopX + Math.cos(this.antAngle) * (apparentR * 0.35);
+                    const antY = topCy + Math.sin(this.antAngle) * apparentR;
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.beginPath();
+                    ctx.arc(antX, antY, 4.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(
+                    z < 0.3
+                        ? 'Analogia del Cavo (Vista Macroscopica): appare una semplice linea 1D'
+                        : 'Analogia del Cavo (Vista Ingrandita): emerge la dimensione circolare arrotolata',
+                    w * 0.5,
+                    topCy - apparentR - 14
+                );
+
+                // Parte inferiore: Griglia dello spazio 3D ordinario con Varietà di Calabi-Yau 6D a ogni nodo
+                const botCy = h * 0.72;
+                const gridCols = 5;
+                const gridSpan = w * 0.72;
+                const gridStart = (w - gridSpan) * 0.5;
+
+                // Linea della griglia spaziale macroscopica
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(gridStart - 20, botCy);
+                ctx.lineTo(gridStart + gridSpan + 20, botCy);
+                ctx.stroke();
+
+                const cySize = 8 + Math.pow(z, 1.3) * (24 + (this.compactRadius / 100) * 24);
+
+                for (let c = 0; c < gridCols; c++) {
+                    const nx = gridStart + (c / (gridCols - 1)) * gridSpan;
+                    if (z < 0.22) {
+                        // Sotto la soglia di zoom: i nodi appaiono come semplici punti 0D
+                        ctx.fillStyle = '#a78bfa';
+                        ctx.beginPath();
+                        ctx.arc(nx, botCy, 4, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        this.drawCalabiYau(nx, botCy, cySize, this.rotAngle + c * 0.5);
+                    }
+                }
+
+                ctx.fillStyle = '#c4b5fd';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(
+                    z < 0.22
+                        ? 'Spazio Ordinario: le 6 dimensioni extra sono invisibili'
+                        : 'Scala di Planck (10⁻³⁵ m): Varietà di Calabi-Yau 6D in ogni punto dello spazio',
+                    w * 0.5,
+                    h - 16
+                );
+            }
+        };
+
+        // --- Modulo 4: Dualità e Teoria M (Brane e Unificazione) ---
+        const simMTheory = {
+            viewMode: 'branes', // 'branes' (D-Brane nel Bulk 11D) | 'pentagon' (Unificazione delle 5 teorie nella Teoria M)
+            couplingG: 0.45,    // 0.10 .. 0.95 (Costante di accoppiamento / Dualità S e T)
+            phase: 0,
+            init() {
+                this.viewMode = 'branes';
+                this.couplingG = 0.45;
+            },
+            update(dt) {
+                this.phase += dt * 2.6;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                if (this.viewMode === 'branes') {
+                    // VISUALIZZAZIONE D-BRANE NEL BULK A 11 DIMENSIONI
+                    const marginX = w * 0.14;
+                    const braneW = w - marginX * 2;
+                    const ourBraneY = h * 0.68;
+                    const shadowBraneY = h * 0.26;
+                    const skew = 22;
+
+                    // --- BRANA PARALLELA (MONDO OMBRA / BRANA LONTANA) ---
+                    ctx.fillStyle = 'rgba(167, 139, 250, 0.10)';
+                    ctx.strokeStyle = 'rgba(167, 139, 250, 0.65)';
+                    ctx.lineWidth = 1.8;
+                    ctx.beginPath();
+                    ctx.moveTo(marginX + skew, shadowBraneY - 14);
+                    ctx.lineTo(marginX + braneW + skew, shadowBraneY - 14);
+                    ctx.lineTo(marginX + braneW - skew, shadowBraneY + 14);
+                    ctx.lineTo(marginX - skew, shadowBraneY + 14);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#c4b5fd';
+                    ctx.font = '600 11px Inter, sans-serif';
+                    ctx.textAlign = 'left';
+                    ctx.fillText('D3-Brana Parallela (Settore Nascosto)', marginX + skew, shadowBraneY - 22);
+
+                    // --- NOSTRA D3-BRANA (UNIVERSO OSSERVABILE) ---
+                    ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    ctx.moveTo(marginX + skew, ourBraneY - 16);
+                    ctx.lineTo(marginX + braneW + skew, ourBraneY - 16);
+                    ctx.lineTo(marginX + braneW - skew, ourBraneY + 16);
+                    ctx.lineTo(marginX - skew, ourBraneY + 16);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.font = '600 12px Inter, sans-serif';
+                    ctx.textAlign = 'left';
+                    ctx.fillText('La nostra D3-Brana (Universo Osservabile: Materia e Fotoni)', marginX - skew, ourBraneY + 34);
+
+                    // --- STRINGHE APERTE ANCORATE ALLA NOSTRA D3-BRANA ---
+                    // Con accoppiamento forte (couplingG alto), le stringhe si stirano formando membrane (M2-brane)
+                    const stretch = 1 + this.couplingG * 0.7;
+                    const openPositions = [w * 0.30, w * 0.68];
+
+                    openPositions.forEach((ox, idx) => {
+                        const footSpan = 34;
+                        const archH = 42 * stretch;
+                        const color = idx === 0 ? '#34d399' : '#fb7185';
+
+                        ctx.strokeStyle = color;
+                        ctx.lineWidth = 2.8;
+                        ctx.beginPath();
+                        for (let i = 0; i <= 30; i++) {
+                            const u = i / 30;
+                            const ang = Math.PI * (1 - u);
+                            const sx = ox + Math.cos(ang) * footSpan + Math.sin(u * Math.PI * 2 + this.phase * 2) * 3;
+                            const sy = ourBraneY - Math.sin(ang) * archH;
+                            if (i === 0) ctx.moveTo(sx, sy);
+                            else ctx.lineTo(sx, sy);
+                        }
+                        ctx.stroke();
+
+                        // Estremità vincolate alla brana (non possono staccarsi)
+                        [ox - footSpan, ox + footSpan].forEach(fx => {
+                            ctx.fillStyle = '#f8fafc';
+                            ctx.beginPath();
+                            ctx.arc(fx, ourBraneY, 5, 0, Math.PI * 2);
+                            ctx.fill();
+                        });
+
+                        ctx.fillStyle = color;
+                        ctx.font = '11px Inter, sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(idx === 0 ? 'Fotone / Quark' : 'Elettrone / Gluone', ox, ourBraneY + 14);
+                    });
+
+                    // --- STRINGA CHIUSA (GRAVITONE) CHE VIAGGIA NEL BULK TRA LE DUE BRANE ---
+                    const bulkX = w * 0.50;
+                    const travelNorm = (Math.sin(this.phase * 0.75) + 1) * 0.5; // 0 .. 1 tra le due brane
+                    const gravY = (ourBraneY - 26) - travelNorm * (ourBraneY - shadowBraneY - 52);
+
+                    // Colonna di propagazione gravitazionale nel Bulk
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.24)';
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(bulkX, ourBraneY - 16);
+                    ctx.lineTo(bulkX, shadowBraneY + 14);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // Anello Gravitone
+                    const gravR = 18 + this.couplingG * 6;
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    for (let i = 0; i <= 50; i++) {
+                        const theta = (i / 50) * Math.PI * 2;
+                        const r = gravR + Math.cos(2 * theta) * Math.sin(this.phase * 4) * 3.5;
+                        const gx = bulkX + Math.cos(theta) * r;
+                        const gy = gravY + Math.sin(theta) * r * 0.75;
+                        if (i === 0) ctx.moveTo(gx, gy);
+                        else ctx.lineTo(gx, gy);
+                    }
+                    ctx.closePath();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = '600 11px Inter, sans-serif';
+                    ctx.textAlign = 'left';
+                    ctx.fillText('Gravitone (Stringa Chiusa)', bulkX + gravR + 10, gravY - 3);
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.fillText('Libero nel Bulk 11D', bulkX + gravR + 10, gravY + 11);
+
+                } else {
+                    // VISUALIZZAZIONE PENTAGONO DELLE 5 TEORIE E UNIFICAZIONE NELLA TEORIA M (11D)
+                    const cx = w * 0.50;
+                    const cy = h * 0.50;
+                    const orbitR = Math.min(w * 0.31, h * 0.34);
+
+                    const theories = [
+                        { name: 'Tipo I', desc: 'Aperte + Chiuse', color: '#38bdf8' },
+                        { name: 'Tipo IIA', desc: 'Non-chirale 10D', color: '#34d399' },
+                        { name: 'Tipo IIB', desc: 'Chirale 10D', color: '#a78bfa' },
+                        { name: 'Eterotica-O', desc: 'Gruppo SO(32)', color: '#fb7185' },
+                        { name: 'Eterotica-E', desc: 'Gruppo E₈×E₈', color: '#38bdf8' }
+                    ];
+
+                    // Calcola vertici del pentagono
+                    const nodes = theories.map((t, i) => {
+                        const ang = -Math.PI / 2 + (i * Math.PI * 2) / 5;
+                        return {
+                            ...t,
+                            x: cx + Math.cos(ang) * orbitR,
+                            y: cy + Math.sin(ang) * orbitR
+                        };
+                    });
+
+                    // Linee di dualità (S-dualità e T-dualità) tra le 5 teorie
+                    ctx.strokeStyle = `rgba(56, 189, 248, ${0.22 + this.couplingG * 0.45})`;
+                    ctx.lineWidth = 1.6;
+                    for (let i = 0; i < nodes.length; i++) {
+                        const a = nodes[i];
+                        const b = nodes[(i + 1) % nodes.length];
+                        ctx.beginPath();
+                        ctx.moveTo(a.x, a.y);
+                        ctx.lineTo(b.x, b.y);
+                        ctx.stroke();
+
+                        // Raggi di unificazione verso il nucleo centrale della Teoria M
+                        ctx.strokeStyle = `rgba(251, 191, 36, ${0.25 + this.couplingG * 0.55})`;
+                        ctx.beginPath();
+                        ctx.moveTo(a.x, a.y);
+                        ctx.lineTo(cx, cy);
+                        ctx.stroke();
+                    }
+
+                    // Impulso di dualità che viaggia lungo il perimetro
+                    const edgeIdx = Math.floor((this.phase * 0.4) % 5);
+                    const edgeFrac = (this.phase * 0.4) % 1;
+                    const nA = nodes[edgeIdx];
+                    const nB = nodes[(edgeIdx + 1) % 5];
+                    const dualX = nA.x + (nB.x - nA.x) * edgeFrac;
+                    const dualY = nA.y + (nB.y - nA.y) * edgeFrac;
+
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.beginPath();
+                    ctx.arc(dualX, dualY, 5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Nucleo centrale: TEORIA M (11 Dimensioni)
+                    const coreR = 38 + this.couplingG * 14;
+                    const halo = ctx.createRadialGradient(cx, cy, coreR * 0.4, cx, cy, coreR * 1.9);
+                    halo.addColorStop(0, 'rgba(251, 191, 36, 0.55)');
+                    halo.addColorStop(1, 'rgba(251, 191, 36, 0)');
+                    ctx.fillStyle = halo;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, coreR * 1.9, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#0d111a';
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = '700 13px Inter, sans-serif';
+                    ctx.fillText('Teoria M', cx, cy - 2);
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.fillText('11 Dimensioni', cx, cy + 13);
+
+                    // Disegna i 5 nodi delle teorie delle stringhe
+                    for (const n of nodes) {
+                        ctx.fillStyle = '#0d111a';
+                        ctx.strokeStyle = n.color;
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.roundRect(n.x - 48, n.y - 20, 96, 40, 8);
+                        ctx.fill();
+                        ctx.stroke();
+
+                        ctx.fillStyle = n.color;
+                        ctx.font = '600 11px Inter, sans-serif';
+                        ctx.fillText(n.name, n.x, n.y - 3);
+
+                        ctx.fillStyle = '#94a3b8';
+                        ctx.font = '9px "JetBrains Mono", monospace';
+                        ctx.fillText(n.desc, n.x, n.y + 11);
+                    }
+                }
+            }
+        };
+
+        // =========================================================================
+        // 4. GESTIONE INTERFACCIA E CONTROLLI DINAMICI PER SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'vibrations') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Topologia della Stringa</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="vib-type-open" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simVibrations.stringType === 'open' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Stringa Aperta (Estremità libere)
+                            </button>
+                            <button id="vib-type-closed" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simVibrations.stringType === 'closed' ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Stringa Chiusa (Anello)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Modo di Vibrazione (Armonica n)</label>
+                        <div class="grid grid-cols-4 gap-2">
+                            ${[1, 2, 3, 4].map(n => `
+                                <button data-harm="${n}" class="harm-btn px-2.5 py-2 rounded-lg text-xs font-mono font-medium border transition ${simVibrations.harmonic === n ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                    n = ${n}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="vib-tension-slider" class="font-medium text-slate-300">Tensione della Stringa</label>
+                            <span id="vib-tension-val" class="font-mono text-accent-cyan">${simVibrations.tension}%</span>
+                        </div>
+                        <input id="vib-tension-slider" type="range" min="20" max="100" value="${simVibrations.tension}" class="w-full">
+                    </div>
+                `;
+
+                document.getElementById('vib-type-open').addEventListener('click', () => {
+                    simVibrations.stringType = 'open';
+                    renderControlsForTab('vibrations');
+                });
+                document.getElementById('vib-type-closed').addEventListener('click', () => {
+                    simVibrations.stringType = 'closed';
+                    renderControlsForTab('vibrations');
+                });
+                document.querySelectorAll('.harm-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simVibrations.harmonic = Number(btn.dataset.harm);
+                        renderControlsForTab('vibrations');
+                    });
+                });
+                document.getElementById('vib-tension-slider').addEventListener('input', (e) => {
+                    simVibrations.tension = Number(e.target.value);
+                    document.getElementById('vib-tension-val').textContent = `${simVibrations.tension}%`;
+                });
+            }
+
+            if (tab === 'worldsheet') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Processo di Interazione</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <button id="ws-exp-fusion" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simWorldsheet.experiment === 'fusion' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Fusione Stringhe Aperte
+                            </button>
+                            <button id="ws-exp-graviton" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simWorldsheet.experiment === 'graviton' ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Emissione di un Gravitone
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="ws-energy-slider" class="font-medium text-slate-300">Energia di Collisione</label>
+                            <span id="ws-energy-val" class="font-mono text-accent-amber">${simWorldsheet.collisionEnergy}%</span>
+                        </div>
+                        <input id="ws-energy-slider" type="range" min="20" max="100" value="${simWorldsheet.collisionEnergy}" class="w-full">
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="btn-ws-replay" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-medium bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-accent-cyan transition">
+                            Ripeti Evoluzione sul Worldsheet
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('ws-exp-fusion').addEventListener('click', () => {
+                    simWorldsheet.triggerExperiment('fusion');
+                    renderControlsForTab('worldsheet');
+                });
+                document.getElementById('ws-exp-graviton').addEventListener('click', () => {
+                    simWorldsheet.triggerExperiment('graviton');
+                    renderControlsForTab('worldsheet');
+                });
+                document.getElementById('ws-energy-slider').addEventListener('input', (e) => {
+                    simWorldsheet.collisionEnergy = Number(e.target.value);
+                    document.getElementById('ws-energy-val').textContent = `${simWorldsheet.collisionEnergy}%`;
+                });
+                document.getElementById('btn-ws-replay').addEventListener('click', () => {
+                    simWorldsheet.triggerExperiment(simWorldsheet.experiment);
+                });
+            }
+
+            if (tab === 'dimensions') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="dim-zoom-slider" class="font-medium text-slate-300">Ingrandimento (Scala Spaziale)</label>
+                            <span id="dim-zoom-val" class="font-mono text-accent-violet">${Math.round(simDimensions.zoomLevel * 100)}%</span>
+                        </div>
+                        <input id="dim-zoom-slider" type="range" min="0" max="100" value="${Math.round(simDimensions.zoomLevel * 100)}" class="w-full">
+                        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                            <span>Macroscopico (1 m)</span>
+                            <span>Scala di Planck (10⁻³⁵ m)</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="dim-radius-slider" class="font-medium text-slate-300">Raggio di Compattificazione</label>
+                            <span id="dim-radius-val" class="font-mono text-accent-cyan">${simDimensions.compactRadius}%</span>
+                        </div>
+                        <input id="dim-radius-slider" type="range" min="25" max="90" value="${simDimensions.compactRadius}" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button id="btn-dim-macro" class="px-3 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                            Preset: Vista Lontana
+                        </button>
+                        <button id="btn-dim-planck" class="px-3 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                            Preset: Scala di Planck
+                        </button>
+                    </div>
+                `;
+
+                const zSlider = document.getElementById('dim-zoom-slider');
+                zSlider.addEventListener('input', (e) => {
+                    simDimensions.zoomLevel = Number(e.target.value) / 100;
+                    document.getElementById('dim-zoom-val').textContent = `${e.target.value}%`;
+                });
+                document.getElementById('dim-radius-slider').addEventListener('input', (e) => {
+                    simDimensions.compactRadius = Number(e.target.value);
+                    document.getElementById('dim-radius-val').textContent = `${simDimensions.compactRadius}%`;
+                });
+                document.getElementById('btn-dim-macro').addEventListener('click', () => {
+                    simDimensions.zoomLevel = 0.08;
+                    zSlider.value = 8;
+                    document.getElementById('dim-zoom-val').textContent = '8%';
+                });
+                document.getElementById('btn-dim-planck').addEventListener('click', () => {
+                    simDimensions.zoomLevel = 0.95;
+                    zSlider.value = 95;
+                    document.getElementById('dim-zoom-val').textContent = '95%';
+                });
+            }
+
+            if (tab === 'mtheory') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Prospettiva Teoria M (11D)</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="mt-view-branes" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simMTheory.viewMode === 'branes' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                D-Brane nel Bulk 11D
+                            </button>
+                            <button id="mt-view-pentagon" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simMTheory.viewMode === 'pentagon' ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Le 5 Teorie e Dualità
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="mt-coupling-slider" class="font-medium text-slate-300">Costante di Accoppiamento (gₛ)</label>
+                            <span id="mt-coupling-val" class="font-mono text-accent-amber">${simMTheory.couplingG.toFixed(2)}</span>
+                        </div>
+                        <input id="mt-coupling-slider" type="range" min="10" max="95" value="${Math.round(simMTheory.couplingG * 100)}" class="w-full">
+                        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                            <span>Accoppiamento debole (10D)</span>
+                            <span>Accoppiamento forte (11D)</span>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('mt-view-branes').addEventListener('click', () => {
+                    simMTheory.viewMode = 'branes';
+                    renderControlsForTab('mtheory');
+                });
+                document.getElementById('mt-view-pentagon').addEventListener('click', () => {
+                    simMTheory.viewMode = 'pentagon';
+                    renderControlsForTab('mtheory');
+                });
+                document.getElementById('mt-coupling-slider').addEventListener('input', (e) => {
+                    simMTheory.couplingG = Number(e.target.value) / 100;
+                    document.getElementById('mt-coupling-val').textContent = simMTheory.couplingG.toFixed(2);
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+            if (tab === 'vibrations') {
+                const info = simVibrations.getParticleInfo();
+                ui.telemetryBar.innerHTML = `
+                    <span>Armonica: <strong class="text-sky-300">n = ${simVibrations.harmonic}</strong></span>
+                    <span>Particella: <strong class="text-amber-300">${info.name}</strong></span>
+                    <span>Spin: <strong class="text-violet-300">${info.spin}</strong></span>
+                `;
+            } else if (tab === 'worldsheet') {
+                const expLabel = simWorldsheet.experiment === 'fusion' ? 'Scambio Fotone (Stringhe Aperte)' : 'Distacco Gravitone (Anello Chiuso)';
+                ui.telemetryBar.innerHTML = `
+                    <span>Processo: <strong class="text-sky-300">${expLabel}</strong></span>
+                    <span>Avanzamento: <strong class="text-amber-300">${Math.round(simWorldsheet.progress * 100)}%</strong></span>
+                `;
+            } else if (tab === 'dimensions') {
+                const visible = simDimensions.zoomLevel >= 0.22 ? '6D Calabi-Yau Risolte' : 'Solo 3D + Tempo Visibili';
+                ui.telemetryBar.innerHTML = `
+                    <span>Dimensioni totali: <strong class="text-violet-300">10D (9 spazio + 1 tempo)</strong></span>
+                    <span>Risoluzione: <strong class="text-amber-300">${visible}</strong></span>
+                `;
+            } else if (tab === 'mtheory') {
+                const regime = simMTheory.couplingG > 0.65 ? 'Emergenza 11ª Dimensione (M2-Brane)' : 'Regime Perturbativo 10D';
+                ui.telemetryBar.innerHTML = `
+                    <span>Accoppiamento gₛ: <strong class="text-amber-300">${simMTheory.couplingG.toFixed(2)}</strong></span>
+                    <span>Regime: <strong class="text-sky-300">${regime}</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            if (tabName === 'worldsheet') {
+                simWorldsheet.triggerExperiment(simWorldsheet.experiment);
+            }
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+            if (appState.activeTab === 'vibrations') simVibrations.init();
+            if (appState.activeTab === 'worldsheet') simWorldsheet.init();
+            if (appState.activeTab === 'dimensions') simDimensions.init();
+            if (appState.activeTab === 'mtheory') simMTheory.init();
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. GESTIONE INTERAZIONI MOUSE / TOUCH SUL CANVAS
+        // =========================================================================
+        function getCanvasCoords(evt) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function onPointerDown(evt) {
+            const pos = getCanvasCoords(evt);
+            appState.pointer.isDown = true;
+            appState.pointer.startX = pos.x;
+            appState.pointer.startY = pos.y;
+            appState.pointer.currX = pos.x;
+            appState.pointer.currY = pos.y;
+            appState.pointer.lastX = pos.x;
+            appState.pointer.lastY = pos.y;
+
+            if (appState.activeTab === 'worldsheet' && !simWorldsheet.running) {
+                simWorldsheet.triggerExperiment(simWorldsheet.experiment);
+            }
+        }
+
+        function onPointerMove(evt) {
+            if (!appState.pointer.isDown) return;
+            const pos = getCanvasCoords(evt);
+            const dx = pos.x - appState.pointer.lastX;
+            appState.pointer.lastX = pos.x;
+            appState.pointer.currX = pos.x;
+            appState.pointer.currY = pos.y;
+
+            // Nel modulo 3 (Dimensioni extra), trascinare ruota manualmente le varietà di Calabi-Yau
+            if (appState.activeTab === 'dimensions') {
+                simDimensions.rotAngle += dx * 0.015;
+            }
+        }
+
+        function onPointerUp() {
+            appState.pointer.isDown = false;
+        }
+
+        canvas.addEventListener('mousedown', onPointerDown);
+        window.addEventListener('mousemove', onPointerMove);
+        window.addEventListener('mouseup', onPointerUp);
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.target === canvas) e.preventDefault();
+            onPointerDown(e);
+        }, { passive: false });
+        window.addEventListener('touchmove', (e) => {
+            if (appState.pointer.isDown) onPointerMove(e);
+        }, { passive: false });
+        window.addEventListener('touchend', onPointerUp);
+
+        // =========================================================================
+        // 6. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawStarfieldBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            ctx.fillStyle = 'rgba(226, 232, 240, 0.22)';
+            for (let i = 0; i < 45; i++) {
+                const sx = ((i * 197) % 1000) / 1000 * appState.width;
+                const sy = ((i * 313) % 1000) / 1000 * appState.height;
+                const sr = (i % 3 === 0) ? 1.3 : 0.8;
+                ctx.beginPath();
+                ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                if (appState.activeTab === 'vibrations') simVibrations.update(dt);
+                if (appState.activeTab === 'worldsheet') simWorldsheet.update(dt);
+                if (appState.activeTab === 'dimensions') simDimensions.update(dt);
+                if (appState.activeTab === 'mtheory') simMTheory.update(dt);
+            }
+
+            drawStarfieldBackground();
+
+            if (appState.activeTab === 'vibrations') simVibrations.draw();
+            if (appState.activeTab === 'worldsheet') simWorldsheet.draw();
+            if (appState.activeTab === 'dimensions') simDimensions.draw();
+            if (appState.activeTab === 'mtheory') simMTheory.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simVibrations.init();
+            simWorldsheet.init();
+            simDimensions.init();
+            simMTheory.init();
+            switchTab('vibrations');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

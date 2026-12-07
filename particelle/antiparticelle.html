@@ -1,0 +1,2208 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio: Particelle vs Antiparticelle</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        lab: {
+                            950: '#070b14',
+                            900: '#0b101b',
+                            800: '#131c2e',
+                            700: '#1e2c48',
+                            600: '#2d4066',
+                        },
+                        anti: {
+                            cyan: '#38bdf8',
+                            coral: '#fb7185',
+                            crimson: '#f43f5e',
+                            emerald: '#34d399',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0b101b;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #131c2e;
+            border: 1px solid #1e2c48;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -7px;
+            border: 2px solid #0b101b;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #131c2e;
+            border: 1px solid #1e2c48;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0b101b;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b101b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e2c4a;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #2d4066;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione -->
+    <header class="bg-lab-900 border-b border-lab-700/90 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <!-- Icona vettoriale geometrica: Simmetria Particella / Antiparticella -->
+                    <svg class="w-8 h-8 shrink-0" viewBox="0 0 36 36" fill="none" stroke-width="1.7" aria-hidden="true">
+                        <line x1="18" y1="4" x2="18" y2="32" stroke="#2d4066" stroke-dasharray="2.5 2.5" />
+                        <circle cx="10.5" cy="18" r="5.5" stroke="#38bdf8" fill="rgba(56, 189, 248, 0.14)" />
+                        <path d="M8.5 18h4" stroke="#38bdf8" stroke-linecap="round" />
+                        <circle cx="25.5" cy="18" r="5.5" stroke="#fb7185" fill="rgba(251, 113, 133, 0.14)" />
+                        <path d="M23.5 18h4M25.5 16v4" stroke="#fb7185" stroke-linecap="round" />
+                    </svg>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                                Laboratorio: Particelle vs Antiparticelle
+                            </h1>
+                            <span class="hidden sm:inline-block text-[11px] font-mono px-2 py-0.5 rounded bg-lab-800 text-anti-coral border border-lab-700">
+                                Materia &amp; Antimateria
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                            Gemelli speculari dell'universo, annichilazione pura ed energia E = mc²
+                        </p>
+                    </div>
+                </div>
+
+                <button id="btn-reset-mobile" class="lg:hidden px-3 py-1.5 rounded-lg text-xs font-medium bg-lab-800 hover:bg-lab-700 text-slate-200 border border-lab-600 transition">
+                    Reset
+                </button>
+            </div>
+
+            <!-- Schede dei 4 Laboratori -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5">
+                <button data-tab="mirror" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Specchio Quantistico
+                </button>
+                <button data-tab="annihilation" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Annichilazione &amp; Coppie
+                </button>
+                <button data-tab="anderson" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Scoperta Anderson (1932)
+                </button>
+                <button data-tab="cosmos_pet" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Big Bang &amp; PET Medica
+                </button>
+            </nav>
+
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-lab-800 hover:bg-lab-700 text-slate-200 border border-lab-600 transition">
+                    Ripristina Modulo
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Colonna Sinistra: Canvas Simulazione + Box Didattici -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-4">
+            <div class="relative w-full bg-lab-800 rounded-xl border border-lab-700/90 overflow-hidden shadow-xl">
+                <!-- Intestazione Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-lab-950/80 border-b border-lab-700 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-200">1. Specchio Quantistico (Carica e Numeri Quantici)</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[55%] text-right">
+                        Attiva lo Specchio CP e confronta la bilancia fisica
+                    </span>
+                </div>
+                
+                <!-- Contenitore Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[390px] sm:h-[465px] lg:h-[525px] bg-lab-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Barra Telemetria in Tempo Reale -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-lab-900 border-t border-lab-700 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Due Schede Didattiche Chiare -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-lab-800 rounded-xl border border-lab-700/90 p-4 sm:p-5">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="w-2 h-2 rounded-full bg-anti-cyan"></span>
+                        <h2 id="exp-heading" class="text-sm sm:text-base font-semibold text-slate-100">
+                            Cosa sta succedendo?
+                        </h2>
+                    </div>
+                    <div id="exp-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed space-y-2">
+                        <!-- Spiegazione fisica chiara -->
+                    </div>
+                </div>
+
+                <div class="bg-lab-800 rounded-xl border border-lab-700/90 p-4 sm:p-5">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="w-2 h-2 rounded-full bg-anti-coral"></span>
+                        <h2 id="key-heading" class="text-sm sm:text-base font-semibold text-slate-100">
+                            Curiosità e Rigore Scientifico
+                        </h2>
+                    </div>
+                    <div id="key-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed space-y-2">
+                        <!-- Approfondimento chiaro -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Colonna Destra: Controlli Interattivi + Metriche + Legge Chiave -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Pannello Controlli -->
+            <div class="bg-lab-800 rounded-xl border border-lab-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-anti-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Pannello Metriche / Bilancia / Risultati -->
+            <div id="metrics-panel" class="bg-lab-800 rounded-xl border border-lab-700/90 p-4 sm:p-5">
+                <!-- Popolato dinamicamente -->
+            </div>
+
+            <!-- Box Formula / Principio Fisico -->
+            <div id="law-panel" class="bg-lab-900/90 rounded-xl border border-lab-700 p-4 sm:p-5">
+                <!-- Popolato dinamicamente -->
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LABORATORIO: PARTICELLE VS ANTIPARTICELLE
+     * Applicazione educativa interattiva a file singolo in italiano (11-14 anni + rigore scientifico).
+     * 4 Laboratori:
+     * 1. Specchio Quantistico (Coniugazione di Carica CP, Bilancia Massa/Carica/Quark e Mare di Dirac)
+     * 2. Annichilazione e Creazione di Coppie (E = mc^2, soglia 1.022 MeV, fotoni gamma a 180°)
+     * 3. Caccia all'Antimateria (Camera a Nebbia di Carl Anderson 1932 + Quiz interattivo)
+     * 4. Il Grande Mistero del Big Bang (Asimmetria barionica 10^9+1 : 10^9) e la Scansione PET Medica
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. RIFERIMENTI DOM E STATO GLOBALE
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnReset: document.getElementById('btn-reset'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            metricsPanel: document.getElementById('metrics-panel'),
+            lawPanel: document.getElementById('law-panel'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            keyHeading: document.getElementById('key-heading'),
+            keyBody: document.getElementById('key-body'),
+        };
+
+        const appState = {
+            activeTab: 'mirror', // 'mirror' | 'annihilation' | 'anderson' | 'cosmos_pet'
+            width: 800,
+            height: 525,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0
+        };
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO LABORATORI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            mirror: {
+                title: '1. Specchio Quantistico (Carica e Numeri Quantici)',
+                hint: 'Attiva lo Specchio CP oppure esplora il Mare di Dirac',
+                expHeading: 'Cosa sono le antiparticelle?',
+                expBody: `
+                    <p>Per ogni particella di materia esiste una "gemella speculare" chiamata <strong>antiparticella</strong>. Sulla bilancia fisica hanno <strong>esattamente la stessa massa</strong> e lo <strong>stesso spin</strong> (se potessi pesare un atomo di anti-idrogeno, cadrebbe verso il basso con la stessa identica accelerazione di gravità dell'idrogeno!).</p>
+                    <p>Ciò che si ribalta nello <strong>Specchio CP</strong> sono tutte le <strong>cariche quantiche</strong>: la carica elettrica (es. da −1 a +1) e i numeri barionico o leptonico (es. da +1 a −1).</p>
+                `,
+                keyHeading: 'Perché anche il Neutrone ha un\'antiparticella?',
+                keyBody: `
+                    <p>Il Neutrone ha carica elettrica <strong>0</strong>, quindi potresti pensare che coincida con la sua antiparticella. In realtà è fatto di <strong>3 quark</strong> (<em>u d d</em>, carica +2/3 − 1/3 − 1/3 = 0).</p>
+                    <p>Nello specchio ogni quark diventa il suo antiquark: l'<strong>Antineutrone</strong> è fatto di (<em>ū d̄ d̄</em>, carica −2/3 + 1/3 + 1/3 = 0). La somma è ancora zero, ma i mattoni interni sono opposti e il numero barionico passa da +1 a −1!</p>
+                `,
+                lawTitle: 'La Previsione di Paul Dirac (1928)',
+                lawBody: 'Unendo meccanica quantistica e relatività ristretta, Paul Dirac scoprì che l\'equazione dell\'elettrone ammette sia energie positive (+mc²) sia energie negative (−mc²). Immaginando il vuoto come un "Mare di Dirac" pieno di elettroni ad energia negativa, un "buco" lasciato da un elettrone strappato si comporta come una particella positiva con la stessa identica massa: il Positrone!'
+            },
+            annihilation: {
+                title: '2. Annichilazione e Creazione di Coppie (E = mc²)',
+                hint: 'Alterna tra Annichilazione e Creazione di Coppie regolando energia e velocità',
+                expHeading: 'Cosa succede quando materia e antimateria si toccano?',
+                expBody: `
+                    <p>Quando una particella incontra la sua antiparticella (es. <strong>Elettrone e⁻ + Positrone e⁺</strong>), avviene l'<strong>annichilazione</strong>: il 100% della loro massa svanisce trasformandosi in pura radiazione elettromagnetica (<strong>due fotoni gamma γ</strong>).</p>
+                    <p>I due raggi gamma partono <strong>esattamente in direzioni opposte (180°)</strong> per conservare la quantità di moto totale, ciascuno con energia minima di <strong>511 keV</strong> (l'equivalente energetico della massa dell'elettrone, E = mc²).</p>
+                `,
+                keyHeading: 'Il processo inverso: creare materia dalla luce pura!',
+                keyBody: `
+                    <p>La formula <strong>E = mc²</strong> funziona anche al contrario! Se un singolo fotone gamma ad altissima energia passa vicino a un nucleo atomico pesante, può trasformare la sua energia in massa materializzando dal nulla una coppia <strong>Elettrone + Positrone</strong>.</p>
+                    <p>Per farlo serve almeno la massa di entrambe le particelle: 511 keV + 511 keV = <strong>1.022 keV (1,022 MeV)</strong>. Sotto questa soglia la creazione di coppie è fisicamente impossibile.</p>
+                `,
+                lawTitle: 'Confronto Energetico: Chimica vs Nucleare vs Antimateria',
+                lawBody: 'Una reazione chimica (come bruciare benzina) trasforma meno dello 0,0000001% della massa in energia. La fusione nucleare nel Sole converte lo 0,7% della massa. L\'annichilazione materia-antimateria converte il 100,0% della massa in energia pura!'
+            },
+            anderson: {
+                title: '3. Caccia all\'Antimateria (La Scoperta di Anderson 1932)',
+                hint: 'Misura la curvatura prima e dopo la lastra di piombo per identificare la traccia',
+                expHeading: 'Come fu scoperto il Positrone nel 1932?',
+                expBody: `
+                    <p>Nel 1932 il fisico americano <strong>Carl Anderson</strong> studiava i raggi cosmici con una <strong>Camera a Nebbia</strong> immersa in un campo magnetico, divisa al centro da una sottile <strong>lastra di piombo</strong>.</p>
+                    <p>Quando una particella attraversa il piombo, frena e perde energia cinetica: per la legge di Lorentz, una particella più lenta curva molto più strettamente. Confrontando i due lati della lastra, Anderson capì che la particella arrivava <strong>dal basso verso l'alto</strong> e curvava nello <strong>stesso verso di una carica positiva (+)</strong>, ma aveva la <strong>massa leggerissima di un elettrone</strong>: aveva scoperto il <strong>Positrone</strong>!</p>
+                `,
+                keyHeading: 'Perché la lastra di piombo fu l\'indizio decisivo?',
+                keyBody: `
+                    <p>Senza la lastra di piombo, un elettrone negativo che scende dall'alto verso il basso disegna esattamente la <strong>stessa identica curva</strong> di un positrone positivo che sale dal basso verso l'alto!</p>
+                    <p>La lastra di piombo risolve l'enigma: il lato con la curva <em>più larga</em> (più veloce) è sempre quello da cui la particella entra, mentre il lato con la curva <em>più stretta</em> (rallentata) è quello da cui esce.</p>
+                `,
+                lawTitle: 'Legge di Curvatura Magnetica: R = (m · v) / (|q| · B)',
+                lawBody: 'Dopo aver attraversato la lastra di piombo, la velocità v diminuisce: di conseguenza il raggio di curvatura R diventa più piccolo (la traccia si arriccia di più).'
+            },
+            cosmos_pet: {
+                title: '4. Il Grande Mistero del Big Bang e la PET Medica',
+                hint: 'Esplora l\'asimmetria dei primi microsecondi del cosmo e la scansione PET in ospedale',
+                expHeading: 'Perché l\'universo è fatto solo di materia?',
+                expBody: `
+                    <p>Subito dopo il <strong>Big Bang</strong>, l'universo era un forno caldissimo pieno di luce che creava continuamente coppie di particelle e antiparticelle. Quando l'universo si raffreddò, materia e antimateria si annichilarono a vicenda in un gigantesco lampo di luce (la <em>Radiazione Cosmica di Fondo</em>).</p>
+                    <p>Per un misterioso squilibrio (<strong>Asimmetria Barionica</strong>), per ogni <strong>1.000.000.000</strong> di antiparticelle c'erano <strong>1.000.000.001</strong> particelle di materia: quell'unico sopravvissuto su un miliardo ha formato tutte le galassie, le stelle, la Terra e noi stessi!</p>
+                `,
+                keyHeading: 'L\'antimateria salva vite negli ospedali: la PET',
+                keyBody: `
+                    <p>L'antimateria non è fantascienza: viene usata ogni giorno nella <strong>PET (Tomografia a Emissione di Positroni)</strong>. Al paziente viene somministrato uno zucchero legato al <strong>Fluoro-18</strong>, che decade emettendo un <strong>positrone</strong>.</p>
+                    <p>Dopo appena 1 millimetro, il positrone incontra un elettrone del tessuto e si annichila emettendo <strong>due raggi gamma a 180°</strong>. L'anello di sensori rileva i due fotoni nello stesso istante, tracciando una linea retta che localizza con precisione millimetrica le cellule più attive.</p>
+                `,
+                lawTitle: 'Coincidenza Temporale a 180° nella PET',
+                lawBody: 'Poiché i due fotoni gamma da 511 keV viaggiano in direzioni opposte alla velocità della luce c, colpendo due sensori opposti dell\'anello nell\'arco di pochi nanosecondi rivelano esattamente il segmento su cui è avvenuta l\'annichilazione.'
+            }
+        };
+
+        // =========================================================================
+        // 3. LABORATORIO 1: SPECCHIO QUANTISTICO CP E MARE DI DIRAC
+        // =========================================================================
+        const MIRROR_PARTICLES = {
+            electron: {
+                id: 'electron',
+                matter: { name: 'Elettrone', symbol: 'e⁻', charge: '−1 e', quantumNum: 'L = +1 (Leptonico)', quarks: null },
+                anti: { name: 'Positrone', symbol: 'e⁺', charge: '+1 e', quantumNum: 'L = −1 (Leptonico)', quarks: null },
+                mass: '0,511 MeV/c²',
+                spin: '1/2',
+                gravity: 'Identica (attirato verso il basso)',
+                note: 'Prima antiparticella scoperta nella storia (1932). È l\'antimateria più facile da produrre in laboratorio.'
+            },
+            proton: {
+                id: 'proton',
+                matter: { name: 'Protone', symbol: 'p⁺', charge: '+1 e', quantumNum: 'B = +1 (Barionico)', quarks: ['u', 'u', 'd'] },
+                anti: { name: 'Antiprotone', symbol: 'p̄⁻', charge: '−1 e', quantumNum: 'B = −1 (Barionico)', quarks: ['ū', 'ū', 'd̄'] },
+                mass: '938,27 MeV/c²',
+                spin: '1/2',
+                gravity: 'Identica (misurata al CERN ALPHA)',
+                note: 'Scoperto nel 1955 da Emilio Segrè e Owen Chamberlain (Premio Nobel). Al CERN si combina con i positroni per creare atomi di Anti-Idrogeno!'
+            },
+            neutron: {
+                id: 'neutron',
+                matter: { name: 'Neutrone', symbol: 'n⁰', charge: '0', quantumNum: 'B = +1 (Barionico)', quarks: ['u', 'd', 'd'] },
+                anti: { name: 'Antineutrone', symbol: 'n̄⁰', charge: '0', quantumNum: 'B = −1 (Barionico)', quarks: ['ū', 'd̄', 'd̄'] },
+                mass: '939,57 MeV/c²',
+                spin: '1/2',
+                gravity: 'Identica',
+                note: 'Anche se entrambi hanno carica elettrica 0, non sono uguali! I loro quark interni sono opposti: se un neutrone e un antineutrone si toccano, si annichilano completamente!'
+            },
+            quark_up: {
+                id: 'quark_up',
+                matter: { name: 'Quark Up', symbol: 'u', charge: '+2/3 e', quantumNum: 'B = +1/3', quarks: null },
+                anti: { name: 'Antiquark Up', symbol: 'ū', charge: '−2/3 e', quantumNum: 'B = −1/3', quarks: null },
+                mass: '2,2 MeV/c²',
+                spin: '1/2',
+                gravity: 'Identica',
+                note: 'I quark e gli antiquark possiedono anche una "carica di colore" opposta (es. Rosso vs Anti-Rosso).'
+            },
+            neutrino: {
+                id: 'neutrino',
+                matter: { name: 'Neutrino Elettronico', symbol: 'νₑ', charge: '0', quantumNum: 'L = +1 (Leptonico)', quarks: null },
+                anti: { name: 'Antineutrino Elettronico', symbol: 'ν̄ₑ', charge: '0', quantumNum: 'L = −1 (Leptonico)', quarks: null },
+                mass: '< 0,8 eV/c²',
+                spin: '1/2',
+                gravity: 'Identica',
+                note: 'Viene emesso in enormi quantità dai reattori nucleari e dalle banane (decadimento del Potassio-40!).'
+            }
+        };
+
+        const simMirror = {
+            subView: 'cp_mirror',     // 'cp_mirror' | 'dirac_sea'
+            particleKey: 'electron',
+            mirrorActive: true,
+            diracExcited: false,
+            diracAnimProgress: 0,
+            phase: 0,
+            init() {
+                this.subView = 'cp_mirror';
+                this.particleKey = 'electron';
+                this.mirrorActive = true;
+                this.diracExcited = false;
+                this.diracAnimProgress = 0;
+            },
+            getParticleData() {
+                return MIRROR_PARTICLES[this.particleKey];
+            },
+            triggerDiracJump() {
+                this.diracExcited = true;
+                this.diracAnimProgress = 0;
+            },
+            update(dt) {
+                this.phase += dt * 2.0;
+                if (this.diracExcited && this.diracAnimProgress < 1) {
+                    this.diracAnimProgress = Math.min(1, this.diracAnimProgress + dt * 1.15);
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                if (this.subView === 'cp_mirror') {
+                    this.drawCPMirror(w, h);
+                } else {
+                    this.drawDiracSea(w, h);
+                }
+            },
+            drawCPMirror(w, h) {
+                const data = this.getParticleData();
+                const midX = w * 0.50;
+                const centerY = h * 0.43;
+
+                // 1. Piano dello Specchio Quantistico CP al centro
+                ctx.save();
+                if (this.mirrorActive) {
+                    const grad = ctx.createLinearGradient(midX - 24, 0, midX + 24, 0);
+                    grad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+                    grad.addColorStop(0.5, 'rgba(167, 139, 250, 0.25)');
+                    grad.addColorStop(1, 'rgba(251, 113, 133, 0)');
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(midX - 24, h * 0.08, 48, h * 0.72);
+                }
+
+                ctx.strokeStyle = this.mirrorActive ? '#a78bfa' : '#334155';
+                ctx.setLineDash([6, 5]);
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.moveTo(midX, h * 0.08);
+                ctx.lineTo(midX, h * 0.78);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.restore();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = this.mirrorActive ? '#ddd6fe' : '#64748b';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.fillText(this.mirrorActive ? 'SPECCHIO CP ATTIVO' : 'SPECCHIO CP SPENTO', midX, h * 0.06);
+
+                // 2. Particella di Materia a Sinistra
+                const leftX = w * 0.25;
+                this.drawEntityCard(leftX, centerY, data.matter, data.spin, '#38bdf8', 'MATERIA', false);
+
+                // 3. Antiparticella Speculare a Destra
+                const rightX = w * 0.75;
+                if (this.mirrorActive) {
+                    this.drawEntityCard(rightX, centerY, data.anti, data.spin, '#fb7185', 'ANTIMATERIA', true);
+                } else {
+                    ctx.strokeStyle = '#1e2c48';
+                    ctx.setLineDash([4, 4]);
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.arc(rightX, centerY, 46, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.fillStyle = '#64748b';
+                    ctx.font = '12px Inter, sans-serif';
+                    ctx.fillText('Attiva lo Specchio CP', rightX, centerY + 4);
+                }
+
+                // 4. Bilancia Fisica della Massa in basso (sempre perfettamente orizzontale!)
+                const scaleCX = midX;
+                const scaleY = h * 0.85;
+                const beamHalfW = Math.min(180, w * 0.28);
+
+                // Fulcro triangolare
+                ctx.fillStyle = '#34d399';
+                ctx.beginPath();
+                ctx.moveTo(scaleCX, scaleY);
+                ctx.lineTo(scaleCX - 10, scaleY + 16);
+                ctx.lineTo(scaleCX + 10, scaleY + 16);
+                ctx.closePath();
+                ctx.fill();
+
+                // Asta orizzontale perfettamente in equilibrio (0° inclinazione)
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(scaleCX - beamHalfW, scaleY);
+                ctx.lineTo(scaleCX + beamHalfW, scaleY);
+                ctx.stroke();
+
+                // Piatti sinistro e destro
+                ctx.fillStyle = '#131c2e';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.roundRect(scaleCX - beamHalfW - 44, scaleY - 24, 88, 20, 5);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.fillText(data.mass, scaleCX - beamHalfW, scaleY - 10);
+
+                if (this.mirrorActive) {
+                    ctx.fillStyle = '#131c2e';
+                    ctx.strokeStyle = '#fb7185';
+                    ctx.beginPath();
+                    ctx.roundRect(scaleCX + beamHalfW - 44, scaleY - 24, 88, 20, 5);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#fb7185';
+                    ctx.fillText(data.mass, scaleCX + beamHalfW, scaleY - 10);
+                }
+
+                ctx.fillStyle = '#34d399';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText('Bilancia di Massa: IDENTICA AL 100% (Equilibrio Perfetto)', scaleCX, h - 10);
+            },
+            drawEntityCard(cx, cy, info, spin, color, tag, isAnti) {
+                // Tag superiore
+                ctx.textAlign = 'center';
+                ctx.fillStyle = color;
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.fillText(tag, cx, cy - 86);
+
+                // Alone luminoso
+                const glow = ctx.createRadialGradient(cx, cy - 16, 8, cx, cy - 16, 62);
+                glow.addColorStop(0, isAnti ? 'rgba(251, 113, 133, 0.25)' : 'rgba(56, 189, 248, 0.25)');
+                glow.addColorStop(1, 'rgba(7, 11, 20, 0)');
+                ctx.fillStyle = glow;
+                ctx.beginPath();
+                ctx.arc(cx, cy - 16, 62, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Sfera principale (o cluster di 3 quark se è un nucleone!)
+                if (info.quarks) {
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy - 16, 44, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    for (let i = 0; i < 3; i++) {
+                        const ang = this.phase * (isAnti ? -1 : 1) + (i * Math.PI * 2) / 3;
+                        const qx = cx + Math.cos(ang) * 20;
+                        const qy = (cy - 16) + Math.sin(ang) * 20;
+
+                        ctx.fillStyle = '#0b101b';
+                        ctx.strokeStyle = color;
+                        ctx.lineWidth = 1.8;
+                        ctx.beginPath();
+                        ctx.arc(qx, qy, 13, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#f8fafc';
+                        ctx.font = '700 11px Inter, sans-serif';
+                        ctx.fillText(info.quarks[i], qx, qy + 4);
+                    }
+                } else {
+                    ctx.fillStyle = '#0b101b';
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 2.8;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy - 16, 38, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.font = '700 24px Inter, sans-serif';
+                    ctx.fillText(info.symbol, cx, cy - 8);
+                }
+
+                // Nome e proprietà sotto la particella
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '700 14px Inter, sans-serif';
+                ctx.fillText(info.name, cx, cy + 46);
+
+                ctx.fillStyle = color;
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.fillText(`Carica: ${info.charge}`, cx, cy + 65);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillText(`${info.quantumNum} · Spin ${spin}`, cx, cy + 81);
+            },
+            drawDiracSea(w, h) {
+                const padLeft = 64;
+                const padRight = 32;
+                const boxW = w - padLeft - padRight;
+                const topY = 44;
+                const botY = h - 42;
+                const midY = (topY + botY) / 2;
+
+                // 1. Zona Energia Positiva (+mc^2) in alto
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.06)';
+                ctx.fillRect(padLeft, topY, boxW, midY - topY - 22);
+
+                // 2. Banda proibita (Gap energetico 2 * mc^2 = 1,022 MeV) al centro
+                ctx.fillStyle = 'rgba(148, 163, 184, 0.08)';
+                ctx.fillRect(padLeft, midY - 22, boxW, 44);
+                ctx.strokeStyle = '#334155';
+                ctx.setLineDash([4, 4]);
+                ctx.strokeRect(padLeft, midY - 22, boxW, 44);
+                ctx.setLineDash([]);
+
+                // 3. Mare di Dirac (Stati ad energia negativa -mc^2) in basso
+                ctx.fillStyle = 'rgba(30, 58, 138, 0.28)';
+                ctx.fillRect(padLeft, midY + 22, boxW, botY - (midY + 22));
+
+                // Etichette assi a sinistra
+                ctx.textAlign = 'right';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText('+mc²', padLeft - 8, topY + 22);
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillText('0', padLeft - 8, midY + 4);
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillText('−mc²', padLeft - 8, midY + 38);
+
+                // Titoli delle 3 fasce
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText('Stati ad Energia Positiva (Elettroni liberi)', padLeft + boxW / 2, topY + 18);
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.fillText('Divario Energetico: 2·mc² = 1,022 MeV', padLeft + boxW / 2, midY + 4);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText('Mare di Dirac (Pieno di elettroni ad energia negativa)', padLeft + boxW / 2, botY - 10);
+
+                // Disegna la griglia di elettroni nel Mare di Dirac
+                const cols = 9;
+                const rows = 3;
+                const seaTop = midY + 34;
+                const seaH = botY - seaTop - 24;
+                const targetCol = 4;
+                const targetRow = 0;
+
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        const ex = padLeft + ((c + 0.5) / cols) * boxW;
+                        const ey = seaTop + ((r + 0.5) / rows) * seaH;
+
+                        const isTargetHole = this.diracExcited && r === targetRow && c === targetCol;
+
+                        if (isTargetHole && this.diracAnimProgress > 0.35) {
+                            // Buco vuoto nel Mare di Dirac = POSITRONE (+1)!
+                            ctx.strokeStyle = '#fb7185';
+                            ctx.setLineDash([3, 3]);
+                            ctx.lineWidth = 2.2;
+                            ctx.beginPath();
+                            ctx.arc(ex, ey, 11, 0, Math.PI * 2);
+                            ctx.stroke();
+                            ctx.setLineDash([]);
+
+                            ctx.fillStyle = '#fb7185';
+                            ctx.font = '700 10px "JetBrains Mono", monospace';
+                            ctx.fillText('e⁺ (Buco)', ex, ey + 22);
+                        } else {
+                            ctx.fillStyle = '#1e3a8a';
+                            ctx.strokeStyle = '#38bdf8';
+                            ctx.lineWidth = 1.5;
+                            ctx.beginPath();
+                            ctx.arc(ex, ey, 9, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.stroke();
+
+                            ctx.fillStyle = '#bae6fd';
+                            ctx.font = '700 10px Inter, sans-serif';
+                            ctx.fillText('e⁻', ex, ey + 3.5);
+                        }
+                    }
+                }
+
+                // Animazione del fotone gamma che colpisce il mare e promuove un elettrone
+                if (this.diracExcited) {
+                    const holeX = padLeft + ((targetCol + 0.5) / cols) * boxW;
+                    const holeY = seaTop + ((targetRow + 0.5) / rows) * seaH;
+                    const destY = topY + 46;
+
+                    if (this.diracAnimProgress <= 0.45) {
+                        const u = this.diracAnimProgress / 0.45;
+                        const gx = padLeft + u * (holeX - padLeft);
+                        ctx.strokeStyle = '#fbbf24';
+                        ctx.lineWidth = 2.5;
+                        ctx.beginPath();
+                        ctx.moveTo(padLeft, holeY);
+                        ctx.lineTo(gx, holeY);
+                        ctx.stroke();
+                    }
+
+                    if (this.diracAnimProgress > 0.35) {
+                        const u = (this.diracAnimProgress - 0.35) / 0.65;
+                        const currY = holeY + u * (destY - holeY);
+
+                        // Freccia promozione
+                        ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+                        ctx.setLineDash([3, 3]);
+                        ctx.beginPath();
+                        ctx.moveTo(holeX, holeY - 12);
+                        ctx.lineTo(holeX, currY + 12);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+
+                        // Elettrone promosso ad energia positiva
+                        ctx.fillStyle = '#0b101b';
+                        ctx.strokeStyle = '#38bdf8';
+                        ctx.lineWidth = 2.4;
+                        ctx.beginPath();
+                        ctx.arc(holeX, currY, 12, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#f8fafc';
+                        ctx.font = '700 11px Inter, sans-serif';
+                        ctx.fillText('e⁻', holeX, currY + 4);
+                    }
+                }
+            }
+        };
+
+        // =========================================================================
+        // 4. LABORATORIO 2: ANNICHILAZIONE E CREAZIONE DI COPPIE (E = mc^2)
+        // =========================================================================
+        const simAnnihilation = {
+            mode: 'annihilate',       // 'annihilate' | 'pair_creation'
+            kineticKeV: 150,          // Energia cinetica iniziale di e- e e+ (0 .. 500 keV ciascuno)
+            gammaEnergyMeV: 1.60,     // Energia fotone incidente (0.50 .. 3.00 MeV; soglia = 1.022 MeV)
+            progress: 0,
+            totalAnnihilations: 0,
+            totalEnergyKeV: 0,
+            init() {
+                this.mode = 'annihilate';
+                this.kineticKeV = 150;
+                this.gammaEnergyMeV = 1.60;
+                this.progress = 0;
+                this.totalAnnihilations = 0;
+                this.totalEnergyKeV = 0;
+            },
+            restartEvent() {
+                this.progress = 0;
+            },
+            getSingleGammaEnergyKeV() {
+                // Massa a riposo = 511 keV + energia cinetica di ciascuna particella
+                return 511 + this.kineticKeV;
+            },
+            update(dt) {
+                const speedMult = this.mode === 'annihilate'
+                    ? (0.45 + (this.kineticKeV / 500) * 0.55)
+                    : 0.55;
+
+                const prev = this.progress;
+                this.progress += dt * speedMult;
+
+                // Registra contatore energia al momento dell'impatto (progress = 0.5)
+                if (this.mode === 'annihilate' && prev < 0.5 && this.progress >= 0.5) {
+                    this.totalAnnihilations++;
+                    this.totalEnergyKeV += this.getSingleGammaEnergyKeV() * 2;
+                    updateMetricsPanel();
+                }
+
+                if (this.progress >= 1.15) {
+                    this.progress = 0;
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                if (this.mode === 'annihilate') {
+                    this.drawAnnihilation(w, h);
+                } else {
+                    this.drawPairCreation(w, h);
+                }
+            },
+            drawAnnihilation(w, h) {
+                const cx = w * 0.50;
+                const cy = h * 0.48;
+                const spanX = w * 0.38;
+                const t = this.progress;
+
+                // Linee guida orizzontali di avvicinamento
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(cx - spanX, cy);
+                ctx.lineTo(cx + spanX, cy);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                if (t < 0.5) {
+                    // Fase 1: Elettrone (da sinistra) e Positrone (da destra) si attraggono e collidono
+                    const u = t / 0.5;
+                    const eX = (cx - spanX) + u * (spanX - 14);
+                    const pX = (cx + spanX) - u * (spanX - 14);
+
+                    this.drawChargedBall(eX, cy, 'e⁻', '#38bdf8', '−1');
+                    this.drawChargedBall(pX, cy, 'e⁺', '#fb7185', '+1');
+
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '12px Inter, sans-serif';
+                    ctx.fillText('Attrazione elettrostatica: Elettrone e Positrone convergono al centro', cx, h * 0.14);
+                } else {
+                    // Fase 2: Flash di annichilazione + 2 Fotoni Gamma esattamente a 180° (opposti!)
+                    const u = Math.min(1, (t - 0.5) / 0.5);
+
+                    // Onda d'urto luminosa al centro
+                    if (u < 0.45) {
+                        const flashR = 14 + u * 130;
+                        const alpha = 1 - u / 0.45;
+                        const grad = ctx.createRadialGradient(cx, cy, 2, cx, cy, flashR);
+                        grad.addColorStop(0, `rgba(251, 191, 36, ${alpha})`);
+                        grad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+                        ctx.fillStyle = grad;
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, flashR, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    // Angolo opposto fisso (180° tra loro) per conservare quantità di moto = 0
+                    const angle = -0.32; // Radianti
+                    const dist = 24 + u * Math.min(w * 0.38, h * 0.36);
+
+                    const g1X = cx + Math.cos(angle) * dist;
+                    const g1Y = cy + Math.sin(angle) * dist;
+                    const g2X = cx - Math.cos(angle) * dist;
+                    const g2Y = cy - Math.sin(angle) * dist;
+
+                    this.drawGammaRay(cx, cy, g1X, g1Y, '#fbbf24');
+                    this.drawGammaRay(cx, cy, g2X, g2Y, '#fbbf24');
+
+                    const singleKeV = this.getSingleGammaEnergyKeV();
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.fillText(`γ₁ (${singleKeV} keV)`, g1X, g1Y - 14);
+                    ctx.fillText(`γ₂ (${singleKeV} keV)`, g2X, g2Y + 22);
+
+                    // Indicatore angolo 180° al centro
+                    ctx.strokeStyle = 'rgba(52, 211, 153, 0.55)';
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 26, angle, angle + Math.PI);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#34d399';
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.fillText('180° (Quantità di moto conservata)', cx, cy + 44);
+
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.font = '600 12px Inter, sans-serif';
+                    ctx.fillText(`Massa sparita → Energia pura liberata: ${(singleKeV * 2).toLocaleString('it-IT')} keV`, cx, h * 0.14);
+                }
+            },
+            drawPairCreation(w, h) {
+                const nucX = w * 0.36;
+                const nucY = h * 0.50;
+                const startX = w * 0.08;
+                const endX = w * 0.90;
+                const t = this.progress;
+                const aboveThreshold = this.gammaEnergyMeV >= 1.022;
+
+                // 1. Campo magnetico debole nella zona destra per separare e- e e+
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.04)';
+                ctx.fillRect(nucX, h * 0.12, endX - nucX, h * 0.76);
+                ctx.textAlign = 'right';
+                ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillText('Campo Magnetico B (separa le cariche)', endX - 8, h * 0.16);
+
+                // 2. Nucleo atomico pesante (es. Piombo Z=82) che assorbe il rinculo
+                ctx.fillStyle = '#1e293b';
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(nucX, nucY + 26, 18, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.fillText('Nucleo Pb', nucX, nucY + 58);
+
+                // 3. Animazione prima (t < 0.4) e dopo il nucleo (t >= 0.4)
+                if (t < 0.4) {
+                    const u = t / 0.4;
+                    const gx = startX + u * (nucX - startX);
+                    this.drawGammaRay(startX, nucY, gx, nucY, '#fbbf24');
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.fillText(`Fotone γ (${this.gammaEnergyMeV.toFixed(2)} MeV)`, (startX + gx) / 2, nucY - 16);
+                } else {
+                    const u = (t - 0.4) / 0.6;
+
+                    if (!aboveThreshold) {
+                        // SOTTO SOGLIA (< 1.022 MeV): il fotone prosegue indisturbato, nessuna materia creata!
+                        const gx = nucX + u * (endX - nucX);
+                        this.drawGammaRay(startX, nucY, gx, nucY, '#94a3b8');
+
+                        ctx.fillStyle = '#fb7185';
+                        ctx.font = '600 12px Inter, sans-serif';
+                        ctx.fillText(`Energia insufficiente (${this.gammaEnergyMeV.toFixed(2)} MeV < 1,022 MeV): nessuna coppia creata!`, w * 0.50, h * 0.14);
+                    } else {
+                        // SOPRA SOGLIA (>= 1.022 MeV): materializzazione e- (curva in alto) + e+ (curva in basso)!
+                        this.drawGammaRay(startX, nucY, nucX, nucY, '#fbbf24');
+
+                        // L'energia in eccesso diventa energia cinetica: più veloce = curva più ampia
+                        const excessMeV = Math.max(0.05, this.gammaEnergyMeV - 1.022);
+                        const curveAmp = Math.max(42, 115 - excessMeV * 28);
+
+                        const dx = u * (endX - nucX - 30);
+                        const dy = Math.pow(u, 1.35) * curveAmp;
+
+                        // Disegna scie curve
+                        ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        for (let s = 0; s <= 30; s++) {
+                            const su = (s / 30) * u;
+                            const px = nucX + su * (endX - nucX - 30);
+                            const py = nucY - Math.pow(su, 1.35) * curveAmp;
+                            if (s === 0) ctx.moveTo(px, py);
+                            else ctx.lineTo(px, py);
+                        }
+                        ctx.stroke();
+
+                        ctx.strokeStyle = 'rgba(251, 113, 133, 0.45)';
+                        ctx.beginPath();
+                        for (let s = 0; s <= 30; s++) {
+                            const su = (s / 30) * u;
+                            const px = nucX + su * (endX - nucX - 30);
+                            const py = nucY + Math.pow(su, 1.35) * curveAmp;
+                            if (s === 0) ctx.moveTo(px, py);
+                            else ctx.lineTo(px, py);
+                        }
+                        ctx.stroke();
+
+                        this.drawChargedBall(nucX + dx, nucY - dy, 'e⁻', '#38bdf8', '−1');
+                        this.drawChargedBall(nucX + dx, nucY + dy, 'e⁺', '#fb7185', '+1');
+
+                        ctx.fillStyle = '#34d399';
+                        ctx.font = '600 12px Inter, sans-serif';
+                        ctx.fillText(
+                            `Creazione di Coppia! 1,022 MeV → massa (e⁻ + e⁺) + ${(this.gammaEnergyMeV - 1.022).toFixed(2)} MeV energia cinetica`,
+                            w * 0.50,
+                            h * 0.14
+                        );
+                    }
+                }
+            },
+            drawChargedBall(x, y, sym, color, chargeTag) {
+                ctx.fillStyle = '#0b101b';
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2.6;
+                ctx.beginPath();
+                ctx.arc(x, y, 16, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '700 13px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(sym, x, y + 4);
+            },
+            drawGammaRay(x1, y1, x2, y2, color) {
+                const dx = x2 - x1;
+                const dy = y2 - y1;
+                const dist = Math.hypot(dx, dy);
+                if (dist < 2) return;
+
+                const ux = dx / dist;
+                const uy = dy / dist;
+                const nx = -uy;
+                const ny = ux;
+
+                const waves = Math.max(4, Math.floor(dist / 14));
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                for (let i = 0; i <= waves * 6; i++) {
+                    const t = i / (waves * 6);
+                    const amp = Math.sin(t * waves * Math.PI * 2) * 5;
+                    const px = x1 + dx * t + nx * amp;
+                    const py = y1 + dy * t + ny * amp;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // Punta freccia
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.arc(x2, y2, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        };
+
+        // =========================================================================
+        // 5. LABORATORIO 3: CAMERA A NEBBIA DI CARL ANDERSON (1932)
+        // =========================================================================
+        const ANDERSON_TRACKS = {
+            positron_1932: {
+                id: 'positron_1932',
+                name: 'Positrone di Anderson (1932)',
+                direction: 'Dal BASSO verso l\'ALTO ↑',
+                chargeSign: +1,
+                chargeLabel: 'Positiva (+1 e)',
+                massLabel: 'Leggera (0,511 MeV/c²)',
+                rBeforeCm: 14.2,
+                rAfterCm: 6.1,
+                color: '#fb7185',
+                clue: 'Curva più stretta nella metà SUPERIORE → entra dal basso! Curvando nel verso positivo con massa minuscola, è il Positrone!'
+            },
+            cosmic_electron: {
+                id: 'cosmic_electron',
+                name: 'Elettrone Cosmico (e⁻)',
+                direction: 'Dall\'ALTO verso il BASSO ↓',
+                chargeSign: -1,
+                chargeLabel: 'Negativa (−1 e)',
+                massLabel: 'Leggera (0,511 MeV/c²)',
+                rBeforeCm: 14.2,
+                rAfterCm: 6.1,
+                color: '#38bdf8',
+                clue: 'Curva più stretta nella metà INFERIORE → entra dall\'alto e rallenta nel piombo. Carica negativa e massa leggera: Elettrone!'
+            },
+            cosmic_proton: {
+                id: 'cosmic_proton',
+                name: 'Protone Cosmico (p⁺)',
+                direction: 'Dal BASSO verso l\'ALTO ↑',
+                chargeSign: +1,
+                chargeLabel: 'Positiva (+1 e)',
+                massLabel: 'Pesante (938,3 MeV/c²)',
+                rBeforeCm: 38.5,
+                rAfterCm: 24.0,
+                color: '#34d399',
+                clue: 'Curva molto larga su entrambi i lati (1.836 volte più pesante dell\'elettrone!) e perde energia verso l\'alto: Protone!'
+            }
+        };
+
+        const simAnderson = {
+            trackKey: 'positron_1932', // 'positron_1932' | 'cosmic_electron' | 'cosmic_proton'
+            bFieldTesla: 1.5,          // 0.8 .. 2.2 T (entrante nello schermo ⊗)
+            showCurvatureCircles: true,
+            quizMode: false,
+            quizSecretKey: 'positron_1932',
+            quizFeedback: null,
+            animProgress: 0,
+            init() {
+                this.trackKey = 'positron_1932';
+                this.bFieldTesla = 1.5;
+                this.showCurvatureCircles = true;
+                this.quizMode = false;
+                this.quizFeedback = null;
+                this.animProgress = 0;
+            },
+            startNewQuiz() {
+                const keys = Object.keys(ANDERSON_TRACKS);
+                this.quizSecretKey = keys[Math.floor(Math.random() * keys.length)];
+                this.trackKey = this.quizSecretKey;
+                this.quizFeedback = null;
+                this.animProgress = 0;
+            },
+            submitQuizGuess(guessKey) {
+                const actual = ANDERSON_TRACKS[this.quizSecretKey];
+                if (guessKey === this.quizSecretKey) {
+                    this.quizFeedback = {
+                        correct: true,
+                        text: `Perfetto! Hai identificato: ${actual.name}. ${actual.clue}`
+                    };
+                } else {
+                    this.quizFeedback = {
+                        correct: false,
+                        text: 'Non ancora! Guarda quale metà del grafico ha la curva PIÙ STRETTA: la particella viaggia dal lato largo verso il lato stretto.'
+                    };
+                }
+                updateMetricsPanel();
+            },
+            update(dt) {
+                if (this.animProgress < 1) {
+                    this.animProgress = Math.min(1, this.animProgress + dt * 0.95);
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const cx = w * 0.50;
+                const cy = h * 0.50;
+                const chamberR = Math.min(w * 0.42, h * 0.44);
+
+                const data = ANDERSON_TRACKS[this.trackKey];
+                const bScale = 1.5 / this.bFieldTesla; // Raggio inversamente proporzionale a B
+
+                // 1. Camera a Nebbia circolare (stile foto storica di Anderson 1932)
+                ctx.fillStyle = '#070b14';
+                ctx.strokeStyle = '#2d4066';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(cx, cy, chamberR, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Simboli campo magnetico entrante (⊗)
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.20)';
+                ctx.lineWidth = 1.1;
+                for (let gx = cx - chamberR * 0.65; gx <= cx + chamberR * 0.65; gx += 64) {
+                    for (let gy = cy - chamberR * 0.65; gy <= cy + chamberR * 0.65; gy += 64) {
+                        if (Math.hypot(gx - cx, gy - cy) > chamberR * 0.82) continue;
+                        if (Math.abs(gy - cy) < 22) continue;
+                        ctx.beginPath();
+                        ctx.arc(gx, gy, 6, 0, Math.PI * 2);
+                        ctx.moveTo(gx - 3.5, gy - 3.5);
+                        ctx.lineTo(gx + 3.5, gy + 3.5);
+                        ctx.moveTo(gx + 3.5, gy - 3.5);
+                        ctx.lineTo(gx - 3.5, gy + 3.5);
+                        ctx.stroke();
+                    }
+                }
+
+                // 2. Lastra di Piombo (6 mm) orizzontale al centro
+                const plateW = chamberR * 1.86;
+                const plateH = 12;
+                ctx.fillStyle = '#334155';
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 1.5;
+                ctx.fillRect(cx - plateW / 2, cy - plateH / 2, plateW, plateH);
+                ctx.strokeRect(cx - plateW / 2, cy - plateH / 2, plateW, plateH);
+
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.fillText('Lastra di Piombo (6 mm)', cx + plateW / 2 - 6, cy - 10);
+
+                // 3. Costruzione geometrica delle due semi-traiettorie (Inferiore e Superiore)
+                // La curva è sempre continua e tangente al passaggio nel piombo (x = cx, y = cy),
+                // ma ha raggio R_bottom nella metà inferiore e R_top nella metà superiore!
+                const goesUp = data.direction.includes('ALTO');
+                const rFastPx = (data.id === 'cosmic_proton' ? 255 : 148) * bScale;
+                const rSlowPx = (data.id === 'cosmic_proton' ? 165 : 68) * bScale;
+
+                const rBottom = goesUp ? rFastPx : rSlowPx;
+                const rTop = goesUp ? rSlowPx : rFastPx;
+
+                // Entrambe le traiettorie curvano verso sinistra (centro del cerchio a sinistra del punto di passaggio)
+                // Così: chi sale verso l'alto devia a sinistra (carica + con B entrante);
+                // chi scende verso il basso devia a sinistra (carica - con B entrante)!
+                const passX = cx + 18;
+                const passY = cy;
+
+                const ptsBottom = [];
+                const steps = 60;
+                const maxAngleBot = Math.min(1.25, (chamberR * 0.92) / rBottom);
+                for (let i = steps; i >= 0; i--) {
+                    const a = (i / steps) * maxAngleBot;
+                    const px = (passX - rBottom) + Math.cos(a) * rBottom;
+                    const py = passY + Math.sin(a) * rBottom;
+                    ptsBottom.push({ x: px, y: py });
+                }
+
+                const ptsTop = [];
+                const maxAngleTop = Math.min(1.55, (chamberR * 0.92) / rTop);
+                for (let i = 0; i <= steps; i++) {
+                    const a = (i / steps) * maxAngleTop;
+                    const px = (passX - rTop) + Math.cos(a) * rTop;
+                    const py = passY - Math.sin(a) * rTop;
+                    ptsTop.push({ x: px, y: py });
+                }
+
+                const fullTrack = goesUp
+                    ? [...ptsBottom, ...ptsTop]
+                    : [...ptsTop.slice().reverse(), ...ptsBottom.slice().reverse()];
+
+                // 4. Cerchi osculatori di misura del raggio (opzionali)
+                if (this.showCurvatureCircles) {
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, chamberR, 0, Math.PI * 2);
+                    ctx.clip();
+
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+                    ctx.setLineDash([4, 4]);
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.arc(passX - rBottom, passY, rBottom, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+                    ctx.beginPath();
+                    ctx.arc(passX - rTop, passY, rTop, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // 5. Disegna la scia di goccioline condensate nella Camera a Nebbia
+                const drawLen = Math.max(2, Math.floor(fullTrack.length * this.animProgress));
+                const trackColor = this.quizMode ? '#fbbf24' : data.color;
+
+                ctx.strokeStyle = trackColor;
+                ctx.lineWidth = 3.2;
+                ctx.beginPath();
+                for (let i = 0; i < drawLen; i++) {
+                    const pt = fullTrack[i];
+                    if (i === 0) ctx.moveTo(pt.x, pt.y);
+                    else ctx.lineTo(pt.x, pt.y);
+                }
+                ctx.stroke();
+
+                // Testa della particella con freccia di direzione
+                const head = fullTrack[drawLen - 1];
+                ctx.fillStyle = '#f8fafc';
+                ctx.beginPath();
+                ctx.arc(head.x, head.y, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Etichette dei raggi di curvatura R_inf e R_sup
+                const rBotDisplay = (goesUp ? data.rBeforeCm : data.rAfterCm) * bScale;
+                const rTopDisplay = (goesUp ? data.rAfterCm : data.rBeforeCm) * bScale;
+
+                ctx.textAlign = 'left';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.fillStyle = rTopDisplay < rBotDisplay ? '#fbbf24' : '#38bdf8';
+                ctx.fillText(`R superiore = ${rTopDisplay.toFixed(1)} cm ${rTopDisplay < rBotDisplay ? '(PIÙ STRETTA → Lenta)' : '(PIÙ LARGA → Veloce)'}`, 16, 24);
+
+                ctx.fillStyle = rBotDisplay < rTopDisplay ? '#fbbf24' : '#38bdf8';
+                ctx.fillText(`R inferiore = ${rBotDisplay.toFixed(1)} cm ${rBotDisplay < rTopDisplay ? '(PIÙ STRETTA → Lenta)' : '(PIÙ LARGA → Veloce)'}`, 16, h - 14);
+            }
+        };
+
+        // =========================================================================
+        // 6. LABORATORIO 4: IL GRANDE MISTERO DEL BIG BANG E LA PET MEDICA
+        // =========================================================================
+        const simCosmosPet = {
+            subMode: 'bigbang',         // 'bigbang' | 'pet'
+            asymmetricUniverse: true,   // true = 1.000.000.001 vs 1.000.000.000 (1 superstite), false = simmetrico (solo luce)
+            bbParticles: [],
+            bbPhotons: [],
+            bbTimer: 0,
+            bbAnnihilated: false,
+            petAngleDeg: 35,            // Angolo di emissione dei due raggi gamma a 180° nella PET
+            petPulse: 0,
+            init() {
+                this.subMode = 'bigbang';
+                this.asymmetricUniverse = true;
+                this.petAngleDeg = 35;
+                this.resetBigBang();
+            },
+            resetBigBang() {
+                this.bbParticles = [];
+                this.bbPhotons = [];
+                this.bbTimer = 0;
+                this.bbAnnihilated = false;
+
+                // Crea 18 coppie materia-antimateria + 1 particella di materia in eccesso (se asimmetrico)
+                const pairs = 16;
+                for (let i = 0; i < pairs; i++) {
+                    const angle = (i / pairs) * Math.PI * 2;
+                    const dist = 38 + (i % 3) * 34;
+                    this.bbParticles.push({
+                        pairId: i,
+                        type: 'matter',
+                        x: 0.5 + Math.cos(angle) * (dist / 420),
+                        y: 0.48 + Math.sin(angle) * (dist / 420),
+                        alive: true,
+                        survivor: false
+                    });
+                    this.bbParticles.push({
+                        pairId: i,
+                        type: 'antimatter',
+                        x: 0.5 + Math.cos(angle + 0.14) * ((dist + 18) / 420),
+                        y: 0.48 + Math.sin(angle + 0.14) * ((dist + 18) / 420),
+                        alive: true,
+                        survivor: false
+                    });
+                }
+
+                if (this.asymmetricUniverse) {
+                    // L'unico superstite su un miliardo che formerà tutte le stelle e i pianeti!
+                    this.bbParticles.push({
+                        pairId: 999,
+                        type: 'matter',
+                        x: 0.50,
+                        y: 0.48,
+                        alive: true,
+                        survivor: true
+                    });
+                }
+            },
+            update(dt) {
+                if (this.subMode === 'bigbang') {
+                    this.bbTimer += dt;
+
+                    if (!this.bbAnnihilated) {
+                        // Avvicina progressivamente ogni coppia verso il punto d'incontro
+                        for (const p of this.bbParticles) {
+                            if (p.survivor) continue;
+                            const targetX = 0.5 + Math.cos(p.pairId * 0.4) * 0.18;
+                            const targetY = 0.48 + Math.sin(p.pairId * 0.4) * 0.18;
+                            p.x += (targetX - p.x) * dt * 1.4;
+                            p.y += (targetY - p.y) * dt * 1.4;
+                        }
+
+                        if (this.bbTimer >= 1.9) {
+                            this.bbAnnihilated = true;
+                            for (const p of this.bbParticles) {
+                                if (!p.survivor) {
+                                    p.alive = false;
+                                    if (p.type === 'matter') {
+                                        const ang = Math.random() * Math.PI * 2;
+                                        this.bbPhotons.push({
+                                            x: p.x,
+                                            y: p.y,
+                                            vx: Math.cos(ang) * 0.22,
+                                            vy: Math.sin(ang) * 0.22
+                                        });
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        for (const ph of this.bbPhotons) {
+                            ph.x = (ph.x + ph.vx * dt + 1) % 1;
+                            ph.y = (ph.y + ph.vy * dt + 1) % 1;
+                        }
+                    }
+                } else {
+                    this.petPulse = (this.petPulse + dt * 0.85) % 1.0;
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                if (this.subMode === 'bigbang') {
+                    this.drawBigBang(w, h);
+                } else {
+                    this.drawPETScanner(w, h);
+                }
+            },
+            drawBigBang(w, h) {
+                const cx = w * 0.50;
+                const cy = h * 0.48;
+
+                // Bagliore primordiale
+                const bgGlow = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.min(w, h) * 0.44);
+                bgGlow.addColorStop(0, 'rgba(251, 191, 36, 0.12)');
+                bgGlow.addColorStop(1, 'rgba(7, 11, 20, 0)');
+                ctx.fillStyle = bgGlow;
+                ctx.beginPath();
+                ctx.arc(cx, cy, Math.min(w, h) * 0.44, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Fotoni della Radiazione Cosmica di Fondo generati dall'annichilazione
+                for (const ph of this.bbPhotons) {
+                    ctx.fillStyle = 'rgba(251, 191, 36, 0.72)';
+                    ctx.beginPath();
+                    ctx.arc(ph.x * w, ph.y * h, 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Particelle superstiti
+                for (const p of this.bbParticles) {
+                    if (!p.alive) continue;
+                    const px = p.x * w;
+                    const py = p.y * h;
+
+                    if (p.survivor && this.bbAnnihilated) {
+                        // L'unico superstite brilla formando una stella / galassia
+                        const starGlow = ctx.createRadialGradient(px, py, 2, px, py, 44);
+                        starGlow.addColorStop(0, 'rgba(56, 189, 248, 0.95)');
+                        starGlow.addColorStop(0.5, 'rgba(56, 189, 248, 0.30)');
+                        starGlow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+                        ctx.fillStyle = starGlow;
+                        ctx.beginPath();
+                        ctx.arc(px, py, 44, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.fillStyle = '#f8fafc';
+                        ctx.beginPath();
+                        ctx.arc(px, py, 7, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.textAlign = 'center';
+                        ctx.fillStyle = '#38bdf8';
+                        ctx.font = '700 12px Inter, sans-serif';
+                        ctx.fillText('1 Superstite su 1.000.000.000 → Stelle, Pianeti, Vita!', px, py + 28);
+                    } else {
+                        ctx.fillStyle = p.type === 'matter' ? '#38bdf8' : '#fb7185';
+                        ctx.beginPath();
+                        ctx.arc(px, py, 5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                // Titolo stato in alto
+                ctx.textAlign = 'center';
+                ctx.font = '600 12px Inter, sans-serif';
+                if (!this.bbAnnihilated) {
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.fillText(
+                        this.asymmetricUniverse
+                            ? 'Primi microsecondi: 1.000.000.001 Materia vs 1.000.000.000 Antimateria'
+                            : 'Universo Perfettamente Simmetrico: 1.000.000.000 vs 1.000.000.000',
+                        cx,
+                        26
+                    );
+                } else {
+                    ctx.fillStyle = this.asymmetricUniverse ? '#34d399' : '#fb7185';
+                    ctx.fillText(
+                        this.asymmetricUniverse
+                            ? 'Annichilazione completata: Radiazione Cosmica + Materia Superstite!'
+                            : 'Annichilazione totale: rimangono SOLO fotoni di luce, nessuna stella né pianeta!',
+                        cx,
+                        26
+                    );
+                }
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText('● Materia   ● Antimateria   ● Fotoni (Radiazione Cosmica di Fondo)', cx, h - 14);
+            },
+            drawPETScanner(w, h) {
+                const cx = w * 0.50;
+                const cy = h * 0.50;
+                const ringR = Math.min(w * 0.36, h * 0.39);
+                const detCount = 24;
+
+                // 1. Anello dei rivelatori PET
+                ctx.strokeStyle = '#1e2c48';
+                ctx.lineWidth = 14;
+                ctx.beginPath();
+                ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Singoli cristalli scintillatori lungo l'anello
+                const rad = (this.petAngleDeg * Math.PI) / 180;
+                // Punto di annichilazione leggermente decentrato (tessuto attivo)
+                const emitX = cx - ringR * 0.22;
+                const emitY = cy - ringR * 0.12;
+
+                // Calcola i due punti di impatto sul cerchio a 180° opposti
+                const hit1 = this.rayCircleHit(emitX, emitY, Math.cos(rad), Math.sin(rad), cx, cy, ringR);
+                const hit2 = this.rayCircleHit(emitX, emitY, -Math.cos(rad), -Math.sin(rad), cx, cy, ringR);
+
+                for (let i = 0; i < detCount; i++) {
+                    const a = (i / detCount) * Math.PI * 2;
+                    const dx = cx + Math.cos(a) * ringR;
+                    const dy = cy + Math.sin(a) * ringR;
+
+                    const isHit = this.petPulse > 0.45 && (
+                        Math.hypot(dx - hit1.x, dy - hit1.y) < 26 ||
+                        Math.hypot(dx - hit2.x, dy - hit2.y) < 26
+                    );
+
+                    ctx.fillStyle = isHit ? '#34d399' : '#0b101b';
+                    ctx.strokeStyle = isHit ? '#a7f3d0' : '#38bdf8';
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.arc(dx, dy, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+
+                // 2. Sagoma stilizzata della sezione anatomica al centro
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.ellipse(cx, cy, ringR * 0.56, ringR * 0.42, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // 3. Animazione Positrone dal Fluoro-18 -> Annichilazione -> 2 Raggi Gamma a 180°
+                const f18X = emitX - 18;
+                const f18Y = emitY + 10;
+
+                // Sorgente Fluoro-18
+                ctx.fillStyle = '#fb7185';
+                ctx.beginPath();
+                ctx.arc(f18X, f18Y, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                ctx.fillText('Fluoro-18', f18X - 8, f18Y + 4);
+
+                if (this.petPulse <= 0.35) {
+                    const u = this.petPulse / 0.35;
+                    const px = f18X + u * (emitX - f18X);
+                    const py = f18Y + u * (emitY - f18Y);
+                    ctx.fillStyle = '#fb7185';
+                    ctx.beginPath();
+                    ctx.arc(px, py, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    const u = Math.min(1, (this.petPulse - 0.35) / 0.55);
+
+                    // Linea di risposta (LOR) ricostruita dal computer tra i due sensori
+                    if (u > 0.7) {
+                        ctx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+                        ctx.setLineDash([4, 4]);
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath();
+                        ctx.moveTo(hit1.x, hit1.y);
+                        ctx.lineTo(hit2.x, hit2.y);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+                    }
+
+                    // Due raggi gamma a 180°
+                    const g1X = emitX + u * (hit1.x - emitX);
+                    const g1Y = emitY + u * (hit1.y - emitY);
+                    const g2X = emitX + u * (hit2.x - emitX);
+                    const g2Y = emitY + u * (hit2.y - emitY);
+
+                    simAnnihilation.drawGammaRay(emitX, emitY, g1X, g1Y, '#fbbf24');
+                    simAnnihilation.drawGammaRay(emitX, emitY, g2X, g2Y, '#fbbf24');
+
+                    // Mirino sul punto esatto di annichilazione ricostruito
+                    ctx.strokeStyle = '#34d399';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(emitX, emitY, 9, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText('Anello Rivelatori PET: due fotoni γ da 511 keV rilevati in coincidenza a 180°', cx, 24);
+            },
+            rayCircleHit(x0, y0, dx, dy, cx, cy, r) {
+                const fx = x0 - cx;
+                const fy = y0 - cy;
+                const b = 2 * (fx * dx + fy * dy);
+                const c = fx * fx + fy * fy - r * r;
+                const disc = Math.max(0, b * b - 4 * c);
+                const t = (-b + Math.sqrt(disc)) / 2;
+                return { x: x0 + t * dx, y: y0 + t * dy };
+            }
+        };
+
+        // =========================================================================
+        // 7. CONTROLLI DINAMICI, PANNELLO METRICHE E LEGGE CHIAVE
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'mirror') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Modalità di Esplorazione</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="mr-view-cp" class="px-3 py-2 rounded-lg text-xs font-semibold border transition ${simMirror.subView === 'cp_mirror' ? 'bg-sky-500/20 border-anti-cyan text-sky-200' : 'bg-lab-900 border-lab-600 text-slate-300'}">
+                                Specchio CP
+                            </button>
+                            <button id="mr-view-dirac" class="px-3 py-2 rounded-lg text-xs font-semibold border transition ${simMirror.subView === 'dirac_sea' ? 'bg-amber-500/20 border-anti-amber text-amber-200' : 'bg-lab-900 border-lab-600 text-slate-300'}">
+                                Mare di Dirac (1928)
+                            </button>
+                        </div>
+                    </div>
+
+                    ${simMirror.subView === 'cp_mirror' ? `
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-2">Scegli una Particella di Materia</label>
+                            <div class="grid grid-cols-1 gap-1.5">
+                                ${Object.values(MIRROR_PARTICLES).map(p => `
+                                    <button data-mp="${p.id}" class="mr-part-btn px-3 py-2 rounded-lg text-xs font-medium border text-left flex items-center justify-between transition ${simMirror.particleKey === p.id ? 'bg-sky-500/20 border-anti-cyan text-sky-200' : 'bg-lab-900 hover:bg-lab-700 border-lab-600 text-slate-300'}">
+                                        <span>${p.matter.name} (${p.matter.symbol})</span>
+                                        <span class="font-mono text-[11px] text-anti-coral">↔ ${p.anti.symbol}</span>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div class="pt-1">
+                            <button id="mr-toggle-cp" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-semibold border transition ${simMirror.mirrorActive ? 'bg-rose-500/20 border-anti-coral text-rose-200' : 'bg-lab-900 border-lab-600 text-slate-300'}">
+                                Specchio Quantistico CP: ${simMirror.mirrorActive ? 'ATTIVO' : 'SPENTO'}
+                            </button>
+                        </div>
+                    ` : `
+                        <div class="space-y-2.5 pt-1">
+                            <p class="text-xs text-slate-300 leading-relaxed">
+                                Colpisci il Mare di Dirac con un fotone da almeno <strong>1,022 MeV</strong> per estrarre un elettrone e lasciare un "buco" positivo (Positrone):
+                            </p>
+                            <button id="mr-dirac-jump" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-anti-amber transition">
+                                Estrai Elettrone → Crea Buco (Positrone e⁺)
+                            </button>
+                            <button id="mr-dirac-reset" class="w-full px-3 py-2 rounded-lg text-xs font-medium bg-lab-900 hover:bg-lab-700 text-slate-300 border border-lab-600 transition">
+                                Riporta al Vuoto di Dirac
+                            </button>
+                        </div>
+                    `}
+                `;
+
+                document.getElementById('mr-view-cp').addEventListener('click', () => {
+                    simMirror.subView = 'cp_mirror';
+                    renderControlsForTab('mirror');
+                    updateMetricsPanel();
+                });
+
+                document.getElementById('mr-view-dirac').addEventListener('click', () => {
+                    simMirror.subView = 'dirac_sea';
+                    renderControlsForTab('mirror');
+                    updateMetricsPanel();
+                });
+
+                if (simMirror.subView === 'cp_mirror') {
+                    document.querySelectorAll('.mr-part-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            simMirror.particleKey = btn.dataset.mp;
+                            renderControlsForTab('mirror');
+                            updateMetricsPanel();
+                        });
+                    });
+                    document.getElementById('mr-toggle-cp').addEventListener('click', () => {
+                        simMirror.mirrorActive = !simMirror.mirrorActive;
+                        renderControlsForTab('mirror');
+                        updateMetricsPanel();
+                    });
+                } else {
+                    document.getElementById('mr-dirac-jump').addEventListener('click', () => {
+                        simMirror.triggerDiracJump();
+                    });
+                    document.getElementById('mr-dirac-reset').addEventListener('click', () => {
+                        simMirror.diracExcited = false;
+                        simMirror.diracAnimProgress = 0;
+                    });
+                }
+            }
+
+            if (tab === 'annihilation') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Direzione di E = mc²</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="an-mode-ann" class="px-3 py-2 rounded-lg text-xs font-semibold border transition ${simAnnihilation.mode === 'annihilate' ? 'bg-rose-500/20 border-anti-coral text-rose-200' : 'bg-lab-900 border-lab-600 text-slate-300'}">
+                                Annichilazione (m → E)
+                            </button>
+                            <button id="an-mode-pair" class="px-3 py-2 rounded-lg text-xs font-semibold border transition ${simAnnihilation.mode === 'pair_creation' ? 'bg-sky-500/20 border-anti-cyan text-sky-200' : 'bg-lab-900 border-lab-600 text-slate-300'}">
+                                Creazione Coppie (E → m)
+                            </button>
+                        </div>
+                    </div>
+
+                    ${simAnnihilation.mode === 'annihilate' ? `
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="an-kin-slider" class="font-medium text-slate-300">Energia Cinetica Iniziale (ciascuna)</label>
+                                <span id="an-kin-val" class="font-mono text-anti-amber">${simAnnihilation.kineticKeV} keV</span>
+                            </div>
+                            <input id="an-kin-slider" type="range" min="0" max="500" step="25" value="${simAnnihilation.kineticKeV}" class="w-full">
+                        </div>
+                    ` : `
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="an-gam-slider" class="font-medium text-slate-300">Energia del Fotone Gamma (γ)</label>
+                                <span id="an-gam-val" class="font-mono ${simAnnihilation.gammaEnergyMeV >= 1.022 ? 'text-anti-emerald' : 'text-anti-coral'}">${simAnnihilation.gammaEnergyMeV.toFixed(2)} MeV</span>
+                            </div>
+                            <input id="an-gam-slider" type="range" min="0.50" max="3.00" step="0.05" value="${simAnnihilation.gammaEnergyMeV}" class="w-full">
+                            <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                                <span>0,50 MeV</span>
+                                <span class="text-anti-amber">Soglia: 1,022 MeV</span>
+                                <span>3,00 MeV</span>
+                            </div>
+                        </div>
+                    `}
+
+                    <div class="pt-1">
+                        <button id="an-restart-btn" class="w-full px-3 py-2 rounded-lg text-xs font-medium bg-lab-900 hover:bg-lab-700 text-slate-200 border border-lab-600 transition">
+                            Ripeti Evento Istantaneamente
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('an-mode-ann').addEventListener('click', () => {
+                    simAnnihilation.mode = 'annihilate';
+                    simAnnihilation.restartEvent();
+                    renderControlsForTab('annihilation');
+                    updateMetricsPanel();
+                });
+
+                document.getElementById('an-mode-pair').addEventListener('click', () => {
+                    simAnnihilation.mode = 'pair_creation';
+                    simAnnihilation.restartEvent();
+                    renderControlsForTab('annihilation');
+                    updateMetricsPanel();
+                });
+
+                const kinSlider = document.getElementById('an-kin-slider');
+                if (kinSlider) {
+                    kinSlider.addEventListener('input', (e) => {
+                        simAnnihilation.kineticKeV = Number(e.target.value);
+                        document.getElementById('an-kin-val').textContent = `${simAnnihilation.kineticKeV} keV`;
+                        updateMetricsPanel();
+                    });
+                }
+
+                const gamSlider = document.getElementById('an-gam-slider');
+                if (gamSlider) {
+                    gamSlider.addEventListener('input', (e) => {
+                        simAnnihilation.gammaEnergyMeV = Number(e.target.value);
+                        const lbl = document.getElementById('an-gam-val');
+                        lbl.textContent = `${simAnnihilation.gammaEnergyMeV.toFixed(2)} MeV`;
+                        lbl.className = `font-mono ${simAnnihilation.gammaEnergyMeV >= 1.022 ? 'text-anti-emerald' : 'text-anti-coral'}`;
+                        updateMetricsPanel();
+                    });
+                }
+
+                document.getElementById('an-restart-btn').addEventListener('click', () => {
+                    simAnnihilation.restartEvent();
+                });
+            }
+
+            if (tab === 'anderson') {
+                ui.controlsContainer.innerHTML = `
+                    ${!simAnderson.quizMode ? `
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-2">Traccia nella Camera a Nebbia</label>
+                            <div class="grid grid-cols-1 gap-1.5">
+                                ${Object.values(ANDERSON_TRACKS).map(tr => `
+                                    <button data-and="${tr.id}" class="and-track-btn px-3 py-2 rounded-lg text-xs font-medium border text-left transition ${simAnderson.trackKey === tr.id ? 'bg-rose-500/20 border-anti-coral text-rose-200' : 'bg-lab-900 hover:bg-lab-700 border-lab-600 text-slate-300'}">
+                                        ${tr.name}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="and-b-slider" class="font-medium text-slate-300">Campo Magnetico (B)</label>
+                            <span id="and-b-val" class="font-mono text-anti-cyan">${simAnderson.bFieldTesla.toFixed(1)} Tesla</span>
+                        </div>
+                        <input id="and-b-slider" type="range" min="0.8" max="2.2" step="0.1" value="${simAnderson.bFieldTesla}" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="and-circles-btn" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simAnderson.showCurvatureCircles ? 'bg-sky-500/20 border-anti-cyan text-sky-200' : 'bg-lab-900 border-lab-600 text-slate-300'}">
+                            Cerchi Raggio: ${simAnderson.showCurvatureCircles ? 'ON' : 'OFF'}
+                        </button>
+                        <button id="and-replay-btn" class="px-3 py-2 rounded-lg text-xs font-medium bg-lab-900 hover:bg-lab-700 text-slate-200 border border-lab-600 transition">
+                            Rilancia Traccia
+                        </button>
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="and-quiz-btn" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-semibold border transition ${simAnderson.quizMode ? 'bg-amber-500/20 border-anti-amber text-amber-200' : 'bg-lab-900 hover:bg-lab-700 border-lab-600 text-slate-200'}">
+                            ${simAnderson.quizMode ? 'Sfida Traccia Misteriosa: ATTIVA' : 'Avvia Sfida: Identifica la Traccia Misteriosa'}
+                        </button>
+                    </div>
+                `;
+
+                document.querySelectorAll('.and-track-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simAnderson.trackKey = btn.dataset.and;
+                        simAnderson.animProgress = 0;
+                        renderControlsForTab('anderson');
+                        updateMetricsPanel();
+                    });
+                });
+
+                document.getElementById('and-b-slider').addEventListener('input', (e) => {
+                    simAnderson.bFieldTesla = Number(e.target.value);
+                    document.getElementById('and-b-val').textContent = `${simAnderson.bFieldTesla.toFixed(1)} Tesla`;
+                });
+
+                document.getElementById('and-circles-btn').addEventListener('click', () => {
+                    simAnderson.showCurvatureCircles = !simAnderson.showCurvatureCircles;
+                    renderControlsForTab('anderson');
+                });
+
+                document.getElementById('and-replay-btn').addEventListener('click', () => {
+                    simAnderson.animProgress = 0;
+                });
+
+                document.getElementById('and-quiz-btn').addEventListener('click', () => {
+                    simAnderson.quizMode = !simAnderson.quizMode;
+                    if (simAnderson.quizMode) {
+                        simAnderson.startNewQuiz();
+                    } else {
+                        simAnderson.quizFeedback = null;
+                    }
+                    renderControlsForTab('anderson');
+                    updateMetricsPanel();
+                });
+            }
+
+            if (tab === 'cosmos_pet') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Scenario Scientifico</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="cp-sub-bb" class="px-3 py-2 rounded-lg text-xs font-semibold border transition ${simCosmosPet.subMode === 'bigbang' ? 'bg-amber-500/20 border-anti-amber text-amber-200' : 'bg-lab-900 border-lab-600 text-slate-300'}">
+                                A) Big Bang (Cosmo)
+                            </button>
+                            <button id="cp-sub-pet" class="px-3 py-2 rounded-lg text-xs font-semibold border transition ${simCosmosPet.subMode === 'pet' ? 'bg-emerald-500/20 border-anti-emerald text-emerald-200' : 'bg-lab-900 border-lab-600 text-slate-300'}">
+                                B) Scansione PET (Medicina)
+                            </button>
+                        </div>
+                    </div>
+
+                    ${simCosmosPet.subMode === 'bigbang' ? `
+                        <div class="space-y-2">
+                            <label class="block text-xs font-medium text-slate-300">Rapporto Iniziale Materia : Antimateria</label>
+                            <button id="cp-bb-asym" class="w-full px-3 py-2 rounded-lg text-xs font-medium border text-left transition ${simCosmosPet.asymmetricUniverse ? 'bg-sky-500/20 border-anti-cyan text-sky-200' : 'bg-lab-900 border-lab-600 text-slate-300'}">
+                                Universo Reale (1.000.000.001 : 1.000.000.000)
+                            </button>
+                            <button id="cp-bb-sym" class="w-full px-3 py-2 rounded-lg text-xs font-medium border text-left transition ${!simCosmosPet.asymmetricUniverse ? 'bg-rose-500/20 border-anti-coral text-rose-200' : 'bg-lab-900 border-lab-600 text-slate-300'}">
+                                Universo Simmetrico (1.000.000.000 : 1.000.000.000)
+                            </button>
+                            <button id="cp-bb-replay" class="w-full px-3 py-2 rounded-lg text-xs font-medium bg-lab-900 hover:bg-lab-700 text-slate-200 border border-lab-600 transition">
+                                Riavvia Espansione Big Bang
+                            </button>
+                        </div>
+                    ` : `
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="cp-pet-angle" class="font-medium text-slate-300">Angolo Emissione Raggi Gamma</label>
+                                <span id="cp-pet-val" class="font-mono text-anti-emerald">${simCosmosPet.petAngleDeg}° (e ${(simCosmosPet.petAngleDeg + 180) % 360}°)</span>
+                            </div>
+                            <input id="cp-pet-angle" type="range" min="0" max="175" step="5" value="${simCosmosPet.petAngleDeg}" class="w-full">
+                        </div>
+                    `}
+                `;
+
+                document.getElementById('cp-sub-bb').addEventListener('click', () => {
+                    simCosmosPet.subMode = 'bigbang';
+                    simCosmosPet.resetBigBang();
+                    renderControlsForTab('cosmos_pet');
+                    updateMetricsPanel();
+                });
+
+                document.getElementById('cp-sub-pet').addEventListener('click', () => {
+                    simCosmosPet.subMode = 'pet';
+                    renderControlsForTab('cosmos_pet');
+                    updateMetricsPanel();
+                });
+
+                if (simCosmosPet.subMode === 'bigbang') {
+                    document.getElementById('cp-bb-asym').addEventListener('click', () => {
+                        simCosmosPet.asymmetricUniverse = true;
+                        simCosmosPet.resetBigBang();
+                        renderControlsForTab('cosmos_pet');
+                        updateMetricsPanel();
+                    });
+                    document.getElementById('cp-bb-sym').addEventListener('click', () => {
+                        simCosmosPet.asymmetricUniverse = false;
+                        simCosmosPet.resetBigBang();
+                        renderControlsForTab('cosmos_pet');
+                        updateMetricsPanel();
+                    });
+                    document.getElementById('cp-bb-replay').addEventListener('click', () => {
+                        simCosmosPet.resetBigBang();
+                    });
+                } else {
+                    document.getElementById('cp-pet-angle').addEventListener('input', (e) => {
+                        simCosmosPet.petAngleDeg = Number(e.target.value);
+                        document.getElementById('cp-pet-val').textContent = `${simCosmosPet.petAngleDeg}° (e ${(simCosmosPet.petAngleDeg + 180) % 360}°)`;
+                    });
+                }
+            }
+        }
+
+        function updateMetricsPanel() {
+            const tab = appState.activeTab;
+
+            if (tab === 'mirror') {
+                const data = simMirror.getParticleData();
+                ui.metricsPanel.innerHTML = `
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2.5">
+                        Confronto Diretto: ${data.matter.name} vs ${data.anti.name}
+                    </h3>
+                    <div class="space-y-2 text-xs">
+                        <div class="flex justify-between bg-lab-900 px-3 py-2 rounded-lg border border-lab-700 font-mono">
+                            <span class="text-slate-400">Massa:</span>
+                            <span class="text-anti-emerald font-semibold">${data.mass} (Identica)</span>
+                        </div>
+                        <div class="flex justify-between bg-lab-900 px-3 py-2 rounded-lg border border-lab-700 font-mono">
+                            <span class="text-slate-400">Carica Elettrica:</span>
+                            <span><strong class="text-anti-cyan">${data.matter.charge}</strong> vs <strong class="text-anti-coral">${data.anti.charge}</strong></span>
+                        </div>
+                        <div class="flex justify-between bg-lab-900 px-3 py-2 rounded-lg border border-lab-700 font-mono">
+                            <span class="text-slate-400">Numero Quantico:</span>
+                            <span class="text-slate-200">${data.matter.quantumNum.split(' ')[0]} / ${data.anti.quantumNum.split(' ')[0]}</span>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed pt-1">${data.note}</p>
+                    </div>
+                `;
+            } else if (tab === 'annihilation') {
+                const singleKeV = simAnnihilation.getSingleGammaEnergyKeV();
+                ui.metricsPanel.innerHTML = `
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2.5">
+                        Bilancio Energetico (E = mc²)
+                    </h3>
+                    ${simAnnihilation.mode === 'annihilate' ? `
+                        <div class="space-y-2 text-xs font-mono">
+                            <div class="flex justify-between bg-lab-900 px-3 py-2 rounded-lg border border-lab-700">
+                                <span class="text-slate-400">Energia singolo fotone γ:</span>
+                                <span class="text-anti-amber font-semibold">${singleKeV} keV</span>
+                            </div>
+                            <div class="flex justify-between bg-lab-900 px-3 py-2 rounded-lg border border-lab-700">
+                                <span class="text-slate-400">Angolo tra i due fotoni:</span>
+                                <span class="text-anti-emerald font-semibold">180° (Opposti)</span>
+                            </div>
+                            <div class="flex justify-between bg-lab-900 px-3 py-2 rounded-lg border border-lab-700">
+                                <span class="text-slate-400">Energia cumulata sessione:</span>
+                                <span class="text-anti-cyan font-semibold">${simAnnihilation.totalEnergyKeV.toLocaleString('it-IT')} keV</span>
+                            </div>
+                        </div>
+                    ` : `
+                        <div class="space-y-2 text-xs font-mono">
+                            <div class="flex justify-between bg-lab-900 px-3 py-2 rounded-lg border border-lab-700">
+                                <span class="text-slate-400">Soglia minima (2 × 511 keV):</span>
+                                <span class="text-anti-amber font-semibold">1,022 MeV</span>
+                            </div>
+                            <div class="flex justify-between bg-lab-900 px-3 py-2 rounded-lg border border-lab-700">
+                                <span class="text-slate-400">Fotone attuale:</span>
+                                <span class="${simAnnihilation.gammaEnergyMeV >= 1.022 ? 'text-anti-emerald' : 'text-anti-coral'} font-semibold">
+                                    ${simAnnihilation.gammaEnergyMeV.toFixed(2)} MeV (${simAnnihilation.gammaEnergyMeV >= 1.022 ? 'SOPRA SOGLIA' : 'SOTTO SOGLIA'})
+                                </span>
+                            </div>
+                        </div>
+                    `}
+                `;
+            } else if (tab === 'anderson') {
+                if (simAnderson.quizMode) {
+                    ui.metricsPanel.innerHTML = `
+                        <h3 class="text-xs font-mono uppercase tracking-wider text-anti-amber mb-2">
+                            Sfida: Identifica la Traccia Misteriosa
+                        </h3>
+                        <p class="text-xs text-slate-300 mb-2.5">
+                            Confronta i raggi superiore e inferiore per capire in quale verso viaggia la particella, poi scegli:
+                        </p>
+                        <div class="grid grid-cols-1 gap-1.5 mb-2.5">
+                            ${Object.values(ANDERSON_TRACKS).map(tr => `
+                                <button data-aguess="${tr.id}" class="and-guess-btn px-3 py-2 rounded-lg text-xs font-medium bg-lab-900 hover:bg-lab-700 border border-lab-600 text-left text-slate-200 transition">
+                                    ${tr.name}
+                                </button>
+                            `).join('')}
+                        </div>
+                        ${simAnderson.quizFeedback ? `
+                            <div class="text-xs p-2.5 rounded-lg border ${simAnderson.quizFeedback.correct ? 'bg-emerald-950/40 border-anti-emerald text-emerald-200' : 'bg-rose-950/40 border-anti-coral text-rose-200'}">
+                                ${simAnderson.quizFeedback.text}
+                            </div>
+                        ` : ''}
+                    `;
+
+                    document.querySelectorAll('.and-guess-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            simAnderson.submitQuizGuess(btn.dataset.aguess);
+                        });
+                    });
+                } else {
+                    const data = ANDERSON_TRACKS[simAnderson.trackKey];
+                    ui.metricsPanel.innerHTML = `
+                        <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">
+                            Analisi Sperimentale
+                        </h3>
+                        <div class="space-y-2 text-xs">
+                            <div class="flex justify-between bg-lab-900 px-3 py-2 rounded-lg border border-lab-700">
+                                <span class="text-slate-400">Direzione di moto:</span>
+                                <span class="font-semibold text-anti-amber">${data.direction}</span>
+                            </div>
+                            <div class="flex justify-between bg-lab-900 px-3 py-2 rounded-lg border border-lab-700">
+                                <span class="text-slate-400">Carica dedotta:</span>
+                                <span class="font-semibold" style="color: ${data.color}">${data.chargeLabel}</span>
+                            </div>
+                            <div class="flex justify-between bg-lab-900 px-3 py-2 rounded-lg border border-lab-700">
+                                <span class="text-slate-400">Massa:</span>
+                                <span class="font-mono text-slate-200">${data.massLabel}</span>
+                            </div>
+                            <p class="text-xs text-slate-300 leading-relaxed pt-1">${data.clue}</p>
+                        </div>
+                    `;
+                }
+            } else if (tab === 'cosmos_pet') {
+                if (simCosmosPet.subMode === 'bigbang') {
+                    ui.metricsPanel.innerHTML = `
+                        <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">
+                            Bilancio Cosmico (Primi Microsecondi)
+                        </h3>
+                        <div class="space-y-2 text-xs font-mono">
+                            <div class="flex justify-between bg-lab-900 px-3 py-2 rounded-lg border border-lab-700">
+                                <span class="text-slate-400">Materia iniziale:</span>
+                                <span class="text-anti-cyan font-semibold">${simCosmosPet.asymmetricUniverse ? '1.000.000.001' : '1.000.000.000'}</span>
+                            </div>
+                            <div class="flex justify-between bg-lab-900 px-3 py-2 rounded-lg border border-lab-700">
+                                <span class="text-slate-400">Antimateria iniziale:</span>
+                                <span class="text-anti-coral font-semibold">1.000.000.000</span>
+                            </div>
+                            <div class="flex justify-between bg-lab-900 px-3 py-2 rounded-lg border border-lab-700">
+                                <span class="text-slate-400">Materia superstite oggi:</span>
+                                <span class="${simCosmosPet.asymmetricUniverse ? 'text-anti-emerald' : 'text-anti-coral'} font-semibold">
+                                    ${simCosmosPet.asymmetricUniverse ? '1 su 1 miliardo (Tutto il cosmo!)' : '0 (Solo luce)'}
+                                </span>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    ui.metricsPanel.innerHTML = `
+                        <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">
+                            Parametri Scansione PET
+                        </h3>
+                        <div class="space-y-2 text-xs font-mono">
+                            <div class="flex justify-between bg-lab-900 px-3 py-2 rounded-lg border border-lab-700">
+                                <span class="text-slate-400">Radiofarmaco:</span>
+                                <span class="text-anti-coral font-semibold">Fluoro-18 (emette e⁺)</span>
+                            </div>
+                            <div class="flex justify-between bg-lab-900 px-3 py-2 rounded-lg border border-lab-700">
+                                <span class="text-slate-400">Raggi gamma rilevati:</span>
+                                <span class="text-anti-amber font-semibold">2 × 511 keV a 180°</span>
+                            </div>
+                            <div class="flex justify-between bg-lab-900 px-3 py-2 rounded-lg border border-lab-700">
+                                <span class="text-slate-400">Precisione spaziale:</span>
+                                <span class="text-anti-emerald font-semibold">≈ 1–2 millimetri</span>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        function updateLawPanel(tab) {
+            const c = MODULES_CONTENT[tab];
+            ui.lawPanel.innerHTML = `
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-anti-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-anti-amber font-semibold">
+                        ${c.lawTitle}
+                    </h3>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${c.lawBody}</p>
+            `;
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+
+            if (tab === 'mirror') {
+                const data = simMirror.getParticleData();
+                ui.telemetryBar.innerHTML = `
+                    <span>Materia: <strong class="text-anti-cyan">${data.matter.name} (${data.matter.charge})</strong></span>
+                    <span>Antimateria: <strong class="text-anti-coral">${data.anti.name} (${data.anti.charge})</strong> · Massa: <strong class="text-anti-emerald">${data.mass}</strong></span>
+                `;
+            } else if (tab === 'annihilation') {
+                if (simAnnihilation.mode === 'annihilate') {
+                    const tot = simAnnihilation.getSingleGammaEnergyKeV() * 2;
+                    ui.telemetryBar.innerHTML = `
+                        <span>Reazione: <strong class="text-anti-coral">e⁻ + e⁺ → γ + γ</strong></span>
+                        <span>Energia emessa: <strong class="text-anti-amber">${tot.toLocaleString('it-IT')} keV (a 180°)</strong></span>
+                    `;
+                } else {
+                    ui.telemetryBar.innerHTML = `
+                        <span>Reazione: <strong class="text-anti-cyan">γ + Nucleo → e⁻ + e⁺</strong></span>
+                        <span>Soglia critica: <strong class="text-anti-amber">1,022 MeV (2 × 0,511 MeV)</strong></span>
+                    `;
+                }
+            } else if (tab === 'anderson') {
+                const data = ANDERSON_TRACKS[simAnderson.trackKey];
+                ui.telemetryBar.innerHTML = `
+                    <span>Campo Magnetico: <strong class="text-anti-cyan">${simAnderson.bFieldTesla.toFixed(1)} T (Entrante ⊗)</strong></span>
+                    <span>Rivelatore: <strong class="text-anti-amber">${simAnderson.quizMode ? 'Traccia Misteriosa' : data.name}</strong></span>
+                `;
+            } else if (tab === 'cosmos_pet') {
+                ui.telemetryBar.innerHTML = simCosmosPet.subMode === 'bigbang'
+                    ? `<span>Epoca: <strong class="text-anti-amber">10⁻⁶ secondi dopo il Big Bang</strong></span><span>Asimmetria: <strong class="text-anti-cyan">1 particella su 10⁹</strong></span>`
+                    : `<span>Tecnica: <strong class="text-anti-emerald">Tomografia a Emissione di Positroni (PET)</strong></span><span>Coincidenza: <strong class="text-anti-amber">511 keV + 511 keV</strong></span>`;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-anti-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-lab-800/60 border-lab-700 text-slate-400 hover:text-slate-200 hover:bg-lab-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.expHeading;
+            ui.expBody.innerHTML = content.expBody;
+            ui.keyHeading.textContent = content.keyHeading;
+            ui.keyBody.innerHTML = content.keyBody;
+
+            renderControlsForTab(tabName);
+            updateMetricsPanel();
+            updateLawPanel(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveModule() {
+            if (appState.activeTab === 'mirror') simMirror.init();
+            if (appState.activeTab === 'annihilation') simAnnihilation.init();
+            if (appState.activeTab === 'anderson') simAnderson.init();
+            if (appState.activeTab === 'cosmos_pet') simCosmosPet.init();
+
+            renderControlsForTab(appState.activeTab);
+            updateMetricsPanel();
+            updateTelemetry();
+        }
+
+        // =========================================================================
+        // 8. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE A 60 FPS
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveModule);
+        });
+
+        function drawBackground() {
+            ctx.fillStyle = '#070b14';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (appState.activeTab === 'mirror') simMirror.update(dt);
+            if (appState.activeTab === 'annihilation') simAnnihilation.update(dt);
+            if (appState.activeTab === 'anderson') simAnderson.update(dt);
+            if (appState.activeTab === 'cosmos_pet') simCosmosPet.update(dt);
+
+            drawBackground();
+
+            if (appState.activeTab === 'mirror') simMirror.draw();
+            if (appState.activeTab === 'annihilation') simAnnihilation.draw();
+            if (appState.activeTab === 'anderson') simAnderson.draw();
+            if (appState.activeTab === 'cosmos_pet') simCosmosPet.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simMirror.init();
+            simAnnihilation.init();
+            simAnderson.init();
+            simCosmosPet.init();
+            switchTab('mirror');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

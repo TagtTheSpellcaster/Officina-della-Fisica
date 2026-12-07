@@ -1,0 +1,2140 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tipi di Pianeti - Laboratorio Interattivo</title>
+    <!-- Caricamento di Tailwind CSS per la struttura responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-emerald inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Tipi di Pianeti
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Esplora la struttura interna, le atmosfere e la classificazione dei mondi del Sistema Solare e oltre
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (Mobile) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Moduli -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="terrestrial" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Pianeti Rocciosi (Terrestri)
+                </button>
+                <button data-tab="giants" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Giganti Gassosi e Ghiacciati
+                </button>
+                <button data-tab="dwarfs" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Pianeti Nani e Confini
+                </button>
+                <button data-tab="exoplanets" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Esopianeti e Mondi Alieni
+                </button>
+            </nav>
+
+            <!-- Controlli globali (Desktop) -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Spiegazioni -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Pianeti Rocciosi (Terrestri)</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[58%] text-right">
+                        Clicca sugli strati interni o seleziona un pianeta roccioso
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[360px] sm:h-[445px] lg:h-[515px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa sta succedendo?" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa sta succedendo?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Curiosità scientifica reale -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * TIPI DI PIANETI - LABORATORIO INTERATTIVO
+     * Applicazione educativa interattiva a file singolo in lingua italiana.
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. RIFERIMENTI DOM, COSTANTI FISICHE E UTILITÀ DI FORMATTAZIONE
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'terrestrial', // 'terrestrial' | 'giants' | 'dwarfs' | 'exoplanets'
+            paused: false,
+            width: 800,
+            height: 500,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            time: 0
+        };
+
+        function formatIt(num, decimals = 2) {
+            return num.toFixed(decimals).replace('.', ',');
+        }
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO MODULI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            terrestrial: {
+                title: '1. Pianeti Rocciosi (Terrestri)',
+                hint: 'Clicca sugli strati interni o regola la massa per osservare gravità e atmosfera',
+                heading: 'Cosa sta succedendo? Cuore metallico, mantello roccioso e atmosfera',
+                body: `
+                    <p>I <strong>pianeti rocciosi (o terrestri)</strong> si formano nella parte più interna e calda del disco protoplanetario, dove solo metalli e silicati riescono a solidificare. Hanno una struttura interna differenziata a strati: un <strong>nucleo denso di ferro e nichel</strong> (spesso diviso in nucleo interno solido ed esterno liquido), un <strong>mantello di silicati</strong> e una sottile <strong>crosta solida</strong>.</p>
+                    <p>La <strong>gravità superficiale (g = M / R²)</strong> determina la capacità del pianeta di trattenere un'atmosfera: corpi piccoli come Mercurio o Marte perdono gran parte dei gas nello spazio, mentre mondi più massicci come la Terra, Venere o le <strong>Super-Terre</strong> trattengono involucri gassosi densi.</p>
+                `,
+                didYouKnow: 'Venere ha quasi le stesse dimensioni e la stessa massa della Terra (0,815 M_Terra), ma la sua densissima atmosfera composta al 96,5% da anidride carbonica genera un effetto serra estremo che porta la temperatura superficiale a +464 °C, rendendolo più caldo persino di Mercurio.'
+            },
+            giants: {
+                title: '2. Giganti Gassosi e Ghiacciati',
+                hint: 'Confronta Giove, Saturno, Urano e Nettuno o varia la distanza dal Sole',
+                heading: 'Cosa sta succedendo? Oltre la Linea della Neve: gas contro ghiacci',
+                body: `
+                    <p>Oltre la cosiddetta <strong>Linea della Neve</strong> (circa 2,7–3 UA dal Sole), le basse temperature permisero ai nuclei planetari di accumulare enormi quantità di ghiacci e gas leggeri. I <strong>Giganti Gassosi</strong> (Giove e Saturno) sono composti per oltre il 90% da <strong>idrogeno ed elio</strong>: all'aumentare della pressione interna, l'idrogeno diventa un fluido metallico conduttore di elettricità.</p>
+                    <p>I <strong>Giganti Ghiacciati</strong> (Urano e Nettuno) hanno invece un involucro gassoso più sottile sopra un immenso mantello caldo e denso di <strong>acqua, ammoniaca e metano</strong> ad altissima pressione; il metano atmosferico assorbe la luce rossa conferendo loro il tipico colore azzurro-ciano.</p>
+                `,
+                didYouKnow: 'La densità media di Saturno è di appena 0,687 g/cm³, inferiore a quella dell\'acqua liquida (1,0 g/cm³). Inoltre, Urano ruota quasi "sdraiato" sulla propria orbita con un\'inclinazione assiale di 97,8°, probabilmente a causa di una collisione colossale con un protopianeta avvenuta agli albori del Sistema Solare.'
+            },
+            dwarfs: {
+                title: '3. Pianeti Nani e Confini (Risoluzione IAU 2006)',
+                hint: 'Esplora la forma sferica e simula la pulizia della fascia orbitale',
+                heading: 'Cosa sta succedendo? I tre requisiti per essere un vero pianeta',
+                body: `
+                    <p>Nel 2006 l'<strong>Unione Astronomica Internazionale (IAU)</strong> ha stabilito 3 criteri per definire un pianeta del Sistema Solare: <strong>1)</strong> orbitare attorno al Sole; <strong>2)</strong> possedere massa sufficiente affinché la propria gravità vinca la rigidità delle rocce conferendogli una forma quasi sferica (<strong>equilibrio idrostatico</strong>); <strong>3)</strong> aver <strong>ripulito la propria fascia orbitale</strong> da altri corpi di dimensioni paragonabili.</p>
+                    <p>Un <strong>Pianeta Nano</strong> (come Cerere, Plutone, Eris, Haumea e Makemake) soddisfa i primi due requisiti ma <em>non</em> il terzo: la sua gravità non basta a dominare la fascia in cui orbita.</p>
+                `,
+                didYouKnow: 'La massa di Plutone è appena lo 0,0022% di quella terrestre (circa un sesto della nostra Luna) e rappresenta meno di un decimo della massa totale dei corpi presenti nella sua fascia orbitale. Al contrario, la Terra ha una massa 1,7 milioni di volte superiore a tutto il materiale residuo lungo la propria orbita.'
+            },
+            exoplanets: {
+                title: '4. Esopianeti e Mondi Alieni',
+                hint: 'Cambia stella ospite e distanza orbitale per scoprire i mondi extrasolari',
+                heading: 'Cosa sta succedendo? Oltre il Sistema Solare: transiti e mondi estremi',
+                body: `
+                    <p>Attorno ad altre stelle gli astronomi hanno scoperto oltre <strong>5.700 esopianeti</strong> con architetture inesistenti nel nostro Sistema Solare: <strong>Gioviani Caldi</strong> che sfiorano la propria stella in pochi giorni con atmosfere che evaporano nello spazio, <strong>Super-Terre</strong> rocciose, <strong>Mini-Nettuni</strong> avvolti da spessi gusci di gas e <strong>Pianeti Oceano</strong> ricoperti da abissi globali.</p>
+                    <p>Quando un esopianeta passa davanti al disco della sua stella (<strong>metodo del transito</strong>), provoca una minuscola diminuzione periodica della luminosità stellare, rivelando il suo raggio e il periodo orbitale (<strong>P = √(a³ / M<sub>stella</sub>)</strong>).</p>
+                `,
+                didYouKnow: 'I pianeti che orbitano nella Zona Abitabile di una piccola Nana Rossa (stelle di classe M) si trovano così vicini alla stella che le forze di marea ne bloccano la rotazione (Rotazione Sincrona): un emisfero vive in un giorno eterno e torrido, l\'altro in una notte perenne e gelida, mentre lungo il terminatore crepuscolare può esistere acqua liquida.'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO MODULI INTERATTIVI
+        // =========================================================================
+
+        // --- TAB 1: PIANETI ROCCIOSI (TERRESTRI) ---
+        const simTerrestrial = {
+            selectedKey: 'earth',
+            customMass: 1.0,       // M_Terra (regolabile via slider)
+            selectedLayer: 'all',  // 'all' | 'crust' | 'mantle' | 'outerCore' | 'innerCore'
+            rotPhase: 0,
+            layerHitboxes: [],
+            planets: {
+                mercury: {
+                    name: 'Mercurio',
+                    mass: 0.055,
+                    radius: 0.383,
+                    density: 5.43,
+                    tempC: 167,
+                    hasMagField: true,
+                    magStrength: 0.25,
+                    atmoDensity: 0.0,
+                    atmoLabel: 'Esosfera trascurabile (vuoto)',
+                    surfaceColor: '#94a3b8',
+                    crustColor: '#64748b',
+                    mantleColor: '#b45309',
+                    outerCoreColor: '#f59e0b',
+                    innerCoreColor: '#fef08a',
+                    ratios: { innerCore: 0.42, outerCore: 0.82, mantle: 0.96, crust: 1.0 },
+                    note: 'Nucleo metallico gigantesco (oltre l\'80% del raggio): probabile residuo di un impatto primordiale.'
+                },
+                venus: {
+                    name: 'Venere',
+                    mass: 0.815,
+                    radius: 0.949,
+                    density: 5.24,
+                    tempC: 464,
+                    hasMagField: false,
+                    magStrength: 0.0,
+                    atmoDensity: 1.0,
+                    atmoLabel: 'Atmosfera densissima di CO₂ (92 bar)',
+                    surfaceColor: '#eab308',
+                    crustColor: '#ca8a04',
+                    mantleColor: '#ea580c',
+                    outerCoreColor: '#f97316',
+                    innerCoreColor: '#fef08a',
+                    ratios: { innerCore: 0.22, outerCore: 0.51, mantle: 0.985, crust: 1.0 },
+                    note: 'Privo di campo magnetico intrinseco per la lentissima rotazione; effetto serra estremo.'
+                },
+                earth: {
+                    name: 'Terra',
+                    mass: 1.000,
+                    radius: 1.000,
+                    density: 5.51,
+                    tempC: 15,
+                    hasMagField: true,
+                    magStrength: 1.0,
+                    atmoDensity: 0.55,
+                    atmoLabel: 'Atmosfera N₂ / O₂ (1,0 bar) + Oceani',
+                    surfaceColor: '#2563eb',
+                    crustColor: '#38bdf8',
+                    mantleColor: '#ea580c',
+                    outerCoreColor: '#f59e0b',
+                    innerCoreColor: '#ffffff',
+                    ratios: { innerCore: 0.19, outerCore: 0.55, mantle: 0.99, crust: 1.0 },
+                    note: 'Il nucleo esterno liquido genera una forte dinamo magnetica che protegge atmosfera e biosfera.'
+                },
+                mars: {
+                    name: 'Marte',
+                    mass: 0.107,
+                    radius: 0.532,
+                    density: 3.93,
+                    tempC: -63,
+                    hasMagField: false,
+                    magStrength: 0.0,
+                    atmoDensity: 0.14,
+                    atmoLabel: 'Atmosfera tenue di CO₂ (0,006 bar)',
+                    surfaceColor: '#dc2626',
+                    crustColor: '#b91c1c',
+                    mantleColor: '#c2410c',
+                    outerCoreColor: '#d97706',
+                    innerCoreColor: '#fde047',
+                    ratios: { innerCore: 0.18, outerCore: 0.50, mantle: 0.975, crust: 1.0 },
+                    note: 'La bassa gravità e la perdita del campo magnetico globale hanno permesso al vento solare di erodere l\'atmosfera.'
+                },
+                superearth: {
+                    name: 'Super-Terra (LHS 1140 b)',
+                    mass: 5.600,
+                    radius: 1.730,
+                    density: 5.95,
+                    tempC: 22,
+                    hasMagField: true,
+                    magStrength: 1.4,
+                    atmoDensity: 0.85,
+                    atmoLabel: 'Involucro atmosferico denso trattenuto',
+                    surfaceColor: '#0d9488',
+                    crustColor: '#2dd4bf',
+                    mantleColor: '#c2410c',
+                    outerCoreColor: '#f59e0b',
+                    innerCoreColor: '#ffffff',
+                    ratios: { innerCore: 0.24, outerCore: 0.56, mantle: 0.988, crust: 1.0 },
+                    note: 'Esopianeta roccioso massiccio: l\'alta gravità trattiene con efficacia acqua e gas atmosferici.'
+                }
+            },
+            layerDescriptions: {
+                all: 'Sezione trasversale completa: clicca su Crosta, Mantello o Nucleo per ispezionare la composizione.',
+                crust: 'CROSTA SOLIDA: sottile guscio esterno di rocce silicatiche (basalto e granito) dove si trovano rilievi e bacini.',
+                mantle: 'MANTELLO DI SILICATI: strato roccioso caldissimo e viscoso ricco di magnesio e ferro soggetto a moti convettivi.',
+                outerCore: 'NUCLEO ESTERNO LIQUIDO: lega fusa di ferro e nichel; i moti convettivi generano la dinamo magnetica.',
+                innerCore: 'NUCLEO INTERNO SOLIDO: sfera metallica di ferro-nichel mantenuta solida dalle altissime pressioni centrali.'
+            },
+            init() {
+                this.selectedKey = 'earth';
+                this.customMass = 1.0;
+                this.selectedLayer = 'all';
+                this.rotPhase = 0;
+            },
+            selectPlanet(key) {
+                this.selectedKey = key;
+                this.customMass = this.planets[key].mass;
+            },
+            getMetrics() {
+                const p = this.planets[this.selectedKey];
+                // Raggio scala circa con M^0.27 rispetto al pianeta base
+                const massRatio = this.customMass / p.mass;
+                const radius = p.radius * Math.pow(massRatio, 0.27);
+                // Gravità superficiale g = M / R^2 (in unità terrestri g)
+                const gravityG = this.customMass / (radius * radius);
+                // Ritenzione atmosferica stimata (0..1)
+                const retention = Math.min(1, Math.max(0, (gravityG - 0.25) / 1.1));
+                const tempC = Math.round(p.tempC + (retention - p.atmoDensity) * 45);
+                return {
+                    planet: p,
+                    mass: this.customMass,
+                    radius,
+                    density: p.density * Math.pow(massRatio, 0.08),
+                    gravityG,
+                    retention,
+                    tempC
+                };
+            },
+            update(dt) {
+                this.rotPhase += dt * 0.7;
+            },
+            handleClick(px, py) {
+                for (let i = 0; i < this.layerHitboxes.length; i++) {
+                    const hb = this.layerHitboxes[i];
+                    const d = Math.hypot(px - hb.cx, py - hb.cy);
+                    if (d <= hb.rMax && d >= hb.rMin) {
+                        this.selectedLayer = hb.layer;
+                        renderControlsForTab('terrestrial');
+                        return;
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const m = this.getMetrics();
+                const p = m.planet;
+
+                const cx = w > 520 ? w * 0.36 : w * 0.5;
+                const cy = w > 520 ? h * 0.45 : h * 0.38;
+                const baseR = Math.min(w * 0.28, h * 0.29);
+                const planetR = baseR * Math.min(1.22, Math.max(0.58, Math.pow(m.radius, 0.48)));
+
+                this.layerHitboxes = [];
+
+                // 1. Linee di campo magnetico (se presenti)
+                if (p.hasMagField && m.gravityG > 0.3) {
+                    const magAlpha = Math.min(0.45, 0.18 + p.magStrength * 0.2);
+                    ctx.strokeStyle = `rgba(56, 189, 248, ${magAlpha})`;
+                    ctx.lineWidth = 1.3;
+                    for (let k = 1; k <= 3; k++) {
+                        const rx = planetR * (0.48 * k);
+                        const ry = planetR * (0.62 * k);
+                        ctx.beginPath();
+                        ctx.ellipse(cx - rx * 0.85, cy, rx, ry, 0, 0, Math.PI * 2);
+                        ctx.stroke();
+                        ctx.beginPath();
+                        ctx.ellipse(cx + rx * 0.85, cy, rx, ry, 0, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
+                }
+
+                // 2. Alone atmosferico proporzionale alla gravità superficiale
+                if (m.retention > 0.05) {
+                    const atmoThick = planetR * (0.06 + m.retention * 0.16);
+                    const atmoGrad = ctx.createRadialGradient(cx, cy, planetR * 0.96, cx, cy, planetR + atmoThick);
+                    const atmoCol = this.selectedKey === 'venus'
+                        ? `rgba(250, 204, 21, ${0.42 * m.retention})`
+                        : (this.selectedKey === 'mars'
+                            ? `rgba(251, 146, 60, ${0.32 * m.retention})`
+                            : `rgba(56, 189, 248, ${0.46 * m.retention})`);
+                    atmoGrad.addColorStop(0, atmoCol);
+                    atmoGrad.addColorStop(1, 'rgba(7, 9, 14, 0)');
+                    ctx.fillStyle = atmoGrad;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, planetR + atmoThick, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // 3. Emisfero sinistro: superficie esterna del pianeta
+                const surfGrad = ctx.createRadialGradient(cx - planetR * 0.3, cy - planetR * 0.3, planetR * 0.1, cx, cy, planetR);
+                surfGrad.addColorStop(0, '#f8fafc');
+                surfGrad.addColorStop(0.25, p.surfaceColor);
+                surfGrad.addColorStop(1, '#0f172a');
+                ctx.fillStyle = surfGrad;
+                ctx.beginPath();
+                ctx.arc(cx, cy, planetR, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Dettagli superficiali animati sull'emisfero sinistro
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(cx, cy, planetR * 0.98, Math.PI * 0.5, Math.PI * 1.5);
+                ctx.clip();
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+                for (let b = -2; b <= 2; b++) {
+                    const by = cy + b * planetR * 0.32;
+                    const bx = cx - planetR * 0.45 + Math.sin(this.rotPhase + b) * 14;
+                    ctx.beginPath();
+                    ctx.ellipse(bx, by, planetR * 0.36, planetR * 0.08, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+
+                // 4. Emisfero destro (spaccato interno ad alta precisione)
+                const layers = [
+                    { key: 'crust', rRatio: p.ratios.crust, color: p.crustColor, label: 'Crosta' },
+                    { key: 'mantle', rRatio: p.ratios.mantle, color: p.mantleColor, label: 'Mantello' },
+                    { key: 'outerCore', rRatio: p.ratios.outerCore, color: p.outerCoreColor, label: 'Nucleo Esterno' },
+                    { key: 'innerCore', rRatio: p.ratios.innerCore, color: p.innerCoreColor, label: 'Nucleo Interno' }
+                ];
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(cx, cy - planetR - 2);
+                ctx.arc(cx, cy, planetR + 2, -Math.PI * 0.5, Math.PI * 0.5);
+                ctx.closePath();
+                ctx.clip();
+
+                layers.forEach((ly, idx) => {
+                    const r = planetR * ly.rRatio;
+                    const nextR = idx < layers.length - 1 ? planetR * layers[idx + 1].rRatio : 0;
+                    const isHighlighted = this.selectedLayer === ly.key;
+
+                    this.layerHitboxes.push({ layer: ly.key, cx, cy, rMin: nextR, rMax: r });
+
+                    ctx.fillStyle = ly.color;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, r, -Math.PI * 0.5, Math.PI * 0.5);
+                    ctx.lineTo(cx, cy);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    if (isHighlighted) {
+                        ctx.strokeStyle = '#ffffff';
+                        ctx.lineWidth = 2.4;
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, r, -Math.PI * 0.5, Math.PI * 0.5);
+                        ctx.stroke();
+                    }
+                });
+                ctx.restore();
+
+                // Linea di taglio meridiana
+                ctx.strokeStyle = 'rgba(248, 250, 252, 0.65)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy - planetR);
+                ctx.lineTo(cx, cy + planetR);
+                ctx.stroke();
+
+                // 5. Puntatori didattici sugli strati a destra (su schermi medi/larghi)
+                if (w > 520) {
+                    const labelX = cx + planetR + 34;
+                    const targets = [
+                        { key: 'crust', y: cy - planetR * 0.72, r: planetR * 0.99, text: 'Crosta solida' },
+                        { key: 'mantle', y: cy - planetR * 0.28, r: planetR * 0.75, text: 'Mantello silicati' },
+                        { key: 'outerCore', y: cy + planetR * 0.22, r: planetR * 0.42, text: 'Nucleo esterno (Fe-Ni)' },
+                        { key: 'innerCore', y: cy + planetR * 0.66, r: planetR * 0.14, text: 'Nucleo interno solido' }
+                    ];
+
+                    targets.forEach((tg) => {
+                        const isSel = this.selectedLayer === tg.key;
+                        const anchorX = cx + tg.r * 0.72;
+                        const anchorY = cy + (tg.key === 'crust' ? -tg.r * 0.68 : (tg.key === 'mantle' ? -tg.r * 0.25 : (tg.key === 'outerCore' ? tg.r * 0.22 : tg.r * 0.45)));
+
+                        ctx.strokeStyle = isSel ? '#38bdf8' : 'rgba(148, 163, 184, 0.45)';
+                        ctx.lineWidth = isSel ? 1.8 : 1;
+                        ctx.beginPath();
+                        ctx.moveTo(anchorX, anchorY);
+                        ctx.lineTo(labelX - 8, tg.y);
+                        ctx.stroke();
+
+                        ctx.fillStyle = isSel ? '#38bdf8' : '#cbd5e1';
+                        ctx.font = isSel ? '600 11px Inter, sans-serif' : '11px Inter, sans-serif';
+                        ctx.textAlign = 'left';
+                        ctx.fillText(tg.text, labelX, tg.y + 4);
+                    });
+                }
+
+                // 6. Riquadro descrittivo in basso
+                const boxW = Math.min(540, w * 0.92);
+                const boxH = 54;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(`${p.name} · ${m.atmoLabel}`, w * 0.5, by + 21);
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                const bottomTxt = this.selectedLayer === 'all' ? p.note : this.layerDescriptions[this.selectedLayer];
+                ctx.fillText(bottomTxt, w * 0.5, by + 40);
+            }
+        };
+
+        // --- TAB 2: GIGANTI GASSOSI E GHIACCIATI ---
+        const simGiants = {
+            selectedKey: 'jupiter', // 'jupiter' | 'saturn' | 'uranus' | 'neptune'
+            distanceAU: 5.2,
+            bandPhase: 0,
+            planets: {
+                jupiter: {
+                    name: 'Giove',
+                    category: 'Gigante Gassoso',
+                    composition: '90% Idrogeno (H₂), 10% Elio (He)',
+                    corePressureMbar: 45,
+                    rotationHours: '9h 55m',
+                    moons: 95,
+                    defaultAU: 5.2,
+                    axialTiltDeg: 3.1,
+                    hasRings: false,
+                    bandColors: ['#d97706', '#fef3c7', '#b45309', '#fde68a', '#92400e'],
+                    mantleLabel: 'Idrogeno Metallico Liquido',
+                    mantleColor: '#38bdf8',
+                    atmoColor: '#f59e0b',
+                    coreColor: '#a78bfa',
+                    hasGreatSpot: true,
+                    note: 'Il campo magnetico più potente tra i pianeti, generato dall\'immenso oceano di idrogeno metallico liquido.'
+                },
+                saturn: {
+                    name: 'Saturno',
+                    category: 'Gigante Gassoso',
+                    composition: '96% Idrogeno (H₂), 3% Elio (He)',
+                    corePressureMbar: 18,
+                    rotationHours: '10h 33m',
+                    moons: 146,
+                    defaultAU: 9.5,
+                    axialTiltDeg: 26.7,
+                    hasRings: true,
+                    bandColors: ['#eab308', '#fef9c3', '#ca8a04', '#fde047', '#a16207'],
+                    mantleLabel: 'Idrogeno Metallico Liquido',
+                    mantleColor: '#38bdf8',
+                    atmoColor: '#fde047',
+                    coreColor: '#a78bfa',
+                    hasGreatSpot: false,
+                    note: 'Circondato da un maestoso sistema di anelli di ghiaccio d\'acqua puro (99,9%) spessi appena decine di metri.'
+                },
+                uranus: {
+                    name: 'Urano',
+                    category: 'Gigante Ghiacciato',
+                    composition: 'Mantello H₂O, NH₃, CH₄ + H₂/He',
+                    corePressureMbar: 8,
+                    rotationHours: '17h 14m (retrograda)',
+                    moons: 28,
+                    defaultAU: 19.2,
+                    axialTiltDeg: 97.8,
+                    hasRings: true,
+                    thinRings: true,
+                    bandColors: ['#67e8f9', '#a5f3fc', '#22d3ee', '#cffafe', '#06b6d4'],
+                    mantleLabel: 'Mantello Caldo Acqua-Ammoniaca-Metano',
+                    mantleColor: '#2dd4bf',
+                    atmoColor: '#67e8f9',
+                    coreColor: '#94a3b8',
+                    hasGreatSpot: false,
+                    note: 'Inclinazione assiale estrema di 97,8°: ruota quasi sdraiato sul piano orbitale con stagioni lunghe 21 anni.'
+                },
+                neptune: {
+                    name: 'Nettuno',
+                    category: 'Gigante Ghiacciato',
+                    composition: 'Mantello H₂O, NH₃, CH₄ + Metano',
+                    corePressureMbar: 9,
+                    rotationHours: '16h 06m',
+                    moons: 16,
+                    defaultAU: 30.1,
+                    axialTiltDeg: 28.3,
+                    hasRings: false,
+                    bandColors: ['#2563eb', '#3b82f6', '#1d4ed8', '#60a5fa', '#1e40af'],
+                    mantleLabel: 'Mantello Caldo Acqua-Ammoniaca-Metano',
+                    mantleColor: '#0ea5e9',
+                    atmoColor: '#3b82f6',
+                    coreColor: '#94a3b8',
+                    hasGreatSpot: true,
+                    isDarkSpot: true,
+                    note: 'Spazzato dai venti più veloci del Sistema Solare, che raggiungono oltre 2.100 km/h.'
+                }
+            },
+            init() {
+                this.selectedKey = 'jupiter';
+                this.distanceAU = 5.2;
+                this.bandPhase = 0;
+            },
+            selectPlanet(key) {
+                this.selectedKey = key;
+                this.distanceAU = this.planets[key].defaultAU;
+            },
+            getEquilibriumTempK() {
+                // T_eq ≈ 278 * (1 - A)^0.25 / sqrt(d_AU), con albedo tipica ~0.34
+                return Math.round(250 / Math.sqrt(this.distanceAU));
+            },
+            getGasStateLabel() {
+                const tK = this.getEquilibriumTempK();
+                if (this.distanceAU < 2.7) {
+                    return 'Oltre la Linea della Neve interna: i ghiacci sublimano in vapore (regime Gioviano Caldo)';
+                } else if (this.distanceAU < 14) {
+                    return 'Regione dei Giganti Gassosi: idrogeno ed elio dominano l\'involucro esterno';
+                } else {
+                    return 'Regione dei Giganti Ghiacciati: metano, ammoniaca e acqua condensano in nubi gelide';
+                }
+            },
+            update(dt) {
+                this.bandPhase += dt * 1.2;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const p = this.planets[this.selectedKey];
+                const tK = this.getEquilibriumTempK();
+
+                const cx = w > 520 ? w * 0.37 : w * 0.5;
+                const cy = w > 520 ? h * 0.45 : h * 0.38;
+                const planetR = Math.min(w * 0.25, h * 0.27);
+                const tiltRad = (p.axialTiltDeg * Math.PI) / 180;
+
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(tiltRad * 0.35); // Rotazione visiva leggibile anche per Urano
+
+                // 1. Parte posteriore degli anelli (se presenti)
+                if (p.hasRings) {
+                    this.drawRingsHalf(planetR, p.thinRings, true);
+                }
+
+                // 2. Emisfero sinistro: bande atmosferiche e tempeste
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(0, 0, planetR, Math.PI * 0.5, Math.PI * 1.5);
+                ctx.clip();
+
+                const stripeCount = p.bandColors.length * 2;
+                const stripeH = (planetR * 2) / stripeCount;
+                for (let i = 0; i < stripeCount; i++) {
+                    const yTop = -planetR + i * stripeH;
+                    ctx.fillStyle = p.bandColors[i % p.bandColors.length];
+                    ctx.fillRect(-planetR, yTop, planetR, stripeH + 1);
+
+                    // Vortici atmosferici che scorrono lungo le bande (rotazione differenziale)
+                    const dir = i % 2 === 0 ? 1 : -1;
+                    const vx = -planetR * 0.5 + Math.sin(this.bandPhase * (1 + (i % 3) * 0.25) * dir + i) * (planetR * 0.35);
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+                    ctx.beginPath();
+                    ctx.ellipse(vx, yTop + stripeH * 0.5, 16, 3.5, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Grande Macchia Rossa (Giove) o Grande Macchia Scura (Nettuno)
+                if (p.hasGreatSpot) {
+                    const spotX = -planetR * 0.42 + Math.cos(this.bandPhase * 0.65) * 14;
+                    const spotY = planetR * 0.24;
+                    ctx.fillStyle = p.isDarkSpot ? 'rgba(15, 23, 42, 0.85)' : '#dc2626';
+                    ctx.beginPath();
+                    ctx.ellipse(spotX, spotY, 18, 10, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+                    ctx.lineWidth = 1.2;
+                    ctx.stroke();
+                }
+
+                // Ombreggiatura sferica
+                const shade = ctx.createRadialGradient(-planetR * 0.3, -planetR * 0.3, planetR * 0.2, 0, 0, planetR);
+                shade.addColorStop(0, 'rgba(255,255,255,0.12)');
+                shade.addColorStop(1, 'rgba(7,9,14,0.48)');
+                ctx.fillStyle = shade;
+                ctx.fillRect(-planetR, -planetR, planetR, planetR * 2);
+                ctx.restore();
+
+                // 3. Emisfero destro: spaccato degli strati interni
+                const isGasGiant = p.category === 'Gigante Gassoso';
+                const midRatio = isGasGiant ? 0.76 : 0.72;
+                const coreRatio = isGasGiant ? 0.22 : 0.26;
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(0, -planetR);
+                ctx.arc(0, 0, planetR, -Math.PI * 0.5, Math.PI * 0.5);
+                ctx.closePath();
+                ctx.clip();
+
+                // Involucro esterno (Atmosfera molecolare H2/He)
+                ctx.fillStyle = p.atmoColor;
+                ctx.beginPath();
+                ctx.arc(0, 0, planetR, -Math.PI * 0.5, Math.PI * 0.5);
+                ctx.lineTo(0, 0);
+                ctx.fill();
+
+                // Strato intermedio (Idrogeno metallico liquido oppure Mantello di ghiacci caldi)
+                ctx.fillStyle = p.mantleColor;
+                ctx.beginPath();
+                ctx.arc(0, 0, planetR * midRatio, -Math.PI * 0.5, Math.PI * 0.5);
+                ctx.lineTo(0, 0);
+                ctx.fill();
+
+                // Nucleo roccioso-ghiacciato centrale
+                ctx.fillStyle = p.coreColor;
+                ctx.beginPath();
+                ctx.arc(0, 0, planetR * coreRatio, -Math.PI * 0.5, Math.PI * 0.5);
+                ctx.lineTo(0, 0);
+                ctx.fill();
+
+                ctx.restore();
+
+                // Asse di rotazione
+                ctx.strokeStyle = 'rgba(248, 250, 252, 0.55)';
+                ctx.lineWidth = 1.4;
+                ctx.setLineDash([4, 3]);
+                ctx.beginPath();
+                ctx.moveTo(0, -planetR * 1.24);
+                ctx.lineTo(0, planetR * 1.24);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // 4. Parte anteriore degli anelli
+                if (p.hasRings) {
+                    this.drawRingsHalf(planetR, p.thinRings, false);
+                }
+
+                ctx.restore();
+
+                // 5. Legenda strati interni a destra (su desktop/tablet)
+                if (w > 520) {
+                    const lx = cx + planetR + 42;
+                    let ly = cy - 48;
+                    ctx.textAlign = 'left';
+                    ctx.font = '600 11px Inter, sans-serif';
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.fillText(`Struttura interna (${p.category}):`, lx, ly - 18);
+
+                    const legendItems = [
+                        { col: p.atmoColor, txt: 'Atmosfera molecolare (H₂, He, CH₄)' },
+                        { col: p.mantleColor, txt: p.mantleLabel },
+                        { col: p.coreColor, txt: 'Nucleo denso rocce e ghiacci' }
+                    ];
+                    legendItems.forEach((item) => {
+                        ctx.fillStyle = item.col;
+                        ctx.beginPath();
+                        ctx.arc(lx + 5, ly - 4, 5, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.fillStyle = '#cbd5e1';
+                        ctx.font = '11px Inter, sans-serif';
+                        ctx.fillText(item.txt, lx + 16, ly);
+                        ly += 26;
+                    });
+
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = '11px "JetBrains Mono", monospace';
+                    ctx.fillText(`Inclinazione assiale: ${formatIt(p.axialTiltDeg, 1)}°`, lx, ly + 8);
+                }
+
+                // 6. Riquadro inferiore con stato termico in funzione della distanza in UA
+                const boxW = Math.min(550, w * 0.92);
+                const boxH = 54;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(`Distanza: ${formatIt(this.distanceAU, 1)} UA · Temp. nubi: ${tK} K (${tK - 273} °C)`, w * 0.5, by + 21);
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(this.getGasStateLabel(), w * 0.5, by + 40);
+            },
+            drawRingsHalf(planetR, thin, isBack) {
+                const startAng = isBack ? Math.PI : 0;
+                const endAng = isBack ? Math.PI * 2 : Math.PI;
+                const ringSpecs = thin
+                    ? [{ rx: 1.75, ry: 0.34, lw: 2.5, col: 'rgba(165, 243, 252, 0.38)' }]
+                    : [
+                        { rx: 1.48, ry: 0.30, lw: 7, col: 'rgba(253, 224, 71, 0.32)' },
+                        { rx: 1.82, ry: 0.37, lw: 10, col: 'rgba(254, 240, 138, 0.52)' },
+                        { rx: 2.15, ry: 0.44, lw: 6, col: 'rgba(234, 179, 8, 0.36)' }
+                    ];
+
+                ringSpecs.forEach((rs) => {
+                    ctx.strokeStyle = rs.col;
+                    ctx.lineWidth = rs.lw;
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, planetR * rs.rx, planetR * rs.ry, 0, startAng, endAng);
+                    ctx.stroke();
+                });
+            }
+        };
+
+        // --- TAB 3: PIANETI NANI E CONFINI (IAU 2006) ---
+        const simDwarfs = {
+            viewMode: 'morphology', // 'morphology' | 'clearing'
+            selectedBodyKey: 'pluto',
+            customMassEarth: 0.0022, // 0.0001 .. 1.0 M_Terra
+            orbitAngle: 0,
+            planetesimals: [],
+            bodies: {
+                eros: {
+                    name: 'Asteroide Eros (433)',
+                    iauClass: 'Corpo Minore (Asteroide)',
+                    massEarth: 0.0000011,
+                    radiusKm: 8.4,
+                    hydrostatic: false,
+                    clearedOrbit: false,
+                    region: 'Fascia Principale / NEA',
+                    color: '#94a3b8',
+                    shape: 'irregular',
+                    note: 'Massa troppo piccola: la rigidità della roccia impedisce alla gravità di modellarlo in una sfera.'
+                },
+                ceres: {
+                    name: 'Cerere',
+                    iauClass: 'Pianeta Nano',
+                    massEarth: 0.000157,
+                    radiusKm: 473,
+                    hydrostatic: true,
+                    clearedOrbit: false,
+                    region: 'Fascia Principale degli Asteroidi',
+                    color: '#cbd5e1',
+                    shape: 'sphere',
+                    note: 'Il più grande corpo della Fascia Principale: sferico, ma condivide l\'orbita con milioni di asteroidi.'
+                },
+                pluto: {
+                    name: 'Plutone (e Caronte)',
+                    iauClass: 'Pianeta Nano',
+                    massEarth: 0.00218,
+                    radiusKm: 1188,
+                    hydrostatic: true,
+                    clearedOrbit: false,
+                    region: 'Fascia di Kuiper (39,5 UA)',
+                    color: '#f59e0b',
+                    shape: 'sphere',
+                    hasCharon: true,
+                    note: 'Sferico e dotato di atmosfera tenue, ma immerso tra migliaia di oggetti transnettuniani della Fascia di Kuiper.'
+                },
+                haumea: {
+                    name: 'Haumea',
+                    iauClass: 'Pianeta Nano',
+                    massEarth: 0.00067,
+                    radiusKm: 816,
+                    hydrostatic: true,
+                    clearedOrbit: false,
+                    region: 'Fascia di Kuiper (43,1 UA)',
+                    color: '#e2e8f0',
+                    shape: 'ellipsoid',
+                    note: 'Ruota su se stesso in appena 3,9 ore: la forza centrifuga lo schiaccia in un ellissoide allungato.'
+                },
+                eris: {
+                    name: 'Eris',
+                    iauClass: 'Pianeta Nano',
+                    massEarth: 0.0028,
+                    radiusKm: 1163,
+                    hydrostatic: true,
+                    clearedOrbit: false,
+                    region: 'Disco Diffuso (67,7 UA)',
+                    color: '#f8fafc',
+                    shape: 'sphere',
+                    note: 'Più massiccio di Plutone: la sua scoperta nel 2005 portò alla definizione ufficiale di Pianeta Nano.'
+                },
+                earth: {
+                    name: 'Terra (Confronto Pianeta)',
+                    iauClass: 'Pianeta',
+                    massEarth: 1.0,
+                    radiusKm: 6371,
+                    hydrostatic: true,
+                    clearedOrbit: true,
+                    region: 'Sistema Solare Interno (1,0 UA)',
+                    color: '#38bdf8',
+                    shape: 'sphere',
+                    note: 'Soddisfa tutti e 3 i criteri IAU: orbita solare, equilibrio idrostatico e dominio gravitazionale dell\'orbita.'
+                }
+            },
+            init() {
+                this.viewMode = 'morphology';
+                this.selectedBodyKey = 'pluto';
+                this.customMassEarth = 0.00218;
+                this.orbitAngle = 0;
+                this.spawnPlanetesimals();
+            },
+            selectBody(key) {
+                this.selectedBodyKey = key;
+                this.customMassEarth = this.bodies[key].massEarth;
+                this.spawnPlanetesimals();
+            },
+            spawnPlanetesimals() {
+                this.planetesimals = [];
+                for (let i = 0; i < 64; i++) {
+                    this.planetesimals.push({
+                        angle: (i / 64) * Math.PI * 2 + Math.random() * 0.08,
+                        radialOffset: (Math.random() - 0.5) * 34,
+                        speed: 0.42 + (Math.random() - 0.5) * 0.06,
+                        size: 1.8 + Math.random() * 2.2,
+                        ejected: false,
+                        ejectRadius: 0
+                    });
+                }
+            },
+            getCustomClassification() {
+                // Soglia approssimativa equilibrio idrostatico: ~0.0001 M_Terra (~400 km raggio roccioso)
+                // Soglia pulizia orbitale: ~0.05 M_Terra (come Mercurio = 0.055 M_Terra)
+                const m = this.customMassEarth;
+                const hydrostatic = m >= 0.0001;
+                const cleared = m >= 0.05;
+                let iauClass = 'Corpo Minore (Asteroide)';
+                if (hydrostatic && cleared) iauClass = 'Pianeta';
+                else if (hydrostatic && !cleared) iauClass = 'Pianeta Nano';
+                return { hydrostatic, cleared, iauClass };
+            },
+            update(dt) {
+                this.orbitAngle += dt * 0.75;
+
+                if (this.viewMode === 'clearing') {
+                    const status = this.getCustomClassification();
+                    const planetAng = this.orbitAngle % (Math.PI * 2);
+
+                    this.planetesimals.forEach((pl) => {
+                        pl.angle = (pl.angle + pl.speed * dt) % (Math.PI * 2);
+
+                        if (status.cleared) {
+                            // Il pianeta massiccio spazza via o cattura i corpi vicini lungo l'orbita
+                            let diff = Math.abs(pl.angle - planetAng);
+                            if (diff > Math.PI) diff = Math.PI * 2 - diff;
+                            if (diff < 0.45 && !pl.ejected) {
+                                pl.ejected = true;
+                                pl.ejectRadius = pl.radialOffset;
+                            }
+                            if (pl.ejected) {
+                                const sign = pl.ejectRadius >= 0 ? 1 : -1;
+                                pl.ejectRadius += sign * dt * 85;
+                            }
+                        } else {
+                            // Un pianeta nano non riesce a ripulire l'orbita: i corpi restano nella fascia
+                            pl.ejected = false;
+                            pl.ejectRadius = pl.radialOffset;
+                        }
+                    });
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                if (this.viewMode === 'morphology') {
+                    this.drawMorphologyView(w, h);
+                } else {
+                    this.drawOrbitalClearingView(w, h);
+                }
+            },
+            drawMorphologyView(w, h) {
+                const body = this.bodies[this.selectedBodyKey];
+                const status = this.getCustomClassification();
+
+                // Confronto a sinistra: Luna terrestre (1.737 km) come metro di paragone
+                // A destra: Corpo selezionato / simulato
+                const cy = h * 0.43;
+                const moonCx = w * 0.24;
+                const bodyCx = w * 0.62;
+
+                const moonR = Math.min(w, h) * 0.12;
+                // Scala visiva proporzionale al raggio reale (limitata per leggibilità se Terra)
+                const scaleFactor = Math.min(2.1, Math.max(0.16, body.radiusKm / 1737));
+                const targetR = moonR * scaleFactor;
+
+                // 1. Luna di riferimento
+                ctx.fillStyle = '#475569';
+                ctx.beginPath();
+                ctx.arc(moonCx, cy, moonR, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.arc(moonCx, cy, moonR, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText('Luna (r = 1.737 km)', moonCx, cy + moonR + 22);
+
+                // 2. Corpo selezionato (Forma determinata dall'equilibrio idrostatico)
+                ctx.save();
+                ctx.translate(bodyCx, cy);
+
+                if (!status.hydrostatic || body.shape === 'irregular') {
+                    // Forma irregolare "a patata" (astéroide)
+                    ctx.fillStyle = body.color;
+                    ctx.beginPath();
+                    const pts = 12;
+                    for (let i = 0; i <= pts; i++) {
+                        const a = (i / pts) * Math.PI * 2;
+                        const mod = 1 + 0.28 * Math.sin(a * 2 + 0.5) + 0.16 * Math.cos(a * 3);
+                        const rx = Math.max(16, targetR * 1.4) * mod;
+                        const ry = Math.max(10, targetR * 0.85) * mod;
+                        const px = Math.cos(a) * rx;
+                        const py = Math.sin(a) * ry;
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.strokeStyle = '#e2e8f0';
+                    ctx.lineWidth = 1.2;
+                    ctx.stroke();
+                } else if (body.shape === 'ellipsoid') {
+                    // Ellissoide di Jacobi (Haumea)
+                    const rx = targetR * 1.38;
+                    const ry = targetR * 0.72;
+                    const grad = ctx.createRadialGradient(-rx * 0.2, -ry * 0.2, 4, 0, 0, rx);
+                    grad.addColorStop(0, '#ffffff');
+                    grad.addColorStop(1, '#64748b');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, rx, ry, -0.15, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    // Sfera perfetta in equilibrio idrostatico
+                    const grad = ctx.createRadialGradient(-targetR * 0.25, -targetR * 0.25, targetR * 0.1, 0, 0, targetR);
+                    grad.addColorStop(0, '#ffffff');
+                    grad.addColorStop(0.4, body.color);
+                    grad.addColorStop(1, '#1e293b');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, targetR, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Se Plutone, mostra anche Caronte in orbita vicina
+                    if (body.hasCharon) {
+                        const chDist = targetR * 1.75;
+                        const chX = Math.cos(this.orbitAngle) * chDist;
+                        const chY = Math.sin(this.orbitAngle) * chDist * 0.45;
+                        ctx.fillStyle = '#94a3b8';
+                        ctx.beginPath();
+                        ctx.arc(chX, chY, targetR * 0.51, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+                ctx.restore();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(`${body.name} (r = ${body.radiusKm.toLocaleString('it-IT')} km)`, bodyCx, cy + Math.max(moonR, targetR) + 22);
+
+                // Badge dei 3 criteri IAU in alto
+                const badges = [
+                    { ok: true, text: '1. Orbita solare: SÌ' },
+                    { ok: status.hydrostatic, text: `2. Equilibrio idrostatico: ${status.hydrostatic ? 'SÌ' : 'NO'}` },
+                    { ok: status.cleared, text: `3. Orbita ripulita: ${status.cleared ? 'SÌ' : 'NO'}` }
+                ];
+                const badgeY = 24;
+                badges.forEach((b, idx) => {
+                    const bx = w * (0.20 + idx * 0.30);
+                    ctx.fillStyle = b.ok ? '#34d399' : '#fb7185';
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.fillText(b.text, bx, badgeY);
+                });
+
+                // Scheda inferiore
+                const boxW = Math.min(550, w * 0.92);
+                const boxH = 54;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = status.cleared ? '#34d399' : (status.hydrostatic ? '#fbbf24' : '#94a3b8');
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = status.cleared ? '#34d399' : (status.hydrostatic ? '#fbbf24' : '#cbd5e1');
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(`Classificazione IAU: ${status.iauClass} · ${body.region}`, w * 0.5, by + 21);
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(body.note, w * 0.5, by + 40);
+            },
+            drawOrbitalClearingView(w, h) {
+                const cx = w * 0.5;
+                const cy = h * 0.45;
+                const orbitR = Math.min(w, h) * 0.31;
+                const status = this.getCustomClassification();
+
+                // Fascia orbitale ombreggiata
+                ctx.strokeStyle = status.cleared ? 'rgba(52, 211, 153, 0.22)' : 'rgba(251, 191, 36, 0.22)';
+                ctx.lineWidth = 34;
+                ctx.beginPath();
+                ctx.arc(cx, cy, orbitR, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Sole al centro
+                const sunGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, 28);
+                sunGrad.addColorStop(0, '#ffffff');
+                sunGrad.addColorStop(0.5, '#fbbf24');
+                sunGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+                ctx.fillStyle = sunGrad;
+                ctx.beginPath();
+                ctx.arc(cx, cy, 28, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Planetesimi / detriti nella fascia
+                this.planetesimals.forEach((pl) => {
+                    const r = orbitR + (pl.ejected ? pl.ejectRadius : pl.radialOffset);
+                    if (r > 32 && r < Math.max(w, h) * 0.65) {
+                        const px = cx + Math.cos(pl.angle) * r;
+                        const py = cy + Math.sin(pl.angle) * r;
+                        ctx.fillStyle = pl.ejected ? 'rgba(251, 113, 133, 0.65)' : '#94a3b8';
+                        ctx.beginPath();
+                        ctx.arc(px, py, pl.size, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                });
+
+                // Corpo principale in orbita e sua sfera di Hill (influenza gravitazionale)
+                const px = cx + Math.cos(this.orbitAngle) * orbitR;
+                const py = cy + Math.sin(this.orbitAngle) * orbitR;
+                const hillR = status.cleared ? 36 : 14;
+
+                ctx.fillStyle = status.cleared ? 'rgba(56, 189, 248, 0.18)' : 'rgba(251, 191, 36, 0.18)';
+                ctx.strokeStyle = status.cleared ? '#38bdf8' : '#fbbf24';
+                ctx.lineWidth = 1.2;
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.arc(px, py, hillR, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = status.cleared ? '#38bdf8' : '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(px, py, status.cleared ? 9 : 6, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Scheda esito pulizia orbitale
+                const boxW = Math.min(540, w * 0.92);
+                const boxH = 54;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = status.cleared ? '#34d399' : '#fbbf24';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = status.cleared ? '#34d399' : '#fbbf24';
+                ctx.font = '600 12px Inter, sans-serif';
+                const titleTxt = status.cleared
+                    ? `Massa: ${formatIt(this.customMassEarth, 4)} M_Terra → Orbita Ripulita (Pianeta)`
+                    : `Massa: ${formatIt(this.customMassEarth, 4)} M_Terra → Orbita Condivisa (${status.iauClass})`;
+                ctx.fillText(titleTxt, w * 0.5, by + 21);
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                const subTxt = status.cleared
+                    ? 'La gravità dominante espelle o accresce i planetesimi vicini mantenendo sgombra la fascia orbitale.'
+                    : 'La gravità è insufficiente a dominare la fascia: il corpo orbita insieme a migliaia di oggetti simili.';
+                ctx.fillText(subTxt, w * 0.5, by + 40);
+            }
+        };
+
+        // --- TAB 4: ESOPIANETI E MONDI ALIENI ---
+        const simExoplanets = {
+            starType: 'sun',     // 'red_dwarf' (0.35 M_sun, 0.015 L_sun) | 'sun' (1.0 M_sun, 1.0 L_sun)
+            semiMajorAU: 1.0,    // 0.03 .. 4.0 AU
+            planetMass: 1.5,     // 0.5 .. 300 M_Terra
+            orbitPhase: 0,
+            init() {
+                this.starType = 'sun';
+                this.semiMajorAU = 1.0;
+                this.planetMass = 1.5;
+                this.orbitPhase = 0;
+            },
+            applyPreset(preset) {
+                if (preset === 'hot_jupiter') {
+                    this.starType = 'sun';
+                    this.semiMajorAU = 0.04;
+                    this.planetMass = 280;
+                } else if (preset === 'ocean_world') {
+                    this.starType = 'sun';
+                    this.semiMajorAU = 1.05;
+                    this.planetMass = 3.2;
+                } else if (preset === 'tidally_locked') {
+                    this.starType = 'red_dwarf';
+                    this.semiMajorAU = 0.12;
+                    this.planetMass = 1.4;
+                } else if (preset === 'mini_neptune') {
+                    this.starType = 'sun';
+                    this.semiMajorAU = 0.45;
+                    this.planetMass = 12.0;
+                }
+            },
+            getStarProps() {
+                if (this.starType === 'red_dwarf') {
+                    return {
+                        name: 'Nana Rossa (Classe M)',
+                        massSolar: 0.35,
+                        lumSolar: 0.015,
+                        color: '#fb7185',
+                        hzInnerAU: 0.09,
+                        hzOuterAU: 0.18
+                    };
+                }
+                return {
+                    name: 'Stella tipo Sole (Classe G)',
+                    massSolar: 1.0,
+                    lumSolar: 1.0,
+                    color: '#fbbf24',
+                    hzInnerAU: 0.85,
+                    hzOuterAU: 1.45
+                };
+            },
+            getPhysics() {
+                const star = this.getStarProps();
+                // Terza legge di Keplero: P (anni) = sqrt(a^3 / M_star) -> giorni
+                const periodYears = Math.sqrt(Math.pow(this.semiMajorAU, 3) / star.massSolar);
+                const periodDays = periodYears * 365.25;
+
+                // Temperatura di equilibrio radiativo T_eq ≈ 278 * L^0.25 / sqrt(a)
+                const eqTempK = Math.round(278 * Math.pow(star.lumSolar, 0.25) / Math.sqrt(this.semiMajorAU));
+                const eqTempC = eqTempK - 273;
+
+                const inHZ = this.semiMajorAU >= star.hzInnerAU && this.semiMajorAU <= star.hzOuterAU;
+                const isTidallyLocked = this.semiMajorAU <= 0.22;
+
+                // Classificazione esopianetaria
+                let category = 'Super-Terra Rocciosa';
+                let visualType = 'rocky';
+                if (this.planetMass >= 50) {
+                    if (eqTempK > 800) {
+                        category = 'Gioviano Caldo (Hot Jupiter)';
+                        visualType = 'hot_jupiter';
+                    } else {
+                        category = 'Gigante Gassoso Freddo';
+                        visualType = 'gas_giant';
+                    }
+                } else if (this.planetMass >= 6) {
+                    category = 'Mini-Nettuno (Sub-Nettuniano)';
+                    visualType = 'mini_neptune';
+                } else if (inHZ && this.planetMass >= 2.0) {
+                    category = 'Pianeta Oceano (Mondo Iceanico)';
+                    visualType = 'ocean';
+                } else if (isTidallyLocked && inHZ) {
+                    category = 'Super-Terra a Rotazione Sincrona';
+                    visualType = 'tidally_locked';
+                } else if (eqTempK < 180) {
+                    category = 'Mondo Ghiacciato';
+                    visualType = 'ice';
+                }
+
+                let hzStatus = 'Nella Zona Abitabile (Acqua liquida possibile)';
+                if (this.semiMajorAU < star.hzInnerAU) hzStatus = 'Troppo vicino alla stella (Troppo caldo)';
+                if (this.semiMajorAU > star.hzOuterAU) hzStatus = 'Oltre la Zona Abitabile (Troppo freddo)';
+
+                return {
+                    star,
+                    periodDays,
+                    eqTempK,
+                    eqTempC,
+                    inHZ,
+                    isTidallyLocked,
+                    category,
+                    visualType,
+                    hzStatus
+                };
+            },
+            update(dt) {
+                const phys = this.getPhysics();
+                // Velocità angolare visiva scalata per mantenere fluido sia 3 giorni sia 1.000 giorni
+                const angularSpeed = Math.min(3.8, Math.max(0.45, 2.2 / Math.sqrt(this.semiMajorAU + 0.15)));
+                this.orbitPhase += dt * angularSpeed;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const phys = this.getPhysics();
+                const star = phys.star;
+
+                // Layout diviso:
+                // - A sinistra (66%): Sistema orbitale con Zona Abitabile + Zoom sul pianeta
+                // - A destra (34%): Curva di luce del Metodo del Transito
+                const splitX = w > 540 ? w * 0.65 : w;
+                const orbCx = splitX * 0.48;
+                const orbCy = h * 0.44;
+                const maxOrbR = Math.min(splitX * 0.40, h * 0.34);
+
+                // Mappatura logaritmica della distanza AU su raggio orbitale pixel
+                const auToPx = (au) => {
+                    const u = (Math.log10(au) - Math.log10(0.03)) / (Math.log10(4.0) - Math.log10(0.03));
+                    return 32 + Math.max(0, Math.min(1, u)) * (maxOrbR - 32);
+                };
+
+                // 1. Fascia verde della Zona Abitabile
+                const hzInPx = auToPx(star.hzInnerAU);
+                const hzOutPx = auToPx(star.hzOuterAU);
+                ctx.strokeStyle = 'rgba(52, 211, 153, 0.22)';
+                ctx.lineWidth = Math.max(8, hzOutPx - hzInPx);
+                ctx.beginPath();
+                ctx.arc(orbCx, orbCy, (hzInPx + hzOutPx) / 2, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // 2. Orbita dell'esopianeta
+                const pOrbR = auToPx(this.semiMajorAU);
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.lineWidth = 1.2;
+                ctx.setLineDash([4, 3]);
+                ctx.beginPath();
+                ctx.arc(orbCx, orbCy, pOrbR, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // 3. Stella ospite al centro
+                const starR = this.starType === 'red_dwarf' ? 14 : 21;
+                const sGlow = ctx.createRadialGradient(orbCx, orbCy, 4, orbCx, orbCy, starR * 2.1);
+                sGlow.addColorStop(0, star.color);
+                sGlow.addColorStop(1, 'rgba(7, 9, 14, 0)');
+                ctx.fillStyle = sGlow;
+                ctx.beginPath();
+                ctx.arc(orbCx, orbCy, starR * 2.1, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(orbCx, orbCy, starR * 0.72, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 4. Posizione esopianeta sull'orbita
+                const px = orbCx + Math.cos(this.orbitPhase) * pOrbR;
+                const py = orbCy + Math.sin(this.orbitPhase) * pOrbR;
+                const pVisR = this.planetMass >= 50 ? 11 : (this.planetMass >= 6 ? 8.5 : 6.5);
+
+                // Se Gioviano Caldo, disegna la scia cometaria di gas evaporato che punta lontano dalla stella
+                if (phys.visualType === 'hot_jupiter') {
+                    const tailAngle = Math.atan2(py - orbCy, px - orbCx) + 0.35;
+                    const tailGrad = ctx.createLinearGradient(px, py, px + Math.cos(tailAngle) * 44, py + Math.sin(tailAngle) * 44);
+                    tailGrad.addColorStop(0, 'rgba(251, 113, 133, 0.75)');
+                    tailGrad.addColorStop(1, 'rgba(251, 113, 133, 0)');
+                    ctx.strokeStyle = tailGrad;
+                    ctx.lineWidth = 9;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(px, py);
+                    ctx.lineTo(px + Math.cos(tailAngle) * 44, py + Math.sin(tailAngle) * 44);
+                    ctx.stroke();
+                }
+
+                // Disegno aspetto fisico del pianeta (incluso emisfero diurno/notturno se Tidally Locked)
+                this.drawExoplanetBody(px, py, pVisR, phys, Math.atan2(orbCy - py, orbCx - px));
+
+                // Legenda Zona Abitabile in alto a sinistra
+                ctx.textAlign = 'left';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillStyle = '#34d399';
+                ctx.fillText('● Fascia Verde: Zona Abitabile', 16, 24);
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillText(`${star.name} · Distanza: ${formatIt(this.semiMajorAU, 2)} UA`, 16, 42);
+
+                // 5. Pannello Curva di Luce (Metodo del Transito) a destra
+                if (w > 540) {
+                    const chartX = splitX + 8;
+                    const chartW = w - chartX - 16;
+                    const chartY = 24;
+                    const chartH = h - 96;
+
+                    ctx.fillStyle = 'rgba(13, 17, 26, 0.88)';
+                    ctx.strokeStyle = '#212b40';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.roundRect(chartX, chartY, chartW, chartH, 8);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = '600 11px Inter, sans-serif';
+                    ctx.fillText('Metodo del Transito', chartX + chartW / 2, chartY + 20);
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '10px Inter, sans-serif';
+                    ctx.fillText('Curva di luce della stella', chartX + chartW / 2, chartY + 34);
+
+                    // Mini vista frontale della stella con pianeta che transita davanti
+                    const miniCx = chartX + chartW / 2;
+                    const miniCy = chartY + 74;
+                    const miniStarR = 24;
+                    ctx.fillStyle = star.color;
+                    ctx.beginPath();
+                    ctx.arc(miniCx, miniCy, miniStarR, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Posizione lungo il transito (-1 .. +1)
+                    const phaseNorm = ((this.orbitPhase % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+                    // Il transito frontale avviene attorno a phaseNorm = PI/2
+                    const transitOffset = Math.sin(phaseNorm - Math.PI / 2);
+                    const isFront = Math.sin(phaseNorm) > 0;
+                    const transitDepth = this.planetMass >= 50 ? 0.34 : (this.planetMass >= 6 ? 0.16 : 0.08);
+                    const miniPlanetR = Math.max(2.5, miniStarR * Math.sqrt(transitDepth));
+
+                    if (isFront) {
+                        const tx = miniCx + transitOffset * (miniStarR * 1.65);
+                        ctx.fillStyle = '#07090e';
+                        ctx.beginPath();
+                        ctx.arc(tx, miniCy, miniPlanetR, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    // Grafico calo di luminosità (Flux)
+                    const axL = chartX + 20;
+                    const axR = chartX + chartW - 14;
+                    const axT = chartY + 118;
+                    const axB = chartY + chartH - 26;
+
+                    ctx.strokeStyle = '#33415c';
+                    ctx.beginPath();
+                    ctx.moveTo(axL, axT);
+                    ctx.lineTo(axL, axB);
+                    ctx.lineTo(axR, axB);
+                    ctx.stroke();
+
+                    const baseFluxY = axT + 16;
+                    const dipPx = transitDepth * (axB - axT - 26);
+
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    for (let i = 0; i <= 50; i++) {
+                        const u = i / 50; // 0 .. 1
+                        const distFromCenter = Math.abs(u - 0.5);
+                        let drop = 0;
+                        if (distFromCenter < 0.14) drop = dipPx;
+                        else if (distFromCenter < 0.20) drop = dipPx * (1 - (distFromCenter - 0.14) / 0.06);
+                        const gx = axL + u * (axR - axL);
+                        const gy = baseFluxY + drop;
+                        if (i === 0) ctx.moveTo(gx, gy);
+                        else ctx.lineTo(gx, gy);
+                    }
+                    ctx.stroke();
+
+                    // Cursore sincronizzato con il transito
+                    const uCursor = Math.max(0, Math.min(1, 0.5 + (isFront ? transitOffset * 0.32 : (transitOffset > 0 ? 0.45 : -0.45))));
+                    const distC = Math.abs(uCursor - 0.5);
+                    let dropC = 0;
+                    if (isFront) {
+                        if (distC < 0.14) dropC = dipPx;
+                        else if (distC < 0.20) dropC = dipPx * (1 - (distC - 0.14) / 0.06);
+                    }
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.beginPath();
+                    ctx.arc(axL + uCursor * (axR - axL), baseFluxY + dropC, 4, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '9px Inter, sans-serif';
+                    ctx.fillText('Luminosità stellare nel tempo', (axL + axR) / 2, axB + 14);
+                }
+
+                // 6. Scheda informativa inferiore
+                const boxW = Math.min(550, w * 0.92);
+                const boxH = 54;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = phys.inHZ ? '#34d399' : '#38bdf8';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = phys.inHZ ? '#34d399' : '#38bdf8';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(`${phys.category} · ${phys.hzStatus}`, w * 0.5, by + 21);
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                const descMap = {
+                    hot_jupiter: 'Gigante gassoso a pochi milioni di km dalla stella: atmosfera gonfiata e perdita di gas nello spazio.',
+                    gas_giant: 'Gigante gassoso esterno ricco di idrogeno ed elio oltre la linea della neve.',
+                    mini_neptune: 'Nucleo roccioso-ghiacciato avvolto da uno spesso involucro di idrogeno ed elio senza superficie solida.',
+                    ocean: 'Mondo ricoperto da un oceano globale profondo decine o centinaia di chilometri.',
+                    tidally_locked: 'Rotazione sincrona: emisfero diurno rovente rivolto alla stella, notte eterna sull\'altro lato.',
+                    rocky: 'Pianeta roccioso compatto con superficie solida e potenziale atmosfera.',
+                    ice: 'Superficie ghiacciata composta da acqua, azoto e metano solidi.'
+                };
+                ctx.fillText(descMap[phys.visualType], w * 0.5, by + 40);
+            },
+            drawExoplanetBody(px, py, r, phys, angleToStar) {
+                ctx.save();
+                ctx.translate(px, py);
+                ctx.rotate(angleToStar);
+
+                if (phys.visualType === 'tidally_locked' || phys.isTidallyLocked) {
+                    // Emisfero destro (verso la stella): torrido/arancio-rosso; emisfero sinistro: ghiacciato/azzurro
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.beginPath();
+                    ctx.arc(0, 0, r, Math.PI * 0.5, Math.PI * 1.5);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#f97316';
+                    ctx.beginPath();
+                    ctx.arc(0, 0, r, -Math.PI * 0.5, Math.PI * 0.5);
+                    ctx.fill();
+
+                    // Fascia crepuscolare temperata lungo il terminatore
+                    ctx.strokeStyle = '#34d399';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(0, -r);
+                    ctx.lineTo(0, r);
+                    ctx.stroke();
+                } else {
+                    const colorMap = {
+                        hot_jupiter: '#fb7185',
+                        gas_giant: '#f59e0b',
+                        mini_neptune: '#2dd4bf',
+                        ocean: '#0284c7',
+                        rocky: '#34d399',
+                        ice: '#bae6fd'
+                    };
+                    ctx.fillStyle = colorMap[phys.visualType] || '#38bdf8';
+                    ctx.beginPath();
+                    ctx.arc(0, 0, r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.arc(0, 0, r, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.restore();
+            }
+        };
+
+        // =========================================================================
+        // 4. CONTROLLI DINAMICI E TELEMETRIA PER CIASCUNA SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'terrestrial') {
+                const planetKeys = ['mercury', 'venus', 'earth', 'mars', 'superearth'];
+                const layerKeys = [
+                    { key: 'all', label: 'Tutti' },
+                    { key: 'crust', label: 'Crosta' },
+                    { key: 'mantle', label: 'Mantello' },
+                    { key: 'outerCore', label: 'Nucleo Est.' },
+                    { key: 'innerCore', label: 'Nucleo Int.' }
+                ];
+
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Seleziona Pianeta Roccioso</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                            ${planetKeys.map(k => `
+                                <button data-planet="${k}" class="tr-planet-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition truncate ${simTerrestrial.selectedKey === k ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                    ${simTerrestrial.planets[k].name.split(' ')[0]}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="tr-mass-slider" class="font-medium text-slate-300">Massa del Pianeta (Gravità / Atmosfera)</label>
+                            <span id="tr-mass-val" class="font-mono text-accent-cyan">${formatIt(simTerrestrial.customMass, 3)} M_Terra</span>
+                        </div>
+                        <input id="tr-mass-slider" type="range" min="0.05" max="6.00" step="0.05" value="${simTerrestrial.customMass.toFixed(2)}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Ispeziona Strato Interno</label>
+                        <div class="grid grid-cols-5 gap-1">
+                            ${layerKeys.map(ly => `
+                                <button data-layer="${ly.key}" class="tr-layer-btn py-1.5 px-1 rounded-lg text-[11px] font-medium border transition truncate ${simTerrestrial.selectedLayer === ly.key ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                    ${ly.label}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+
+                document.querySelectorAll('.tr-planet-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simTerrestrial.selectPlanet(btn.dataset.planet);
+                        renderControlsForTab('terrestrial');
+                    });
+                });
+
+                document.getElementById('tr-mass-slider').addEventListener('input', (e) => {
+                    simTerrestrial.customMass = Number(e.target.value);
+                    document.getElementById('tr-mass-val').textContent = `${formatIt(simTerrestrial.customMass, 3)} M_Terra`;
+                });
+
+                document.querySelectorAll('.tr-layer-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simTerrestrial.selectedLayer = btn.dataset.layer;
+                        renderControlsForTab('terrestrial');
+                    });
+                });
+            }
+
+            if (tab === 'giants') {
+                const giantKeys = ['jupiter', 'saturn', 'uranus', 'neptune'];
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Seleziona Pianeta Gigante</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            ${giantKeys.map(k => `
+                                <button data-giant="${k}" class="gi-planet-btn px-3 py-2 rounded-lg text-xs font-medium border transition ${simGiants.selectedKey === k ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                    ${simGiants.planets[k].name}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="gi-dist-slider" class="font-medium text-slate-300">Distanza dal Sole (UA)</label>
+                            <span id="gi-dist-val" class="font-mono text-accent-amber">${formatIt(simGiants.distanceAU, 1)} UA</span>
+                        </div>
+                        <input id="gi-dist-slider" type="range" min="1.0" max="35.0" step="0.5" value="${simGiants.distanceAU}" class="w-full">
+                        <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1">
+                            <span>1 UA</span>
+                            <span class="text-accent-cyan">Linea Neve (~2,7 UA)</span>
+                            <span>35 UA</span>
+                        </div>
+                    </div>
+                `;
+
+                document.querySelectorAll('.gi-planet-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simGiants.selectPlanet(btn.dataset.giant);
+                        renderControlsForTab('giants');
+                    });
+                });
+
+                document.getElementById('gi-dist-slider').addEventListener('input', (e) => {
+                    simGiants.distanceAU = Number(e.target.value);
+                    document.getElementById('gi-dist-val').textContent = `${formatIt(simGiants.distanceAU, 1)} UA`;
+                });
+            }
+
+            if (tab === 'dwarfs') {
+                const bodyKeys = ['eros', 'ceres', 'pluto', 'haumea', 'eris', 'earth'];
+                // Slider logaritmico da -4 (0.0001 M_Terra) a 0 (1.0 M_Terra)
+                const logVal = Math.log10(Math.max(0.0001, simDwarfs.customMassEarth));
+
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Modalità di Visualizzazione</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="dw-mode-morph" class="px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simDwarfs.viewMode === 'morphology' ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Morfologia e Scale
+                            </button>
+                            <button id="dw-mode-clear" class="px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simDwarfs.viewMode === 'clearing' ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Pulizia Orbitale
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Corpi Celesti di Riferimento</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            ${bodyKeys.map(k => `
+                                <button data-body="${k}" class="dw-body-btn px-2 py-1.5 rounded-lg text-xs font-medium border transition truncate ${simDwarfs.selectedBodyKey === k ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                    ${simDwarfs.bodies[k].name.split(' ')[0]}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="dw-mass-slider" class="font-medium text-slate-300">Massa del Corpo (Scala Log)</label>
+                            <span id="dw-mass-val" class="font-mono text-accent-cyan">${formatIt(simDwarfs.customMassEarth, 4)} M_Terra</span>
+                        </div>
+                        <input id="dw-mass-slider" type="range" min="-4" max="0" step="0.05" value="${logVal.toFixed(2)}" class="w-full">
+                    </div>
+                `;
+
+                document.getElementById('dw-mode-morph').addEventListener('click', () => {
+                    simDwarfs.viewMode = 'morphology';
+                    renderControlsForTab('dwarfs');
+                });
+                document.getElementById('dw-mode-clear').addEventListener('click', () => {
+                    simDwarfs.viewMode = 'clearing';
+                    simDwarfs.spawnPlanetesimals();
+                    renderControlsForTab('dwarfs');
+                });
+
+                document.querySelectorAll('.dw-body-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simDwarfs.selectBody(btn.dataset.body);
+                        renderControlsForTab('dwarfs');
+                    });
+                });
+
+                document.getElementById('dw-mass-slider').addEventListener('input', (e) => {
+                    const m = Math.pow(10, Number(e.target.value));
+                    simDwarfs.customMassEarth = m;
+                    document.getElementById('dw-mass-val').textContent = `${formatIt(m, 4)} M_Terra`;
+                });
+            }
+
+            if (tab === 'exoplanets') {
+                const logAU = Math.log10(simExoplanets.semiMajorAU);
+                const logMass = Math.log10(simExoplanets.planetMass);
+
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Stella Ospite</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="ex-star-sun" class="px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simExoplanets.starType === 'sun' ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Stella tipo Sole (G)
+                            </button>
+                            <button id="ex-star-red" class="px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simExoplanets.starType === 'red_dwarf' ? 'bg-rose-500/20 border-accent-rose text-rose-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Nana Rossa (M)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="ex-au-slider" class="font-medium text-slate-300">Distanza Orbitale (a)</label>
+                            <span id="ex-au-val" class="font-mono text-accent-cyan">${formatIt(simExoplanets.semiMajorAU, 2)} UA</span>
+                        </div>
+                        <input id="ex-au-slider" type="range" min="-1.52" max="0.60" step="0.02" value="${logAU.toFixed(2)}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="ex-mass-slider" class="font-medium text-slate-300">Massa Esopianeta</label>
+                            <span id="ex-mass-val" class="font-mono text-accent-violet">${formatIt(simExoplanets.planetMass, 1)} M_Terra</span>
+                        </div>
+                        <input id="ex-mass-slider" type="range" min="-0.3" max="2.48" step="0.02" value="${logMass.toFixed(2)}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Archetipi Esopianetari</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button data-preset="hot_jupiter" class="ex-preset-btn px-2 py-1.5 rounded-lg text-[11px] font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                                Gioviano Caldo
+                            </button>
+                            <button data-preset="ocean_world" class="ex-preset-btn px-2 py-1.5 rounded-lg text-[11px] font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                                Pianeta Oceano
+                            </button>
+                            <button data-preset="tidally_locked" class="ex-preset-btn px-2 py-1.5 rounded-lg text-[11px] font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                                Rotazione Sincrona
+                            </button>
+                            <button data-preset="mini_neptune" class="ex-preset-btn px-2 py-1.5 rounded-lg text-[11px] font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                                Mini-Nettuno
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('ex-star-sun').addEventListener('click', () => {
+                    simExoplanets.starType = 'sun';
+                    renderControlsForTab('exoplanets');
+                });
+                document.getElementById('ex-star-red').addEventListener('click', () => {
+                    simExoplanets.starType = 'red_dwarf';
+                    renderControlsForTab('exoplanets');
+                });
+
+                document.getElementById('ex-au-slider').addEventListener('input', (e) => {
+                    simExoplanets.semiMajorAU = Math.pow(10, Number(e.target.value));
+                    document.getElementById('ex-au-val').textContent = `${formatIt(simExoplanets.semiMajorAU, 2)} UA`;
+                });
+
+                document.getElementById('ex-mass-slider').addEventListener('input', (e) => {
+                    simExoplanets.planetMass = Math.pow(10, Number(e.target.value));
+                    document.getElementById('ex-mass-val').textContent = `${formatIt(simExoplanets.planetMass, 1)} M_Terra`;
+                });
+
+                document.querySelectorAll('.ex-preset-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simExoplanets.applyPreset(btn.dataset.preset);
+                        renderControlsForTab('exoplanets');
+                    });
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+
+            if (tab === 'terrestrial') {
+                const m = simTerrestrial.getMetrics();
+                ui.telemetryBar.innerHTML = `
+                    <span>Raggio: <strong class="text-sky-300">${formatIt(m.radius, 2)} R_Terra</strong></span>
+                    <span>Massa: <strong class="text-emerald-300">${formatIt(m.mass, 3)} M_Terra</strong></span>
+                    <span>Densità: <strong class="text-amber-300">${formatIt(m.density, 2)} g/cm³</strong></span>
+                    <span>Gravità: <strong class="text-violet-300">${formatIt(m.gravityG, 2)} g</strong></span>
+                    <span>Temp: <strong class="text-rose-300">${m.tempC > 0 ? '+' : ''}${m.tempC} °C</strong></span>
+                `;
+            } else if (tab === 'giants') {
+                const p = simGiants.planets[simGiants.selectedKey];
+                ui.telemetryBar.innerHTML = `
+                    <span>Tipo: <strong class="text-sky-300">${p.category}</strong></span>
+                    <span>Comp.: <strong class="text-amber-300">${p.composition}</strong></span>
+                    <span>Pressione nucleo: <strong class="text-violet-300">${p.corePressureMbar} Mbar</strong></span>
+                    <span>Rotazione: <strong class="text-emerald-300">${p.rotationHours}</strong></span>
+                    <span>Lune: <strong class="text-rose-300">${p.moons}</strong></span>
+                `;
+            } else if (tab === 'dwarfs') {
+                const body = simDwarfs.bodies[simDwarfs.selectedBodyKey];
+                const st = simDwarfs.getCustomClassification();
+                ui.telemetryBar.innerHTML = `
+                    <span>Classe IAU: <strong class="text-amber-300">${st.iauClass}</strong></span>
+                    <span>Equil. Idrostatico: <strong class="${st.hydrostatic ? 'text-emerald-300' : 'text-rose-300'}">${st.hydrostatic ? 'SÌ' : 'NO'}</strong></span>
+                    <span>Orbita ripulita: <strong class="${st.cleared ? 'text-emerald-300' : 'text-rose-300'}">${st.cleared ? 'SÌ' : 'NO'}</strong></span>
+                    <span>Regione: <strong class="text-sky-300">${body.region}</strong></span>
+                `;
+            } else if (tab === 'exoplanets') {
+                const phys = simExoplanets.getPhysics();
+                const periodTxt = phys.periodDays >= 100 ? `${Math.round(phys.periodDays)} gg` : `${formatIt(phys.periodDays, 1)} gg`;
+                ui.telemetryBar.innerHTML = `
+                    <span>Categoria: <strong class="text-sky-300">${phys.category}</strong></span>
+                    <span>Periodo: <strong class="text-amber-300">${periodTxt}</strong></span>
+                    <span>Temp. eq.: <strong class="text-rose-300">${phys.eqTempK} K (${phys.eqTempC > 0 ? '+' : ''}${phys.eqTempC} °C)</strong></span>
+                    <span>Zona Abitabile: <strong class="${phys.inHZ ? 'text-emerald-300' : 'text-slate-400'}">${phys.inHZ ? 'SÌ' : 'NO'}</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-emerald-500/15 border-accent-emerald text-emerald-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+
+            if (appState.activeTab === 'terrestrial') simTerrestrial.init();
+            if (appState.activeTab === 'giants') simGiants.init();
+            if (appState.activeTab === 'dwarfs') simDwarfs.init();
+            if (appState.activeTab === 'exoplanets') simExoplanets.init();
+
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. INTERAZIONE SUL CANVAS, RIDIMENSIONAMENTO E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function getCanvasPoint(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        canvas.addEventListener('click', (e) => {
+            if (appState.activeTab === 'terrestrial') {
+                const pt = getCanvasPoint(e.clientX, e.clientY);
+                simTerrestrial.handleClick(pt.x, pt.y);
+            }
+        });
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (appState.activeTab === 'terrestrial' && e.touches.length > 0) {
+                const pt = getCanvasPoint(e.touches[0].clientX, e.touches[0].clientY);
+                simTerrestrial.handleClick(pt.x, pt.y);
+            }
+        }, { passive: true });
+
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawSpaceBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            ctx.fillStyle = 'rgba(226, 232, 240, 0.22)';
+            for (let i = 0; i < 48; i++) {
+                const sx = ((i * 223) % 1000) / 1000 * appState.width;
+                const sy = ((i * 349) % 1000) / 1000 * appState.height;
+                const sr = (i % 3 === 0) ? 1.3 : 0.8;
+                ctx.beginPath();
+                ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                appState.time += dt;
+                if (appState.activeTab === 'terrestrial') simTerrestrial.update(dt);
+                if (appState.activeTab === 'giants') simGiants.update(dt);
+                if (appState.activeTab === 'dwarfs') simDwarfs.update(dt);
+                if (appState.activeTab === 'exoplanets') simExoplanets.update(dt);
+            }
+
+            drawSpaceBackground();
+
+            if (appState.activeTab === 'terrestrial') simTerrestrial.draw();
+            if (appState.activeTab === 'giants') simGiants.draw();
+            if (appState.activeTab === 'dwarfs') simDwarfs.draw();
+            if (appState.activeTab === 'exoplanets') simExoplanets.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simTerrestrial.init();
+            simGiants.init();
+            simDwarfs.init();
+            simExoplanets.init();
+            switchTab('terrestrial');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

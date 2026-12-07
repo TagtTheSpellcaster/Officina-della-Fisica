@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dalla Fisica Classica alla Cosmologia — Laboratorio Interattivo</title>
+    <!-- Caricamento di Tailwind CSS per la struttura responsive e il design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Stili essenziali per slider, scrollbar e canvas senza sbavature */
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        /* Scrollbar sobria per il pannello laterale */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Dalla Fisica Classica alla Cosmologia
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Dall'universo statico e infinito di Newton allo spaziotempo in espansione, al Big Bang e all'energia oscura
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (visibili su mobile in alto) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Esperimenti -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="olbers" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Il Paradosso di Olbers
+                </button>
+                <button data-tab="hubble" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. La Legge di Hubble
+                </button>
+                <button data-tab="cmb" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Il Big Bang e la Radiazione Fossile
+                </button>
+                <button data-tab="destiny" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Il Destino dell'Universo
+                </button>
+            </nav>
+
+            <!-- Controlli globali Desktop -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo (7/8 colonne) + Pannello Controlli e Spiegazioni (5/4 colonne) -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7/8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Il Paradosso di Olbers e l'Universo Infinito</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[60%] text-right">
+                        Confronta l'universo statico classico con l'orizzonte cosmico finito
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[360px] sm:h-[450px] lg:h-[530px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300 tabular-nums">
+                    <!-- Popolato dinamicamente da JS per ciascun modulo -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (5/4 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente per il modulo attivo -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa succede" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa succede?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico chiaro -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Collegamento alla realtà -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * DALLA FISICA CLASSICA ALLA COSMOLOGIA — LABORATORIO INTERATTIVO
+     * Applicazione educativa interattiva a file singolo.
+     * Gestisce 4 simulazioni cosmologiche su Canvas HTML5 con supporto mouse e touch.
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. STATO GLOBALE E RIFERIMENTI DOM
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'olbers', // 'olbers' | 'hubble' | 'cmb' | 'destiny'
+            paused: false,
+            width: 800,
+            height: 500,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            pointer: {
+                isDown: false,
+                startX: 0,
+                startY: 0,
+                currX: 0,
+                currY: 0
+            }
+        };
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO MODULI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            olbers: {
+                title: '1. Il Paradosso di Olbers e l\'Universo Infinito',
+                hint: 'Confronta l\'universo statico classico con l\'orizzonte cosmico finito',
+                heading: 'Cosa succede? Perché il cielo notturno è buio nonostante miliardi di stelle',
+                body: `
+                    <p>Nella <strong>fisica classica</strong> (da Newton fino all'Ottocento) l'universo era immaginato come uno spazio euclideo infinito, eterno e statico, popolato uniformemente da stelle. Come notò l'astronomo <strong>Heinrich Olbers</strong> nel 1823, se dividiamo lo spazio attorno alla Terra in gusci sferici concentrici di uguale spessore, la luce di ogni singola stella diminuisce con il quadrato della distanza (<strong>1/r²</strong>), ma il numero di stelle in ogni guscio cresce esattamente come <strong>r²</strong>: i due effetti si cancellano, quindi ogni guscio invia la <strong>stessa quantità di luce</strong>. Sommando infiniti gusci, l'intero cielo notturno dovrebbe brillare intensamente come la superficie del Sole!</p>
+                    <p>La <strong>cosmologia moderna</strong> risolve il paradosso grazie a due scoperte fondamentali: primo, l'universo ha un'<strong>età finita</strong> (13,8 miliardi di anni), quindi possiamo ricevere luce solo dalle sorgenti dentro il nostro <em>orizzonte cosmico</em>; secondo, l'<strong>espansione dello spazio</strong> stira la lunghezza d'onda della luce delle galassie lontane (<em>redshift cosmologico</em>), spostandola fuori dal visibile verso l'infrarosso e le microonde.</p>
+                `,
+                didYouKnow: 'Il primo a intuire qualitativamente la soluzione corretta del paradosso del cielo buio non fu un fisico, ma lo scrittore americano Edgar Allan Poe nel suo saggio poetico "Eureka" del 1848: egli scrisse che il cielo notturno appare nero perché le stelle più lontane si trovano così distanti che la loro luce non ha ancora avuto il tempo di raggiungerci.'
+            },
+            hubble: {
+                title: '2. La Legge di Hubble e lo Spazio che si Espande',
+                hint: 'Varia il fattore di scala a(t), cambia galassia di riferimento o invia un fotone',
+                heading: 'Cosa succede? Non sono le galassie a correre nello spazio, è lo spazio stesso a dilatarsi',
+                body: `
+                    <p>Nel 1929 l'astronomo <strong>Edwin Hubble</strong> scoprì che la luce proveniente dalle galassie lontane è sistematicamente spostata verso il rosso (<em>redshift</em>) e che la velocità di allontanamento cresce in modo direttamente proporzionale alla distanza: <strong>v = H₀ · d</strong>. Inizialmente si potrebbe pensare che la nostra galassia si trovi al centro di un'esplosione nello spazio vuoto.</p>
+                    <p>La <strong>Relatività Generale di Einstein</strong> mostra invece che è il tessuto stesso dello <strong>spaziotempo</strong> ad espandersi uniformemente, come un telo elastico su cui sono appoggiate le galassie. Prova a selezionare un'altra galassia come punto di osservazione: vedrai che da qualunque punto dell'universo tutte le altre galassie appaiono allontanarsi con la stessa legge (<em>Principio Cosmologico</em>). Mentre un fotone viaggia tra due galassie, l'espansione del tessuto spaziale ne stira la lunghezza d'onda dal blu al rosso (<strong>z = Δλ / λ</strong>).</p>
+                `,
+                didYouKnow: 'Per galassie sufficientemente lontane, la velocità di recessione apparente v = H₀ · d può superare la velocità della luce c senza violare la Relatività Speciale: nessun oggetto viaggia "attraverso" lo spazio più veloce della luce, ma è lo spazio stesso tra le galassie a dilatarsi complessivamente.'
+            },
+            cmb: {
+                title: '3. Il Big Bang e la Radiazione Fossile (CMB)',
+                hint: 'Raffredda l\'universo da 10.000 K fino a 2,7 K o attiva le anisotropie ΔT/T',
+                heading: 'Cosa succede? L\'eco luminosa dell\'universo primordiale a 380.000 anni dal Big Bang',
+                body: `
+                    <p>Se l'universo oggi si espande e si raffredda, andando indietro nel tempo doveva essere molto più piccolo, denso e caldissimo. Nei primi <strong>380.000 anni</strong> dopo il Big Bang, con temperature superiori a <strong>3000 K</strong>, l'energia era tale da impedire agli elettroni di legarsi ai protoni: l'universo era riempito da un <strong>plasma ionizzato opaco</strong> in cui i fotoni rimbalzavano continuamente sugli elettroni liberi come luce nella nebbia fitta.</p>
+                    <p>Quando l'espansione fece scendere la temperatura sotto i <strong>3000 K</strong> (epoca della <em>Ricombinazione</em>), elettroni e protoni si unirono formando atomi di idrogeno neutri. Improvvisamente l'universo divenne <strong>trasparente</strong> e i fotoni furono liberati. Da allora quella luce primordiale ha viaggiato indisturbata, stirata dall'espansione di circa 1100 volte fino alle microonde odierne a <strong>T = 2,725 K</strong>: è il <strong>Fondo Cosmico a Microonde (CMB)</strong>.</p>
+                `,
+                didYouKnow: 'Nel 1964 Arno Penzias e Robert Wilson scoprirono la radiazione cosmica di fondo per puro caso mentre calibravano un\'antenna a corno nel New Jersey: inizialmente pensarono che il ronzio costante a 2,7 K provenisse dal guano dei piccioni annidati nell\'antenna, finché non capirono di aver osservato la prima luce dell\'universo.'
+            },
+            destiny: {
+                title: '4. Il Destino dell\'Universo e il Bilancio Cosmico',
+                hint: 'Modifica materia Ωm ed energia oscura ΩΛ per esplorare passato e futuro del cosmo',
+                heading: 'Cosa succede? Il tiro alla fune cosmico tra gravità ed energia oscura',
+                body: `
+                    <p>Nella <strong>fisica newtoniana</strong> la gravità è esclusivamente attrattiva: in un universo pieno solo di materia ordinaria e materia oscura (densità <strong>Ωm</strong>), l'attrazione gravitazionale reciproca agisce come un freno sull'espansione, rallentandola progressivamente. Se la densità di materia supera un valore critico (<strong>Ωm > 1</strong>), l'espansione si arresta e l'universo ricollassa su se stesso in un <strong>Big Crunch</strong>.</p>
+                    <p>Nel 1998 le osservazioni delle supernove lontane rivelarono una sorpresa epocale: negli ultimi 5 miliardi di anni l'espansione dell'universo non sta rallentando, ma sta <strong>accelerando</strong>! Questa spinta repulsiva uniforme dello spazio vuoto è chiamata <strong>Energia Oscura (ΩΛ ≈ 0,68)</strong>. Il nostro universo reale (modello <strong>ΛCDM</strong>) ha geometria spaziale piatta (<strong>Ωm + ΩΛ = 1</strong>) ed è destinato a un'espansione accelerata eterna verso un <em>Big Freeze</em>.</p>
+                `,
+                didYouKnow: 'Tutta la materia ordinaria fatta di atomi (stelle, pianeti, gas e noi stessi) rappresenta appena il 5% del contenuto energetico dell\'universo. Il restante 95% è composto per il 27% da Materia Oscura invisibile che tiene unite le galassie e per il 68% da Energia Oscura che accelera l\'espansione del cosmo.'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO MODULI DI SIMULAZIONE
+        // =========================================================================
+
+        // --- Modulo 1: Il Paradosso di Olbers ---
+        const simOlbers = {
+            mode: 'cosmological',   // 'classical' | 'cosmological'
+            horizonGyr: 13.8,       // Raggio orizzonte / Età universo (1.0 .. 13.8 Mld anni)
+            starDensity: 0.65,      // Densità stellare relativa (0.2 .. 1.0)
+            phase: 0,
+            shellStars: [],
+            init() {
+                this.mode = 'cosmological';
+                this.horizonGyr = 13.8;
+                this.starDensity = 0.65;
+                this.buildStars();
+            },
+            buildStars() {
+                // Genera 10 gusci concentrici con stelle distribuite in modo deterministico
+                this.shellStars = [];
+                const numShells = 10;
+                for (let s = 1; s <= numShells; s++) {
+                    const count = s * 14;
+                    const stars = [];
+                    for (let k = 0; k < count; k++) {
+                        const angle = ((k * 137.508 + s * 41) % 360) * (Math.PI / 180);
+                        const rJitter = ((k * 29 + s * 17) % 100) / 100 - 0.5;
+                        stars.push({ angle, rJitter });
+                    }
+                    this.shellStars.push({ shellIdx: s, stars });
+                }
+            },
+            getMetrics() {
+                if (this.mode === 'classical') {
+                    return {
+                        skyBrightnessPct: 100,
+                        horizonGly: '∞ (Infinito)',
+                        edgeRedshift: 'z = 0 (Statico)',
+                        label: 'Cielo saturo di luce: ogni guscio sferico contribuisce con uguale flusso'
+                    };
+                }
+                const horizonFrac = this.horizonGyr / 13.8;
+                // Luminosità superficiale residua estremamente bassa (~0.01% rispetto alla superficie solare)
+                const skyBrightnessPct = Math.max(1, Math.round(horizonFrac * this.starDensity * 8));
+                const horizonGly = (this.horizonGyr * 3.35).toFixed(1); // Raggio di comoving ~ 46.2 Gly a 13.8 Gyr
+                const edgeZ = (0.5 + horizonFrac * 10.5).toFixed(1);
+                return {
+                    skyBrightnessPct,
+                    horizonGly: `${horizonGly} Mld a.l.`,
+                    edgeRedshift: `z ≈ ${edgeZ} (IR / Microonde)`,
+                    label: 'Orizzonte finito + redshift cosmologico mantengono il cielo notturno scuro'
+                };
+            },
+            update(dt) {
+                this.phase += dt * 1.4;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const met = this.getMetrics();
+
+                const cx = w * 0.44;
+                const cy = h * 0.46;
+                const maxR = Math.min(w * 0.36, h * 0.36);
+
+                // Bagliore diffuso di fondo del cielo notturno
+                if (this.mode === 'classical') {
+                    const bgGlow = ctx.createRadialGradient(cx, cy, 10, cx, cy, maxR * 1.25);
+                    const alpha = 0.45 + this.starDensity * 0.45;
+                    bgGlow.addColorStop(0, `rgba(253, 224, 71, ${alpha})`);
+                    bgGlow.addColorStop(0.7, `rgba(251, 191, 36, ${alpha * 0.85})`);
+                    bgGlow.addColorStop(1, `rgba(245, 158, 11, ${alpha * 0.35})`);
+                    ctx.fillStyle = bgGlow;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, maxR * 1.25, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    const horizonR = maxR * (this.horizonGyr / 13.8);
+                    const subGlow = ctx.createRadialGradient(cx, cy, 4, cx, cy, Math.max(20, horizonR));
+                    subGlow.addColorStop(0, 'rgba(56, 189, 248, 0.08)');
+                    subGlow.addColorStop(1, 'rgba(7, 9, 14, 0)');
+                    ctx.fillStyle = subGlow;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, Math.max(20, horizonR), 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Disegna i 10 gusci sferici concentrici
+                const numShells = this.shellStars.length;
+                const horizonNorm = this.horizonGyr / 13.8;
+
+                this.shellStars.forEach(shellObj => {
+                    const s = shellObj.shellIdx;
+                    const shellFrac = s / numShells;
+                    const r = shellFrac * maxR;
+                    const insideHorizon = this.mode === 'classical' || shellFrac <= horizonNorm;
+
+                    // Anello del guscio
+                    ctx.strokeStyle = this.mode === 'classical'
+                        ? 'rgba(254, 240, 138, 0.30)'
+                        : (insideHorizon ? 'rgba(56, 189, 248, 0.16)' : 'rgba(71, 85, 105, 0.14)');
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    // Stelle nel guscio (filtrate per densità)
+                    const activeCount = Math.max(2, Math.floor(shellObj.stars.length * this.starDensity));
+                    for (let i = 0; i < activeCount; i++) {
+                        const st = shellObj.stars[i];
+                        const sr = r + st.rJitter * (maxR / numShells) * 0.65;
+                        const sx = cx + Math.cos(st.angle) * sr;
+                        const sy = cy + Math.sin(st.angle) * sr;
+
+                        if (this.mode === 'classical') {
+                            // Nel modello classico tutte le stelle brillano bianco-oro saturando lo spazio
+                            ctx.fillStyle = '#fef9c3';
+                            ctx.beginPath();
+                            ctx.arc(sx, sy, 2.2, 0, Math.PI * 2);
+                            ctx.fill();
+                        } else if (insideHorizon) {
+                            // Nel modello cosmologico le stelle/galassie più lontane subiscono redshift (azzurro -> giallo -> rosso -> IR)
+                            let col = '#e0f2fe';
+                            if (shellFrac > 0.72) col = '#fb7185';
+                            else if (shellFrac > 0.48) col = '#fbbf24';
+                            else if (shellFrac > 0.25) col = '#7dd3fc';
+
+                            const dotR = Math.max(1.2, 2.5 - shellFrac * 1.1);
+                            ctx.fillStyle = col;
+                            ctx.beginPath();
+                            ctx.arc(sx, sy, dotR, 0, Math.PI * 2);
+                            ctx.fill();
+                        } else {
+                            // Oltre l'orizzonte cosmico: la luce non ha ancora avuto il tempo di raggiungerci!
+                            ctx.fillStyle = 'rgba(100, 116, 139, 0.25)';
+                            ctx.beginPath();
+                            ctx.arc(sx, sy, 1.3, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    }
+                });
+
+                // Cerchio dell'Orizzonte Cosmico Osservabile (solo modello cosmologico)
+                if (this.mode === 'cosmological') {
+                    const horR = Math.max(18, maxR * horizonNorm);
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.setLineDash([5, 4]);
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, horR, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.font = '600 10px "JetBrains Mono", monospace';
+                    ctx.fillText(`Orizzonte Osservabile (${this.horizonGyr.toFixed(1)} Mld anni)`, cx, cy - horR - 8);
+                } else {
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#fef08a';
+                    ctx.font = '700 11px Inter, sans-serif';
+                    ctx.fillText('PARADOSSO DI OLBERS: Cielo Notturno Saturato di Luce!', cx, cy - maxR - 12);
+                }
+
+                // Osservatore terrestre al centro
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(cx, cy, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#07090e';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                // Pannello laterale destro: Bilancio dei Gusci Sferici (N ~ r² vs Flusso ~ 1/r²)
+                const panelX = w * 0.77;
+                const panelW = w * 0.20;
+                const panelY = h * 0.16;
+                const panelH = h * 0.62;
+
+                if (panelW > 95) {
+                    ctx.fillStyle = '#0d111a';
+                    ctx.strokeStyle = '#212b40';
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.roundRect(panelX, panelY, panelW, panelH, 8);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '600 10px Inter, sans-serif';
+                    ctx.fillText('Luce per Guscio', panelX + panelW * 0.5, panelY + 18);
+
+                    const bars = 6;
+                    const barAreaH = panelH - 58;
+                    const barStep = barAreaH / bars;
+                    for (let b = 0; b < bars; b++) {
+                        const frac = (b + 1) / bars;
+                        const by = panelY + 32 + b * barStep;
+                        const active = this.mode === 'classical' || frac <= horizonNorm;
+                        // Nel modello classico ogni guscio dà contributo costante 100%; in quello cosmologico cala col redshift (1+z)^-4
+                        const contrib = this.mode === 'classical'
+                            ? 0.90
+                            : (active ? Math.max(0.12, 0.90 * Math.pow(1 - frac * 0.65, 2)) : 0.04);
+
+                        ctx.fillStyle = this.mode === 'classical'
+                            ? '#fbbf24'
+                            : (active ? (frac > 0.65 ? '#fb7185' : '#38bdf8') : '#33415c');
+                        ctx.fillRect(panelX + 12, by, (panelW - 24) * contrib, Math.max(6, barStep - 8));
+                    }
+
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '9px "JetBrains Mono", monospace';
+                    ctx.fillText('N∝r² · F∝1/r²', panelX + panelW * 0.5, panelY + panelH - 10);
+                }
+
+                // Riquadro inferiore riassuntivo
+                const cardW = Math.min(w - 36, 610);
+                const cardH = 38;
+                const cardX = (w - cardW) * 0.5;
+                const cardY = h - cardH - 10;
+
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = this.mode === 'classical' ? '#fbbf24' : '#38bdf8';
+                ctx.lineWidth = 1.3;
+                ctx.beginPath();
+                ctx.roundRect(cardX, cardY, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText(met.label, w * 0.5, cardY + 23);
+            }
+        };
+
+        // --- Modulo 2: La Legge di Hubble e lo Spazio che si Espande ---
+        const simHubble = {
+            scaleFactor: 1.0,       // a(t): da 0.55 (Passato) a 1.65 (Futuro)
+            observerIdx: 0,         // Galassia scelta come punto di osservazione (Principio Cosmologico)
+            photonProgress: -1,     // -1 = inattivo, 0..1 = fotone in viaggio tra osservatore e galassia remota
+            photonStartScale: 0.65,
+            galaxies: [
+                { name: 'Via Lattea', nx: -0.35, ny: 0.15, color: '#38bdf8' },
+                { name: 'Andromeda (M31)', nx: -0.15, ny: -0.22, color: '#34d399' },
+                { name: 'Ammasso Vergine', nx: 0.18, ny: 0.28, color: '#a78bfa' },
+                { name: 'Ammasso Chioma', nx: 0.45, ny: -0.28, color: '#fbbf24' },
+                { name: 'Ammasso Ercole', nx: 0.72, ny: 0.18, color: '#fb7185' }
+            ],
+            init() {
+                this.scaleFactor = 1.0;
+                this.observerIdx = 0;
+                this.photonProgress = -1;
+            },
+            launchPhoton() {
+                this.photonStartScale = Math.max(0.55, this.scaleFactor * 0.75);
+                this.photonProgress = 0.0;
+            },
+            getHubbleData() {
+                const H0 = 70.0; // km/s/Mpc
+                // Trova la galassia più lontana dall'osservatore scelto
+                const obs = this.galaxies[this.observerIdx];
+                let targetIdx = 0;
+                let maxDistNorm = -1;
+                this.galaxies.forEach((g, idx) => {
+                    if (idx === this.observerIdx) return;
+                    const d = Math.hypot(g.nx - obs.nx, g.ny - obs.ny);
+                    if (d > maxDistNorm) {
+                        maxDistNorm = d;
+                        targetIdx = idx;
+                    }
+                });
+                const distMpc = Math.round(maxDistNorm * 420 * this.scaleFactor);
+                const velKms = Math.round(H0 * distMpc);
+                const z = this.photonProgress >= 0
+                    ? Math.max(0, (this.scaleFactor / this.photonStartScale) - 1 + this.photonProgress * 0.45)
+                    : (distMpc / 4285);
+                return {
+                    H0,
+                    targetIdx,
+                    distMpc,
+                    velKms,
+                    z: z.toFixed(2)
+                };
+            },
+            update(dt) {
+                if (this.photonProgress >= 0 && this.photonProgress < 1.0) {
+                    this.photonProgress = Math.min(1.0, this.photonProgress + dt * 0.45);
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const hub = this.getHubbleData();
+
+                // Doppio layout: Sinistra Griglia Elastica dello Spazio (62%), Destra Grafico v = H0 * d (38%)
+                const splitX = w * 0.62;
+                const gridCx = splitX * 0.50;
+                const gridCy = h * 0.45;
+                const baseUnit = Math.min(splitX * 0.34, h * 0.32);
+                const spacing = baseUnit * this.scaleFactor * 0.44;
+
+                // 1. Disegna la griglia elastica dello spazio-tempo centrata sulla galassia osservatrice
+                const obs = this.galaxies[this.observerIdx];
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(14, 16, splitX - 24, h - 72);
+                ctx.clip();
+
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+                ctx.lineWidth = 1;
+                for (let k = -8; k <= 8; k++) {
+                    const gx = gridCx + k * spacing;
+                    ctx.beginPath();
+                    ctx.moveTo(gx, 16);
+                    ctx.lineTo(gx, h - 56);
+                    ctx.stroke();
+
+                    const gy = gridCy + k * spacing;
+                    ctx.beginPath();
+                    ctx.moveTo(14, gy);
+                    ctx.lineTo(splitX - 10, gy);
+                    ctx.stroke();
+                }
+
+                // Calcola posizioni schermo delle galassie rispetto all'osservatore scelto
+                const screenPositions = this.galaxies.map(g => {
+                    const dx = (g.nx - obs.nx) * baseUnit * 1.15 * this.scaleFactor;
+                    const dy = (g.ny - obs.ny) * baseUnit * 1.15 * this.scaleFactor;
+                    return { x: gridCx + dx, y: gridCy + dy };
+                });
+
+                // Frecce di recessione v = H0 * d che partono dalle altre galassie
+                screenPositions.forEach((pos, idx) => {
+                    if (idx === this.observerIdx) return;
+                    const dx = pos.x - gridCx;
+                    const dy = pos.y - gridCy;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist < 4) return;
+                    const ux = dx / dist;
+                    const uy = dy / dist;
+                    const arrowLen = Math.min(48, dist * 0.28);
+
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.moveTo(pos.x, pos.y);
+                    ctx.lineTo(pos.x + ux * arrowLen, pos.y + uy * arrowLen);
+                    ctx.stroke();
+                });
+
+                // Onda luminosa (fotone) stirata dal blu al rosso mentre viaggia dalla galassia remota all'osservatore
+                const tgtPos = screenPositions[hub.targetIdx];
+                if (this.photonProgress >= 0) {
+                    const u = this.photonProgress;
+                    const headX = tgtPos.x + (gridCx - tgtPos.x) * u;
+                    const headY = tgtPos.y + (gridCy - tgtPos.y) * u;
+
+                    const dx = headX - tgtPos.x;
+                    const dy = headY - tgtPos.y;
+                    const len = Math.hypot(dx, dy);
+                    if (len > 8) {
+                        const ux = dx / len;
+                        const uy = dy / len;
+                        const nx = -uy;
+                        const ny = ux;
+
+                        // Colore che vira dal ciano/blu (emissione) al rosso (ricezione stirata)
+                        const redShiftMix = Math.min(1, u * 0.85 + (this.scaleFactor - 0.55) * 0.4);
+                        const rCol = Math.round(56 + redShiftMix * 195);
+                        const gCol = Math.round(189 - redShiftMix * 95);
+                        const bCol = Math.round(248 - redShiftMix * 150);
+
+                        ctx.strokeStyle = `rgb(${rCol}, ${gCol}, ${bCol})`;
+                        ctx.lineWidth = 2.6;
+                        ctx.beginPath();
+                        const steps = 60;
+                        for (let s = 0; s <= steps; s++) {
+                            const f = s / steps;
+                            // Frequenza spaziale che diminuisce (lunghezza d'onda si allunga!) lungo il percorso
+                            const phase = f * Math.PI * (14 - f * 6 * redShiftMix);
+                            const amp = Math.sin(phase) * 6.5;
+                            const px = tgtPos.x + dx * f + nx * amp;
+                            const py = tgtPos.y + dy * f + ny * amp;
+                            if (s === 0) ctx.moveTo(px, py);
+                            else ctx.lineTo(px, py);
+                        }
+                        ctx.stroke();
+                    }
+                }
+
+                // Disegna le 5 galassie
+                this.galaxies.forEach((g, idx) => {
+                    const pos = screenPositions[idx];
+                    const isObs = idx === this.observerIdx;
+
+                    // Alone spirale stilizzato
+                    ctx.fillStyle = isObs ? 'rgba(56, 189, 248, 0.25)' : 'rgba(148, 163, 184, 0.14)';
+                    ctx.beginPath();
+                    ctx.ellipse(pos.x, pos.y, 14, 7, 0.4, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = isObs ? '#38bdf8' : g.color;
+                    ctx.beginPath();
+                    ctx.arc(pos.x, pos.y, isObs ? 5.5 : 4.2, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = isObs ? '#7dd3fc' : '#e2e8f0';
+                    ctx.font = isObs ? '700 10px Inter, sans-serif' : '600 9px Inter, sans-serif';
+                    ctx.fillText(isObs ? `${g.name} (Tu)` : g.name, pos.x, pos.y - 11);
+                });
+
+                ctx.restore();
+
+                // 2. Pannello Destro: Grafico lineare della Legge di Hubble (v = H0 * d)
+                const gLeft = splitX + 26;
+                const gRight = w - 22;
+                const gTop = h * 0.18;
+                const gBot = h * 0.72;
+                const gW = gRight - gLeft;
+                const gH = gBot - gTop;
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText('Legge di Hubble: v = H₀ · d', (gLeft + gRight) * 0.5, 28);
+
+                // Assi del grafico
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.moveTo(gLeft, gTop);
+                ctx.lineTo(gLeft, gBot);
+                ctx.lineTo(gRight, gBot);
+                ctx.stroke();
+
+                // Retta proporzionale v = H0 * d
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.moveTo(gLeft, gBot);
+                ctx.lineTo(gRight, gTop + 12);
+                ctx.stroke();
+
+                // Punti delle altre galassie sul grafico v vs d
+                this.galaxies.forEach((g, idx) => {
+                    if (idx === this.observerIdx) return;
+                    const dNorm = Math.hypot(g.nx - obs.nx, g.ny - obs.ny);
+                    const frac = Math.min(0.95, (dNorm * this.scaleFactor) / 1.55);
+                    const px = gLeft + frac * gW;
+                    const py = gBot - frac * (gH - 12);
+
+                    ctx.fillStyle = g.color;
+                    ctx.beginPath();
+                    ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Distanza d (Mpc)', (gLeft + gRight) * 0.5, gBot + 15);
+
+                // Scheda riassuntiva inferiore
+                const cardW = Math.min(w - 36, 610);
+                const cardH = 40;
+                const cardX = (w - cardW) * 0.5;
+                const cardY = h - cardH - 10;
+
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 1.3;
+                ctx.beginPath();
+                ctx.roundRect(cardX, cardY, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText(
+                    `Osservatore su ${obs.name}: nessuna galassia è al centro — tutte si allontanano con v = H₀ · d`,
+                    w * 0.5,
+                    cardY + 24
+                );
+            }
+        };
+
+        // --- Modulo 3: Il Big Bang e la Radiazione Fossile (CMB) ---
+        const simCmb = {
+            logTemp: 3.65,          // log10(T in K): da 0.435 (2.725 K Oggi) a 4.00 (10.000 K Plasma)
+            showAnisotropies: false,// Mappa fluttuazioni ΔT/T ~ 10^-5
+            photons: [],
+            electrons: [],
+            init() {
+                this.logTemp = 3.65;
+                this.showAnisotropies = false;
+                this.particlesInit();
+            },
+            particlesInit() {
+                this.electrons = [];
+                for (let i = 0; i < 22; i++) {
+                    this.electrons.push({
+                        x: 0.15 + Math.random() * 0.70,
+                        y: 0.20 + Math.random() * 0.55,
+                        vx: (Math.random() - 0.5) * 0.18,
+                        vy: (Math.random() - 0.5) * 0.18
+                    });
+                }
+                this.photons = [];
+                for (let i = 0; i < 28; i++) {
+                    const ang = Math.random() * Math.PI * 2;
+                    this.photons.push({
+                        x: 0.15 + Math.random() * 0.70,
+                        y: 0.20 + Math.random() * 0.55,
+                        vx: Math.cos(ang) * 0.34,
+                        vy: Math.sin(ang) * 0.34
+                    });
+                }
+            },
+            getTemperatureK() {
+                if (this.logTemp <= 0.45) return 2.725;
+                return Math.pow(10, this.logTemp);
+            },
+            getCosmicState() {
+                const T = this.getTemperatureK();
+                const isOpaque = T > 3000;
+                // Età approssimativa dalla relazione T ~ t^(-2/3) nell'era dominata dalla materia
+                let ageLabel;
+                if (T > 3200) {
+                    const kyr = Math.max(10, Math.round(380 * Math.pow(3000 / T, 1.5)));
+                    ageLabel = `${kyr} mila anni`;
+                } else if (T > 2700) {
+                    ageLabel = '380.000 anni (Ricombinazione)';
+                } else {
+                    const gyr = Math.min(13.8, 0.00038 * Math.pow(3000 / T, 1.5));
+                    ageLabel = gyr < 1 ? `${Math.round(gyr * 1000)} milioni di anni` : `${gyr.toFixed(1)} miliardi di anni`;
+                }
+
+                // Lunghezza d'onda di picco di Wien: lambda_peak = 2.898e6 nm / T
+                const peakNm = 2897772 / T;
+                let peakLabel;
+                if (peakNm < 1000) peakLabel = `${Math.round(peakNm)} nm (Visibile / Vicino IR)`;
+                else if (peakNm < 500000) peakLabel = `${(peakNm / 1000).toFixed(1)} µm (Infrarosso)`;
+                else peakLabel = `${(peakNm / 1000000).toFixed(2)} mm (Microonde CMB)`;
+
+                return {
+                    T,
+                    isOpaque,
+                    ageLabel,
+                    peakLabel,
+                    matterState: isOpaque ? 'Plasma ionizzato opaco (e⁻ + p⁺)' : 'Gas neutro trasparente (Atomi H)'
+                };
+            },
+            update(dt) {
+                const state = this.getCosmicState();
+
+                // Aggiorna elettroni/atomi
+                this.electrons.forEach(el => {
+                    el.x += el.vx * dt;
+                    el.y += el.vy * dt;
+                    if (el.x < 0.08 || el.x > 0.92) el.vx *= -1;
+                    if (el.y < 0.14 || el.y > 0.76) el.vy *= -1;
+                });
+
+                // Aggiorna fotoni: se T > 3000 K rimbalzano sugli elettroni (scattering Thomson); se T <= 3000 K viaggiano rettilinei!
+                this.photons.forEach(ph => {
+                    ph.x += ph.vx * dt;
+                    ph.y += ph.vy * dt;
+                    if (ph.x < 0.06) ph.x = 0.94;
+                    if (ph.x > 0.94) ph.x = 0.06;
+                    if (ph.y < 0.12) ph.y = 0.78;
+                    if (ph.y > 0.78) ph.y = 0.12;
+
+                    if (state.isOpaque) {
+                        for (let i = 0; i < this.electrons.length; i++) {
+                            const el = this.electrons[i];
+                            if (Math.hypot(ph.x - el.x, ph.y - el.y) < 0.045) {
+                                const newAng = Math.random() * Math.PI * 2;
+                                ph.vx = Math.cos(newAng) * 0.36;
+                                ph.vy = Math.sin(newAng) * 0.36;
+                                break;
+                            }
+                        }
+                    }
+                });
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const st = this.getCosmicState();
+
+                const boxLeft = 20;
+                const boxRight = w - 20;
+                const boxTop = 18;
+                const boxBot = h - 62;
+                const boxW = boxRight - boxLeft;
+                const boxH = boxBot - boxTop;
+
+                // Sfondo della camera cosmica: plasma caldo opaco vs universo trasparente + mappa CMB
+                if (st.isOpaque) {
+                    const heatAlpha = Math.min(0.45, 0.16 + ((st.T - 3000) / 7000) * 0.28);
+                    ctx.fillStyle = `rgba(251, 146, 60, ${heatAlpha})`;
+                    ctx.beginPath();
+                    ctx.roundRect(boxLeft, boxTop, boxW, boxH, 12);
+                    ctx.fill();
+                } else if (this.showAnisotropies) {
+                    // Mappa ovale stilizzata delle micro-fluttuazioni di temperatura CMB (ΔT/T ~ 10^-5)
+                    const cx = w * 0.5;
+                    const cy = (boxTop + boxBot) * 0.5;
+                    const rx = boxW * 0.44;
+                    const ry = boxH * 0.42;
+
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+                    ctx.clip();
+
+                    ctx.fillStyle = '#0f172a';
+                    ctx.fillRect(cx - rx, cy - ry, rx * 2, ry * 2);
+
+                    // Macchie calde (+30 µK, ambra/rosso) e fredde (-30 µK, ciano/blu)
+                    for (let i = 0; i < 65; i++) {
+                        const fx = cx - rx + ((i * 97) % 100) / 100 * rx * 2;
+                        const fy = cy - ry + ((i * 53) % 100) / 100 * ry * 2;
+                        const fr = 16 + (i % 5) * 7;
+                        const isHot = i % 2 === 0;
+                        const g = ctx.createRadialGradient(fx, fy, 2, fx, fy, fr);
+                        g.addColorStop(0, isHot ? 'rgba(251, 146, 60, 0.42)' : 'rgba(56, 189, 248, 0.42)');
+                        g.addColorStop(1, 'rgba(15, 23, 42, 0)');
+                        ctx.fillStyle = g;
+                        ctx.beginPath();
+                        ctx.arc(fx, fy, fr, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.restore();
+
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                // Disegna le particelle di materia (elettroni/protoni liberi vs atomi neutri di idrogeno)
+                this.electrons.forEach(el => {
+                    const px = boxLeft + el.x * boxW;
+                    const py = boxTop + el.y * boxH;
+                    if (st.isOpaque) {
+                        // Protone ed elettrone separati
+                        ctx.fillStyle = '#fb7185';
+                        ctx.beginPath();
+                        ctx.arc(px - 6, py, 4.5, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.fillStyle = '#38bdf8';
+                        ctx.beginPath();
+                        ctx.arc(px + 6, py + 3, 3.2, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        // Atomo di idrogeno neutro legato (protone al centro + orbitale elettronico)
+                        ctx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+                        ctx.lineWidth = 1.2;
+                        ctx.beginPath();
+                        ctx.arc(px, py, 8, 0, Math.PI * 2);
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#34d399';
+                        ctx.beginPath();
+                        ctx.arc(px, py, 3, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                });
+
+                // Disegna i fotoni (giallo-bianchi ad alta T, spostati verso il rosso/microonde a bassa T)
+                const photonColor = st.T > 3000 ? '#fef08a' : (st.T > 500 ? '#fb923c' : '#fb7185');
+                this.photons.forEach(ph => {
+                    const px = boxLeft + ph.x * boxW;
+                    const py = boxTop + ph.y * boxH;
+
+                    ctx.fillStyle = photonColor;
+                    ctx.beginPath();
+                    ctx.arc(px, py, 3.8, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Scia direzionale del fotone
+                    ctx.strokeStyle = photonColor;
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.moveTo(px - ph.vx * 26, py - ph.vy * 26);
+                    ctx.lineTo(px, py);
+                    ctx.stroke();
+                });
+
+                // Riquadro inferiore con stato termico
+                const cardW = Math.min(w - 36, 610);
+                const cardH = 40;
+                const cardX = (w - cardW) * 0.5;
+                const cardY = h - cardH - 10;
+
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = st.isOpaque ? '#fbbf24' : '#34d399';
+                ctx.lineWidth = 1.3;
+                ctx.beginPath();
+                ctx.roundRect(cardX, cardY, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText(
+                    st.isOpaque
+                        ? `T = ${Math.round(st.T)} K (> 3000 K): Plasma opaco — i fotoni rimbalzano continuamente sugli elettroni liberi`
+                        : `T = ${st.T < 10 ? st.T.toFixed(2) : Math.round(st.T)} K (≤ 3000 K): Ricombinazione avvenuta — universo trasparente e radiazione fossile libera`,
+                    w * 0.5,
+                    cardY + 24
+                );
+            }
+        };
+
+        // --- Modulo 4: Il Destino dell'Universo e il Bilancio Cosmico ---
+        const simDestiny = {
+            omegaM: 0.32,     // Densità materia totale (0.05 barioni + 0.27 materia oscura)
+            omegaL: 0.68,     // Densità energia oscura (costante cosmologica Λ)
+            phase: 0,
+            init() {
+                this.omegaM = 0.32;
+                this.omegaL = 0.68;
+            },
+            // Integra numericamente l'equazione di Friedmann per a(t) intorno ad oggi (t = 0, a = 1)
+            computeScaleTrajectory() {
+                const omegaK = 1 - (this.omegaM + this.omegaL);
+                const dt = 0.04; // unità di tempo di Hubble H0^-1
+
+                // Integrazione all'indietro dal presente (t = 0, a = 1) fino al Big Bang (a = 0)
+                const past = [{ t: 0, a: 1.0 }];
+                let a = 1.0;
+                let t = 0.0;
+                for (let step = 0; step < 60; step++) {
+                    const rad = this.omegaM / a + this.omegaL * a * a + omegaK;
+                    if (rad <= 0.0001) break;
+                    const dadt = Math.sqrt(rad);
+                    a -= dadt * dt;
+                    t -= dt;
+                    if (a <= 0.01) {
+                        past.unshift({ t, a: 0 });
+                        break;
+                    }
+                    past.unshift({ t, a });
+                }
+
+                // Integrazione in avanti dal presente (t = 0, a = 1) verso il futuro (+2.2 H0^-1)
+                const future = [];
+                a = 1.0;
+                t = 0.0;
+                let dir = 1; // +1 espansione, -1 ricollasso Big Crunch
+                let crunched = false;
+                for (let step = 0; step < 75; step++) {
+                    const rad = this.omegaM / a + this.omegaL * a * a + omegaK;
+                    if (rad <= 0.001 && dir === 1) {
+                        // Punto di inversione: la gravità ferma l'espansione e inizia il Big Crunch!
+                        dir = -1;
+                    }
+                    const dadt = dir * Math.sqrt(Math.max(0.001, rad));
+                    a += dadt * dt;
+                    t += dt;
+                    if (a <= 0.01 && dir === -1) {
+                        future.push({ t, a: 0 });
+                        crunched = true;
+                        break;
+                    }
+                    if (a > 3.8) {
+                        future.push({ t, a: 3.8 });
+                        break;
+                    }
+                    future.push({ t, a });
+                }
+
+                return { points: [...past, ...future], crunched, omegaK };
+            },
+            getFateSummary() {
+                const traj = this.computeScaleTrajectory();
+                const omegaTot = this.omegaM + this.omegaL;
+                let geom;
+                if (Math.abs(omegaTot - 1.0) < 0.03) geom = 'Spazio Piatto (Euclideo, Ω_tot = 1,00)';
+                else if (omegaTot > 1.0) geom = `Spazio Chiuso (Sferico, Ω_tot = ${omegaTot.toFixed(2)})`;
+                else geom = `Spazio Aperto (Iperbolico, Ω_tot = ${omegaTot.toFixed(2)})`;
+
+                let fate;
+                if (traj.crunched) fate = 'Big Crunch (Ricollasso gravitazionale)';
+                else if (this.omegaL > 0.15) fate = 'Big Freeze Accelerato (Espansione eterna)';
+                else fate = 'Espansione Rallentata (Decelerazione continua)';
+
+                return { traj, geom, fate, omegaTot };
+            },
+            update(dt) {
+                this.phase += dt * 1.8;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const summary = this.getFateSummary();
+
+                // Doppio pannello: Sinistra Grafico Evoluzione a(t) (58%), Destra Bilancio Cosmico & Rete Galassie (42%)
+                const splitX = w * 0.58;
+                const gLeft = 46;
+                const gRight = splitX - 18;
+                const gTop = h * 0.18;
+                const gBot = h * 0.72;
+                const gW = gRight - gLeft;
+                const gH = gBot - gTop;
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText('Evoluzione della Dimensione dell\'Universo a(t)', (gLeft + gRight) * 0.5, 28);
+
+                // Griglia di riferimento
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.4)';
+                ctx.lineWidth = 1;
+                [1.0, 2.0, 3.0].forEach(av => {
+                    const y = gBot - (av / 3.6) * gH;
+                    ctx.beginPath();
+                    ctx.moveTo(gLeft, y);
+                    ctx.lineTo(gRight, y);
+                    ctx.stroke();
+                });
+
+                // Mappatura tempo t (-1.2 .. +2.2 H0^-1) -> X
+                const tMin = -1.2;
+                const tMax = 2.2;
+                const tToX = (tv) => gLeft + ((tv - tMin) / (tMax - tMin)) * gW;
+                const aToY = (av) => gBot - Math.min(1.0, av / 3.6) * gH;
+
+                // Linea verticale del Presente (t = 0, a = 1)
+                const todayX = tToX(0);
+                const todayY = aToY(1.0);
+                ctx.strokeStyle = 'rgba(248, 250, 252, 0.45)';
+                ctx.setLineDash([4, 3]);
+                ctx.beginPath();
+                ctx.moveTo(todayX, gTop);
+                ctx.lineTo(todayX, gBot);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 9px "JetBrains Mono", monospace';
+                ctx.fillText('OGGI (a = 1)', todayX, gTop - 6);
+
+                // Curva di riferimento universo critico di sola materia (Ωm = 1, ΩΛ = 0) tratteggiata
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
+                ctx.setLineDash([3, 3]);
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                for (let i = 0; i <= 40; i++) {
+                    const tv = -0.66 + (i / 40) * 2.8;
+                    const av = Math.max(0, Math.pow(Math.max(0, 1 + 1.5 * tv), 2 / 3));
+                    const px = tToX(tv);
+                    const py = aToY(av);
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Curva dinamica calcolata dalle equazioni di Friedmann
+                const curveCol = summary.traj.crunched ? '#fb7185' : (this.omegaL > 0.15 ? '#a78bfa' : '#38bdf8');
+                ctx.strokeStyle = curveCol;
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                summary.traj.points.forEach((pt, idx) => {
+                    const px = Math.max(gLeft, Math.min(gRight, tToX(pt.t)));
+                    const py = aToY(pt.a);
+                    if (idx === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                });
+                ctx.stroke();
+
+                // Punto "Oggi"
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(todayX, todayY, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Assi del grafico
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.moveTo(gLeft, gTop);
+                ctx.lineTo(gLeft, gBot);
+                ctx.lineTo(gRight, gBot);
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9px "JetBrains Mono", monospace';
+                ctx.fillText('Passato (Big Bang)  ←  Tempo Cosmico  →  Futuro', (gLeft + gRight) * 0.5, gBot + 15);
+
+                // =============================================================
+                // LATO DESTRO: DIAGRAMMA A ANELLO DEL BILANCIO ENERGETICO COSMICO
+                // =============================================================
+                const rightCx = splitX + (w - splitX) * 0.5;
+                const donutCy = h * 0.38;
+                const donutR = Math.min((w - splitX) * 0.32, h * 0.21);
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText('Bilancio Energetico Cosmico', rightCx, 28);
+
+                // Suddivisione in Barioni (5% fisso relativo o proporzionale a Ωm), Materia Oscura e Energia Oscura
+                const tot = Math.max(0.05, this.omegaM + this.omegaL);
+                const barionFrac = Math.min(this.omegaM, 0.05) / tot;
+                const dmFrac = Math.max(0, this.omegaM - 0.05) / tot;
+                const deFrac = this.omegaL / tot;
+
+                const slices = [
+                    { frac: barionFrac, color: '#38bdf8', label: `Atomi: ${Math.round(barionFrac * 100)}%` },
+                    { frac: dmFrac, color: '#34d399', label: `Mat. Oscura: ${Math.round(dmFrac * 100)}%` },
+                    { frac: deFrac, color: '#a78bfa', label: `En. Oscura: ${Math.round(deFrac * 100)}%` }
+                ];
+
+                let startAng = -Math.PI * 0.5;
+                slices.forEach(sl => {
+                    if (sl.frac <= 0.005) return;
+                    const endAng = startAng + sl.frac * Math.PI * 2;
+                    ctx.strokeStyle = sl.color;
+                    ctx.lineWidth = 16;
+                    ctx.beginPath();
+                    ctx.arc(rightCx, donutCy, donutR, startAng, endAng);
+                    ctx.stroke();
+                    startAng = endAng;
+                });
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '700 11px "JetBrains Mono", monospace';
+                ctx.fillText(`Ω_tot = ${summary.omegaTot.toFixed(2)}`, rightCx, donutCy + 4);
+
+                // Legenda compatta sotto la ciambella
+                let legY = donutCy + donutR + 24;
+                slices.forEach(sl => {
+                    ctx.fillStyle = sl.color;
+                    ctx.fillRect(rightCx - 54, legY - 8, 9, 9);
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.fillText(sl.label, rightCx - 40, legY);
+                    legY += 16;
+                });
+
+                // Scheda inferiore riassuntiva
+                const cardW = Math.min(w - 36, 610);
+                const cardH = 40;
+                const cardX = (w - cardW) * 0.5;
+                const cardY = h - cardH - 10;
+
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = curveCol;
+                ctx.lineWidth = 1.3;
+                ctx.beginPath();
+                ctx.roundRect(cardX, cardY, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText(`${summary.geom} — Destino: ${summary.fate}`, w * 0.5, cardY + 24);
+            }
+        };
+
+        // =========================================================================
+        // 4. GESTIONE INTERFACCIA E CONTROLLI DINAMICI PER SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'olbers') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Modello Cosmologico</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="btn-olb-classic" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simOlbers.mode === 'classical' ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Modello Classico (Infinito)
+                            </button>
+                            <button id="btn-olb-cosmo" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simOlbers.mode === 'cosmological' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Modello Cosmologico (Finito)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="olb-hor-slider" class="font-medium text-slate-300">Età / Raggio Orizzonte Cosmico</label>
+                            <span id="olb-hor-val" class="font-mono text-accent-cyan">${simOlbers.horizonGyr.toFixed(1)} Mld anni</span>
+                        </div>
+                        <input id="olb-hor-slider" type="range" min="1" max="13.8" step="0.2" value="${simOlbers.horizonGyr}" class="w-full" ${simOlbers.mode === 'classical' ? 'disabled' : ''}>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="olb-den-slider" class="font-medium text-slate-300">Densità Stellare Media</label>
+                            <span id="olb-den-val" class="font-mono text-accent-amber">${Math.round(simOlbers.starDensity * 100)}%</span>
+                        </div>
+                        <input id="olb-den-slider" type="range" min="0.2" max="1.0" step="0.05" value="${simOlbers.starDensity}" class="w-full">
+                    </div>
+                `;
+
+                document.getElementById('btn-olb-classic').addEventListener('click', () => {
+                    simOlbers.mode = 'classical';
+                    renderControlsForTab('olbers');
+                });
+                document.getElementById('btn-olb-cosmo').addEventListener('click', () => {
+                    simOlbers.mode = 'cosmological';
+                    renderControlsForTab('olbers');
+                });
+                document.getElementById('olb-hor-slider').addEventListener('input', (e) => {
+                    simOlbers.horizonGyr = Number(e.target.value);
+                    document.getElementById('olb-hor-val').textContent = `${simOlbers.horizonGyr.toFixed(1)} Mld anni`;
+                });
+                document.getElementById('olb-den-slider').addEventListener('input', (e) => {
+                    simOlbers.starDensity = Number(e.target.value);
+                    document.getElementById('olb-den-val').textContent = `${Math.round(simOlbers.starDensity * 100)}%`;
+                });
+            }
+
+            if (tab === 'hubble') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="hub-scale-slider" class="font-medium text-slate-300">Fattore di Scala Cosmico a(t)</label>
+                            <span id="hub-scale-val" class="font-mono text-accent-cyan">a(t) = ${simHubble.scaleFactor.toFixed(2)}</span>
+                        </div>
+                        <input id="hub-scale-slider" type="range" min="0.55" max="1.65" step="0.05" value="${simHubble.scaleFactor}" class="w-full">
+                        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                            <span>0,55 (Passato)</span>
+                            <span>1,00 (Oggi)</span>
+                            <span>1,65 (Futuro)</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Galassia di Osservazione (Principio Cosmologico)</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            ${simHubble.galaxies.map((g, idx) => `
+                                <button data-gidx="${idx}" class="hub-gal-btn text-left px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${simHubble.observerIdx === idx ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                    ${g.name}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="btn-hub-photon" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-medium bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-accent-amber transition">
+                            Invia Fotone dalla Galassia Remota (Osserva Redshift)
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('hub-scale-slider').addEventListener('input', (e) => {
+                    simHubble.scaleFactor = Number(e.target.value);
+                    document.getElementById('hub-scale-val').textContent = `a(t) = ${simHubble.scaleFactor.toFixed(2)}`;
+                });
+                document.querySelectorAll('.hub-gal-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simHubble.observerIdx = Number(btn.dataset.gidx);
+                        simHubble.photonProgress = -1;
+                        renderControlsForTab('hubble');
+                    });
+                });
+                document.getElementById('btn-hub-photon').addEventListener('click', () => {
+                    simHubble.launchPhoton();
+                });
+            }
+
+            if (tab === 'cmb') {
+                const st = simCmb.getCosmicState();
+                const tempLabel = st.T < 10 ? `${st.T.toFixed(2)} K` : `${Math.round(st.T)} K`;
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="cmb-temp-slider" class="font-medium text-slate-300">Temperatura Cosmica (T)</label>
+                            <span id="cmb-temp-val" class="font-mono text-accent-amber">${tempLabel}</span>
+                        </div>
+                        <input id="cmb-temp-slider" type="range" min="0.435" max="4.0" step="0.025" value="${simCmb.logTemp}" class="w-full">
+                        <div class="grid grid-cols-3 gap-1.5 mt-2">
+                            <button data-lt="3.90" class="cmb-preset px-2 py-1.5 rounded text-[11px] font-medium bg-space-800 hover:bg-space-700 text-slate-300 border border-space-600 transition">
+                                Plasma Opaco
+                            </button>
+                            <button data-lt="3.47" class="cmb-preset px-2 py-1.5 rounded text-[11px] font-medium bg-space-800 hover:bg-space-700 text-slate-300 border border-space-600 transition">
+                                Ricombinazione
+                            </button>
+                            <button data-lt="0.435" class="cmb-preset px-2 py-1.5 rounded text-[11px] font-medium bg-space-800 hover:bg-space-700 text-slate-300 border border-space-600 transition">
+                                Universo Oggi
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="btn-cmb-aniso" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-medium border transition ${simCmb.showAnisotropies ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-200'}">
+                            ${simCmb.showAnisotropies ? 'Mappa Anisotropie ΔT/T ~ 10⁻⁵: ON' : 'Mostra Mappa Anisotropie ΔT/T ~ 10⁻⁵'}
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('cmb-temp-slider').addEventListener('input', (e) => {
+                    simCmb.logTemp = Number(e.target.value);
+                    const updated = simCmb.getCosmicState();
+                    document.getElementById('cmb-temp-val').textContent = updated.T < 10 ? `${updated.T.toFixed(2)} K` : `${Math.round(updated.T)} K`;
+                });
+                document.querySelectorAll('.cmb-preset').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simCmb.logTemp = Number(btn.dataset.lt);
+                        if (simCmb.logTemp < 1) simCmb.showAnisotropies = true;
+                        renderControlsForTab('cmb');
+                    });
+                });
+                document.getElementById('btn-cmb-aniso').addEventListener('click', () => {
+                    simCmb.showAnisotropies = !simCmb.showAnisotropies;
+                    if (simCmb.showAnisotropies && simCmb.logTemp > 3.47) {
+                        simCmb.logTemp = 0.435;
+                    }
+                    renderControlsForTab('cmb');
+                });
+            }
+
+            if (tab === 'destiny') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="dest-om-slider" class="font-medium text-slate-300">Densità di Materia (Barioni + Oscura, Ωm)</label>
+                            <span id="dest-om-val" class="font-mono text-accent-emerald">${simDestiny.omegaM.toFixed(2)}</span>
+                        </div>
+                        <input id="dest-om-slider" type="range" min="0.05" max="1.60" step="0.05" value="${simDestiny.omegaM}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="dest-ol-slider" class="font-medium text-slate-300">Densità di Energia Oscura (ΩΛ)</label>
+                            <span id="dest-ol-val" class="font-mono text-accent-violet">${simDestiny.omegaL.toFixed(2)}</span>
+                        </div>
+                        <input id="dest-ol-slider" type="range" min="0.00" max="1.20" step="0.04" value="${simDestiny.omegaL}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Modelli Cosmologici Preimpostati</label>
+                        <div class="space-y-1.5">
+                            <button data-om="1.40" data-ol="0.00" class="dest-preset w-full text-left px-3 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-300 border border-space-600 transition">
+                                Universo Classico di Sola Materia (Big Crunch: Ωm=1,40, ΩΛ=0)
+                            </button>
+                            <button data-om="1.00" data-ol="0.00" class="dest-preset w-full text-left px-3 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-300 border border-space-600 transition">
+                                Universo Critico Piatto senza Λ (Ωm=1,00, ΩΛ=0)
+                            </button>
+                            <button data-om="0.32" data-ol="0.68" class="dest-preset w-full text-left px-3 py-2 rounded-lg text-xs font-medium bg-violet-500/20 hover:bg-violet-500/30 text-violet-200 border border-accent-violet transition">
+                                Universo Reale (ΛCDM: 5% barioni, 27% mat. oscura, 68% en. oscura)
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('dest-om-slider').addEventListener('input', (e) => {
+                    simDestiny.omegaM = Number(e.target.value);
+                    document.getElementById('dest-om-val').textContent = simDestiny.omegaM.toFixed(2);
+                });
+                document.getElementById('dest-ol-slider').addEventListener('input', (e) => {
+                    simDestiny.omegaL = Number(e.target.value);
+                    document.getElementById('dest-ol-val').textContent = simDestiny.omegaL.toFixed(2);
+                });
+                document.querySelectorAll('.dest-preset').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simDestiny.omegaM = Number(btn.dataset.om);
+                        simDestiny.omegaL = Number(btn.dataset.ol);
+                        renderControlsForTab('destiny');
+                    });
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+            if (tab === 'olbers') {
+                const met = simOlbers.getMetrics();
+                ui.telemetryBar.innerHTML = `
+                    <span>Luminosità cielo: <strong class="${simOlbers.mode === 'classical' ? 'text-amber-300' : 'text-sky-300'}">${met.skyBrightnessPct}%</strong></span>
+                    <span>Orizzonte: <strong class="text-emerald-300">${met.horizonGly}</strong></span>
+                    <span>Redshift bordo: <strong class="text-rose-300">${met.edgeRedshift}</strong></span>
+                `;
+            } else if (tab === 'hubble') {
+                const hub = simHubble.getHubbleData();
+                ui.telemetryBar.innerHTML = `
+                    <span>H₀: <strong class="text-sky-300">${hub.H0.toFixed(1)} km/s/Mpc</strong></span>
+                    <span>a(t): <strong class="text-amber-300">${simHubble.scaleFactor.toFixed(2)}</strong></span>
+                    <span>Distanza max: <strong class="text-emerald-300">${hub.distMpc} Mpc</strong></span>
+                    <span>Redshift fotone: <strong class="text-rose-300">z = ${hub.z}</strong></span>
+                `;
+            } else if (tab === 'cmb') {
+                const st = simCmb.getCosmicState();
+                const tempTxt = st.T < 10 ? `${st.T.toFixed(3)} K` : `${Math.round(st.T)} K`;
+                ui.telemetryBar.innerHTML = `
+                    <span>Età: <strong class="text-sky-300">${st.ageLabel}</strong></span>
+                    <span>T fondo: <strong class="text-amber-300">${tempTxt}</strong></span>
+                    <span>Picco: <strong class="text-rose-300">${st.peakLabel}</strong></span>
+                `;
+            } else if (tab === 'destiny') {
+                const sum = simDestiny.getFateSummary();
+                ui.telemetryBar.innerHTML = `
+                    <span>Ωm: <strong class="text-emerald-300">${simDestiny.omegaM.toFixed(2)}</strong> · ΩΛ: <strong class="text-violet-300">${simDestiny.omegaL.toFixed(2)}</strong></span>
+                    <span>Geometria: <strong class="text-sky-300">${sum.geom.split(' ')[1]}</strong></span>
+                    <span>Destino: <strong class="text-amber-300">${sum.fate.split('(')[0].trim()}</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+            if (appState.activeTab === 'olbers') simOlbers.init();
+            if (appState.activeTab === 'hubble') simHubble.init();
+            if (appState.activeTab === 'cmb') simCmb.init();
+            if (appState.activeTab === 'destiny') simDestiny.init();
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. GESTIONE INTERAZIONI MOUSE / TOUCH SUL CANVAS
+        // =========================================================================
+        function getCanvasCoords(evt) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function onPointerDown(evt) {
+            const pos = getCanvasCoords(evt);
+            appState.pointer.isDown = true;
+            appState.pointer.startX = pos.x;
+            appState.pointer.startY = pos.y;
+            appState.pointer.currX = pos.x;
+            appState.pointer.currY = pos.y;
+        }
+
+        function onPointerMove(evt) {
+            if (!appState.pointer.isDown) return;
+            const pos = getCanvasCoords(evt);
+            appState.pointer.currX = pos.x;
+            appState.pointer.currY = pos.y;
+        }
+
+        function onPointerUp() {
+            appState.pointer.isDown = false;
+        }
+
+        canvas.addEventListener('mousedown', onPointerDown);
+        window.addEventListener('mousemove', onPointerMove);
+        window.addEventListener('mouseup', onPointerUp);
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.target === canvas) e.preventDefault();
+            onPointerDown(e);
+        }, { passive: false });
+        window.addEventListener('touchmove', (e) => {
+            if (appState.pointer.isDown) onPointerMove(e);
+        }, { passive: false });
+        window.addEventListener('touchend', onPointerUp);
+
+        // =========================================================================
+        // 6. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawStarfieldBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            ctx.fillStyle = 'rgba(226, 232, 240, 0.22)';
+            for (let i = 0; i < 45; i++) {
+                const sx = ((i * 197) % 1000) / 1000 * appState.width;
+                const sy = ((i * 313) % 1000) / 1000 * appState.height;
+                const sr = (i % 3 === 0) ? 1.3 : 0.8;
+                ctx.beginPath();
+                ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                if (appState.activeTab === 'olbers') simOlbers.update(dt);
+                if (appState.activeTab === 'hubble') simHubble.update(dt);
+                if (appState.activeTab === 'cmb') simCmb.update(dt);
+                if (appState.activeTab === 'destiny') simDestiny.update(dt);
+            }
+
+            drawStarfieldBackground();
+
+            if (appState.activeTab === 'olbers') simOlbers.draw();
+            if (appState.activeTab === 'hubble') simHubble.draw();
+            if (appState.activeTab === 'cmb') simCmb.draw();
+            if (appState.activeTab === 'destiny') simDestiny.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simOlbers.init();
+            simHubble.init();
+            simCmb.init();
+            simDestiny.init();
+            switchTab('olbers');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

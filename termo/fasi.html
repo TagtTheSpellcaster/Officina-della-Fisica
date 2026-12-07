@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio delle Transizioni di Fase e Diagrammi di Stato</title>
+    <!-- Caricamento di Tailwind CSS per la struttura responsive e il design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Stili essenziali per slider, scrollbar e canvas senza sbavature */
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        /* Scrollbar sobria per il pannello laterale */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Transizioni di Fase e Diagrammi di Stato
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Esplora gli stati della materia, il calore latente, le curve P-T, il punto triplo e il punto critico
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (visibili su mobile in alto) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Esperimenti -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="particles" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Stati e Particelle
+                </button>
+                <button data-tab="heating" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Curva di Riscaldamento
+                </button>
+                <button data-tab="diagram" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Diagramma di Fase (P-T)
+                </button>
+                <button data-tab="singular" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Punto Triplo e Critico
+                </button>
+            </nav>
+
+            <!-- Controlli globali Desktop -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Spiegazioni -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7/8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Stati della Materia e Moto delle Particelle</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[60%] text-right">
+                        Varia temperatura e pressione per osservare fusione, evaporazione e sublimazione
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[340px] sm:h-[430px] lg:h-[510px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS per ciascun modulo -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (5/4 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente per il modulo attivo -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa succede" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa succede?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico chiaro -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Collegamento alla realtà -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LABORATORIO DELLE TRANSIZIONI DI FASE E DIAGRAMMI DI STATO
+     * Applicazione educativa interattiva a file singolo.
+     * Gestisce 4 simulazioni fisiche su Canvas HTML5 con supporto mouse e touch.
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. STATO GLOBALE E RIFERIMENTI DOM
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'particles', // 'particles' | 'heating' | 'diagram' | 'singular'
+            paused: false,
+            width: 800,
+            height: 500,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            pointer: {
+                isDown: false,
+                startX: 0,
+                startY: 0,
+                currX: 0,
+                currY: 0
+            }
+        };
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO MODULI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            particles: {
+                title: '1. Stati della Materia e Moto delle Particelle',
+                hint: 'Regola temperatura e pressione o usa i preset di passaggio di stato',
+                heading: 'Cosa succede? La lotta tra energia cinetica e legami',
+                body: `
+                    <p>Lo stato fisico di una sostanza dipende dal bilancio tra due fattori opposti: le <strong>forze di attrazione</strong> tra le molecole (che tendono a tenerle unite e ordinate) e l'<strong>energia cinetica termica</strong> (che le fa vibrare e muovere).</p>
+                    <p>Nello <strong>stato solido</strong> le particelle vibrano attorno a posizioni fisse formando un reticolo ordinato. Aumentando la temperatura avviene la <strong>fusione</strong>: i legami rigidi cedono e le particelle scorrono libere restando vicine (<strong>liquido</strong>). Con ulteriore calore si ha l'<strong>evaporazione</strong> verso lo <strong>stato gassoso</strong>, mentre a pressione molto bassa un solido può passare direttamente a gas tramite <strong>sublimazione</strong> (o viceversa, <em>brinamento</em>).</p>
+                `,
+                didYouKnow: 'Il ghiaccio secco (anidride carbonica solida, CO₂) a pressione atmosferica non fonde mai in un liquido: a −78,5 °C sublima passando direttamente da blocco solido a gas freddo, motivo per cui non bagna e viene usato per conservare alimenti o creare nebbia scenografica.'
+            },
+            heating: {
+                title: '2. Curva di Riscaldamento e Calore Latente',
+                hint: 'Accendi il riscaldatore o il refrigeratore e osserva le soste termiche',
+                heading: 'Cosa succede? Perché la temperatura si ferma durante i passaggi',
+                body: `
+                    <p>Quando riscaldi un blocco di ghiaccio da −30 °C fornendo calore a ritmo costante, il termometro sale regolarmente fino a <strong>0 °C</strong>. A quel punto accade qualcosa di sorprendente: <strong>la temperatura smette di salire</strong> finché tutto il ghiaccio non è fuso, e si blocca di nuovo a <strong>100 °C</strong> durante l'ebollizione.</p>
+                    <p>Questi tratti piatti sono chiamati <strong>soste termiche</strong>. Durante la sosta, l'energia fornita non aumenta la velocità delle molecole (cioè la temperatura), ma viene spesa interamente come <strong>calore latente</strong> per rompere i legami intermolecolari: per l'acqua servono 334 kJ/kg per la fusione e ben 2260 kJ/kg per la vaporizzazione.</p>
+                `,
+                didYouKnow: 'Una scottatura provocata dal vapore acqueo a 100 °C è molto più grave di una provocata dall\'acqua bollente alla stessa identica temperatura di 100 °C: quando il vapore condensa sulla pelle, cede istantaneamente anche tutto il suo enorme calore latente di vaporizzazione (2260 kJ per ogni chilogrammo).'
+            },
+            diagram: {
+                title: '3. Diagramma di Fase (Pressione - Temperatura)',
+                hint: 'Trascina il cursore sul piano P-T per attraversare le curve di equilibrio',
+                heading: 'Cosa succede? Come la pressione cambia le regole di ebollizione e fusione',
+                body: `
+                    <p>I punti di fusione (0 °C) e di ebollizione (100 °C) dell'acqua non sono costanti assolute, ma valgono solo alla pressione atmosferica di 1 atm. Un <strong>diagramma di fase P-T</strong> mappa lo stato stabile di una sostanza per ogni coppia di Pressione e Temperatura.</p>
+                    <p>Le tre linee separano i campi <strong>Solido</strong>, <strong>Liquido</strong> e <strong>Gas</strong>: lungo queste curve due fasi coesistono in equilibrio. Osserva la <strong>curva di fusione dell'acqua</strong>: a differenza quasi tutte le altre sostanze, ha <em>pendenza negativa</em> (piega verso sinistra), perché il ghiaccio è meno denso dell'acqua liquida e quindi l'aumento di pressione ne favorisce lo scioglimento.</p>
+                `,
+                didYouKnow: 'In alta montagna la pressione atmosferica è più bassa (in cima all\'Everest, a 8.848 m, scende a circa 0,33 atm): di conseguenza l\'acqua bolle già intorno ai 70 °C. Ecco perché in quota la pasta impiega molto più tempo a cuocere, mentre la pentola a pressione fa l\'opposto: aumentando la pressione interna porta l\'ebollizione a circa 120 °C.'
+            },
+            singular: {
+                title: '4. Punto Triplo e Punto Critico',
+                hint: 'Esplora i due punti singolari sul diagramma P-T e osserva la cella ottica',
+                heading: 'Cosa succede? I due confini estremi della materia',
+                body: `
+                    <p>Nel punto in cui si incontrano le tre curve di equilibrio si trova il <strong>Punto Triplo</strong> (per l'acqua: <strong>0,01 °C</strong> e <strong>0,006 atm / 611,65 Pa</strong>): in queste esatte condizioni, ghiaccio solido, acqua liquida e vapore acqueo coesistono in perfetto equilibrio dinamico nello stesso recipiente, congelando e bollendo contemporaneamente.</p>
+                    <p>Seguendo invece la curva di vaporizzazione verso alte temperature e pressioni si raggiunge il <strong>Punto Critico</strong> (per l'acqua: <strong>374 °C</strong> e <strong>218 atm / 22,06 MPa</strong>). Qui la densità del liquido e quella del vapore diventano identiche: <strong>il menisco di separazione svanisce</strong> e la sostanza diventa un <strong>Fluido Supercritico</strong>.</p>
+                `,
+                didYouKnow: 'I fluidi supercritici hanno proprietà ibride straordinarie: penetrano nei materiali porosi come un gas ma sciolgono le sostanze come un liquido. L\'anidride carbonica supercritica (che diventa supercritica già a 31 °C e 73 atm) viene utilizzata industrialmente per decaffeinare i chicchi di caffè senza lasciare residui chimici.'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO MODULI DI SIMULAZIONE
+        // =========================================================================
+
+        // --- Modulo 1: Stati e Particelle ---
+        const simParticles = {
+            temperature: 20,      // -40 .. 140 °C
+            lowPressure: false,   // Se true, abilita sublimazione/brinamento diretto sotto 0 °C
+            particles: [],
+            lastTransition: 'Stato iniziale',
+            prevPhase: 'liquid',
+            init() {
+                this.temperature = 20;
+                this.lowPressure = false;
+                this.prevPhase = 'liquid';
+                this.lastTransition = 'Equilibrio termico';
+                this.createParticles();
+            },
+            createParticles() {
+                const cols = 8;
+                const rows = 5;
+                this.particles = [];
+                let id = 0;
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        // Coordinate normalizzate [0..1] nel reticolo solido ideale
+                        const gx = (c + 0.5) / cols;
+                        const gy = 0.42 + (r + 0.5) / rows * 0.54;
+                        this.particles.push({
+                            id: id++,
+                            gx,
+                            gy,
+                            x: gx,
+                            y: gy,
+                            vx: (Math.random() - 0.5) * 0.3,
+                            vy: (Math.random() - 0.5) * 0.3,
+                            phaseOffset: Math.random() * Math.PI * 2
+                        });
+                    }
+                }
+            },
+            getPhase() {
+                if (this.lowPressure) {
+                    return this.temperature < 0 ? 'solid' : 'gas';
+                }
+                if (this.temperature < 0) return 'solid';
+                if (this.temperature < 100) return 'liquid';
+                return 'gas';
+            },
+            setTemperature(newT) {
+                const oldPhase = this.getPhase();
+                this.temperature = Math.max(-40, Math.min(140, newT));
+                const newPhase = this.getPhase();
+
+                if (oldPhase !== newPhase) {
+                    if (oldPhase === 'solid' && newPhase === 'liquid') this.lastTransition = 'Fusione (Solido → Liquido)';
+                    else if (oldPhase === 'liquid' && newPhase === 'solid') this.lastTransition = 'Solidificazione (Liquido → Solido)';
+                    else if (oldPhase === 'liquid' && newPhase === 'gas') this.lastTransition = 'Evaporazione (Liquido → Gas)';
+                    else if (oldPhase === 'gas' && newPhase === 'liquid') this.lastTransition = 'Condensazione (Gas → Liquido)';
+                    else if (oldPhase === 'solid' && newPhase === 'gas') this.lastTransition = 'Sublimazione (Solido → Gas)';
+                    else if (oldPhase === 'gas' && newPhase === 'solid') this.lastTransition = 'Brinamento (Gas → Solido)';
+                    this.prevPhase = newPhase;
+                }
+            },
+            update(dt) {
+                const phase = this.getPhase();
+                const kelvinNorm = (this.temperature + 273.15) / 413.15; // ~0.56 .. 1.0
+                const speedScale = 0.25 + Math.pow(kelvinNorm, 2.2) * 1.45;
+
+                if (phase === 'solid') {
+                    // Vibrazione attorno ai nodi del reticolo cristallino
+                    const amp = 0.006 + ((this.temperature + 40) / 40) * 0.011;
+                    for (const p of this.particles) {
+                        p.phaseOffset += dt * (10 + (this.temperature + 40) * 0.25);
+                        const targetX = p.gx + Math.cos(p.phaseOffset) * amp;
+                        const targetY = p.gy + Math.sin(p.phaseOffset * 1.3) * amp;
+                        p.x += (targetX - p.x) * Math.min(1, dt * 10);
+                        p.y += (targetY - p.y) * Math.min(1, dt * 10);
+                    }
+                } else if (phase === 'liquid') {
+                    // Particelle scorrono nella parte inferiore del recipiente con gravità e repulsione ravvicinata
+                    const floorTop = 0.42;
+                    for (let i = 0; i < this.particles.length; i++) {
+                        const p = this.particles[i];
+                        p.vy += 0.45 * dt; // Gravità verso il fondo
+                        p.vx += (Math.random() - 0.5) * 0.8 * speedScale * dt;
+                        p.vy += (Math.random() - 0.5) * 0.6 * speedScale * dt;
+
+                        // Interazioni a corto raggio tra particelle liquide
+                        for (let j = i + 1; j < this.particles.length; j++) {
+                            const q = this.particles[j];
+                            const dx = q.x - p.x;
+                            const dy = q.y - p.y;
+                            const dist = Math.hypot(dx, dy);
+                            const minDist = 0.075;
+                            if (dist > 0.0001 && dist < minDist) {
+                                const push = (minDist - dist) * 14 * dt;
+                                const nx = dx / dist;
+                                const ny = dy / dist;
+                                p.vx -= nx * push;
+                                p.vy -= ny * push;
+                                q.vx += nx * push;
+                                q.vy += ny * push;
+                            }
+                        }
+
+                        // Smorzamento viscoso
+                        p.vx *= Math.pow(0.18, dt);
+                        p.vy *= Math.pow(0.18, dt);
+
+                        p.x += p.vx * dt;
+                        p.y += p.vy * dt;
+
+                        if (p.x < 0.06) { p.x = 0.06; p.vx = Math.abs(p.vx); }
+                        if (p.x > 0.94) { p.x = 0.94; p.vx = -Math.abs(p.vx); }
+                        if (p.y < floorTop) { p.y = floorTop; p.vy = Math.abs(p.vy) * 0.4; }
+                        if (p.y > 0.95) { p.y = 0.95; p.vy = -Math.abs(p.vy) * 0.4; }
+                    }
+                } else {
+                    // Stato gassoso: moto rettilineo veloce ed elastico in tutto il volume del contenitore
+                    for (let i = 0; i < this.particles.length; i++) {
+                        const p = this.particles[i];
+                        const targetSpeed = 0.42 * speedScale;
+                        const curSpeed = Math.hypot(p.vx, p.vy) || 0.01;
+                        p.vx = (p.vx / curSpeed) * targetSpeed;
+                        p.vy = (p.vy / curSpeed) * targetSpeed;
+
+                        p.x += p.vx * dt;
+                        p.y += p.vy * dt;
+
+                        if (p.x < 0.05) { p.x = 0.05; p.vx = Math.abs(p.vx); }
+                        if (p.x > 0.95) { p.x = 0.95; p.vx = -Math.abs(p.vx); }
+                        if (p.y < 0.06) { p.y = 0.06; p.vy = Math.abs(p.vy); }
+                        if (p.y > 0.95) { p.y = 0.95; p.vy = -Math.abs(p.vy); }
+
+                        // Urti elastici semplici tra coppie di molecole di gas
+                        for (let j = i + 1; j < this.particles.length; j++) {
+                            const q = this.particles[j];
+                            const dx = q.x - p.x;
+                            const dy = q.y - p.y;
+                            const dist = Math.hypot(dx, dy);
+                            if (dist > 0.0001 && dist < 0.055) {
+                                const nx = dx / dist;
+                                const ny = dy / dist;
+                                p.vx -= nx * 0.25;
+                                p.vy -= ny * 0.25;
+                                q.vx += nx * 0.25;
+                                q.vy += ny * 0.25;
+                            }
+                        }
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const phase = this.getPhase();
+
+                // Box camera termica a sinistra (64%) + Termometro / Indicatore energia a destra (36%)
+                const boxX = w * 0.08;
+                const boxY = h * 0.12;
+                const boxW = w * 0.56;
+                const boxH = h * 0.76;
+
+                // Sfondo camera
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = phase === 'solid' ? '#38bdf8' : (phase === 'liquid' ? '#34d399' : '#fbbf24');
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(boxX, boxY, boxW, boxH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                // Se liquido, evidenzia livello del menisco liquido
+                if (phase === 'liquid') {
+                    const liqTop = boxY + boxH * 0.40;
+                    ctx.fillStyle = 'rgba(52, 211, 153, 0.08)';
+                    ctx.fillRect(boxX + 2, liqTop, boxW - 4, boxY + boxH - liqTop - 2);
+                    ctx.strokeStyle = 'rgba(52, 211, 153, 0.35)';
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(boxX + 4, liqTop);
+                    ctx.lineTo(boxX + boxW - 4, liqTop);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                // Legami intermolecolari tratteggiati (forti nel solido, temporanei nel liquido, assenti nel gas)
+                if (phase !== 'gas') {
+                    const maxLinkDist = phase === 'solid' ? 78 : 54;
+                    ctx.strokeStyle = phase === 'solid' ? 'rgba(56, 189, 248, 0.35)' : 'rgba(52, 211, 153, 0.22)';
+                    ctx.lineWidth = phase === 'solid' ? 1.5 : 1;
+                    for (let i = 0; i < this.particles.length; i++) {
+                        const a = this.particles[i];
+                        const ax = boxX + a.x * boxW;
+                        const ay = boxY + a.y * boxH;
+                        for (let j = i + 1; j < this.particles.length; j++) {
+                            const b = this.particles[j];
+                            const bx = boxX + b.x * boxW;
+                            const by = boxY + b.y * boxH;
+                            if (Math.hypot(bx - ax, by - ay) < maxLinkDist) {
+                                ctx.beginPath();
+                                ctx.moveTo(ax, ay);
+                                ctx.lineTo(bx, by);
+                                ctx.stroke();
+                            }
+                        }
+                    }
+                }
+
+                // Disegna le particelle
+                const pColor = phase === 'solid' ? '#38bdf8' : (phase === 'liquid' ? '#34d399' : '#fbbf24');
+                for (const p of this.particles) {
+                    const px = boxX + p.x * boxW;
+                    const py = boxY + p.y * boxH;
+
+                    ctx.fillStyle = pColor;
+                    ctx.beginPath();
+                    ctx.arc(px, py, 6.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+                    ctx.beginPath();
+                    ctx.arc(px - 2, py - 2, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Etichetta camera
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(
+                    this.lowPressure ? 'Camera a Bassa Pressione (Sublimazione)' : 'Camera Termica (Pressione = 1 atm)',
+                    boxX + boxW * 0.5,
+                    boxY - 10
+                );
+
+                // --- PANNELLO DESTRO SUL CANVAS: TERMOMETRO E BILANCIO ENERGETICO ---
+                const panelX = boxX + boxW + 24;
+                const panelW = w - panelX - 24;
+                if (panelW > 95) {
+                    const thermX = panelX + panelW * 0.30;
+                    const thermTop = boxY + 24;
+                    const thermH = boxH - 48;
+                    const thermW = 16;
+
+                    // Tubo termometro
+                    ctx.fillStyle = '#151c2a';
+                    ctx.strokeStyle = '#33415c';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(thermX - thermW * 0.5, thermTop, thermW, thermH, 8);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Colonna mercurio/sensore
+                    const tNorm = (this.temperature + 40) / 180; // 0 .. 1
+                    const fillH = Math.max(8, tNorm * (thermH - 8));
+                    ctx.fillStyle = pColor;
+                    ctx.beginPath();
+                    ctx.roundRect(thermX - thermW * 0.5 + 3, thermTop + thermH - fillH - 4, thermW - 6, fillH, 5);
+                    ctx.fill();
+
+                    // Tacche principali (-40, 0, 100, 140 °C)
+                    const marks = [
+                        { val: -40, label: '−40 °C' },
+                        { val: 0, label: '0 °C' },
+                        { val: 100, label: '100 °C' },
+                        { val: 140, label: '140 °C' }
+                    ];
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'left';
+                    for (const m of marks) {
+                        const my = thermTop + thermH - ((m.val + 40) / 180) * thermH;
+                        ctx.strokeStyle = '#475569';
+                        ctx.beginPath();
+                        ctx.moveTo(thermX + thermW * 0.5 + 3, my);
+                        ctx.lineTo(thermX + thermW * 0.5 + 9, my);
+                        ctx.stroke();
+
+                        ctx.fillStyle = (m.val === 0 || m.val === 100) ? '#e2e8f0' : '#94a3b8';
+                        ctx.fillText(m.label, thermX + thermW * 0.5 + 13, my + 3);
+                    }
+
+                    // Valore numerico temperatura grande sopra il termometro
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = pColor;
+                    ctx.font = '700 15px "JetBrains Mono", monospace';
+                    ctx.fillText(`${this.temperature > 0 ? '+' : ''}${this.temperature} °C`, panelX + panelW * 0.5, boxY + 12);
+
+                    // Etichetta ultimo passaggio avvenuto in basso
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '11px Inter, sans-serif';
+                    ctx.fillText(this.lastTransition, panelX + panelW * 0.5, boxY + boxH + 2);
+                }
+            }
+        };
+
+        // --- Modulo 2: Curva di Riscaldamento e Calore Latente ---
+        const simHeating = {
+            heaterPower: 1,      // -2 (Raffredda forte), -1 (Raffredda), 0 (Spento), +1 (Riscalda), +2 (Riscalda forte)
+            heatQ: 0,            // Calore accumulato in kJ/kg (da 0 a 3200 kJ/kg)
+            history: [],         // Punti tracciati { q, temp }
+            init() {
+                this.heaterPower = 1;
+                this.heatQ = 0;
+                this.history = [{ q: 0, temp: -30 }];
+            },
+            // Modello termodinamico realistico per 1 kg di acqua da -30 °C a +130 °C:
+            // Segmento 1 (0 .. 63 kJ): Ghiaccio da -30 °C a 0 °C (c_ghiaccio = 2.1 kJ/kg°C)
+            // Segmento 2 (63 .. 397 kJ): Sosta termica di fusione a 0 °C (L_f = 334 kJ/kg)
+            // Segmento 3 (397 .. 815 kJ): Acqua liquida da 0 °C a 100 °C (c_acqua = 4.18 kJ/kg°C)
+            // Segmento 4 (815 .. 3075 kJ): Sosta termica di vaporizzazione a 100 °C (L_v = 2260 kJ/kg)
+            // Segmento 5 (3075 .. 3135 kJ): Vapore surriscaldato da 100 °C a 130 °C (c_vapore = 2.0 kJ/kg°C)
+            evalStateFromQ(q) {
+                if (q <= 63) {
+                    return { temp: -30 + (q / 63) * 30, stage: 'Riscaldamento Solido (Ghiaccio)', iceFrac: 1, liqFrac: 0, gasFrac: 0, isLatent: false };
+                }
+                if (q <= 397) {
+                    const f = (q - 63) / 334;
+                    return { temp: 0, stage: 'Sosta Termica: Fusione (0 °C)', iceFrac: 1 - f, liqFrac: f, gasFrac: 0, isLatent: true };
+                }
+                if (q <= 815) {
+                    const f = (q - 397) / 418;
+                    return { temp: f * 100, stage: 'Riscaldamento Liquido (Acqua)', iceFrac: 0, liqFrac: 1, gasFrac: 0, isLatent: false };
+                }
+                if (q <= 3075) {
+                    const f = (q - 815) / 2260;
+                    return { temp: 100, stage: 'Sosta Termica: Vaporizzazione (100 °C)', iceFrac: 0, liqFrac: 1 - f, gasFrac: f, isLatent: true };
+                }
+                const f = Math.min(1, (q - 3075) / 60);
+                return { temp: 100 + f * 30, stage: 'Riscaldamento Vapore', iceFrac: 0, liqFrac: 0, gasFrac: 1, isLatent: false };
+            },
+            update(dt) {
+                if (this.heaterPower === 0) return;
+                // Velocità scalata in modo che i pianerottoli siano ben visibili e leggibili
+                const currentState = this.evalStateFromQ(this.heatQ);
+                const rate = currentState.isLatent ? 210 : 95;
+                this.heatQ += this.heaterPower * rate * dt;
+                this.heatQ = Math.max(0, Math.min(3135, this.heatQ));
+
+                const updated = this.evalStateFromQ(this.heatQ);
+                if (this.heaterPower > 0) {
+                    const last = this.history[this.history.length - 1];
+                    if (!last || this.heatQ - last.q >= 12) {
+                        this.history.push({ q: this.heatQ, temp: updated.temp });
+                    }
+                } else {
+                    // Se raffredda, tronca la traccia fino al punto corrente
+                    while (this.history.length > 1 && this.history[this.history.length - 1].q > this.heatQ) {
+                        this.history.pop();
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const st = this.evalStateFromQ(this.heatQ);
+
+                // Layout: Sinistra Grafico Curva T vs Q (64%), Destra Becher/Calorimetro (36%)
+                const gLeft = w * 0.10;
+                const gRight = w * 0.64;
+                const gTop = h * 0.15;
+                const gBot = h * 0.82;
+                const gW = gRight - gLeft;
+                const gH = gBot - gTop;
+
+                const qToX = (q) => gLeft + (q / 3135) * gW;
+                const tToY = (t) => gBot - ((t + 30) / 160) * gH;
+
+                // Griglia di riferimento del grafico
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.45)';
+                ctx.lineWidth = 1;
+                [-30, 0, 50, 100, 130].forEach(tempVal => {
+                    const y = tToY(tempVal);
+                    ctx.beginPath();
+                    ctx.moveTo(gLeft, y);
+                    ctx.lineTo(gRight, y);
+                    ctx.stroke();
+
+                    ctx.fillStyle = (tempVal === 0 || tempVal === 100) ? '#e2e8f0' : '#94a3b8';
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'right';
+                    ctx.fillText(`${tempVal}°`, gLeft - 6, y + 3);
+                });
+
+                // Evidenzia le due fasce dei pianerottoli latenti (63..397 e 815..3075)
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+                ctx.fillRect(qToX(63), gTop, qToX(397) - qToX(63), gH);
+
+                ctx.fillStyle = 'rgba(251, 191, 36, 0.08)';
+                ctx.fillRect(qToX(815), gTop, qToX(3075) - qToX(815), gH);
+
+                // Curva teorica completa tratteggiata sullo sfondo
+                const refPoints = [
+                    { q: 0, t: -30 },
+                    { q: 63, t: 0 },
+                    { q: 397, t: 0 },
+                    { q: 815, t: 100 },
+                    { q: 3075, t: 100 },
+                    { q: 3135, t: 130 }
+                ];
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                refPoints.forEach((pt, idx) => {
+                    const x = qToX(pt.q);
+                    const y = tToY(pt.t);
+                    if (idx === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                });
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Traccia attiva percorsa finora
+                ctx.strokeStyle = st.isLatent ? '#fbbf24' : '#38bdf8';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                this.history.forEach((pt, idx) => {
+                    const x = qToX(pt.q);
+                    const y = tToY(pt.temp);
+                    if (idx === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                });
+                ctx.lineTo(qToX(this.heatQ), tToY(st.temp));
+                ctx.stroke();
+
+                // Cursore punto corrente sulla curva
+                const cx = qToX(this.heatQ);
+                const cy = tToY(st.temp);
+                ctx.fillStyle = st.isLatent ? '#fbbf24' : '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(cx, cy, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Etichette didattiche dei due pianerottoli
+                ctx.textAlign = 'center';
+                ctx.font = '600 10px Inter, sans-serif';
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText('Lf = 334 kJ/kg', (qToX(63) + qToX(397)) * 0.5, tToY(0) - 8);
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillText('Lv = 2260 kJ/kg (Sosta Vaporizzazione)', (qToX(815) + qToX(3075)) * 0.5, tToY(100) - 8);
+
+                // Assi cartesiani
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(gLeft, gTop);
+                ctx.lineTo(gLeft, gBot);
+                ctx.lineTo(gRight, gBot);
+                ctx.stroke();
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Calore Fornito Q (kJ/kg) →', gLeft + gW * 0.5, gBot + 24);
+
+                // --- BECHER / CALORIMETRO A DESTRA ---
+                const bCenterX = gRight + (w - gRight) * 0.52;
+                const bW = Math.min(110, (w - gRight) * 0.58);
+                const bH = gH * 0.72;
+                const bTop = gTop + 18;
+                const bBot = bTop + bH;
+
+                if (bW > 55) {
+                    // Contenuto fase vapore (parte alta del recipiente chiuso)
+                    if (st.gasFrac > 0) {
+                        ctx.fillStyle = `rgba(251, 191, 36, ${0.12 + st.gasFrac * 0.16})`;
+                        ctx.fillRect(bCenterX - bW * 0.5, bTop, bW, bH * 0.65);
+                    }
+
+                    // Contenuto acqua liquida (parte bassa)
+                    const liqHeight = (bH * 0.45) * (st.liqFrac + st.iceFrac * 0.1);
+                    if (st.liqFrac > 0) {
+                        ctx.fillStyle = 'rgba(52, 211, 153, 0.35)';
+                        ctx.fillRect(bCenterX - bW * 0.5, bBot - liqHeight, bW, liqHeight);
+                    }
+
+                    // Cubetto/blocco di ghiaccio solido proporzionale a iceFrac
+                    if (st.iceFrac > 0.02) {
+                        const iceSize = (bW * 0.56) * Math.sqrt(st.iceFrac);
+                        ctx.fillStyle = 'rgba(56, 189, 248, 0.55)';
+                        ctx.strokeStyle = '#38bdf8';
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath();
+                        ctx.roundRect(bCenterX - iceSize * 0.5, bBot - iceSize - 4, iceSize, iceSize, 4);
+                        ctx.fill();
+                        ctx.stroke();
+                    }
+
+                    // Pareti del becher
+                    ctx.strokeStyle = '#94a3b8';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.roundRect(bCenterX - bW * 0.5, bTop, bW, bH, 6);
+                    ctx.stroke();
+
+                    // Indicatore fiamma / piastra termica sotto il becher
+                    if (this.heaterPower > 0) {
+                        ctx.fillStyle = '#fb7185';
+                        ctx.beginPath();
+                        ctx.roundRect(bCenterX - bW * 0.42, bBot + 8, bW * 0.84, 7, 3);
+                        ctx.fill();
+                    } else if (this.heaterPower < 0) {
+                        ctx.fillStyle = '#38bdf8';
+                        ctx.beginPath();
+                        ctx.roundRect(bCenterX - bW * 0.42, bBot + 8, bW * 0.84, 7, 3);
+                        ctx.fill();
+                    }
+
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = '600 12px "JetBrains Mono", monospace';
+                    ctx.fillText(`${st.temp.toFixed(1)} °C`, bCenterX, bTop - 8);
+
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '10px Inter, sans-serif';
+                    ctx.fillText(`S:${Math.round(st.iceFrac * 100)}% L:${Math.round(st.liqFrac * 100)}% G:${Math.round(st.gasFrac * 100)}%`, bCenterX, bBot + 30);
+                }
+            }
+        };
+
+        // --- Modulo 3: Diagramma di Fase (P-T) ---
+        const simDiagram = {
+            substance: 'water', // 'water' (curva fusione pendenza negativa) | 'standard' (curva fusione pendenza positiva)
+            normT: 0.48,        // 0 .. 1 sull'asse Temperatura
+            normP: 0.52,        // 0 .. 1 sull'asse Pressione (logaritmica)
+            init() {
+                this.substance = 'water';
+                this.normT = 0.48;
+                this.normP = 0.52;
+            },
+            // Calcola i confini P-T in coordinate normalizzate [0..1]
+            // Punto triplo fissato a (tpT = 0.34, tpP = 0.32), Punto critico a (cpT = 0.78, cpP = 0.84)
+            evaluateState(nT, nP) {
+                const tpT = 0.34;
+                const tpP = 0.32;
+                const cpT = 0.78;
+                const cpP = 0.84;
+
+                // 1. Sotto il punto triplo: confine Solido - Gas (curva di sublimazione)
+                if (nP < tpP) {
+                    const subT = tpT * Math.pow(nP / tpP, 0.45);
+                    if (nT < subT - 0.015) return { phase: 'Solido', color: '#38bdf8', nearBoundary: false };
+                    if (nT > subT + 0.015) return { phase: 'Gas / Vapore', color: '#fbbf24', nearBoundary: false };
+                    return { phase: 'Equilibrio Sublimazione', color: '#a78bfa', nearBoundary: true };
+                }
+
+                // 2. Sopra il punto triplo: confine Solido - Liquido (curva di fusione)
+                // Acqua: pendenza negativa (piega a sinistra aumentando P); Standard: pendenza positiva (piega a destra)
+                const slopeOffset = this.substance === 'water'
+                    ? -0.09 * ((nP - tpP) / (1 - tpP))
+                    : +0.13 * ((nP - tpP) / (1 - tpP));
+                const meltT = tpT + slopeOffset;
+
+                if (nT < meltT - 0.015) {
+                    return { phase: 'Solido', color: '#38bdf8', nearBoundary: false };
+                }
+                if (Math.abs(nT - meltT) <= 0.015) {
+                    return { phase: 'Equilibrio Fusione', color: '#a78bfa', nearBoundary: true };
+                }
+
+                // 3. Tra fusione e vaporizzazione: confine Liquido - Gas fino al Punto Critico
+                if (nT >= cpT && nP >= cpP) {
+                    return { phase: 'Fluido Supercritico', color: '#fb7185', nearBoundary: false };
+                }
+
+                const vapFrac = Math.max(0, Math.min(1, (nP - tpP) / (cpP - tpP)));
+                const vapT = tpT + (cpT - tpT) * Math.pow(vapFrac, 0.72);
+
+                if (nP <= cpP && Math.abs(nT - vapT) <= 0.018) {
+                    return { phase: 'Equilibrio Vaporizzazione', color: '#a78bfa', nearBoundary: true };
+                }
+                if (nP <= cpP && nT > vapT) {
+                    return { phase: 'Gas / Vapore', color: '#fbbf24', nearBoundary: false };
+                }
+                return { phase: 'Liquido', color: '#34d399', nearBoundary: false };
+            },
+            getPhysicalReadings() {
+                // Converte normT e normP in valori fisici leggibili
+                const tempC = Math.round(-60 + this.normT * 460); // -60 °C .. +400 °C
+                // Scala logaritmica da 0.0005 atm a 300 atm (1 atm corrisponde circa a normP = 0.52)
+                const logAtm = -3.3 + this.normP * 5.8;
+                const atm = Math.pow(10, logAtm);
+                const atmStr = atm < 0.01 ? atm.toFixed(4) : (atm < 10 ? atm.toFixed(2) : Math.round(atm).toString());
+                return { tempC, atmStr };
+            },
+            update() {
+                // Aggiornamento guidato da slider o trascinamento sul canvas
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                const left = w * 0.12;
+                const right = w * 0.88;
+                const top = h * 0.14;
+                const bot = h * 0.82;
+                const pW = right - left;
+                const pH = bot - top;
+
+                const toX = (nT) => left + nT * pW;
+                const toY = (nP) => bot - nP * pH;
+
+                const tpT = 0.34, tpP = 0.32;
+                const cpT = 0.78, cpP = 0.84;
+                const topMeltT = this.substance === 'water' ? tpT - 0.09 : tpT + 0.13;
+
+                // --- COLORAZIONE SOBRIA DELLE TRE REGIONI DI FASE ---
+                // Regione Solido (sinistra)
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.10)';
+                ctx.beginPath();
+                ctx.moveTo(left, bot);
+                for (let i = 0; i <= 20; i++) {
+                    const p = (i / 20) * tpP;
+                    const t = tpT * Math.pow(p / tpP, 0.45);
+                    ctx.lineTo(toX(t), toY(p));
+                }
+                ctx.lineTo(toX(topMeltT), top);
+                ctx.lineTo(left, top);
+                ctx.closePath();
+                ctx.fill();
+
+                // Regione Liquido (centro-alto)
+                ctx.fillStyle = 'rgba(52, 211, 153, 0.10)';
+                ctx.beginPath();
+                ctx.moveTo(toX(tpT), toY(tpP));
+                ctx.lineTo(toX(topMeltT), top);
+                ctx.lineTo(right, top);
+                ctx.lineTo(right, toY(cpP));
+                ctx.lineTo(toX(cpT), toY(cpP));
+                for (let i = 20; i >= 0; i--) {
+                    const f = i / 20;
+                    const p = tpP + f * (cpP - tpP);
+                    const t = tpT + (cpT - tpT) * Math.pow(f, 0.72);
+                    ctx.lineTo(toX(t), toY(p));
+                }
+                ctx.closePath();
+                ctx.fill();
+
+                // Regione Gas / Vapore (destra-basso)
+                ctx.fillStyle = 'rgba(251, 191, 36, 0.08)';
+                ctx.beginPath();
+                ctx.moveTo(left, bot);
+                for (let i = 0; i <= 20; i++) {
+                    const p = (i / 20) * tpP;
+                    const t = tpT * Math.pow(p / tpP, 0.45);
+                    ctx.lineTo(toX(t), toY(p));
+                }
+                for (let i = 0; i <= 20; i++) {
+                    const f = i / 20;
+                    const p = tpP + f * (cpP - tpP);
+                    const t = tpT + (cpT - tpT) * Math.pow(f, 0.72);
+                    ctx.lineTo(toX(t), toY(p));
+                }
+                ctx.lineTo(right, toY(cpP));
+                ctx.lineTo(right, bot);
+                ctx.closePath();
+                ctx.fill();
+
+                // Linea di riferimento 1 atm (normP = 0.52)
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(left, toY(0.52));
+                ctx.lineTo(right, toY(0.52));
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText('1 atm (Pressione atmosferica)', left + 8, toY(0.52) - 5);
+
+                // --- LE TRE CURVE DI EQUILIBRIO ---
+                // 1. Curva di Sublimazione
+                ctx.strokeStyle = '#a78bfa';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                for (let i = 0; i <= 25; i++) {
+                    const p = (i / 25) * tpP;
+                    const t = tpT * Math.pow(p / tpP, 0.45);
+                    const x = toX(t), y = toY(p);
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+
+                // 2. Curva di Fusione
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(toX(tpT), toY(tpP));
+                ctx.lineTo(toX(topMeltT), top);
+                ctx.stroke();
+
+                // 3. Curva di Vaporizzazione (termina al Punto Critico!)
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                for (let i = 0; i <= 25; i++) {
+                    const f = i / 25;
+                    const p = tpP + f * (cpP - tpP);
+                    const t = tpT + (cpT - tpT) * Math.pow(f, 0.72);
+                    const x = toX(t), y = toY(p);
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+
+                // Evidenzia Punto Triplo e Punto Critico
+                ctx.fillStyle = '#f8fafc';
+                ctx.beginPath();
+                ctx.arc(toX(tpT), toY(tpP), 5.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.font = '600 10px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Punto Triplo', toX(tpT) + 8, toY(tpP) + 4);
+
+                ctx.fillStyle = '#fb7185';
+                ctx.beginPath();
+                ctx.arc(toX(cpT), toY(cpP), 5.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillText('Punto Critico', toX(cpT) + 8, toY(cpP) + 4);
+
+                // Etichette delle tre regioni
+                ctx.textAlign = 'center';
+                ctx.font = '700 13px Inter, sans-serif';
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText('SOLIDO', toX(0.15), toY(0.68));
+
+                ctx.fillStyle = '#34d399';
+                ctx.fillText('LIQUIDO', toX(0.52), toY(0.68));
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillText('GAS / VAPORE', toX(0.68), toY(0.24));
+
+                // Assi cartesiani
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(left, top);
+                ctx.lineTo(left, bot);
+                ctx.lineTo(right, bot);
+                ctx.stroke();
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText('Temperatura T (°C) →', left + pW * 0.5, bot + 24);
+
+                ctx.save();
+                ctx.translate(left - 24, top + pH * 0.5);
+                ctx.rotate(-Math.PI / 2);
+                ctx.fillText('Pressione P (scala log) →', 0, 0);
+                ctx.restore();
+
+                // --- CURSORE INTERATTIVO DELL'UTENTE SUL DIAGRAMMA ---
+                const ux = toX(this.normT);
+                const uy = toY(this.normP);
+                const stateInfo = this.evaluateState(this.normT, this.normP);
+
+                // Mirino sottile
+                ctx.strokeStyle = 'rgba(248, 250, 252, 0.35)';
+                ctx.setLineDash([2, 2]);
+                ctx.beginPath();
+                ctx.moveTo(ux, bot);
+                ctx.lineTo(ux, uy);
+                ctx.lineTo(left, uy);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = stateInfo.color;
+                ctx.beginPath();
+                ctx.arc(ux, uy, 8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#07090e';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+        };
+
+        // --- Modulo 4: Punto Triplo e Punto Critico ---
+        const simSingular = {
+            mode: 'triple',   // 'triple' | 'critical'
+            fineOffset: 0,    // -1 .. +1 regolazione fine attorno al punto singolare
+            bubbles: [],
+            phase: 0,
+            init() {
+                this.mode = 'triple';
+                this.fineOffset = 0;
+                this.bubbles = [];
+                for (let i = 0; i < 18; i++) {
+                    this.bubbles.push({
+                        x: 0.15 + Math.random() * 0.7,
+                        y: 0.52 + Math.random() * 0.42,
+                        vy: 0.18 + Math.random() * 0.25,
+                        r: 2 + Math.random() * 2.5
+                    });
+                }
+            },
+            update(dt) {
+                this.phase += dt * 3;
+                for (const b of this.bubbles) {
+                    b.y -= b.vy * dt;
+                    if (b.y < 0.48) {
+                        b.y = 0.94;
+                        b.x = 0.15 + Math.random() * 0.7;
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                // Layout diviso: Sinistra Cella di Osservazione Alta Pressione (54%), Destra Zoom sul Diagramma P-T (46%)
+                const cellX = w * 0.08;
+                const cellY = h * 0.15;
+                const cellW = w * 0.46;
+                const cellH = h * 0.72;
+
+                const zoomX = w * 0.58;
+                const zoomY = h * 0.15;
+                const zoomW = w * 0.34;
+                const zoomH = h * 0.72;
+
+                if (this.mode === 'triple') {
+                    // === MODALITÀ PUNTO TRIPLO (0,01 °C e 0,006 atm) ===
+                    const isExact = Math.abs(this.fineOffset) <= 0.18;
+
+                    // Corpo della cella ottica
+                    ctx.fillStyle = '#0d111a';
+                    ctx.strokeStyle = isExact ? '#a78bfa' : '#38bdf8';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.roundRect(cellX, cellY, cellW, cellH, 12);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    const meniscusY = cellY + cellH * 0.48;
+
+                    if (this.fineOffset < -0.18) {
+                        // Leggermente più freddo/pressione alta -> Tutto Ghiaccio Solido
+                        ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+                        ctx.fillRect(cellX + 3, cellY + 3, cellW - 6, cellH - 6);
+                        ctx.fillStyle = '#38bdf8';
+                        ctx.font = '600 13px Inter, sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('Fase Unica: Ghiaccio Solido', cellX + cellW * 0.5, cellY + cellH * 0.5);
+                    } else if (this.fineOffset > 0.18) {
+                        // Leggermente più caldo -> Tutto Vapore a bassa pressione
+                        ctx.fillStyle = 'rgba(251, 191, 36, 0.10)';
+                        ctx.fillRect(cellX + 3, cellY + 3, cellW - 6, cellH - 6);
+                        ctx.fillStyle = '#fbbf24';
+                        ctx.font = '600 13px Inter, sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('Fase Unica: Vapore a Bassa Pressione', cellX + cellW * 0.5, cellY + cellH * 0.5);
+                    } else {
+                        // PUNTO TRIPLO ESATTO: Coesistenza di Vapore (sopra), Liquido che bolle (sotto) e Ghiaccio galleggiante!
+                        // Zona superiore: Vapore
+                        ctx.fillStyle = 'rgba(251, 191, 36, 0.08)';
+                        ctx.fillRect(cellX + 3, cellY + 3, cellW - 6, meniscusY - cellY - 3);
+
+                        // Zona inferiore: Acqua liquida
+                        ctx.fillStyle = 'rgba(52, 211, 153, 0.24)';
+                        ctx.fillRect(cellX + 3, meniscusY, cellW - 6, cellY + cellH - meniscusY - 3);
+
+                        // Superficie liquida ondulata
+                        ctx.strokeStyle = '#34d399';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        for (let i = 0; i <= 30; i++) {
+                            const u = i / 30;
+                            const wx = cellX + 4 + u * (cellW - 8);
+                            const wy = meniscusY + Math.sin(u * Math.PI * 4 + this.phase * 2) * 2.5;
+                            if (i === 0) ctx.moveTo(wx, wy);
+                            else ctx.lineTo(wx, wy);
+                        }
+                        ctx.stroke();
+
+                        // Bolle di ebollizione nel liquido che salgono verso il vapore
+                        ctx.strokeStyle = '#fbbf24';
+                        ctx.lineWidth = 1.4;
+                        for (const b of this.bubbles) {
+                            const bx = cellX + b.x * cellW;
+                            const by = cellY + b.y * cellH;
+                            ctx.beginPath();
+                            ctx.arc(bx, by, b.r, 0, Math.PI * 2);
+                            ctx.stroke();
+                        }
+
+                        // Lastre di ghiaccio cristallino galleggianti sul menisco
+                        const iceBlocks = [
+                            { rx: 0.26, w: 54, h: 24 },
+                            { rx: 0.68, w: 62, h: 26 }
+                        ];
+                        for (const ib of iceBlocks) {
+                            const ix = cellX + cellW * ib.rx - ib.w * 0.5;
+                            const iy = meniscusY - ib.h * 0.42 + Math.sin(this.phase + ib.rx * 5) * 2;
+                            ctx.fillStyle = 'rgba(56, 189, 248, 0.62)';
+                            ctx.strokeStyle = '#e0f2fe';
+                            ctx.lineWidth = 1.5;
+                            ctx.beginPath();
+                            ctx.roundRect(ix, iy, ib.w, ib.h, 5);
+                            ctx.fill();
+                            ctx.stroke();
+                        }
+
+                        // Etichette interne delle 3 fasi simultanee
+                        ctx.textAlign = 'center';
+                        ctx.font = '600 11px Inter, sans-serif';
+                        ctx.fillStyle = '#fbbf24';
+                        ctx.fillText('1. Vapore Acqueo', cellX + cellW * 0.5, cellY + 26);
+
+                        ctx.fillStyle = '#e0f2fe';
+                        ctx.fillText('2. Ghiaccio Solido', cellX + cellW * 0.5, meniscusY - 22);
+
+                        ctx.fillStyle = '#34d399';
+                        ctx.fillText('3. Acqua Liquida (Ebollizione + Congelamento)', cellX + cellW * 0.5, cellY + cellH - 16);
+                    }
+
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = '600 12px Inter, sans-serif';
+                    ctx.fillText('Cella Ottica: Punto Triplo (0,01 °C · 0,006 atm)', cellX + cellW * 0.5, cellY - 10);
+
+                    // --- RIQUADRO DESTRO: ZOOM SUL PUNTO TRIPLO P-T ---
+                    ctx.fillStyle = '#0d111a';
+                    ctx.strokeStyle = '#212b40';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(zoomX, zoomY, zoomW, zoomH, 10);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    const zCx = zoomX + zoomW * 0.5;
+                    const zCy = zoomY + zoomH * 0.52;
+
+                    // Le tre curve che convergono esattamente al centro (zCx, zCy)
+                    ctx.lineWidth = 2.2;
+                    // Sublimazione (basso-sinistra -> centro)
+                    ctx.strokeStyle = '#a78bfa';
+                    ctx.beginPath();
+                    ctx.moveTo(zoomX + 18, zoomY + zoomH - 22);
+                    ctx.lineTo(zCx, zCy);
+                    ctx.stroke();
+
+                    // Fusione (centro -> alto-sinistra per l'acqua)
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.beginPath();
+                    ctx.moveTo(zCx, zCy);
+                    ctx.lineTo(zCx - 28, zoomY + 26);
+                    ctx.stroke();
+
+                    // Vaporizzazione (centro -> alto-destra)
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.beginPath();
+                    ctx.moveTo(zCx, zCy);
+                    ctx.lineTo(zoomX + zoomW - 18, zoomY + 34);
+                    ctx.stroke();
+
+                    // Nodo Punto Triplo
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.beginPath();
+                    ctx.arc(zCx, zCy, 6, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Cursore regolazione fine
+                    const curX = zCx + this.fineOffset * (zoomW * 0.32);
+                    const curY = zCy - this.fineOffset * 12;
+                    ctx.strokeStyle = '#fb7185';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(curX, curY, 9, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '600 11px Inter, sans-serif';
+                    ctx.fillText('Zoom Diagramma P-T', zCx, zoomY + 20);
+
+                } else {
+                    // === MODALITÀ PUNTO CRITICO (374 °C e 218 atm) ===
+                    // fineOffset: -1 (sotto punto critico: menisco netto) .. 0/+1 (al/sopra punto critico: menisco svanisce!)
+                    const critBlend = Math.max(0, Math.min(1, (this.fineOffset + 0.6) / 0.6));
+                    const isSupercritical = critBlend >= 0.85;
+
+                    ctx.fillStyle = '#0d111a';
+                    ctx.strokeStyle = isSupercritical ? '#fb7185' : '#fbbf24';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.roundRect(cellX, cellY, cellW, cellH, 12);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    const meniscusY = cellY + cellH * 0.50;
+
+                    // Gradiente verticale tra fase inferiore (liquido denso) e superiore (vapore compresso)
+                    // Quando critBlend -> 1, le due densità diventano uguali e il colore diventa uniforme!
+                    const topAlpha = 0.08 + critBlend * 0.16;
+                    const botAlpha = 0.36 - critBlend * 0.12;
+
+                    const cellGrad = ctx.createLinearGradient(0, cellY, 0, cellY + cellH);
+                    cellGrad.addColorStop(0, `rgba(251, 113, 133, ${topAlpha})`);
+                    cellGrad.addColorStop(0.5, `rgba(167, 139, 250, ${(topAlpha + botAlpha) * 0.5})`);
+                    cellGrad.addColorStop(1, `rgba(56, 189, 248, ${botAlpha})`);
+                    ctx.fillStyle = cellGrad;
+                    ctx.beginPath();
+                    ctx.roundRect(cellX + 3, cellY + 3, cellW - 6, cellH - 6, 10);
+                    ctx.fill();
+
+                    // Menisco di separazione (nitido se critBlend = 0, scompare completamente se critBlend = 1)
+                    if (critBlend < 0.95) {
+                        ctx.strokeStyle = `rgba(52, 211, 153, ${1 - critBlend})`;
+                        ctx.lineWidth = 2.5 * (1 - critBlend * 0.6);
+                        ctx.beginPath();
+                        for (let i = 0; i <= 30; i++) {
+                            const u = i / 30;
+                            const wx = cellX + 4 + u * (cellW - 8);
+                            const wy = meniscusY + Math.sin(u * Math.PI * 3 + this.phase * 2) * (3 + critBlend * 5);
+                            if (i === 0) ctx.moveTo(wx, wy);
+                            else ctx.lineTo(wx, wy);
+                        }
+                        ctx.stroke();
+                    }
+
+                    // Particelle nella cella per mostrare l'uguagliamento della densità
+                    for (let i = 0; i < 36; i++) {
+                        const px = cellX + 16 + ((i * 73) % 100) / 100 * (cellW - 32);
+                        // Sotto il punto critico, più particelle in basso (liquido) e poche in alto (gas);
+                        // Al punto critico, distribuzione completamente omogenea in tutto il recipiente!
+                        const rawNormY = ((i * 41) % 100) / 100;
+                        const biasedY = rawNormY * critBlend + Math.pow(rawNormY, 0.55) * (1 - critBlend);
+                        const py = cellY + 18 + biasedY * (cellH - 36) + Math.sin(this.phase + i) * 3;
+
+                        ctx.fillStyle = isSupercritical ? '#fb7185' : (py > meniscusY ? '#38bdf8' : '#fbbf24');
+                        ctx.beginPath();
+                        ctx.arc(px, py, 3.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = '600 12px Inter, sans-serif';
+                    ctx.fillText('Autoclave Alta Pressione: Punto Critico (374 °C · 218 atm)', cellX + cellW * 0.5, cellY - 10);
+
+                    if (isSupercritical) {
+                        ctx.fillStyle = '#fb7185';
+                        ctx.font = '700 13px Inter, sans-serif';
+                        ctx.fillText('FLUIDO SUPERCRITICO OMOGENEO', cellX + cellW * 0.5, meniscusY - 6);
+                        ctx.fillStyle = '#e2e8f0';
+                        ctx.font = '11px Inter, sans-serif';
+                        ctx.fillText('Il menisco è scomparso: liquido e gas sono indistinguibili', cellX + cellW * 0.5, meniscusY + 14);
+                    } else {
+                        ctx.fillStyle = '#fbbf24';
+                        ctx.font = '600 11px Inter, sans-serif';
+                        ctx.fillText('Vapore ad alta pressione', cellX + cellW * 0.5, cellY + 26);
+                        ctx.fillStyle = '#38bdf8';
+                        ctx.fillText('Liquido espanso', cellX + cellW * 0.5, cellY + cellH - 18);
+                    }
+
+                    // --- RIQUADRO DESTRO: FINE DELLA CURVA DI VAPORIZZAZIONE AL PUNTO CRITICO ---
+                    ctx.fillStyle = '#0d111a';
+                    ctx.strokeStyle = '#212b40';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(zoomX, zoomY, zoomW, zoomH, 10);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    const zCx = zoomX + zoomW * 0.55;
+                    const zCy = zoomY + zoomH * 0.45;
+
+                    // Curva di vaporizzazione che si interrompe bruscamente al Punto Critico
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.moveTo(zoomX + 22, zoomY + zoomH - 24);
+                    ctx.quadraticCurveTo(zCx - 16, zCy + 34, zCx, zCy);
+                    ctx.stroke();
+
+                    // Punto Critico terminale
+                    ctx.fillStyle = '#fb7185';
+                    ctx.beginPath();
+                    ctx.arc(zCx, zCy, 6.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Cursore lungo la curva
+                    const curX = zCx + this.fineOffset * 28;
+                    const curY = zCy - this.fineOffset * 28;
+                    ctx.strokeStyle = '#f8fafc';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(curX, curY, 9, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '600 11px Inter, sans-serif';
+                    ctx.fillText('Termine Curva P-T', zoomX + zoomW * 0.5, zoomY + 20);
+                }
+            }
+        };
+
+        // =========================================================================
+        // 4. GESTIONE INTERFACCIA E CONTROLLI DINAMICI PER SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'particles') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="temp-slider" class="font-medium text-slate-300">Temperatura del Campione</label>
+                            <span id="temp-val" class="font-mono text-accent-cyan">${simParticles.temperature > 0 ? '+' : ''}${simParticles.temperature} °C</span>
+                        </div>
+                        <input id="temp-slider" type="range" min="-40" max="140" step="1" value="${simParticles.temperature}" class="w-full">
+                        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                            <span>−40 °C (Solido)</span>
+                            <span>0 °C</span>
+                            <span>100 °C</span>
+                            <span>+140 °C (Gas)</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Stato Rapido (Preset Termici)</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button id="preset-solid" class="px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simParticles.getPhase() === 'solid' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Solido (−20 °C)
+                            </button>
+                            <button id="preset-liquid" class="px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simParticles.getPhase() === 'liquid' ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Liquido (+25 °C)
+                            </button>
+                            <button id="preset-gas" class="px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simParticles.getPhase() === 'gas' ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Gas (+120 °C)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="btn-toggle-sublimation" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-medium border transition ${simParticles.lowPressure ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-200'}">
+                            ${simParticles.lowPressure ? 'Pressione: Bassa (< 0,006 atm · Sublimazione Attiva)' : 'Attiva Bassa Pressione (Sublimazione / Brinamento)'}
+                        </button>
+                    </div>
+                `;
+
+                const tSlider = document.getElementById('temp-slider');
+                tSlider.addEventListener('input', (e) => {
+                    simParticles.setTemperature(Number(e.target.value));
+                    renderControlsForTab('particles');
+                });
+                document.getElementById('preset-solid').addEventListener('click', () => {
+                    simParticles.setTemperature(-20);
+                    renderControlsForTab('particles');
+                });
+                document.getElementById('preset-liquid').addEventListener('click', () => {
+                    simParticles.lowPressure = false;
+                    simParticles.setTemperature(25);
+                    renderControlsForTab('particles');
+                });
+                document.getElementById('preset-gas').addEventListener('click', () => {
+                    simParticles.setTemperature(120);
+                    renderControlsForTab('particles');
+                });
+                document.getElementById('btn-toggle-sublimation').addEventListener('click', () => {
+                    simParticles.lowPressure = !simParticles.lowPressure;
+                    if (simParticles.lowPressure && simParticles.temperature >= 0) {
+                        simParticles.setTemperature(-15);
+                    }
+                    renderControlsForTab('particles');
+                });
+            }
+
+            if (tab === 'heating') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Controllo Termico (Fornello / Refrigeratore)</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button id="heat-cool" class="px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simHeating.heaterPower < 0 ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Raffredda (−)
+                            </button>
+                            <button id="heat-off" class="px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simHeating.heaterPower === 0 ? 'bg-slate-600/30 border-slate-400 text-slate-100' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Pausa Termica
+                            </button>
+                            <button id="heat-warm" class="px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simHeating.heaterPower > 0 ? 'bg-rose-500/20 border-accent-rose text-rose-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Riscalda (+)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="heat-q-slider" class="font-medium text-slate-300">Posizione Manuale Calore Q</label>
+                            <span id="heat-q-val" class="font-mono text-accent-amber">${Math.round(simHeating.heatQ)} kJ/kg</span>
+                        </div>
+                        <input id="heat-q-slider" type="range" min="0" max="3135" step="15" value="${Math.round(simHeating.heatQ)}" class="w-full">
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="btn-restart-curve" class="w-full px-3.5 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                            Ripeti Ciclo Completo (−30 °C → +130 °C)
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('heat-cool').addEventListener('click', () => {
+                    simHeating.heaterPower = -1.2;
+                    renderControlsForTab('heating');
+                });
+                document.getElementById('heat-off').addEventListener('click', () => {
+                    simHeating.heaterPower = 0;
+                    renderControlsForTab('heating');
+                });
+                document.getElementById('heat-warm').addEventListener('click', () => {
+                    simHeating.heaterPower = 1;
+                    renderControlsForTab('heating');
+                });
+                document.getElementById('heat-q-slider').addEventListener('input', (e) => {
+                    simHeating.heaterPower = 0;
+                    simHeating.heatQ = Number(e.target.value);
+                    const st = simHeating.evalStateFromQ(simHeating.heatQ);
+                    simHeating.history.push({ q: simHeating.heatQ, temp: st.temp });
+                    document.getElementById('heat-q-val').textContent = `${Math.round(simHeating.heatQ)} kJ/kg`;
+                });
+                document.getElementById('btn-restart-curve').addEventListener('click', () => {
+                    simHeating.init();
+                    renderControlsForTab('heating');
+                });
+            }
+
+            if (tab === 'diagram') {
+                const readings = simDiagram.getPhysicalReadings();
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Sostanza Esaminata</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="sub-water" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simDiagram.substance === 'water' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Acqua (Pendenza −)
+                            </button>
+                            <button id="sub-standard" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simDiagram.substance === 'standard' ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Sostanza Tipica (+)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="diag-t-slider" class="font-medium text-slate-300">Temperatura (Asse X)</label>
+                            <span id="diag-t-val" class="font-mono text-accent-cyan">${readings.tempC} °C</span>
+                        </div>
+                        <input id="diag-t-slider" type="range" min="4" max="96" value="${Math.round(simDiagram.normT * 100)}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="diag-p-slider" class="font-medium text-slate-300">Pressione (Asse Y)</label>
+                            <span id="diag-p-val" class="font-mono text-accent-amber">${readings.atmStr} atm</span>
+                        </div>
+                        <input id="diag-p-slider" type="range" min="4" max="96" value="${Math.round(simDiagram.normP * 100)}" class="w-full">
+                    </div>
+                `;
+
+                document.getElementById('sub-water').addEventListener('click', () => {
+                    simDiagram.substance = 'water';
+                    renderControlsForTab('diagram');
+                });
+                document.getElementById('sub-standard').addEventListener('click', () => {
+                    simDiagram.substance = 'standard';
+                    renderControlsForTab('diagram');
+                });
+                document.getElementById('diag-t-slider').addEventListener('input', (e) => {
+                    simDiagram.normT = Number(e.target.value) / 100;
+                    const r = simDiagram.getPhysicalReadings();
+                    document.getElementById('diag-t-val').textContent = `${r.tempC} °C`;
+                });
+                document.getElementById('diag-p-slider').addEventListener('input', (e) => {
+                    simDiagram.normP = Number(e.target.value) / 100;
+                    const r = simDiagram.getPhysicalReadings();
+                    document.getElementById('diag-p-val').textContent = `${r.atmStr} atm`;
+                });
+            }
+
+            if (tab === 'singular') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Punto Singolare da Esplorare</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="sing-triple" class="px-3 py-2.5 rounded-lg text-xs font-medium border transition ${simSingular.mode === 'triple' ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Punto Triplo (0,01 °C)
+                            </button>
+                            <button id="sing-critical" class="px-3 py-2.5 rounded-lg text-xs font-medium border transition ${simSingular.mode === 'critical' ? 'bg-rose-500/20 border-accent-rose text-rose-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Punto Critico (374 °C)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="sing-fine-slider" class="font-medium text-slate-300">
+                                ${simSingular.mode === 'triple' ? 'Scostamento dal Punto Triplo' : 'Avvicinamento al Punto Critico'}
+                            </label>
+                            <span id="sing-fine-val" class="font-mono text-accent-amber">${simSingular.fineOffset >= 0 ? '+' : ''}${Math.round(simSingular.fineOffset * 100)}%</span>
+                        </div>
+                        <input id="sing-fine-slider" type="range" min="-100" max="100" value="${Math.round(simSingular.fineOffset * 100)}" class="w-full">
+                        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                            <span>${simSingular.mode === 'triple' ? 'Verso Solido' : 'Subcritico (Menisco)'}</span>
+                            <span>${simSingular.mode === 'triple' ? 'Esatto (0%)' : 'Supercritico'}</span>
+                            <span>${simSingular.mode === 'triple' ? 'Verso Gas' : 'Oltre Critico'}</span>
+                        </div>
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="btn-snap-singular" class="w-full px-3 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                            Centra Esattamente sul Punto Singolare
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('sing-triple').addEventListener('click', () => {
+                    simSingular.mode = 'triple';
+                    simSingular.fineOffset = 0;
+                    renderControlsForTab('singular');
+                });
+                document.getElementById('sing-critical').addEventListener('click', () => {
+                    simSingular.mode = 'critical';
+                    simSingular.fineOffset = 0.2;
+                    renderControlsForTab('singular');
+                });
+                const fSlider = document.getElementById('sing-fine-slider');
+                fSlider.addEventListener('input', (e) => {
+                    simSingular.fineOffset = Number(e.target.value) / 100;
+                    document.getElementById('sing-fine-val').textContent = `${simSingular.fineOffset >= 0 ? '+' : ''}${e.target.value}%`;
+                });
+                document.getElementById('btn-snap-singular').addEventListener('click', () => {
+                    simSingular.fineOffset = simSingular.mode === 'triple' ? 0 : 0.2;
+                    fSlider.value = Math.round(simSingular.fineOffset * 100);
+                    document.getElementById('sing-fine-val').textContent = `${simSingular.fineOffset >= 0 ? '+' : ''}${fSlider.value}%`;
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+            if (tab === 'particles') {
+                const phase = simParticles.getPhase();
+                const labels = { solid: 'Solido (Reticolo ordinato)', liquid: 'Liquido (Volume proprio)', gas: 'Gas (Volume espanso)' };
+                const colors = { solid: 'text-sky-300', liquid: 'text-emerald-300', gas: 'text-amber-300' };
+                ui.telemetryBar.innerHTML = `
+                    <span>Temperatura: <strong class="text-slate-100">${simParticles.temperature} °C</strong></span>
+                    <span>Stato fisico: <strong class="${colors[phase]}">${labels[phase]}</strong></span>
+                `;
+            } else if (tab === 'heating') {
+                const st = simHeating.evalStateFromQ(simHeating.heatQ);
+                ui.telemetryBar.innerHTML = `
+                    <span>T: <strong class="text-sky-300">${st.temp.toFixed(1)} °C</strong></span>
+                    <span>Q: <strong class="text-amber-300">${Math.round(simHeating.heatQ)} kJ/kg</strong></span>
+                    <span class="text-slate-300">${st.stage}</span>
+                `;
+            } else if (tab === 'diagram') {
+                const st = simDiagram.evaluateState(simDiagram.normT, simDiagram.normP);
+                const r = simDiagram.getPhysicalReadings();
+                ui.telemetryBar.innerHTML = `
+                    <span>Coordinate: <strong class="text-slate-200">${r.tempC} °C · ${r.atmStr} atm</strong></span>
+                    <span>Regione: <strong style="color:${st.color}">${st.phase}</strong></span>
+                `;
+            } else if (tab === 'singular') {
+                if (simSingular.mode === 'triple') {
+                    ui.telemetryBar.innerHTML = `
+                        <span>Punto Triplo Acqua: <strong class="text-violet-300">0,01 °C · 0,006 atm (611,65 Pa)</strong></span>
+                        <span>Fasi presenti: <strong class="text-emerald-300">${Math.abs(simSingular.fineOffset) <= 0.18 ? 'Solido + Liquido + Gas' : 'Fase Singola'}</strong></span>
+                    `;
+                } else {
+                    const isSup = simSingular.fineOffset >= -0.09;
+                    ui.telemetryBar.innerHTML = `
+                        <span>Punto Critico Acqua: <strong class="text-rose-300">374 °C · 218 atm (22,06 MPa)</strong></span>
+                        <span>Stato: <strong class="text-amber-300">${isSup ? 'Fluido Supercritico (Menisco assente)' : 'Equilibrio Bifase Subcritico'}</strong></span>
+                    `;
+                }
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+            if (appState.activeTab === 'particles') simParticles.init();
+            if (appState.activeTab === 'heating') simHeating.init();
+            if (appState.activeTab === 'diagram') simDiagram.init();
+            if (appState.activeTab === 'singular') simSingular.init();
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. GESTIONE INTERAZIONI MOUSE / TOUCH SUL CANVAS
+        // =========================================================================
+        function getCanvasCoords(evt) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function updateDiagramFromPointer(px, py) {
+            const left = appState.width * 0.12;
+            const right = appState.width * 0.88;
+            const top = appState.height * 0.14;
+            const bot = appState.height * 0.82;
+
+            const nT = Math.max(0.04, Math.min(0.96, (px - left) / (right - left)));
+            const nP = Math.max(0.04, Math.min(0.96, (bot - py) / (bot - top)));
+            simDiagram.normT = nT;
+            simDiagram.normP = nP;
+
+            const tSlider = document.getElementById('diag-t-slider');
+            const pSlider = document.getElementById('diag-p-slider');
+            const tVal = document.getElementById('diag-t-val');
+            const pVal = document.getElementById('diag-p-val');
+            const r = simDiagram.getPhysicalReadings();
+            if (tSlider && tVal) {
+                tSlider.value = Math.round(nT * 100);
+                tVal.textContent = `${r.tempC} °C`;
+            }
+            if (pSlider && pVal) {
+                pSlider.value = Math.round(nP * 100);
+                pVal.textContent = `${r.atmStr} atm`;
+            }
+        }
+
+        function onPointerDown(evt) {
+            const pos = getCanvasCoords(evt);
+            appState.pointer.isDown = true;
+            appState.pointer.startX = pos.x;
+            appState.pointer.startY = pos.y;
+            appState.pointer.currX = pos.x;
+            appState.pointer.currY = pos.y;
+
+            if (appState.activeTab === 'diagram') {
+                updateDiagramFromPointer(pos.x, pos.y);
+            }
+        }
+
+        function onPointerMove(evt) {
+            if (!appState.pointer.isDown) return;
+            const pos = getCanvasCoords(evt);
+            appState.pointer.currX = pos.x;
+            appState.pointer.currY = pos.y;
+
+            if (appState.activeTab === 'diagram') {
+                updateDiagramFromPointer(pos.x, pos.y);
+            }
+        }
+
+        function onPointerUp() {
+            appState.pointer.isDown = false;
+        }
+
+        canvas.addEventListener('mousedown', onPointerDown);
+        window.addEventListener('mousemove', onPointerMove);
+        window.addEventListener('mouseup', onPointerUp);
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.target === canvas) e.preventDefault();
+            onPointerDown(e);
+        }, { passive: false });
+        window.addEventListener('touchmove', (e) => {
+            if (appState.pointer.isDown) onPointerMove(e);
+        }, { passive: false });
+        window.addEventListener('touchend', onPointerUp);
+
+        // =========================================================================
+        // 6. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawStarfieldBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            ctx.fillStyle = 'rgba(226, 232, 240, 0.22)';
+            for (let i = 0; i < 45; i++) {
+                const sx = ((i * 197) % 1000) / 1000 * appState.width;
+                const sy = ((i * 313) % 1000) / 1000 * appState.height;
+                const sr = (i % 3 === 0) ? 1.3 : 0.8;
+                ctx.beginPath();
+                ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                if (appState.activeTab === 'particles') simParticles.update(dt);
+                if (appState.activeTab === 'heating') simHeating.update(dt);
+                if (appState.activeTab === 'diagram') simDiagram.update(dt);
+                if (appState.activeTab === 'singular') simSingular.update(dt);
+            }
+
+            drawStarfieldBackground();
+
+            if (appState.activeTab === 'particles') simParticles.draw();
+            if (appState.activeTab === 'heating') simHeating.draw();
+            if (appState.activeTab === 'diagram') simDiagram.draw();
+            if (appState.activeTab === 'singular') simSingular.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simParticles.init();
+            simHeating.init();
+            simDiagram.init();
+            simSingular.init();
+            switchTab('particles');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio di Relatività Generale</title>
+    <!-- Caricamento di Tailwind CSS per la struttura responsive e il design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Stili essenziali per slider, scrollbar e canvas senza sbavature */
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        /* Scrollbar sobria per il pannello laterale */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Relatività Generale
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Esplora come massa ed energia modellano lo spaziotempo secondo Albert Einstein
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (visibili su mobile in alto) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Esperimenti -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="spacetime" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Telo dello Spaziotempo
+                </button>
+                <button data-tab="lensing" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. La Luce Curva
+                </button>
+                <button data-tab="dilation" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Il Tempo Rallenta
+                </button>
+                <button data-tab="equivalence" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Ascensore di Einstein
+                </button>
+            </nav>
+
+            <!-- Controlli globali Desktop -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Spiegazioni -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">Simulazione 1: Curvatura dello Spaziotempo</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[60%] text-right">
+                        Trascina per lanciare una biglia
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[340px] sm:h-[430px] lg:h-[510px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS per ciascun modulo -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente per il modulo attivo -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa succede" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa succede?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico chiaro -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Collegamento alla realtà -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LABORATORIO DI RELATIVITÀ GENERALE
+     * Applicazione educativa interattiva a file singolo.
+     * Gestisce 4 simulazioni fisiche su Canvas HTML5 con supporto mouse e touch.
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. STATO GLOBALE E RIFERIMENTI DOM
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'spacetime', // 'spacetime' | 'lensing' | 'dilation' | 'equivalence'
+            paused: false,
+            width: 800,
+            height: 500,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            pointer: {
+                isDown: false,
+                startX: 0,
+                startY: 0,
+                currX: 0,
+                currY: 0,
+                dragTarget: null
+            }
+        };
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO MODULI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            spacetime: {
+                title: '1. Il Telo Elastico dello Spaziotempo',
+                hint: 'Scegli modalità: Lancia Biglia o Sposta/Aggiungi Masse',
+                heading: 'Cosa succede? La gravità è geometria',
+                body: `
+                    <p>Per Isaac Newton, la gravità era una forza invisibile che tirava gli oggetti a distanza. Albert Einstein capì invece che <strong>spazio e tempo formano un unico tessuto flessibile</strong>: lo <em>spaziotempo</em>.</p>
+                    <p>Quando posizioni una massa pesante (come una stella o un buco nero), questa deforma il tessuto creando una conca. Una biglia lanciata lì vicino non viene "tirata" da un filo invisibile: semplicemente <strong>rotola lungo la pendenza</strong> (chiamata <em>geodetica</em>), girando attorno alla massa o cadendoci dentro.</p>
+                `,
+                didYouKnow: 'L\'orbita di Mercurio, il pianeta più vicino al Sole, non è un\'ellisse chiusa perfetta ma ruota lentamente a ogni giro. La fisica di Newton non riusciva a spiegarlo del tutto, mentre le equazioni della Relatività Generale di Einstein lo calcolarono con precisione assoluta nel 1915, perché vicino al Sole lo spaziotempo è molto curvo.'
+            },
+            lensing: {
+                title: '2. La Luce Curva (Lente Gravitazionale)',
+                hint: 'Regola la massa centrale e l\'angolo del fascio luminoso',
+                heading: 'Cosa succede? Anche la luce segue le curve',
+                body: `
+                    <p>I fotoni (le particelle di luce) non hanno massa. Secondo la vecchia fisica, quindi, la gravità non avrebbe dovuto deviarli. Ma nella Relatività Generale la luce viaggia sempre lungo il percorso più breve possibile nello spaziotempo.</p>
+                    <p>Se lo spaziotempo attorno a una stella super-massiccia o a un buco nero è incurvato, <strong>anche il raggio di luce deve curvare</strong>. Oggetti molto massicci agiscono così come gigantesche <em>lenti di vetro</em> naturali nel cosmo.</p>
+                `,
+                didYouKnow: 'Durante l\'eclissi totale di Sole del 29 maggio 1919, l\'astronomo Arthur Eddington fotografò le stelle vicine al disco solare oscurato. Vide che la loro posizione appariva leggermente spostata rispetto al normale: la luce delle stelle era stata deviata dalla massa del Sole esattamente quanto previsto da Einstein, rendendolo famoso in tutto il mondo.'
+            },
+            dilation: {
+                title: '3. Il Tempo Rallenta (Dilatazione Gravitazionale)',
+                hint: 'Usa lo slider per avvicinare la sonda al pozzo gravitazionale',
+                heading: 'Cosa succede? Più gravità, tempo più lento',
+                body: `
+                    <p>Poiché spazio e tempo sono intrecciati, deformare lo spazio significa anche alterare il ritmo con cui scorre il tempo. Vicino a una massa enorme, dove lo spaziotempo è molto "stirato", <strong>gli orologi ticchettano più lentamente</strong> rispetto allo spazio vuoto.</p>
+                    <p>Per chi si trova vicino al buco nero tutto sembra scorrere normalmente, ma confrontando il suo orologio con quello di un amico lontano si scopre che per quest'ultimo sono passati molti più secondi, minuti o anni.</p>
+                `,
+                didYouKnow: 'I satelliti GPS che guidano i nostri navigatori orbitano a 20.200 km di altezza, dove la gravità terrestre è più debole rispetto al suolo. Per questo motivo i loro orologi atomici corrono più veloci di circa 45 microsecondi al giorno rispetto ai nostri telefoni. Senza la correzione relativistica di Einstein, il GPS sbaglierebbe la tua posizione di oltre 10 chilometri al giorno!'
+            },
+            equivalence: {
+                title: '4. Principio di Equivalenza (L\'Ascensore di Einstein)',
+                hint: 'Avvia la caduta degli oggetti o il raggio laser nelle due cabine',
+                heading: 'Cosa succede? Gravità e accelerazione sono indistinguibili',
+                body: `
+                    <p>Immagina di essere chiuso in una cabina senza finestre. A sinistra la cabina è ferma sulla Terra (gravità = 9,81 m/s²). A destra la cabina è nello spazio profondo, spinta verso l'alto da un razzo con accelerazione identica (9,81 m/s²).</p>
+                    <p>Se lasci cadere una mela e una piuma nel vuoto, toccano il pavimento nello stesso identico istante in entrambi i casi. Persino un raggio laser orizzontale appare curvare verso il basso allo stesso modo: <strong>nessun esperimento interno può distinguere la gravità dall'accelerazione</strong>.</p>
+                `,
+                didYouKnow: 'Einstein definì questa intuizione "il pensiero più felice della mia vita". È lo stesso motivo per cui gli astronauti a bordo della Stazione Spaziale Internazionale (ISS) fluttuano: non perché manchi la gravità (a 400 km di quota è ancora circa il 90% di quella terrestre!), ma perché la stazione e gli astronauti sono in continua caduta libera attorno alla Terra.'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO DEI SINGOLI MODULI DI SIMULAZIONE
+        // =========================================================================
+
+        // --- Modulo 1: Spaziotempo ---
+        const simSpacetime = {
+            interactionMode: 'launch', // 'launch' | 'move'
+            selectedMassType: 'star',  // 'planet' | 'star' | 'blackhole'
+            masses: [],
+            particles: [],
+            showGrid3D: true,
+            init() {
+                this.masses = [
+                    { x: 0.5, y: 0.5, mass: 2600, radius: 22, type: 'star', label: 'Stella' }
+                ];
+                this.particles = [];
+                this.spawnDemoOrbit();
+            },
+            spawnDemoOrbit() {
+                const cx = appState.width * 0.5;
+                const cy = appState.height * 0.5;
+                const r = Math.min(appState.width, appState.height) * 0.28;
+                // Velocità circolare approssimata v = sqrt(GM / r)
+                const v = Math.sqrt(2600 / r) * 0.98;
+                this.particles.push({
+                    x: cx,
+                    y: cy - r,
+                    vx: v,
+                    vy: 0,
+                    trail: [],
+                    color: '#38bdf8'
+                });
+            },
+            addMassAt(px, py) {
+                if (this.masses.length >= 4) {
+                    this.masses.shift();
+                }
+                const presets = {
+                    planet: { mass: 950, radius: 13, type: 'planet', label: 'Pianeta' },
+                    star: { mass: 2600, radius: 22, type: 'star', label: 'Stella' },
+                    blackhole: { mass: 5200, radius: 16, type: 'blackhole', label: 'Buco Nero' }
+                };
+                const p = presets[this.selectedMassType];
+                this.masses.push({
+                    x: px / appState.width,
+                    y: py / appState.height,
+                    mass: p.mass,
+                    radius: p.radius,
+                    type: p.type,
+                    label: p.label
+                });
+            },
+            update(dt) {
+                const subSteps = 6;
+                const subDt = dt / subSteps;
+
+                for (let step = 0; step < subSteps; step++) {
+                    for (let i = this.particles.length - 1; i >= 0; i--) {
+                        const p = this.particles[i];
+                        let ax = 0;
+                        let ay = 0;
+                        let captured = false;
+
+                        for (const m of this.masses) {
+                            const mx = m.x * appState.width;
+                            const my = m.y * appState.height;
+                            const dx = mx - p.x;
+                            const dy = my - p.y;
+                            const distSq = dx * dx + dy * dy;
+                            const dist = Math.sqrt(distSq);
+
+                            if (dist < m.radius * 0.85) {
+                                captured = true;
+                                break;
+                            }
+
+                            // Termine relativistico 1/r^4 per simulare la precessione dei perieli (orbita di Mercurio)
+                            const softDistSq = Math.max(distSq, 400);
+                            const force = (m.mass / softDistSq) * (1 + 1400 / softDistSq);
+                            ax += (dx / dist) * force;
+                            ay += (dy / dist) * force;
+                        }
+
+                        if (captured) {
+                            this.particles.splice(i, 1);
+                            continue;
+                        }
+
+                        p.vx += ax * subDt * 60;
+                        p.vy += ay * subDt * 60;
+                        p.x += p.vx * subDt * 60;
+                        p.y += p.vy * subDt * 60;
+
+                        // Rimuovi se esce molto fuori dallo schermo
+                        if (p.x < -200 || p.x > appState.width + 200 || p.y < -200 || p.y > appState.height + 200) {
+                            this.particles.splice(i, 1);
+                            continue;
+                        }
+
+                        if (step === 0) {
+                            p.trail.push({ x: p.x, y: p.y });
+                            if (p.trail.length > 90) p.trail.shift();
+                        }
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                // Disegna griglia deformata (telo elastico dello spaziotempo)
+                const cols = Math.floor(w / 32);
+                const rows = Math.floor(h / 32);
+                const cellW = w / cols;
+                const cellH = h / rows;
+
+                // Calcola i vertici deformati
+                const grid = [];
+                for (let r = 0; r <= rows; r++) {
+                    const rowArr = [];
+                    for (let c = 0; c <= cols; c++) {
+                        const baseX = c * cellW;
+                        const baseY = r * cellH;
+                        let offsetX = 0;
+                        let offsetY = 0;
+                        let depth = 0;
+
+                        for (const m of this.masses) {
+                            const mx = m.x * w;
+                            const my = m.y * h;
+                            const dx = baseX - mx;
+                            const dy = baseY - my;
+                            const dist = Math.sqrt(dx * dx + dy * dy);
+                            // Pozzo gravitazionale liscio (profilo di Flamm)
+                            const pull = (m.mass * 0.011) / (1 + (dist * dist) / 4800);
+                            const dirX = dist > 0.1 ? dx / dist : 0;
+                            const dirY = dist > 0.1 ? dy / dist : 0;
+                            offsetX -= dirX * pull * 0.55;
+                            offsetY -= dirY * pull * 0.55 + pull * 0.45; // Effetto prospettiva 2.5D verso il basso
+                            depth += pull;
+                        }
+                        rowArr.push({ x: baseX + offsetX, y: baseY + offsetY, depth });
+                    }
+                    grid.push(rowArr);
+                }
+
+                // Linee orizzontali della griglia
+                for (let r = 0; r <= rows; r++) {
+                    ctx.beginPath();
+                    for (let c = 0; c <= cols; c++) {
+                        const pt = grid[r][c];
+                        if (c === 0) ctx.moveTo(pt.x, pt.y);
+                        else ctx.lineTo(pt.x, pt.y);
+                    }
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.18)';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                }
+
+                // Linee verticali della griglia
+                for (let c = 0; c <= cols; c++) {
+                    ctx.beginPath();
+                    for (let r = 0; r <= rows; r++) {
+                        const pt = grid[r][c];
+                        if (r === 0) ctx.moveTo(pt.x, pt.y);
+                        else ctx.lineTo(pt.x, pt.y);
+                    }
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.18)';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                }
+
+                // Disegna le masse
+                for (const m of this.masses) {
+                    const mx = m.x * w;
+                    const my = m.y * h;
+
+                    if (m.type === 'blackhole') {
+                        // Disco di accrescimento sobrio
+                        const grad = ctx.createRadialGradient(mx, my, m.radius * 0.8, mx, my, m.radius * 2.8);
+                        grad.addColorStop(0, 'rgba(251, 191, 36, 0.75)');
+                        grad.addColorStop(0.45, 'rgba(167, 139, 250, 0.25)');
+                        grad.addColorStop(1, 'rgba(7, 9, 14, 0)');
+                        ctx.fillStyle = grad;
+                        ctx.beginPath();
+                        ctx.arc(mx, my, m.radius * 2.8, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        // Orizzonte degli eventi
+                        ctx.fillStyle = '#030407';
+                        ctx.beginPath();
+                        ctx.arc(mx, my, m.radius, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.strokeStyle = '#fbbf24';
+                        ctx.lineWidth = 1.5;
+                        ctx.stroke();
+                    } else if (m.type === 'star') {
+                        const grad = ctx.createRadialGradient(mx, my, m.radius * 0.2, mx, my, m.radius * 2.5);
+                        grad.addColorStop(0, '#fef08a');
+                        grad.addColorStop(0.4, 'rgba(251, 191, 36, 0.65)');
+                        grad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+                        ctx.fillStyle = grad;
+                        ctx.beginPath();
+                        ctx.arc(mx, my, m.radius * 2.5, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.fillStyle = '#fbbf24';
+                        ctx.beginPath();
+                        ctx.arc(mx, my, m.radius, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        // Pianeta
+                        const grad = ctx.createRadialGradient(mx - 4, my - 4, 2, mx, my, m.radius);
+                        grad.addColorStop(0, '#6ee7b7');
+                        grad.addColorStop(1, '#059669');
+                        ctx.fillStyle = grad;
+                        ctx.beginPath();
+                        ctx.arc(mx, my, m.radius, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    // Etichetta massa
+                    ctx.fillStyle = 'rgba(226, 232, 240, 0.75)';
+                    ctx.font = '11px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(m.label, mx, my + m.radius + 15);
+                }
+
+                // Disegna le biglie e le loro scie geodetiche
+                for (const p of this.particles) {
+                    if (p.trail.length > 1) {
+                        ctx.beginPath();
+                        for (let i = 0; i < p.trail.length; i++) {
+                            const pt = p.trail[i];
+                            if (i === 0) ctx.moveTo(pt.x, pt.y);
+                            else ctx.lineTo(pt.x, pt.y);
+                        }
+                        ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+                        ctx.lineWidth = 2;
+                        ctx.stroke();
+                    }
+
+                    ctx.fillStyle = '#e0f2fe';
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Disegna il vettore di lancio mentre l'utente trascina
+                if (appState.pointer.isDown && this.interactionMode === 'launch') {
+                    const sx = appState.pointer.startX;
+                    const sy = appState.pointer.startY;
+                    const cx = appState.pointer.currX;
+                    const cy = appState.pointer.currY;
+                    // Effetto fionda: trascini indietro per lanciare in avanti
+                    const vx = sx - cx;
+                    const vy = sy - cy;
+
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.setLineDash([4, 4]);
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.lineTo(sx, sy);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // Freccia direzionale del lancio
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.moveTo(sx, sy);
+                    ctx.lineTo(sx + vx, sy + vy);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        };
+
+        // --- Modulo 2: Lente Gravitazionale (Luce Curva) ---
+        const simLensing = {
+            lensMass: 65,        // 10..100
+            beamAngle: 0,        // -18..18 gradi
+            einsteinMode: false, // Allineamento perfetto Sorgente-Lente-Osservatore
+            photons: [],
+            spawnTimer: 0,
+            init() {
+                this.photons = [];
+                this.spawnTimer = 0;
+            },
+            update(dt) {
+                const w = appState.width;
+                const h = appState.height;
+                const cx = w * 0.52;
+                const cy = h * 0.5;
+                const sourceX = w * 0.1;
+                const sourceY = cy;
+
+                this.spawnTimer += dt;
+                if (this.spawnTimer >= 0.22) {
+                    this.spawnTimer = 0;
+                    if (this.einsteinMode) {
+                        // Lancia un fascio simmetrico sopra e sotto per convergere sull'osservatore
+                        const spreadAngles = [-0.26, -0.19, 0.19, 0.26];
+                        for (const ang of spreadAngles) {
+                            this.photons.push({
+                                x: sourceX,
+                                y: sourceY,
+                                vx: Math.cos(ang) * 280,
+                                vy: Math.sin(ang) * 280,
+                                trail: [{ x: sourceX, y: sourceY }],
+                                captured: false
+                            });
+                        }
+                    } else {
+                        // Lancia un fascio di 3 raggi paralleli attorno all'angolo scelto
+                        const baseRad = (this.beamAngle * Math.PI) / 180;
+                        const offsets = [-18, 0, 18];
+                        for (const off of offsets) {
+                            const startY = sourceY + off;
+                            this.photons.push({
+                                x: sourceX,
+                                y: startY,
+                                vx: Math.cos(baseRad) * 280,
+                                vy: Math.sin(baseRad) * 280,
+                                trail: [{ x: sourceX, y: startY }],
+                                captured: false
+                            });
+                        }
+                    }
+                }
+
+                const gm = this.lensMass * 19500;
+                const eventHorizon = 14 + (this.lensMass / 100) * 14;
+
+                for (let i = this.photons.length - 1; i >= 0; i--) {
+                    const p = this.photons[i];
+                    const subSteps = 4;
+                    const sDt = dt / subSteps;
+
+                    for (let s = 0; s < subSteps; s++) {
+                        const dx = cx - p.x;
+                        const dy = cy - p.y;
+                        const distSq = dx * dx + dy * dy;
+                        const dist = Math.sqrt(distSq);
+
+                        if (dist < eventHorizon) {
+                            p.captured = true;
+                            break;
+                        }
+
+                        // Deflessione relativistica della luce (il doppio di quella newtoniana)
+                        const accel = (2 * gm) / Math.max(distSq, 600);
+                        p.vx += (dx / dist) * accel * sDt;
+                        p.vy += (dy / dist) * accel * sDt;
+
+                        // Mantieni costante il modulo della velocità della luce c = 280 px/s
+                        const speed = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
+                        p.vx = (p.vx / speed) * 280;
+                        p.vy = (p.vy / speed) * 280;
+
+                        p.x += p.vx * sDt;
+                        p.y += p.vy * sDt;
+                    }
+
+                    p.trail.push({ x: p.x, y: p.y });
+                    if (p.trail.length > 130) p.trail.shift();
+
+                    if (p.captured || p.x > w + 40 || p.x < -40 || p.y < -40 || p.y > h + 40) {
+                        if (p.captured) {
+                            this.photons.splice(i, 1);
+                        } else if (p.trail.length > 0 && (p.trail[0].x > w || p.trail[0].y < 0 || p.trail[0].y > h)) {
+                            this.photons.splice(i, 1);
+                        }
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const cx = w * 0.52;
+                const cy = h * 0.5;
+                const sourceX = w * 0.1;
+                const sourceY = cy;
+                const obsX = w * 0.91;
+                const obsY = cy;
+
+                // Griglia di sfondo radiale attorno alla lente per mostrare la distorsione ottica
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+                ctx.lineWidth = 1;
+                for (let r = 45; r <= 240; r += 45) {
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                // Linea retta tratteggiata (percorso senza gravità)
+                if (!this.einsteinMode) {
+                    const rad = (this.beamAngle * Math.PI) / 180;
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                    ctx.setLineDash([5, 5]);
+                    ctx.beginPath();
+                    ctx.moveTo(sourceX, sourceY);
+                    ctx.lineTo(sourceX + Math.cos(rad) * w, sourceY + Math.sin(rad) * w);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                // Scie dei fotoni
+                for (const p of this.photons) {
+                    if (p.trail.length < 2) continue;
+                    ctx.beginPath();
+                    for (let i = 0; i < p.trail.length; i++) {
+                        const pt = p.trail[i];
+                        if (i === 0) ctx.moveTo(pt.x, pt.y);
+                        else ctx.lineTo(pt.x, pt.y);
+                    }
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.72)';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+
+                    // Fotone in testa
+                    ctx.fillStyle = '#fef08a';
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Sorgente luminosa (Stella/Quasar lontano)
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(sourceX, sourceY, 9, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Sorgente', sourceX, sourceY + 24);
+
+                // Massa Lente Centrale
+                const horizon = 14 + (this.lensMass / 100) * 14;
+                const halo = ctx.createRadialGradient(cx, cy, horizon * 0.7, cx, cy, horizon * 2.6);
+                halo.addColorStop(0, 'rgba(167, 139, 250, 0.5)');
+                halo.addColorStop(1, 'rgba(167, 139, 250, 0)');
+                ctx.fillStyle = halo;
+                ctx.beginPath();
+                ctx.arc(cx, cy, horizon * 2.6, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#05070b';
+                ctx.beginPath();
+                ctx.arc(cx, cy, horizon, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#a78bfa';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillText('Massa Lente', cx, cy + horizon + 18);
+
+                // Osservatore / Telescopio (Terra)
+                ctx.fillStyle = '#34d399';
+                ctx.beginPath();
+                ctx.arc(obsX, obsY, 9, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillText('Osservatore', obsX, obsY + 24);
+
+                // Se in modalità Anello di Einstein, mostra un'anteprima schematica dell'anello visto dal telescopio
+                if (this.einsteinMode) {
+                    const boxSize = 74;
+                    const bx = w - boxSize - 16;
+                    const by = 16;
+                    ctx.fillStyle = 'rgba(13, 17, 26, 0.9)';
+                    ctx.strokeStyle = '#33415c';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.roundRect(bx, by, boxSize, boxSize + 18, 8);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    const rcx = bx + boxSize / 2;
+                    const rcy = by + boxSize / 2;
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.arc(rcx, rcy, 18, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#a78bfa';
+                    ctx.beginPath();
+                    ctx.arc(rcx, rcy, 4, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '10px Inter, sans-serif';
+                    ctx.fillText('Anello Einstein', rcx, by + boxSize + 11);
+                }
+            }
+        };
+
+        // --- Modulo 3: Dilatazione Temporale Gravitazionale ---
+        const simDilation = {
+            proximity: 0.55, // 0.05 (lontano) .. 0.92 (molto vicino all'orizzonte degli eventi)
+            deepSpaceTime: 0,
+            nearMassTime: 0,
+            init() {
+                this.deepSpaceTime = 0;
+                this.nearMassTime = 0;
+            },
+            getTimeFactor() {
+                // Fattore relativistico sqrt(1 - rs / r) mappato su proximity [0..0.94]
+                const rsOverR = this.proximity * 0.94;
+                return Math.sqrt(Math.max(0.04, 1 - rsOverR));
+            },
+            update(dt) {
+                const factor = this.getTimeFactor();
+                this.deepSpaceTime += dt;
+                this.nearMassTime += dt * factor;
+            },
+            drawClock(x, y, radius, timeSec, accentColor, title, subtitle) {
+                // Quadrante
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = accentColor;
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(x, y, radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Tacche delle ore
+                for (let i = 0; i < 12; i++) {
+                    const ang = (i * Math.PI) / 6;
+                    const inner = radius * 0.8;
+                    const outer = radius * 0.92;
+                    ctx.strokeStyle = 'rgba(203, 213, 225, 0.45)';
+                    ctx.lineWidth = i % 3 === 0 ? 2 : 1;
+                    ctx.beginPath();
+                    ctx.moveTo(x + Math.cos(ang) * inner, y + Math.sin(ang) * inner);
+                    ctx.lineTo(x + Math.cos(ang) * outer, y + Math.sin(ang) * outer);
+                    ctx.stroke();
+                }
+
+                // Lancetta dei secondi (1 giro ogni 10 secondi simulati per chiarezza visiva)
+                const secAngle = ((timeSec % 10) / 10) * Math.PI * 2 - Math.PI / 2;
+                ctx.strokeStyle = accentColor;
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(x + Math.cos(secAngle) * (radius * 0.72), y + Math.sin(secAngle) * (radius * 0.72));
+                ctx.stroke();
+
+                // Lancetta dei "minuti" (1 giro ogni 60 secondi)
+                const minAngle = ((timeSec % 60) / 60) * Math.PI * 2 - Math.PI / 2;
+                ctx.strokeStyle = '#e2e8f0';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(x + Math.cos(minAngle) * (radius * 0.5), y + Math.sin(minAngle) * (radius * 0.5));
+                ctx.stroke();
+
+                // Perno centrale
+                ctx.fillStyle = '#f8fafc';
+                ctx.beginPath();
+                ctx.arc(x, y, 4, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Etichette e contatore digitale
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 13px Inter, sans-serif';
+                ctx.fillText(title, x, y - radius - 24);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(subtitle, x, y - radius - 9);
+
+                ctx.fillStyle = accentColor;
+                ctx.font = '600 14px "JetBrains Mono", monospace';
+                ctx.fillText(timeSec.toFixed(2) + ' s', x, y + radius + 22);
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                // Disegna il Buco Nero a sinistra
+                const bhX = w * 0.14;
+                const bhY = h * 0.52;
+                const bhRadius = Math.min(w, h) * 0.09;
+
+                // Onde di curvatura gravitazionale concentriche
+                for (let i = 1; i <= 6; i++) {
+                    const r = bhRadius + i * (w * 0.12);
+                    ctx.strokeStyle = `rgba(167, 139, 250, ${0.24 - i * 0.032})`;
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.arc(bhX, bhY, r, -Math.PI * 0.45, Math.PI * 0.45);
+                    ctx.stroke();
+                }
+
+                // Alone del Buco Nero
+                const grad = ctx.createRadialGradient(bhX, bhY, bhRadius * 0.8, bhX, bhY, bhRadius * 2.3);
+                grad.addColorStop(0, 'rgba(251, 191, 36, 0.7)');
+                grad.addColorStop(1, 'rgba(7, 9, 14, 0)');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(bhX, bhY, bhRadius * 2.3, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#04060a';
+                ctx.beginPath();
+                ctx.arc(bhX, bhY, bhRadius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Massa Estrema', bhX, bhY + bhRadius + 18);
+
+                // Calcola la posizione X dell'orologio A (Sonda) in base allo slider proximity
+                const minX = bhX + bhRadius + 75;
+                const maxX = w * 0.60;
+                const probeX = maxX - this.proximity * (maxX - minX);
+                const probeY = h * 0.52;
+                const clockRadius = Math.min(54, Math.max(38, w * 0.075));
+
+                // Linea di connessione tra massa e sonda
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(bhX + bhRadius, bhY);
+                ctx.lineTo(probeX - clockRadius, probeY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Orologio A: Sonda vicino alla massa
+                this.drawClock(
+                    probeX,
+                    probeY,
+                    clockRadius,
+                    this.nearMassTime,
+                    '#fbbf24',
+                    'Orologio A (Sonda)',
+                    'In campo gravitazionale'
+                );
+
+                // Orologio B: Osservatore lontano nello spazio profondo
+                const farX = w * 0.84;
+                const farY = h * 0.52;
+                this.drawClock(
+                    farX,
+                    farY,
+                    clockRadius,
+                    this.deepSpaceTime,
+                    '#38bdf8',
+                    'Orologio B (Base)',
+                    'Spazio profondo'
+                );
+            }
+        };
+
+        // --- Modulo 4: Principio di Equivalenza (Ascensore di Einstein) ---
+        const simEquivalence = {
+            experiment: 'drop', // 'drop' | 'laser'
+            running: false,
+            elapsed: 0,
+            flamePhase: 0,
+            init() {
+                this.running = false;
+                this.elapsed = 0;
+            },
+            triggerExperiment(type) {
+                this.experiment = type;
+                this.elapsed = 0;
+                this.running = true;
+            },
+            update(dt) {
+                this.flamePhase += dt * 18;
+                if (!this.running) return;
+                this.elapsed += dt;
+                if (this.experiment === 'drop' && this.elapsed > 1.35) {
+                    this.running = false;
+                } else if (this.experiment === 'laser' && this.elapsed > 1.2) {
+                    this.running = false;
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                const cabinW = Math.min(210, w * 0.36);
+                const cabinH = Math.min(270, h * 0.62);
+                const leftCenterX = w * 0.27;
+                const rightCenterX = w * 0.73;
+                const cabinTop = h * 0.17;
+                const cabinBottom = cabinTop + cabinH;
+
+                // --- CABINA 1: FERMA SULLA TERRA ---
+                // Superficie terrestre sotto la cabina
+                ctx.fillStyle = '#064e3b';
+                ctx.fillRect(leftCenterX - cabinW * 0.65, cabinBottom, cabinW * 1.3, 18);
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(leftCenterX - cabinW * 0.65, cabinBottom);
+                ctx.lineTo(leftCenterX + cabinW * 0.65, cabinBottom);
+                ctx.stroke();
+
+                // Struttura cabina sinistra
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.roundRect(leftCenterX - cabinW / 2, cabinTop, cabinW, cabinH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                // Frecce campo gravitazionale verso il basso
+                ctx.strokeStyle = 'rgba(52, 211, 153, 0.35)';
+                ctx.lineWidth = 1.5;
+                for (let i = -1; i <= 1; i++) {
+                    const ax = leftCenterX + i * (cabinW * 0.28);
+                    ctx.beginPath();
+                    ctx.moveTo(ax, cabinTop + 22);
+                    ctx.lineTo(ax, cabinBottom - 22);
+                    ctx.lineTo(ax - 5, cabinBottom - 30);
+                    ctx.moveTo(ax, cabinBottom - 22);
+                    ctx.lineTo(ax + 5, cabinBottom - 30);
+                    ctx.stroke();
+                }
+
+                // Etichette Cabina 1
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 13px Inter, sans-serif';
+                ctx.fillText('Cabina sulla Terra', leftCenterX, cabinTop - 24);
+                ctx.fillStyle = '#34d399';
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.fillText('Ferma · g = 9,81 m/s²', leftCenterX, cabinTop - 9);
+
+                // --- CABINA 2: RAZZO IN ACCELERAZIONE NELLO SPAZIO ---
+                // Leggero effetto visivo di spinta verso l'alto
+                const shakeY = this.running ? Math.sin(this.flamePhase * 2) * 1.2 : 0;
+                const rTop = cabinTop + shakeY;
+                const rBottom = cabinBottom + shakeY;
+
+                // Fiamma del propulsore sotto la cabina destra
+                const flameLen = 26 + Math.sin(this.flamePhase) * 7;
+                const flameGrad = ctx.createLinearGradient(rightCenterX, rBottom, rightCenterX, rBottom + flameLen);
+                flameGrad.addColorStop(0, '#fbbf24');
+                flameGrad.addColorStop(0.6, '#f97316');
+                flameGrad.addColorStop(1, 'rgba(249, 115, 22, 0)');
+                ctx.fillStyle = flameGrad;
+                ctx.beginPath();
+                ctx.moveTo(rightCenterX - 24, rBottom);
+                ctx.lineTo(rightCenterX + 24, rBottom);
+                ctx.lineTo(rightCenterX, rBottom + flameLen);
+                ctx.closePath();
+                ctx.fill();
+
+                // Ugello del razzo
+                ctx.fillStyle = '#334155';
+                ctx.beginPath();
+                ctx.moveTo(rightCenterX - 18, rBottom);
+                ctx.lineTo(rightCenterX + 18, rBottom);
+                ctx.lineTo(rightCenterX + 26, rBottom + 10);
+                ctx.lineTo(rightCenterX - 26, rBottom + 10);
+                ctx.closePath();
+                ctx.fill();
+
+                // Struttura cabina destra
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.roundRect(rightCenterX - cabinW / 2, rTop, cabinW, cabinH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                // Frecce accelerazione verso l'alto
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+                ctx.lineWidth = 1.5;
+                for (let i = -1; i <= 1; i++) {
+                    const ax = rightCenterX + i * (cabinW * 0.28);
+                    ctx.beginPath();
+                    ctx.moveTo(ax, rBottom - 22);
+                    ctx.lineTo(ax, rTop + 22);
+                    ctx.lineTo(ax - 5, rTop + 30);
+                    ctx.moveTo(ax, rTop + 22);
+                    ctx.lineTo(ax + 5, rTop + 30);
+                    ctx.stroke();
+                }
+
+                // Etichette Cabina 2
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 13px Inter, sans-serif';
+                ctx.fillText('Razzo nello Spazio', rightCenterX, cabinTop - 24);
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.fillText('Accelera · a = 9,81 m/s²', rightCenterX, cabinTop - 9);
+
+                // --- CONTENUTO INTERNO ALLE DUE CABINE ---
+                if (this.experiment === 'drop') {
+                    // Moto uniformemente accelerato y = 0.5 * a * t^2
+                    const maxDrop = cabinH - 46;
+                    const tNorm = Math.min(this.elapsed / 1.15, 1);
+                    const dropOffset = maxDrop * (tNorm * tNorm);
+
+                    this.drawDropObjects(leftCenterX, cabinTop + 26 + dropOffset);
+                    this.drawDropObjects(rightCenterX, rTop + 26 + dropOffset);
+                } else {
+                    // Raggio laser orizzontale che incurva verso il pavimento per l'osservatore interno
+                    const progress = Math.min(this.elapsed / 1.0, 1);
+                    this.drawLaserBeam(leftCenterX - cabinW / 2 + 12, cabinTop + cabinH * 0.32, cabinW - 24, cabinH * 0.38, progress);
+                    this.drawLaserBeam(rightCenterX - cabinW / 2 + 12, rTop + cabinH * 0.32, cabinW - 24, cabinH * 0.38, progress);
+                }
+            },
+            drawDropObjects(cx, y) {
+                // Sfera pesante (Mela/Piombo) a sinistra
+                ctx.fillStyle = '#fb7185';
+                ctx.beginPath();
+                ctx.arc(cx - 28, y, 10, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Piuma stilizzata (nel vuoto) a destra
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(cx + 18, y + 7);
+                ctx.quadraticCurveTo(cx + 28, y - 8, cx + 38, y - 5);
+                ctx.quadraticCurveTo(cx + 30, y + 6, cx + 18, y + 7);
+                ctx.stroke();
+            },
+            drawLaserBeam(startX, startY, spanX, dropY, progress) {
+                // Emettitore laser sulla parete sinistra
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillRect(startX - 4, startY - 5, 8, 10);
+
+                // Linea retta di riferimento (se non ci fosse gravità/accelerazione)
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(startX, startY);
+                ctx.lineTo(startX + spanX, startY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Traiettoria parabolica del raggio di luce
+                ctx.strokeStyle = '#fb7185';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                const steps = 30;
+                const maxStep = Math.floor(steps * progress);
+                for (let i = 0; i <= maxStep; i++) {
+                    const u = i / steps;
+                    const lx = startX + u * spanX;
+                    const ly = startY + (u * u) * dropY;
+                    if (i === 0) ctx.moveTo(lx, ly);
+                    else ctx.lineTo(lx, ly);
+                }
+                ctx.stroke();
+            }
+        };
+
+        // =========================================================================
+        // 4. GESTIONE INTERFACCIA E CONTROLLI DINAMICI PER SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'spacetime') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Azione sul Canvas</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="st-mode-launch" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simSpacetime.interactionMode === 'launch' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Lancia Biglia
+                            </button>
+                            <button id="st-mode-move" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simSpacetime.interactionMode === 'move' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Sposta / Aggiungi Masse
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Tipo di Massa da Aggiungere</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button data-mass="planet" class="mass-type-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simSpacetime.selectedMassType === 'planet' ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Pianeta
+                            </button>
+                            <button data-mass="star" class="mass-type-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simSpacetime.selectedMassType === 'star' ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Stella
+                            </button>
+                            <button data-mass="blackhole" class="mass-type-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simSpacetime.selectedMassType === 'blackhole' ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Buco Nero
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="pt-1 flex gap-2">
+                        <button id="st-spawn-orbit" class="flex-1 px-3 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                            + Orbita Stabile
+                        </button>
+                        <button id="st-clear-particles" class="px-3 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-300 border border-space-600 transition">
+                            Pulisci Biglie
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('st-mode-launch').addEventListener('click', () => {
+                    simSpacetime.interactionMode = 'launch';
+                    ui.canvasHint.textContent = 'Clicca e trascina sul telo per lanciare una biglia';
+                    renderControlsForTab('spacetime');
+                });
+                document.getElementById('st-mode-move').addEventListener('click', () => {
+                    simSpacetime.interactionMode = 'move';
+                    ui.canvasHint.textContent = 'Trascina una massa per spostarla o clicca nel vuoto per aggiungerla';
+                    renderControlsForTab('spacetime');
+                });
+                document.querySelectorAll('.mass-type-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simSpacetime.selectedMassType = btn.dataset.mass;
+                        simSpacetime.interactionMode = 'move';
+                        ui.canvasHint.textContent = 'Clicca sul telo per posizionare la massa selezionata';
+                        renderControlsForTab('spacetime');
+                    });
+                });
+                document.getElementById('st-spawn-orbit').addEventListener('click', () => {
+                    simSpacetime.spawnDemoOrbit();
+                });
+                document.getElementById('st-clear-particles').addEventListener('click', () => {
+                    simSpacetime.particles = [];
+                });
+            }
+
+            if (tab === 'lensing') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="lens-mass-slider" class="font-medium text-slate-300">Massa del Corpo Centrale</label>
+                            <span id="lens-mass-val" class="font-mono text-accent-violet">${simLensing.lensMass}%</span>
+                        </div>
+                        <input id="lens-mass-slider" type="range" min="15" max="100" value="${simLensing.lensMass}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="lens-angle-slider" class="font-medium text-slate-300">Angolo di Emissione Fascio</label>
+                            <span id="lens-angle-val" class="font-mono text-accent-amber">${simLensing.beamAngle}°</span>
+                        </div>
+                        <input id="lens-angle-slider" type="range" min="-16" max="16" step="1" value="${simLensing.beamAngle}" ${simLensing.einsteinMode ? 'disabled' : ''} class="w-full disabled:opacity-40">
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="btn-einstein-ring" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-medium border transition ${simLensing.einsteinMode ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-200'}">
+                            ${simLensing.einsteinMode ? 'Disattiva Allineamento Anello di Einstein' : 'Allinea Sorgente-Lente-Osservatore (Anello di Einstein)'}
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('lens-mass-slider').addEventListener('input', (e) => {
+                    simLensing.lensMass = Number(e.target.value);
+                    document.getElementById('lens-mass-val').textContent = `${simLensing.lensMass}%`;
+                });
+                document.getElementById('lens-angle-slider').addEventListener('input', (e) => {
+                    simLensing.beamAngle = Number(e.target.value);
+                    document.getElementById('lens-angle-val').textContent = `${simLensing.beamAngle}°`;
+                });
+                document.getElementById('btn-einstein-ring').addEventListener('click', () => {
+                    simLensing.einsteinMode = !simLensing.einsteinMode;
+                    simLensing.init();
+                    renderControlsForTab('lensing');
+                });
+            }
+
+            if (tab === 'dilation') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="dilation-slider" class="font-medium text-slate-300">Vicinanza alla Massa Estrema</label>
+                            <span id="dilation-val" class="font-mono text-accent-amber">${Math.round(simDilation.proximity * 100)}%</span>
+                        </div>
+                        <input id="dilation-slider" type="range" min="5" max="92" value="${Math.round(simDilation.proximity * 100)}" class="w-full">
+                        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                            <span>Lontano (orbita alta)</span>
+                            <span>Vicino all'orizzonte</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button id="preset-gps" class="px-3 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                            Preset: Orbita Alta
+                        </button>
+                        <button id="preset-horizon" class="px-3 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                            Preset: Vicino Buco Nero
+                        </button>
+                    </div>
+                `;
+
+                const slider = document.getElementById('dilation-slider');
+                slider.addEventListener('input', (e) => {
+                    simDilation.proximity = Number(e.target.value) / 100;
+                    document.getElementById('dilation-val').textContent = `${e.target.value}%`;
+                });
+                document.getElementById('preset-gps').addEventListener('click', () => {
+                    simDilation.proximity = 0.12;
+                    slider.value = 12;
+                    document.getElementById('dilation-val').textContent = '12%';
+                });
+                document.getElementById('preset-horizon').addEventListener('click', () => {
+                    simDilation.proximity = 0.88;
+                    slider.value = 88;
+                    document.getElementById('dilation-val').textContent = '88%';
+                });
+            }
+
+            if (tab === 'equivalence') {
+                ui.controlsContainer.innerHTML = `
+                    <p class="text-xs text-slate-400">
+                        Scegli un esperimento da eseguire contemporaneamente in entrambe le cabine chiuse:
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <button id="eq-drop-btn" class="px-3.5 py-2.5 rounded-lg text-xs font-medium bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-accent-cyan transition">
+                            Lascia Cadere Mela e Piuma
+                        </button>
+                        <button id="eq-laser-btn" class="px-3.5 py-2.5 rounded-lg text-xs font-medium bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-accent-rose transition">
+                            Spara Raggio Laser Orizzontale
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('eq-drop-btn').addEventListener('click', () => {
+                    simEquivalence.triggerExperiment('drop');
+                });
+                document.getElementById('eq-laser-btn').addEventListener('click', () => {
+                    simEquivalence.triggerExperiment('laser');
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+            if (tab === 'spacetime') {
+                ui.telemetryBar.innerHTML = `
+                    <span>Corpi massicci: <strong class="text-amber-300">${simSpacetime.masses.length}</strong></span>
+                    <span>Biglie in orbita: <strong class="text-sky-300">${simSpacetime.particles.length}</strong></span>
+                    <span class="text-slate-400 hidden sm:inline">Modalità: ${simSpacetime.interactionMode === 'launch' ? 'Lancio Geodetico' : 'Posizionamento Masse'}</span>
+                `;
+            } else if (tab === 'lensing') {
+                const status = simLensing.einsteinMode ? 'Allineamento Perfetto (Anello)' : `Angolo fascio: ${simLensing.beamAngle}°`;
+                ui.telemetryBar.innerHTML = `
+                    <span>Massa lente: <strong class="text-violet-300">${simLensing.lensMass}%</strong></span>
+                    <span>Stato: <strong class="text-amber-300">${status}</strong></span>
+                    <span class="text-slate-400 hidden sm:inline">Velocità luce: c = costante</span>
+                `;
+            } else if (tab === 'dilation') {
+                const factor = simDilation.getTimeFactor();
+                const diff = (simDilation.deepSpaceTime - simDilation.nearMassTime).toFixed(2);
+                ui.telemetryBar.innerHTML = `
+                    <span>Ritmo Orologio A: <strong class="text-amber-300">${(factor * 100).toFixed(1)}%</strong> rispetto a B</span>
+                    <span>Ritardo accumulato: <strong class="text-sky-300">${diff} s</strong></span>
+                `;
+            } else if (tab === 'equivalence') {
+                const expName = simEquivalence.experiment === 'drop' ? 'Caduta libera nel vuoto' : 'Deflessione raggio laser';
+                ui.telemetryBar.innerHTML = `
+                    <span>Test attivo: <strong class="text-sky-300">${expName}</strong></span>
+                    <span>Risultato: <strong class="text-emerald-300">Identico in entrambe le cabine</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            // Aggiorna stile pulsanti tab
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            // Aggiorna testi didattici
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            // Inizializza o ripristina se necessario
+            if (tabName === 'equivalence') {
+                simEquivalence.triggerExperiment('drop');
+            }
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+            if (appState.activeTab === 'spacetime') simSpacetime.init();
+            if (appState.activeTab === 'lensing') simLensing.init();
+            if (appState.activeTab === 'dilation') simDilation.init();
+            if (appState.activeTab === 'equivalence') simEquivalence.triggerExperiment(simEquivalence.experiment);
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. GESTIONE INTERAZIONI MOUSE / TOUCH SUL CANVAS
+        // =========================================================================
+        function getCanvasCoords(evt) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function onPointerDown(evt) {
+            const pos = getCanvasCoords(evt);
+            appState.pointer.isDown = true;
+            appState.pointer.startX = pos.x;
+            appState.pointer.startY = pos.y;
+            appState.pointer.currX = pos.x;
+            appState.pointer.currY = pos.y;
+
+            if (appState.activeTab === 'spacetime' && simSpacetime.interactionMode === 'move') {
+                // Controlla se l'utente ha toccato una massa esistente per trascinarla
+                let hitMass = null;
+                for (const m of simSpacetime.masses) {
+                    const mx = m.x * appState.width;
+                    const my = m.y * appState.height;
+                    const dist = Math.hypot(pos.x - mx, pos.y - my);
+                    if (dist <= m.radius + 16) {
+                        hitMass = m;
+                        break;
+                    }
+                }
+                if (hitMass) {
+                    appState.pointer.dragTarget = hitMass;
+                } else {
+                    simSpacetime.addMassAt(pos.x, pos.y);
+                }
+            }
+        }
+
+        function onPointerMove(evt) {
+            if (!appState.pointer.isDown) return;
+            const pos = getCanvasCoords(evt);
+            appState.pointer.currX = pos.x;
+            appState.pointer.currY = pos.y;
+
+            if (appState.activeTab === 'spacetime' && simSpacetime.interactionMode === 'move' && appState.pointer.dragTarget) {
+                const m = appState.pointer.dragTarget;
+                m.x = Math.max(0.08, Math.min(0.92, pos.x / appState.width));
+                m.y = Math.max(0.08, Math.min(0.92, pos.y / appState.height));
+            }
+        }
+
+        function onPointerUp() {
+            if (!appState.pointer.isDown) return;
+
+            if (appState.activeTab === 'spacetime' && simSpacetime.interactionMode === 'launch') {
+                const dx = appState.pointer.startX - appState.pointer.currX;
+                const dy = appState.pointer.startY - appState.pointer.currY;
+                const dragDist = Math.hypot(dx, dy);
+
+                // Se c'è stato un trascinamento sufficiente, lancia lungo il vettore; altrimenti lancia in orbita tangenziale
+                let vx, vy;
+                if (dragDist > 8) {
+                    vx = dx * 0.045;
+                    vy = dy * 0.045;
+                } else {
+                    vx = 3.2;
+                    vy = 0;
+                }
+
+                simSpacetime.particles.push({
+                    x: appState.pointer.startX,
+                    y: appState.pointer.startY,
+                    vx,
+                    vy,
+                    trail: [],
+                    color: '#38bdf8'
+                });
+            }
+
+            appState.pointer.isDown = false;
+            appState.pointer.dragTarget = null;
+        }
+
+        canvas.addEventListener('mousedown', onPointerDown);
+        window.addEventListener('mousemove', onPointerMove);
+        window.addEventListener('mouseup', onPointerUp);
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.target === canvas) e.preventDefault();
+            onPointerDown(e);
+        }, { passive: false });
+        window.addEventListener('touchmove', (e) => {
+            if (appState.pointer.isDown) onPointerMove(e);
+        }, { passive: false });
+        window.addEventListener('touchend', onPointerUp);
+
+        // =========================================================================
+        // 6. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        // Event listener pulsanti globali e tab
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawStarfieldBackground() {
+            // Sfondo stellato deterministico e sobrio
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            ctx.fillStyle = 'rgba(226, 232, 240, 0.22)';
+            for (let i = 0; i < 45; i++) {
+                const sx = ((i * 197) % 1000) / 1000 * appState.width;
+                const sy = ((i * 313) % 1000) / 1000 * appState.height;
+                const sr = (i % 3 === 0) ? 1.3 : 0.8;
+                ctx.beginPath();
+                ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05); // Limita dt per stabilità fisica
+
+            if (!appState.paused) {
+                if (appState.activeTab === 'spacetime') simSpacetime.update(dt);
+                if (appState.activeTab === 'lensing') simLensing.update(dt);
+                if (appState.activeTab === 'dilation') simDilation.update(dt);
+                if (appState.activeTab === 'equivalence') simEquivalence.update(dt);
+            }
+
+            drawStarfieldBackground();
+
+            if (appState.activeTab === 'spacetime') simSpacetime.draw();
+            if (appState.activeTab === 'lensing') simLensing.draw();
+            if (appState.activeTab === 'dilation') simDilation.draw();
+            if (appState.activeTab === 'equivalence') simEquivalence.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        // Avvio applicazione al caricamento della finestra
+        window.onload = function () {
+            resizeCanvas();
+            simSpacetime.init();
+            simLensing.init();
+            simDilation.init();
+            simEquivalence.init();
+            switchTab('spacetime');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

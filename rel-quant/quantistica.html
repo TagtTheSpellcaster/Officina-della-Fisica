@@ -1,0 +1,1871 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio di Meccanica Quantistica</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cosmic: {
+                            950: '#0b1120',
+                            900: '#0f172a',
+                            800: '#1e293b',
+                            700: '#334155',
+                            600: '#475569',
+                        },
+                        quantum: {
+                            cyan: '#38bdf8',
+                            violet: '#a78bfa',
+                            amber: '#fbbf24',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0b1120;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #1e293b;
+            border: 1px solid #334155;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -7px;
+            border: 2px solid #0b1120;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #1e293b;
+            border: 1px solid #334155;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0b1120;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione -->
+    <header class="bg-cosmic-900 border-b border-cosmic-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <!-- Icona vettoriale personalizzata: Orbitale Atomico / Onda Quantistica -->
+                    <svg class="w-7 h-7 text-quantum-cyan shrink-0" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                        <ellipse cx="16" cy="16" rx="13" ry="5.5" transform="rotate(30 16 16)" />
+                        <ellipse cx="16" cy="16" rx="13" ry="5.5" transform="rotate(150 16 16)" />
+                        <ellipse cx="16" cy="16" rx="13" ry="5.5" transform="rotate(90 16 16)" stroke-opacity="0.55" />
+                        <circle cx="16" cy="16" r="2.5" fill="#a78bfa" stroke="none" />
+                    </svg>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                                Laboratorio di Meccanica Quantistica
+                            </h1>
+                            <span class="hidden sm:inline-block text-[11px] font-mono px-2 py-0.5 rounded bg-cosmic-800 text-quantum-cyan border border-cosmic-700">
+                                Fisica Subatomica
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                            Esplora le regole sorprendenti che governano atomi, fotoni ed elettroni
+                        </p>
+                    </div>
+                </div>
+
+                <button id="btn-reset-mobile" class="lg:hidden px-3 py-1.5 rounded-lg text-xs font-medium bg-cosmic-800 hover:bg-cosmic-700 text-slate-200 border border-cosmic-600 transition">
+                    Reset
+                </button>
+            </div>
+
+            <!-- Navigazione tra i 4 Laboratori -->
+            <nav aria-label="Moduli di meccanica quantistica" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5">
+                <button data-tab="doubleslit" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Onda o Particella?
+                </button>
+                <button data-tab="superposition" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Sovrapposizione
+                </button>
+                <button data-tab="tunneling" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Effetto Tunnel
+                </button>
+                <button data-tab="entanglement" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Entanglement
+                </button>
+            </nav>
+
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-cosmic-800 hover:bg-cosmic-700 text-slate-200 border border-cosmic-600 transition">
+                    Azzera Modulo
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Colonna Sinistra: Canvas Simulazione + Scheda Didattica -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-4">
+            <div class="relative w-full bg-cosmic-900 rounded-xl border border-cosmic-700/90 overflow-hidden shadow-xl">
+                <!-- Intestazione Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-cosmic-950/70 border-b border-cosmic-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-200">1. Onda o Particella? (Doppia Fenditura)</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[55%] text-right">
+                        Spara singoli quanti e osserva lo schermo
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[350px] sm:h-[430px] lg:h-[490px] bg-cosmic-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Barra Telemetria in Tempo Reale -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-cosmic-900 border-t border-cosmic-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa sta succedendo?" sotto al Canvas -->
+            <div class="bg-cosmic-900 rounded-xl border border-cosmic-700/90 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="w-2 h-2 rounded-full bg-quantum-cyan"></span>
+                    <h2 id="exp-heading" class="text-base font-semibold text-slate-100">
+                        Cosa sta succedendo?
+                    </h2>
+                </div>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo chiaro per ragazzi delle medie -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Colonna Destra: Controlli Interattivi + Dati / Curiosità -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Pannello Controlli Specifici -->
+            <div class="bg-cosmic-900 rounded-xl border border-cosmic-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-quantum-cyan mb-3.5">
+                    Strumenti di Laboratorio
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Pannello Statistiche / Registro Dati del Modulo -->
+            <div id="stats-panel" class="bg-cosmic-900 rounded-xl border border-cosmic-700/90 p-4 sm:p-5">
+                <!-- Popolato dinamicamente -->
+            </div>
+
+            <!-- Riquadro "In Natura e Tecnologia" -->
+            <div class="bg-cosmic-800/60 rounded-xl border border-cosmic-700 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-quantum-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-quantum-amber font-semibold">
+                        Nel Mondo Reale
+                    </h3>
+                </div>
+                <p id="real-world-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Applicazione reale -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LABORATORIO DI MECCANICA QUANTISTICA
+     * Simulazioni fisiche interattive in italiano:
+     * 1. Doppia Fenditura (Dualismo Onda-Particella e Interferenza)
+     * 2. Sovrapposizione Quantistica e Collasso (Gatto di Schrödinger / Qubit)
+     * 3. Effetto Tunnel Quantistico (Pacchetto d'Onda Gaussiano e Barriera di Potenziale)
+     * 4. Entanglement Quantistico (Correlazione Non-Locale di Spin)
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. RIFERIMENTI DOM E STATO GLOBALE
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnReset: document.getElementById('btn-reset'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            statsPanel: document.getElementById('stats-panel'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            realWorldBody: document.getElementById('real-world-body'),
+        };
+
+        const appState = {
+            activeTab: 'doubleslit', // 'doubleslit' | 'superposition' | 'tunneling' | 'entanglement'
+            width: 800,
+            height: 490,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0
+        };
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO LABORATORI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            doubleslit: {
+                title: '1. Onda o Particella? (Esperimento della Doppia Fenditura)',
+                hint: 'Confronta i risultati con e senza rivelatore alle fenditure',
+                heading: 'Cosa sta succedendo? L\'onda di probabilità e l\'interferenza',
+                body: `
+                    <p>Immagina di sparare singoli elettroni o fotoni (uno alla volta!) verso una parete con due strette aperture: <strong>Fenditura A</strong> e <strong>Fenditura B</strong>.</p>
+                    <p>Quando <strong>non osserviamo</strong> attraverso quale fenditura passa il quanto, esso viaggia come un'<em>onda di probabilità</em> che attraversa entrambe le aperture contemporaneamente. Le due onde si sovrappongono creando <strong>frange di interferenza</strong> (zone luminose dove l'onda si rinforza e zone buie dove si cancella). Anche se sullo schermo arriva un puntino alla volta, dopo centinaia di lanci compare il disegno tipico delle onde!</p>
+                    <p>Se invece accendiamo un <strong>rivelatore alle fenditure</strong> per scoprire da dove passa, l'onda collassa: il quanto si comporta come una normale pallina (particella) e sullo schermo si formano solo due mucchi dietro le due fenditure.</p>
+                `,
+                realWorld: 'Il microscopio elettronico a trasmissione sfrutta proprio il comportamento ondulatorio degli elettroni. Poiché la lunghezza d\'onda degli elettroni è migliaia di volte più piccola di quella della luce visibile, ci permette di fotografare singoli virus e persino file di atomi.'
+            },
+            superposition: {
+                title: '2. Sovrapposizione e Misura (Il Gatto di Schrödinger)',
+                hint: 'Prepara lo stato sovrapposto, poi apri la scatola per misurare',
+                heading: 'Cosa sta succedendo? Esistere in più stati contemporaneamente',
+                body: `
+                    <p>Nel mondo microscopico un atomo radioattivo non è obbligato a essere subito "integro" o "decaduto": prima di essere osservato si trova in una <strong>sovrapposizione quantistica</strong>, una combinazione matematica di entrambi gli stati (indicati come <strong>|0⟩ Non Decaduto</strong> e <strong>|1⟩ Decaduto</strong>).</p>
+                    <p>Nel celebre esperimento mentale ideato da Erwin Schrödinger nel 1935, questo atomo è collegato a un contatore Geiger e a un meccanismo dentro una scatola chiusa. Finché la scatola resta sigillata, l'intero sistema evolve come un'onda di possibilità. Nel momento esatto in cui <strong>apri la scatola (Misura)</strong>, la funzione d'onda <em>collassa</em> istantaneamente su un unico risultato definito.</p>
+                `,
+                realWorld: 'I computer quantistici usano i qubit al posto dei bit classici. Mentre un bit vale solo 0 oppure 1, un qubit può trovarsi in sovrapposizione di |0⟩ e |1⟩ nello stesso istante, permettendo di esplorare moltissime combinazioni in parallelo.'
+            },
+            tunneling: {
+                title: '3. Effetto Tunnel Quantistico',
+                hint: 'Riduci lo spessore o aumenta E (tenendola sotto V₀) e lancia l\'onda',
+                heading: 'Cosa sta succedendo? Attraversare un muro senza avere abbastanza energia',
+                body: `
+                    <p>Se lanci una pallina da tennis contro un muro con energia <em>E</em> inferiore all'energia necessaria per superarlo (<em>V₀</em>), nella fisica classica la pallina rimbalzerà indietro nel <strong>100% dei casi</strong>.</p>
+                    <p>Una particella quantistica, invece, è descritta da un <strong>pacchetto d'onda</strong>. Quando l'onda urta la barriera, non si ferma di colpo: penetra all'interno diminuendo esponenzialmente di ampiezza. Se la barriera è abbastanza sottile, una piccola parte dell'onda riesce a sbucare dall'altro lato! Quando misuri la posizione della particella, hai quindi una precisa probabilità di trovarla oltre il muro.</p>
+                `,
+                realWorld: 'Il Sole brilla grazie all\'effetto tunnel quantistico! Nel nucleo solare i protoni non hanno abbastanza energia termica per vincere la repulsione elettrica e fondersi secondo la fisica classica, ma l\'effetto tunnel permette loro di attraversare la barriera e produrre l\'energia che illumina la Terra.'
+            },
+            entanglement: {
+                title: '4. Entanglement Quantistico (Correlazione a Distanza)',
+                hint: 'Genera una coppia e misura Alice o Bob in qualsiasi ordine',
+                heading: 'Cosa sta succedendo? Due particelle, un solo stato quantistico',
+                body: `
+                    <p>Quando due particelle vengono generate insieme in modo speciale, diventano <strong>entangled</strong> (intricati): smettono di avere proprietà individuali e formano un unico sistema quantistico condiviso, anche se vengono separate da anni luce di distanza (ad esempio una ad <strong>Alice</strong> sulla Terra e una a <strong>Bob</strong> su Marte).</p>
+                    <p>Prima della misura, nessuno dei due spin è deciso: ciascuno è una moneta che gira in sovrapposizione. Ma appena Alice misura il proprio spin lungo un asse e ottiene, ad esempio, <strong>SU ↑</strong>, lo stato di Bob si fissa istantaneamente su <strong>GIÙ ↓</strong> (se misurato lungo lo stesso asse). Non viaggia alcun segnale più veloce della luce: è la correlazione quantistica intrinseca della coppia.</p>
+                `,
+                realWorld: 'La crittografia quantistica sfrutta l\'entanglement per creare chiavi segrete inviolabili: se un intercettatore prova a spiare le particelle lungo il viaggio, distrugge la sovrapposizione quantistica e Alice e Bob se ne accorgono subito.'
+            }
+        };
+
+        // =========================================================================
+        // 3. LABORATORIO 1: DOPPIA FENDITURA (ONDA O PARTICELLA?)
+        // =========================================================================
+        const simDoubleSlit = {
+            observerActive: false,     // false = Onda di probabilità | true = Rivelatore alle fenditure
+            wavelength: 52,            // 30 .. 80 (influisce sulla spaziatura delle frange)
+            continuousStream: false,
+            streamAccumulator: 0,
+            particles: [],             // Quanti in volo verso lo schermo
+            hits: [],                  // Punti accumulati sullo schermo (y normalizzato 0..1)
+            binsCount: 72,
+            bins: new Array(72).fill(0),
+            maxBinVal: 1,
+            init() {
+                this.particles = [];
+                this.clearScreen();
+            },
+            clearScreen() {
+                this.hits = [];
+                this.bins = new Array(this.binsCount).fill(0);
+                this.maxBinVal = 1;
+            },
+            // Calcola la distribuzione di probabilità P(y) sullo schermo per y in [-1, 1]
+            getProbabilityDensity(yNorm) {
+                // yNorm in [0, 1], centro schermo a 0.5
+                const u = (yNorm - 0.5) * 2.0; // [-1, 1]
+                const slitSep = 0.16;          // Distanza relativa tra le due fenditure
+
+                if (this.observerActive) {
+                    // Somma classica di due campane gaussiane centrate sulle due fenditure
+                    const sigma = 0.16 + (this.wavelength - 30) * 0.0012;
+                    const g1 = Math.exp(-Math.pow(u - slitSep, 2) / (2 * sigma * sigma));
+                    const g2 = Math.exp(-Math.pow(u + slitSep, 2) / (2 * sigma * sigma));
+                    return 0.5 * (g1 + g2);
+                } else {
+                    // Pattern di interferenza quantistica: inviluppo di diffrazione * cos^2(delta_phi / 2)
+                    const envelopeSigma = 0.44;
+                    const envelope = Math.exp(-(u * u) / (2 * envelopeSigma * envelopeSigma));
+                    // Frequenza spaziale inversamente proporzionale alla lunghezza d'onda
+                    const k = (28.0 / (this.wavelength / 45));
+                    const interference = Math.pow(Math.cos(u * k), 2);
+                    return envelope * interference;
+                }
+            },
+            // Campionamento Monte Carlo (Rejection Sampling) della posizione d'impatto sullo schermo
+            sampleImpactY() {
+                for (let attempt = 0; attempt < 60; attempt++) {
+                    const yCandidate = Math.random();
+                    const p = this.getProbabilityDensity(yCandidate);
+                    if (Math.random() <= p) {
+                        return yCandidate;
+                    }
+                }
+                return 0.5;
+            },
+            fireQuanta(count) {
+                if (count === 1) {
+                    const targetY = this.sampleImpactY();
+                    const chosenSlit = Math.random() < 0.5 ? -1 : 1; // -1 = A (alto), +1 = B (basso)
+                    this.particles.push({
+                        progress: 0,
+                        targetY,
+                        slit: chosenSlit,
+                        jitterX: (Math.random() - 0.5) * 0.18
+                    });
+                } else {
+                    // Raffica rapida: genera subito gli impatti sullo schermo + alcune particelle animate
+                    for (let i = 0; i < count; i++) {
+                        const y = this.sampleImpactY();
+                        this.recordHit(y);
+                        if (i < 12) {
+                            this.particles.push({
+                                progress: Math.random() * 0.45,
+                                targetY: y,
+                                slit: Math.random() < 0.5 ? -1 : 1,
+                                jitterX: (Math.random() - 0.5) * 0.18
+                            });
+                        }
+                    }
+                }
+            },
+            recordHit(yNorm) {
+                const clampedY = Math.max(0.02, Math.min(0.98, yNorm));
+                this.hits.push({
+                    y: clampedY,
+                    xOffset: (Math.random() - 0.5) * 14
+                });
+                if (this.hits.length > 2200) {
+                    this.hits.shift();
+                }
+
+                const binIdx = Math.min(this.binsCount - 1, Math.floor(clampedY * this.binsCount));
+                this.bins[binIdx]++;
+                if (this.bins[binIdx] > this.maxBinVal) {
+                    this.maxBinVal = this.bins[binIdx];
+                }
+            },
+            update(dt) {
+                if (this.continuousStream) {
+                    this.streamAccumulator += dt * 45; // ~45 quanti al secondo
+                    while (this.streamAccumulator >= 1) {
+                        this.streamAccumulator -= 1;
+                        if (this.particles.length < 35) {
+                            this.fireQuanta(1);
+                        } else {
+                            this.recordHit(this.sampleImpactY());
+                        }
+                    }
+                }
+
+                for (let i = this.particles.length - 1; i >= 0; i--) {
+                    const p = this.particles[i];
+                    p.progress += dt * 1.45;
+                    if (p.progress >= 1) {
+                        this.recordHit(p.targetY);
+                        this.particles.splice(i, 1);
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                const emitterX = w * 0.08;
+                const barrierX = w * 0.38;
+                const screenX = w * 0.74;
+                const histLeftX = screenX + 18;
+                const histWidth = w * 0.21;
+
+                const topMargin = h * 0.10;
+                const botMargin = h * 0.90;
+                const activeH = botMargin - topMargin;
+                const midY = h * 0.50;
+
+                const slitOffset = activeH * 0.14;
+                const slitAY = midY - slitOffset;
+                const slitBY = midY + slitOffset;
+                const slitHalfGap = 11;
+
+                // 1. Griglia di sfondo sottile
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.06)';
+                ctx.lineWidth = 1;
+                for (let x = emitterX; x <= screenX; x += 40) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, topMargin);
+                    ctx.lineTo(x, botMargin);
+                    ctx.stroke();
+                }
+
+                // 2. Emettitore di Quanti a sinistra
+                ctx.fillStyle = '#1e293b';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(emitterX - 24, midY - 16, 36, 32, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(emitterX + 12, midY, 4, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Emettitore', emitterX - 6, midY + 32);
+
+                // 3. Parete con Doppia Fenditura
+                ctx.fillStyle = '#334155';
+                // Segmento superiore
+                ctx.fillRect(barrierX - 4, topMargin, 8, (slitAY - slitHalfGap) - topMargin);
+                // Segmento centrale tra le due fenditure
+                ctx.fillRect(barrierX - 4, slitAY + slitHalfGap, 8, (slitBY - slitHalfGap) - (slitAY + slitHalfGap));
+                // Segmento inferiore
+                ctx.fillRect(barrierX - 4, slitBY + slitHalfGap, 8, botMargin - (slitBY + slitHalfGap));
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillText('Fenditura A', barrierX, slitAY - 18);
+                ctx.fillText('Fenditura B', barrierX, slitBY + 26);
+
+                // Se Rivelatore alle fenditure attivo, disegna i sensori ottici accanto alle fenditure
+                if (this.observerActive) {
+                    ctx.strokeStyle = '#fb7185';
+                    ctx.fillStyle = 'rgba(251, 113, 133, 0.2)';
+                    ctx.lineWidth = 1.5;
+
+                    // Sensore A
+                    ctx.beginPath();
+                    ctx.arc(barrierX + 14, slitAY, 7, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Sensore B
+                    ctx.beginPath();
+                    ctx.arc(barrierX + 14, slitBY, 7, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#fb7185';
+                    ctx.font = '600 10px Inter, sans-serif';
+                    ctx.fillText('RIVELATORE ON', barrierX + 14, topMargin - 6);
+                }
+
+                // 4. Visualizzazione dei quanti in volo (Onda vs Particella)
+                for (const p of this.particles) {
+                    if (p.progress < 0.42) {
+                        // Tratto 1: dall'emettitore alla barriera
+                        const u = p.progress / 0.42;
+                        const px = emitterX + 14 + u * (barrierX - emitterX - 18);
+                        if (!this.observerActive) {
+                            // Fronte d'onda cilindrico in espansione
+                            const rad = px - (emitterX + 12);
+                            ctx.strokeStyle = `rgba(56, 189, 248, ${0.45 * (1 - u * 0.4)})`;
+                            ctx.lineWidth = 2;
+                            ctx.beginPath();
+                            ctx.arc(emitterX + 12, midY, rad, -0.45, 0.45);
+                            ctx.stroke();
+                        } else {
+                            const targetSlitY = p.slit === -1 ? slitAY : slitBY;
+                            const py = midY + u * (targetSlitY - midY);
+                            ctx.fillStyle = '#fbbf24';
+                            ctx.beginPath();
+                            ctx.arc(px, py, 4, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    } else {
+                        // Tratto 2: dalla barriera allo schermo
+                        const u = (p.progress - 0.42) / 0.58;
+                        const px = barrierX + 4 + u * (screenX - barrierX - 6);
+
+                        if (!this.observerActive) {
+                            // Due fronti d'onda secondari che interferiscono dalle due fenditure
+                            const rad = px - barrierX;
+                            const alpha = 0.42 * (1 - u * 0.55);
+                            ctx.strokeStyle = `rgba(56, 189, 248, ${alpha})`;
+                            ctx.lineWidth = 1.8;
+
+                            ctx.beginPath();
+                            ctx.arc(barrierX, slitAY, rad, -0.55, 0.55);
+                            ctx.stroke();
+
+                            ctx.beginPath();
+                            ctx.arc(barrierX, slitBY, rad, -0.55, 0.55);
+                            ctx.stroke();
+                        } else {
+                            // Traiettoria particellare da una sola fenditura
+                            const startY = p.slit === -1 ? slitAY : slitBY;
+                            const endY = topMargin + p.targetY * activeH;
+                            const py = startY + u * (endY - startY);
+                            ctx.fillStyle = '#fbbf24';
+                            ctx.beginPath();
+                            ctx.arc(px, py, 4, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    }
+                }
+
+                // 5. Schermo Rivelatore e Puntini di Impatto
+                ctx.fillStyle = '#0f172a';
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 1.5;
+                ctx.fillRect(screenX - 10, topMargin, 20, activeH);
+                ctx.strokeRect(screenX - 10, topMargin, 20, activeH);
+
+                ctx.fillStyle = '#38bdf8';
+                for (const hit of this.hits) {
+                    const hy = topMargin + hit.y * activeH;
+                    const hx = screenX + hit.xOffset * 0.55;
+                    ctx.fillRect(hx - 1.2, hy - 1.2, 2.4, 2.4);
+                }
+
+                // 6. Istogramma e Curva Teorica accanto allo schermo
+                ctx.fillStyle = '#0f172a';
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 1;
+                ctx.fillRect(histLeftX, topMargin, histWidth, activeH);
+                ctx.strokeRect(histLeftX, topMargin, histWidth, activeH);
+
+                const binH = activeH / this.binsCount;
+                for (let b = 0; b < this.binsCount; b++) {
+                    const val = this.bins[b];
+                    if (val > 0) {
+                        const barLen = (val / this.maxBinVal) * (histWidth - 10);
+                        ctx.fillStyle = this.observerActive ? 'rgba(251, 113, 133, 0.55)' : 'rgba(56, 189, 248, 0.55)';
+                        ctx.fillRect(histLeftX + 1, topMargin + b * binH, barLen, Math.max(1, binH - 0.8));
+                    }
+                }
+
+                // Curva teorica sovrapposta all'istogramma
+                ctx.strokeStyle = this.observerActive ? '#fb7185' : '#fbbf24';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                const curveSteps = 90;
+                for (let s = 0; s <= curveSteps; s++) {
+                    const yn = s / curveSteps;
+                    const prob = this.getProbabilityDensity(yn);
+                    const cx = histLeftX + 2 + prob * (histWidth - 12);
+                    const cy = topMargin + yn * activeH;
+                    if (s === 0) ctx.moveTo(cx, cy);
+                    else ctx.lineTo(cx, cy);
+                }
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Intensità', histLeftX + histWidth / 2, topMargin - 6);
+            }
+        };
+
+        // =========================================================================
+        // 4. LABORATORIO 2: SOVRAPPOSIZIONE E MISURA (GATTO DI SCHRÖDINGER)
+        // =========================================================================
+        const simSuperposition = {
+            decayProb: 0.50,        // Probabilità di decadimento P(|1>) da 0.10 a 0.90
+            isSuperposed: true,     // true = Scatola chiusa (onda), false = Misurato (collassato)
+            measuredState: null,    // 0 = Non Decaduto |0>, 1 = Decaduto |1>
+            phase: 0,
+            count0: 0,
+            count1: 0,
+            init() {
+                this.prepareSuperposition();
+                this.count0 = 0;
+                this.count1 = 0;
+            },
+            prepareSuperposition() {
+                this.isSuperposed = true;
+                this.measuredState = null;
+            },
+            measureOnce() {
+                const outcome = Math.random() < this.decayProb ? 1 : 0;
+                this.isSuperposed = false;
+                this.measuredState = outcome;
+                if (outcome === 0) this.count0++;
+                else this.count1++;
+                return outcome;
+            },
+            runBatch(trials) {
+                let lastOutcome = 0;
+                for (let i = 0; i < trials; i++) {
+                    lastOutcome = Math.random() < this.decayProb ? 1 : 0;
+                    if (lastOutcome === 0) this.count0++;
+                    else this.count1++;
+                }
+                this.isSuperposed = false;
+                this.measuredState = lastOutcome;
+            },
+            update(dt) {
+                this.phase += dt * 4.2;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                const boxW = Math.min(480, w * 0.86);
+                const boxH = Math.min(285, h * 0.62);
+                const bx = (w - boxW) / 2;
+                const by = h * 0.14;
+
+                // Titolo stato superiore
+                ctx.textAlign = 'center';
+                ctx.font = '600 13px Inter, sans-serif';
+                if (this.isSuperposed) {
+                    ctx.fillStyle = '#a78bfa';
+                    ctx.fillText('SCATOLA SIGILLATA: Sistema in Sovrapposizione Quantistica |ψ⟩ = α|0⟩ + β|1⟩', w / 2, by - 14);
+                } else {
+                    const isDecayed = this.measuredState === 1;
+                    ctx.fillStyle = isDecayed ? '#fbbf24' : '#34d399';
+                    ctx.fillText(
+                        isDecayed
+                            ? 'MISURA EFFETTUATA: Collasso sullo stato |1⟩ (Atomo Decaduto)'
+                            : 'MISURA EFFETTUATA: Collasso sullo stato |0⟩ (Atomo Integro)',
+                        w / 2,
+                        by - 14
+                    );
+                }
+
+                // Contenitore principale (La Scatola)
+                ctx.fillStyle = '#0f172a';
+                ctx.strokeStyle = this.isSuperposed ? '#a78bfa' : (this.measuredState === 1 ? '#fbbf24' : '#34d399');
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 12);
+                ctx.fill();
+                ctx.stroke();
+
+                // Divisione interna in 3 stadi collegati: Atomo -> Rivelatore Geiger -> Stato Macroscopico
+                const col1X = bx + boxW * 0.20;
+                const col2X = bx + boxW * 0.50;
+                const col3X = bx + boxW * 0.80;
+                const midY = by + boxH * 0.52;
+
+                // Connessioni tra i componenti
+                ctx.strokeStyle = '#334155';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(col1X + 34, midY);
+                ctx.lineTo(col2X - 36, midY);
+                ctx.moveTo(col2X + 36, midY);
+                ctx.lineTo(col3X - 42, midY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // --- STADIO 1: ATOMO RADIOATTIVO ---
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText('1. Atomo Quantistico', col1X, by + 26);
+
+                if (this.isSuperposed) {
+                    // Oscillazione coerente tra nucleo integro (verde) e nucleo eccitato (ambra)
+                    const mix = 0.5 + 0.5 * Math.sin(this.phase);
+                    const rOuter = 24 + Math.sin(this.phase * 1.5) * 4;
+                    ctx.strokeStyle = `rgba(167, 139, 250, ${0.45 + 0.35 * mix})`;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(col1X, midY, rOuter, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    ctx.fillStyle = mix > 0.5 ? '#34d399' : '#fbbf24';
+                    ctx.beginPath();
+                    ctx.arc(col1X, midY, 12, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '11px "JetBrains Mono", monospace';
+                    ctx.fillText('|0⟩ + |1⟩', col1X, midY + 46);
+                } else {
+                    const isDecayed = this.measuredState === 1;
+                    ctx.fillStyle = isDecayed ? '#fbbf24' : '#34d399';
+                    ctx.beginPath();
+                    ctx.arc(col1X, midY, 13, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    if (isDecayed) {
+                        // Particella alfa/gamma emessa
+                        ctx.strokeStyle = '#fbbf24';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(col1X + 14, midY);
+                        ctx.lineTo(col1X + 32, midY);
+                        ctx.stroke();
+                    }
+
+                    ctx.fillStyle = isDecayed ? '#fbbf24' : '#34d399';
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.fillText(isDecayed ? 'Stato |1⟩' : 'Stato |0⟩', col1X, midY + 46);
+                }
+
+                // --- STADIO 2: CONTATORE GEIGER ---
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText('2. Sensore Geiger', col2X, by + 26);
+
+                ctx.fillStyle = '#1e293b';
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.roundRect(col2X - 34, midY - 22, 68, 44, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                if (this.isSuperposed) {
+                    ctx.fillStyle = '#a78bfa';
+                    ctx.fillText('ON / OFF', col2X, midY + 4);
+                } else if (this.measuredState === 1) {
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.fillText('ATTIVATO', col2X, midY + 4);
+                } else {
+                    ctx.fillStyle = '#34d399';
+                    ctx.fillText('QUIETE', col2X, midY + 4);
+                }
+
+                // --- STADIO 3: STATO DEL SISTEMA (GATTO / CAPSULA) ---
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText('3. Stato Sistema', col3X, by + 26);
+
+                // Silhouette vettoriale pulita (profilo stilizzato del gatto)
+                this.drawCatDiagram(col3X, midY, this.isSuperposed, this.measuredState, this.phase);
+
+                // --- BARRA D'ONDA DI PROBABILITÀ IN BASSO ---
+                const barW = boxW;
+                const barH = 44;
+                const barY = by + boxH + 16;
+
+                ctx.fillStyle = '#0f172a';
+                ctx.strokeStyle = '#334155';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, barY, barW, barH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                const p1 = this.decayProb;
+                const p0 = 1 - p1;
+                const splitX = bx + barW * p0;
+
+                // Sezione |0> (Integro)
+                ctx.fillStyle = 'rgba(52, 211, 153, 0.22)';
+                ctx.fillRect(bx + 2, barY + 2, Math.max(0, splitX - bx - 2), barH - 4);
+
+                // Sezione |1> (Decaduto)
+                ctx.fillStyle = 'rgba(251, 191, 36, 0.22)';
+                ctx.fillRect(splitX, barY + 2, Math.max(0, bx + barW - splitX - 2), barH - 4);
+
+                // Linea divisoria
+                ctx.strokeStyle = '#94a3b8';
+                ctx.beginPath();
+                ctx.moveTo(splitX, barY + 2);
+                ctx.lineTo(splitX, barY + barH - 2);
+                ctx.stroke();
+
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#34d399';
+                ctx.textAlign = 'left';
+                ctx.fillText(`|0⟩ Integro: ${Math.round(p0 * 100)}%`, bx + 12, barY + 26);
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.textAlign = 'right';
+                ctx.fillText(`|1⟩ Decaduto: ${Math.round(p1 * 100)}%`, bx + barW - 12, barY + 26);
+            },
+            drawCatDiagram(cx, cy, superposed, state, phase) {
+                // Disegno vettoriale geometrico minimalista di un gatto (sveglio vs addormentato)
+                ctx.save();
+                ctx.translate(cx, cy - 4);
+
+                const strokeCol = superposed ? '#a78bfa' : (state === 1 ? '#fbbf24' : '#34d399');
+                ctx.strokeStyle = strokeCol;
+                ctx.lineWidth = 2;
+
+                if (superposed) {
+                    // Doppio profilo oscillante per rappresentare la sovrapposizione
+                    const shift = Math.sin(phase) * 4;
+                    ctx.globalAlpha = 0.65;
+                    this.strokeCatHead(-shift, 0, true);
+                    this.strokeCatHead(shift, 0, false);
+                    ctx.globalAlpha = 1;
+                } else {
+                    this.strokeCatHead(0, 0, state === 0);
+                }
+
+                ctx.restore();
+
+                ctx.textAlign = 'center';
+                ctx.font = '600 11px Inter, sans-serif';
+                if (superposed) {
+                    ctx.fillStyle = '#a78bfa';
+                    ctx.fillText('Sveglio + Addormentato', cx, cy + 42);
+                } else if (state === 0) {
+                    ctx.fillStyle = '#34d399';
+                    ctx.fillText('Sveglio (|0⟩)', cx, cy + 42);
+                } else {
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.fillText('Addormentato (|1⟩)', cx, cy + 42);
+                }
+            },
+            strokeCatHead(ox, oy, awake) {
+                ctx.beginPath();
+                // Testa e orecchie triangolari
+                ctx.moveTo(ox - 16, oy - 6);
+                ctx.lineTo(ox - 14, oy - 22);
+                ctx.lineTo(ox - 5, oy - 13);
+                ctx.lineTo(ox + 5, oy - 13);
+                ctx.lineTo(ox + 14, oy - 22);
+                ctx.lineTo(ox + 16, oy - 6);
+                ctx.arc(ox, oy - 2, 16, -0.25, Math.PI + 0.25);
+                ctx.stroke();
+
+                // Occhi: aperti (cerchietti) se awake, chiusi (archetti) se asleep
+                if (awake) {
+                    ctx.beginPath();
+                    ctx.arc(ox - 6, oy - 3, 2, 0, Math.PI * 2);
+                    ctx.arc(ox + 6, oy - 3, 2, 0, Math.PI * 2);
+                    ctx.stroke();
+                } else {
+                    ctx.beginPath();
+                    ctx.moveTo(ox - 9, oy - 3);
+                    ctx.lineTo(ox - 3, oy - 3);
+                    ctx.moveTo(ox + 3, oy - 3);
+                    ctx.lineTo(ox + 9, oy - 3);
+                    ctx.stroke();
+                }
+            }
+        };
+
+        // =========================================================================
+        // 5. LABORATORIO 3: EFFETTO TUNNEL QUANTISTICO
+        // =========================================================================
+        const simTunneling = {
+            particleEnergy: 60,     // E (20 .. 95)
+            barrierHeight: 100,     // V0 (50 .. 120), sempre > E per dimostrare il tunneling
+            barrierWidth: 28,       // Spessore in unità arbitrarie (10 .. 60)
+            slowMo: false,
+            packetX: 0.16,          // Posizione centro pacchetto incident/reflected (0..1)
+            transmittedX: 0.50,     // Posizione centro pacchetto trasmesso
+            hasHitBarrier: false,
+            running: true,
+            phase: 0,
+            measuredPosX: null,     // Posizione collassata se l'utente clicca "Misura Posizione"
+            init() {
+                this.launchPacket();
+            },
+            launchPacket() {
+                this.packetX = 0.16;
+                this.transmittedX = 0.50;
+                this.hasHitBarrier = false;
+                this.measuredPosX = null;
+                this.running = true;
+            },
+            // Formula fisica del coefficiente di trasmissione quantistica T ~ exp(-2 * kappa * L)
+            getTransmissionProb() {
+                const V0 = Math.max(this.barrierHeight, this.particleEnergy + 5);
+                const deltaE = V0 - this.particleEnergy;
+                const kappa = Math.sqrt(deltaE) * 0.042;
+                const L = this.barrierWidth * 0.45;
+                const T = Math.exp(-2 * kappa * L);
+                return Math.max(0.005, Math.min(0.65, T));
+            },
+            measurePosition() {
+                const T = this.getTransmissionProb();
+                const isTransmitted = Math.random() < T;
+                if (isTransmitted) {
+                    this.measuredPosX = 0.65 + Math.random() * 0.22;
+                } else {
+                    this.measuredPosX = 0.14 + Math.random() * 0.24;
+                }
+                this.running = false;
+            },
+            update(dt) {
+                const speedScale = this.slowMo ? 0.45 : 1.0;
+                this.phase += dt * 16 * speedScale;
+
+                if (!this.running) return;
+
+                const vx = 0.22 * speedScale;
+                const barrierCenter = 0.50;
+
+                if (!this.hasHitBarrier) {
+                    this.packetX += vx * dt;
+                    if (this.packetX >= barrierCenter - 0.02) {
+                        this.hasHitBarrier = true;
+                        this.transmittedX = barrierCenter + 0.03;
+                    }
+                } else {
+                    // Dopo l'impatto: onda riflessa torna indietro a sinistra, onda trasmessa prosegue a destra
+                    this.packetX -= vx * dt;
+                    this.transmittedX += vx * dt;
+
+                    if (this.packetX < 0.08 && this.transmittedX > 0.92) {
+                        this.running = false;
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                const baselineY = h * 0.68;
+                const maxWaveAmp = h * 0.24;
+                const barrierCenterX = w * 0.50;
+                const barrierPxW = (this.barrierWidth / 60) * (w * 0.14) + 12;
+                const barrierLeft = barrierCenterX - barrierPxW / 2;
+                const barrierRight = barrierCenterX + barrierPxW / 2;
+
+                // Altezza visiva della barriera V0 e livello energetico E
+                const barrierPxH = (this.barrierHeight / 120) * (h * 0.48);
+                const energyPxH = (this.particleEnergy / 120) * (h * 0.48);
+
+                // 1. Asse di riferimento del potenziale
+                ctx.strokeStyle = '#334155';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(w * 0.04, baselineY);
+                ctx.lineTo(w * 0.96, baselineY);
+                ctx.stroke();
+
+                // 2. Barriera di Potenziale V0
+                ctx.fillStyle = 'rgba(251, 113, 133, 0.16)';
+                ctx.strokeStyle = '#fb7185';
+                ctx.lineWidth = 2;
+                ctx.fillRect(barrierLeft, baselineY - barrierPxH, barrierPxW, barrierPxH);
+                ctx.strokeRect(barrierLeft, baselineY - barrierPxH, barrierPxW, barrierPxH);
+
+                ctx.fillStyle = '#fb7185';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`Barriera V₀ = ${this.barrierHeight}`, barrierCenterX, baselineY - barrierPxH - 10);
+
+                // 3. Linea tratteggiata Energia della Particella (E < V0)
+                const energyY = baselineY - energyPxH;
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(w * 0.04, energyY);
+                ctx.lineTo(w * 0.96, energyY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Energia Particella E = ${this.particleEnergy} (< V₀)`, w * 0.05, energyY - 7);
+
+                // 4. Disegno del Pacchetto d'Onda Quantistico (o Particella Collassata)
+                if (this.measuredPosX !== null) {
+                    // Posizione collassata dopo la misura
+                    const mx = this.measuredPosX * w;
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.beginPath();
+                    ctx.arc(mx, baselineY - 14, 8, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = '600 12px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    const sideLabel = this.measuredPosX > 0.5 ? 'Rilevata OLTRE la barriera (Tunneling avvenuto!)' : 'Rilevata prima della barriera (Riflessa)';
+                    ctx.fillText(sideLabel, mx, baselineY - 32);
+                } else {
+                    const T = this.getTransmissionProb();
+                    const R = 1 - T;
+                    const incAmp = !this.hasHitBarrier ? maxWaveAmp : maxWaveAmp * Math.sqrt(R);
+                    const transAmp = this.hasHitBarrier ? Math.max(10, maxWaveAmp * Math.sqrt(T) * 1.35) : 0;
+
+                    const incCenterPx = this.packetX * w;
+                    const transCenterPx = this.transmittedX * w;
+                    const sigmaPx = w * 0.055;
+
+                    // Disegna inviluppo densità di probabilità |psi|^2 e oscillazione onda Re(psi)
+                    ctx.beginPath();
+                    const steps = 220;
+                    for (let i = 0; i <= steps; i++) {
+                        const x = w * 0.04 + (i / steps) * (w * 0.92);
+                        let envelope = 0;
+
+                        if (x <= barrierLeft) {
+                            // Regione I: Onda incidente o riflessa
+                            const dist = x - incCenterPx;
+                            envelope = incAmp * Math.exp(-(dist * dist) / (2 * sigmaPx * sigmaPx));
+                        } else if (x > barrierLeft && x < barrierRight) {
+                            // Regione II (dentro la barriera): decadimento esponenziale evanescente
+                            const edgeVal = incAmp * Math.exp(-Math.pow(barrierLeft - incCenterPx, 2) / (2 * sigmaPx * sigmaPx));
+                            const frac = (x - barrierLeft) / barrierPxW;
+                            envelope = edgeVal * Math.exp(-frac * 2.4);
+                        } else if (this.hasHitBarrier) {
+                            // Regione III (oltre la barriera): pacchetto d'onda trasmesso
+                            const dist = x - transCenterPx;
+                            envelope = transAmp * Math.exp(-(dist * dist) / (2 * sigmaPx * sigmaPx));
+                        }
+
+                        const waveOsc = Math.cos((x * 0.14) - (this.hasHitBarrier && x < barrierLeft ? -this.phase : this.phase));
+                        const y = baselineY - envelope * (0.55 + 0.45 * waveOsc);
+
+                        if (i === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 2.2;
+                    ctx.stroke();
+
+                    // Etichette dinamiche sui pacchetti
+                    ctx.font = '11px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    if (!this.hasHitBarrier) {
+                        ctx.fillStyle = '#bae6fd';
+                        ctx.fillText('Pacchetto d\'onda incidente', incCenterPx, baselineY - incAmp - 12);
+                    } else {
+                        ctx.fillStyle = '#94a3b8';
+                        ctx.fillText(`Onda Riflessa (${(R * 100).toFixed(1)}%)`, incCenterPx, baselineY - incAmp - 12);
+                        ctx.fillStyle = '#34d399';
+                        ctx.fillText(`Onda Trasmessa (${(T * 100).toFixed(1)}%)`, transCenterPx, baselineY - transAmp - 12);
+                    }
+                }
+
+                // Etichette Regioni Spaziali in basso
+                ctx.fillStyle = '#64748b';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Prima della barriera', w * 0.25, baselineY + 24);
+                ctx.fillText('Oltre la barriera', w * 0.75, baselineY + 24);
+            }
+        };
+
+        // =========================================================================
+        // 6. LABORATORIO 4: ENTANGLEMENT QUANTISTICO
+        // =========================================================================
+        const simEntanglement = {
+            aliceAngle: 0,        // 0, 45, 90 gradi
+            bobAngle: 0,          // 0, 45, 90 gradi
+            pairActive: false,
+            travelProgress: 0,    // 0 (sorgente) -> 1 (arrivate ad Alice e Bob)
+            aliceResult: null,    // null | 'SU' | 'GIU'
+            bobResult: null,      // null | 'SU' | 'GIU'
+            phase: 0,
+            history: [],          // Log delle ultime coppie misurate
+            sameAxisTotal: 0,
+            sameAxisOpposite: 0,
+            init() {
+                this.history = [];
+                this.sameAxisTotal = 0;
+                this.sameAxisOpposite = 0;
+                this.generatePair();
+            },
+            generatePair() {
+                this.pairActive = true;
+                this.travelProgress = 0;
+                this.aliceResult = null;
+                this.bobResult = null;
+            },
+            // Calcola il risultato della misura di Alice o Bob garantendo la correlazione quantistica
+            // P(risultati opposti) = cos^2((theta_A - theta_B) / 2)
+            measureAlice() {
+                if (!this.pairActive || this.aliceResult !== null) return;
+                if (this.bobResult === null) {
+                    // Prima misura sulla coppia: 50% SU, 50% GIU
+                    this.aliceResult = Math.random() < 0.5 ? 'SU' : 'GIU';
+                } else {
+                    // Bob ha già misurato: Alice ottiene lo stato correlato secondo la legge quantistica
+                    const diffRad = ((this.aliceAngle - this.bobAngle) * Math.PI) / 180;
+                    const probOpposite = Math.pow(Math.cos(diffRad / 2), 2);
+                    const isOpposite = Math.random() < probOpposite;
+                    this.aliceResult = isOpposite
+                        ? (this.bobResult === 'SU' ? 'GIU' : 'SU')
+                        : this.bobResult;
+                    this.recordPairIfComplete();
+                }
+                this.travelProgress = 1;
+            },
+            measureBob() {
+                if (!this.pairActive || this.bobResult !== null) return;
+                if (this.aliceResult === null) {
+                    // Prima misura sulla coppia: 50% SU, 50% GIU
+                    this.bobResult = Math.random() < 0.5 ? 'SU' : 'GIU';
+                } else {
+                    // Alice ha già misurato: Bob ottiene istantaneamente lo stato correlato
+                    const diffRad = ((this.aliceAngle - this.bobAngle) * Math.PI) / 180;
+                    const probOpposite = Math.pow(Math.cos(diffRad / 2), 2);
+                    const isOpposite = Math.random() < probOpposite;
+                    this.bobResult = isOpposite
+                        ? (this.aliceResult === 'SU' ? 'GIU' : 'SU')
+                        : this.aliceResult;
+                    this.recordPairIfComplete();
+                }
+                this.travelProgress = 1;
+            },
+            recordPairIfComplete() {
+                if (this.aliceResult !== null && this.bobResult !== null) {
+                    const sameAxis = this.aliceAngle === this.bobAngle;
+                    const opposite = this.aliceResult !== this.bobResult;
+                    if (sameAxis) {
+                        this.sameAxisTotal++;
+                        if (opposite) this.sameAxisOpposite++;
+                    }
+                    this.history.unshift({
+                        aAng: this.aliceAngle,
+                        bAng: this.bobAngle,
+                        aRes: this.aliceResult,
+                        bRes: this.bobResult,
+                        opposite
+                    });
+                    if (this.history.length > 6) this.history.pop();
+                }
+            },
+            update(dt) {
+                this.phase += dt * 6;
+                if (this.pairActive && this.travelProgress < 1) {
+                    this.travelProgress = Math.min(1, this.travelProgress + dt * 0.9);
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                const centerX = w * 0.50;
+                const aliceX = w * 0.16;
+                const bobX = w * 0.84;
+                const midY = h * 0.44;
+
+                // Collegamento quantistico non-locale (onda condivisa tra le due particelle)
+                if (this.pairActive) {
+                    const curAX = centerX - this.travelProgress * (centerX - aliceX);
+                    const curBX = centerX + this.travelProgress * (bobX - centerX);
+
+                    // Onda sinuosa che unisce le due particelle finché non sono entrambe misurate
+                    const bothMeasured = this.aliceResult !== null && this.bobResult !== null;
+                    if (!bothMeasured) {
+                        ctx.strokeStyle = 'rgba(167, 139, 250, 0.35)';
+                        ctx.lineWidth = 1.8;
+                        ctx.beginPath();
+                        const steps = 80;
+                        for (let i = 0; i <= steps; i++) {
+                            const x = curAX + (i / steps) * (curBX - curAX);
+                            const y = midY + Math.sin(i * 0.35 - this.phase) * 9;
+                            if (i === 0) ctx.moveTo(x, y);
+                            else ctx.lineTo(x, y);
+                        }
+                        ctx.stroke();
+                    }
+
+                    // Particella A (verso Alice)
+                    this.drawEntangledParticle(curAX, midY, this.aliceResult, '#38bdf8');
+                    // Particella B (verso Bob)
+                    this.drawEntangledParticle(curBX, midY, this.bobResult, '#fbbf24');
+                }
+
+                // Sorgente Centrale
+                ctx.fillStyle = '#1e293b';
+                ctx.strokeStyle = '#a78bfa';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(centerX, midY, 20, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#a78bfa';
+                ctx.beginPath();
+                ctx.arc(centerX, midY, 6, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Sorgente EPR', centerX, midY + 36);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px Inter, sans-serif';
+                ctx.fillText('Coppia Entangled', centerX, midY + 50);
+
+                // Stazione di Alice (Sinistra - Terra)
+                this.drawDetectorStation(aliceX, midY, 'ALICE (Terra)', this.aliceAngle, this.aliceResult, '#38bdf8');
+
+                // Stazione di Bob (Destra - Marte)
+                this.drawDetectorStation(bobX, midY, 'BOB (Marte)', this.bobAngle, this.bobResult, '#fbbf24');
+
+                // Banner esito in basso nel canvas
+                const bannerW = Math.min(500, w * 0.9);
+                const bannerH = 54;
+                const bx = (w - bannerW) / 2;
+                const by = h - bannerH - 16;
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+                ctx.strokeStyle = '#334155';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, bannerW, bannerH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.font = '12px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                if (this.aliceResult === null && this.bobResult === null) {
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.fillText('Entrambe le particelle sono in sovrapposizione: misura Alice o Bob!', w / 2, by + 31);
+                } else if (this.aliceResult !== null && this.bobResult === null) {
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.fillText(`Alice ha misurato ${this.aliceResult === 'SU' ? 'SU ↑' : 'GIÙ ↓'}! Lo stato di Bob è già determinato.`, w / 2, by + 31);
+                } else if (this.aliceResult === null && this.bobResult !== null) {
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.fillText(`Bob ha misurato ${this.bobResult === 'SU' ? 'SU ↑' : 'GIÙ ↓'}! Lo stato di Alice è già determinato.`, w / 2, by + 31);
+                } else {
+                    const isOpp = this.aliceResult !== this.bobResult;
+                    ctx.fillStyle = isOpp ? '#34d399' : '#a78bfa';
+                    ctx.fillText(
+                        `Risultato: Alice = ${this.aliceResult === 'SU' ? 'SU ↑' : 'GIÙ ↓'}  |  Bob = ${this.bobResult === 'SU' ? 'SU ↑' : 'GIÙ ↓'} (${isOpp ? 'OPPOSTI!' : 'UGUALI'})`,
+                        w / 2,
+                        by + 31
+                    );
+                }
+            },
+            drawEntangledParticle(x, y, result, color) {
+                ctx.save();
+                ctx.translate(x, y);
+
+                if (result === null) {
+                    // Onda oscillante (spin indeterminato)
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 14 + Math.sin(this.phase * 1.5) * 2.5, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    ctx.fillStyle = color;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    // Spin collassato: freccia SU o GIU
+                    ctx.fillStyle = color;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 14, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.strokeStyle = '#0b1120';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    if (result === 'SU') {
+                        ctx.moveTo(0, 7);
+                        ctx.lineTo(0, -7);
+                        ctx.lineTo(-4, -3);
+                        ctx.moveTo(0, -7);
+                        ctx.lineTo(4, -3);
+                    } else {
+                        ctx.moveTo(0, -7);
+                        ctx.lineTo(0, 7);
+                        ctx.lineTo(-4, 3);
+                        ctx.moveTo(0, 7);
+                        ctx.lineTo(4, 3);
+                    }
+                    ctx.stroke();
+                }
+                ctx.restore();
+            },
+            drawDetectorStation(cx, cy, label, angleDeg, result, accentColor) {
+                const boxSize = 76;
+                ctx.strokeStyle = accentColor;
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.65)';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.roundRect(cx - boxSize / 2, cy - boxSize / 2, boxSize, boxSize, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                // Asse di misura ruotato in base all'angolo selezionato (0°, 45°, 90°)
+                const rad = (angleDeg * Math.PI) / 180;
+                const axisLen = 28;
+                ctx.strokeStyle = 'rgba(226, 232, 240, 0.35)';
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(cx - Math.sin(rad) * axisLen, cy + Math.cos(rad) * axisLen);
+                ctx.lineTo(cx + Math.sin(rad) * axisLen, cy - Math.cos(rad) * axisLen);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(label, cx, cy - boxSize / 2 - 18);
+
+                ctx.fillStyle = accentColor;
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.fillText(`Asse: ${angleDeg}°`, cx, cy - boxSize / 2 - 5);
+
+                const statusText = result === null ? 'In attesa...' : (result === 'SU' ? 'Spin SU ↑' : 'Spin GIÙ ↓');
+                ctx.fillStyle = result === null ? '#94a3b8' : '#34d399';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.fillText(statusText, cx, cy + boxSize / 2 + 16);
+            }
+        };
+
+        // =========================================================================
+        // 7. GESTIONE CONTROLLI DINAMICI E PANNELLI STATISTICI
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'doubleslit') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Modalità di Osservazione</label>
+                        <div class="grid grid-cols-1 gap-2">
+                            <button id="ds-mode-wave" class="px-3 py-2.5 rounded-lg text-xs font-medium border text-left transition ${!simDoubleSlit.observerActive ? 'bg-sky-500/20 border-quantum-cyan text-sky-200' : 'bg-cosmic-800 border-cosmic-600 text-slate-300'}">
+                                Senza Osservatore (Onda di Probabilità)
+                            </button>
+                            <button id="ds-mode-obs" class="px-3 py-2.5 rounded-lg text-xs font-medium border text-left transition ${simDoubleSlit.observerActive ? 'bg-rose-500/20 border-quantum-rose text-rose-200' : 'bg-cosmic-800 border-cosmic-600 text-slate-300'}">
+                                Con Rivelatore alle Fenditure (Particella)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="ds-wave-slider" class="font-medium text-slate-300">Lunghezza d'Onda (λ)</label>
+                            <span id="ds-wave-val" class="font-mono text-quantum-cyan">${simDoubleSlit.wavelength} nm</span>
+                        </div>
+                        <input id="ds-wave-slider" type="range" min="30" max="80" step="2" value="${simDoubleSlit.wavelength}" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button id="ds-fire-1" class="px-3 py-2 rounded-lg text-xs font-medium bg-cosmic-800 hover:bg-cosmic-700 text-slate-200 border border-cosmic-600 transition">
+                            Spara 1 Quanto
+                        </button>
+                        <button id="ds-fire-100" class="px-3 py-2 rounded-lg text-xs font-medium bg-cosmic-800 hover:bg-cosmic-700 text-slate-200 border border-cosmic-600 transition">
+                            Spara Raffica (100)
+                        </button>
+                        <button id="ds-stream-btn" class="px-3 py-2 rounded-lg text-xs font-semibold border transition ${simDoubleSlit.continuousStream ? 'bg-amber-500/20 border-quantum-amber text-amber-200' : 'bg-sky-500/20 border-quantum-cyan text-sky-200'}">
+                            ${simDoubleSlit.continuousStream ? 'Pausa Flusso' : 'Flusso Continuo'}
+                        </button>
+                        <button id="ds-clear-btn" class="px-3 py-2 rounded-lg text-xs font-medium bg-cosmic-800 hover:bg-cosmic-700 text-slate-300 border border-cosmic-600 transition">
+                            Azzera Schermo
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('ds-mode-wave').addEventListener('click', () => {
+                    simDoubleSlit.observerActive = false;
+                    simDoubleSlit.clearScreen();
+                    renderControlsForTab('doubleslit');
+                });
+                document.getElementById('ds-mode-obs').addEventListener('click', () => {
+                    simDoubleSlit.observerActive = true;
+                    simDoubleSlit.clearScreen();
+                    renderControlsForTab('doubleslit');
+                });
+                document.getElementById('ds-wave-slider').addEventListener('input', (e) => {
+                    simDoubleSlit.wavelength = Number(e.target.value);
+                    document.getElementById('ds-wave-val').textContent = `${simDoubleSlit.wavelength} nm`;
+                });
+                document.getElementById('ds-fire-1').addEventListener('click', () => simDoubleSlit.fireQuanta(1));
+                document.getElementById('ds-fire-100').addEventListener('click', () => simDoubleSlit.fireQuanta(100));
+                document.getElementById('ds-stream-btn').addEventListener('click', () => {
+                    simDoubleSlit.continuousStream = !simDoubleSlit.continuousStream;
+                    renderControlsForTab('doubleslit');
+                });
+                document.getElementById('ds-clear-btn').addEventListener('click', () => simDoubleSlit.clearScreen());
+            }
+
+            if (tab === 'superposition') {
+                const pct = Math.round(simSuperposition.decayProb * 100);
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="sp-prob-slider" class="font-medium text-slate-300">Probabilità di Decadimento |1⟩</label>
+                            <span id="sp-prob-val" class="font-mono text-quantum-amber">${pct}%</span>
+                        </div>
+                        <input id="sp-prob-slider" type="range" min="10" max="90" step="5" value="${pct}" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-2 pt-1">
+                        <button id="sp-prep-btn" class="px-3.5 py-2.5 rounded-lg text-xs font-medium bg-violet-500/20 hover:bg-violet-500/30 text-violet-200 border border-quantum-violet transition">
+                            Prepara Stato Sovrapposto (Chiudi Scatola)
+                        </button>
+                        <button id="sp-measure-btn" class="px-3.5 py-2.5 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-quantum-amber transition">
+                            Apri la Scatola (Misura!)
+                        </button>
+                        <button id="sp-batch-btn" class="px-3.5 py-2 rounded-lg text-xs font-medium bg-cosmic-800 hover:bg-cosmic-700 text-slate-200 border border-cosmic-600 transition">
+                            Esegui 20 Esperimenti Automatici
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('sp-prob-slider').addEventListener('input', (e) => {
+                    simSuperposition.decayProb = Number(e.target.value) / 100;
+                    document.getElementById('sp-prob-val').textContent = `${e.target.value}%`;
+                });
+                document.getElementById('sp-prep-btn').addEventListener('click', () => {
+                    simSuperposition.prepareSuperposition();
+                });
+                document.getElementById('sp-measure-btn').addEventListener('click', () => {
+                    simSuperposition.measureOnce();
+                    updateStatsPanel();
+                });
+                document.getElementById('sp-batch-btn').addEventListener('click', () => {
+                    simSuperposition.runBatch(20);
+                    updateStatsPanel();
+                });
+            }
+
+            if (tab === 'tunneling') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="tn-energy-slider" class="font-medium text-slate-300">Energia Particella (E)</label>
+                            <span id="tn-energy-val" class="font-mono text-quantum-cyan">${simTunneling.particleEnergy} eV</span>
+                        </div>
+                        <input id="tn-energy-slider" type="range" min="20" max="${simTunneling.barrierHeight - 5}" step="5" value="${simTunneling.particleEnergy}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="tn-height-slider" class="font-medium text-slate-300">Altezza Barriera (V₀)</label>
+                            <span id="tn-height-val" class="font-mono text-quantum-rose">${simTunneling.barrierHeight} eV</span>
+                        </div>
+                        <input id="tn-height-slider" type="range" min="50" max="120" step="5" value="${simTunneling.barrierHeight}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="tn-width-slider" class="font-medium text-slate-300">Spessore della Barriera</label>
+                            <span id="tn-width-val" class="font-mono text-slate-200">${simTunneling.barrierWidth} pm</span>
+                        </div>
+                        <input id="tn-width-slider" type="range" min="10" max="60" step="2" value="${simTunneling.barrierWidth}" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button id="tn-launch-btn" class="col-span-2 px-3.5 py-2.5 rounded-lg text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-quantum-cyan transition">
+                            Lancia Pacchetto d'Onda
+                        </button>
+                        <button id="tn-measure-btn" class="px-3 py-2 rounded-lg text-xs font-medium bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-quantum-amber transition">
+                            Misura Posizione
+                        </button>
+                        <button id="tn-slow-btn" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simTunneling.slowMo ? 'bg-violet-500/20 border-quantum-violet text-violet-200' : 'bg-cosmic-800 border-cosmic-600 text-slate-200'}">
+                            Velocità: ${simTunneling.slowMo ? '0.5x' : '1.0x'}
+                        </button>
+                    </div>
+                `;
+
+                const eSlider = document.getElementById('tn-energy-slider');
+                const hSlider = document.getElementById('tn-height-slider');
+
+                eSlider.addEventListener('input', (e) => {
+                    simTunneling.particleEnergy = Number(e.target.value);
+                    document.getElementById('tn-energy-val').textContent = `${simTunneling.particleEnergy} eV`;
+                    updateStatsPanel();
+                });
+
+                hSlider.addEventListener('input', (e) => {
+                    simTunneling.barrierHeight = Number(e.target.value);
+                    document.getElementById('tn-height-val').textContent = `${simTunneling.barrierHeight} eV`;
+                    eSlider.max = simTunneling.barrierHeight - 5;
+                    if (simTunneling.particleEnergy >= simTunneling.barrierHeight) {
+                        simTunneling.particleEnergy = simTunneling.barrierHeight - 5;
+                        eSlider.value = simTunneling.particleEnergy;
+                        document.getElementById('tn-energy-val').textContent = `${simTunneling.particleEnergy} eV`;
+                    }
+                    updateStatsPanel();
+                });
+
+                document.getElementById('tn-width-slider').addEventListener('input', (e) => {
+                    simTunneling.barrierWidth = Number(e.target.value);
+                    document.getElementById('tn-width-val').textContent = `${simTunneling.barrierWidth} pm`;
+                    updateStatsPanel();
+                });
+
+                document.getElementById('tn-launch-btn').addEventListener('click', () => simTunneling.launchPacket());
+                document.getElementById('tn-measure-btn').addEventListener('click', () => simTunneling.measurePosition());
+                document.getElementById('tn-slow-btn').addEventListener('click', () => {
+                    simTunneling.slowMo = !simTunneling.slowMo;
+                    renderControlsForTab('tunneling');
+                });
+            }
+
+            if (tab === 'entanglement') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <button id="en-gen-btn" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-semibold bg-violet-500/20 hover:bg-violet-500/30 text-violet-200 border border-quantum-violet transition">
+                            Genera Nuova Coppia Entangled
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 pt-1">
+                        <div class="bg-cosmic-800/70 p-2.5 rounded-lg border border-cosmic-700 space-y-2">
+                            <div class="text-xs font-semibold text-quantum-cyan">Alice (Terra)</div>
+                            <div class="flex gap-1">
+                                ${[0, 45, 90].map(ang => `
+                                    <button data-alice-ang="${ang}" class="flex-1 py-1 rounded text-[11px] font-mono border ${simEntanglement.aliceAngle === ang ? 'bg-sky-500/25 border-quantum-cyan text-sky-200' : 'bg-cosmic-900 border-cosmic-700 text-slate-400'}">
+                                        ${ang}°
+                                    </button>
+                                `).join('')}
+                            </div>
+                            <button id="en-meas-alice" class="w-full py-2 rounded-lg text-xs font-medium bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-quantum-cyan transition">
+                                Misura Alice
+                            </button>
+                        </div>
+
+                        <div class="bg-cosmic-800/70 p-2.5 rounded-lg border border-cosmic-700 space-y-2">
+                            <div class="text-xs font-semibold text-quantum-amber">Bob (Marte)</div>
+                            <div class="flex gap-1">
+                                ${[0, 45, 90].map(ang => `
+                                    <button data-bob-ang="${ang}" class="flex-1 py-1 rounded text-[11px] font-mono border ${simEntanglement.bobAngle === ang ? 'bg-amber-500/25 border-quantum-amber text-amber-200' : 'bg-cosmic-900 border-cosmic-700 text-slate-400'}">
+                                        ${ang}°
+                                    </button>
+                                `).join('')}
+                            </div>
+                            <button id="en-meas-bob" class="w-full py-2 rounded-lg text-xs font-medium bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-quantum-amber transition">
+                                Misura Bob
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('en-gen-btn').addEventListener('click', () => simEntanglement.generatePair());
+                document.querySelectorAll('[data-alice-ang]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simEntanglement.aliceAngle = Number(btn.dataset.aliceAng);
+                        renderControlsForTab('entanglement');
+                    });
+                });
+                document.querySelectorAll('[data-bob-ang]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simEntanglement.bobAngle = Number(btn.dataset.bobAng);
+                        renderControlsForTab('entanglement');
+                    });
+                });
+                document.getElementById('en-meas-alice').addEventListener('click', () => {
+                    simEntanglement.measureAlice();
+                    updateStatsPanel();
+                });
+                document.getElementById('en-meas-bob').addEventListener('click', () => {
+                    simEntanglement.measureBob();
+                    updateStatsPanel();
+                });
+            }
+        }
+
+        function updateStatsPanel() {
+            const tab = appState.activeTab;
+
+            if (tab === 'doubleslit') {
+                const totalHits = simDoubleSlit.hits.length;
+                ui.statsPanel.innerHTML = `
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2.5">
+                        Dati Rivelatore Schermo
+                    </h3>
+                    <div class="grid grid-cols-2 gap-3 text-xs">
+                        <div class="bg-cosmic-800/80 p-3 rounded-lg border border-cosmic-700">
+                            <div class="text-slate-400">Quanti Rilevati</div>
+                            <div class="text-lg font-mono font-semibold text-quantum-cyan mt-0.5">${totalHits}</div>
+                        </div>
+                        <div class="bg-cosmic-800/80 p-3 rounded-lg border border-cosmic-700">
+                            <div class="text-slate-400">Figura Osservata</div>
+                            <div class="text-xs font-semibold mt-1.5 ${simDoubleSlit.observerActive ? 'text-quantum-rose' : 'text-quantum-amber'}">
+                                ${simDoubleSlit.observerActive ? '2 Bande (Particelle)' : 'Frange Interferenza'}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (tab === 'superposition') {
+                const tot = simSuperposition.count0 + simSuperposition.count1;
+                const pct0 = tot > 0 ? ((simSuperposition.count0 / tot) * 100).toFixed(1) : '0.0';
+                const pct1 = tot > 0 ? ((simSuperposition.count1 / tot) * 100).toFixed(1) : '0.0';
+
+                ui.statsPanel.innerHTML = `
+                    <div class="flex items-center justify-between mb-2.5">
+                        <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400">
+                            Statistica delle Misure (${tot})
+                        </h3>
+                        <button id="sp-reset-counts" class="text-[11px] font-mono text-slate-400 hover:text-slate-200 underline">
+                            Azzera Conteggio
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 text-xs">
+                        <div class="bg-cosmic-800/80 p-3 rounded-lg border border-cosmic-700">
+                            <div class="text-slate-400">Integro |0⟩</div>
+                            <div class="text-base font-mono font-semibold text-quantum-emerald mt-0.5">
+                                ${simSuperposition.count0} <span class="text-xs font-normal text-slate-400">(${pct0}%)</span>
+                            </div>
+                        </div>
+                        <div class="bg-cosmic-800/80 p-3 rounded-lg border border-cosmic-700">
+                            <div class="text-slate-400">Decaduto |1⟩</div>
+                            <div class="text-base font-mono font-semibold text-quantum-amber mt-0.5">
+                                ${simSuperposition.count1} <span class="text-xs font-normal text-slate-400">(${pct1}%)</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('sp-reset-counts').addEventListener('click', () => {
+                    simSuperposition.count0 = 0;
+                    simSuperposition.count1 = 0;
+                    updateStatsPanel();
+                });
+            } else if (tab === 'tunneling') {
+                const T = simTunneling.getTransmissionProb();
+                const R = 1 - T;
+                ui.statsPanel.innerHTML = `
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2.5">
+                        Confronto Quantistico vs Classico
+                    </h3>
+                    <div class="space-y-2.5 text-xs">
+                        <div class="flex justify-between items-center bg-cosmic-800/80 px-3 py-2 rounded-lg border border-cosmic-700">
+                            <span class="text-slate-300">Probabilità Tunneling (T)</span>
+                            <span class="font-mono font-semibold text-quantum-emerald">${(T * 100).toFixed(1)}%</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-cosmic-800/80 px-3 py-2 rounded-lg border border-cosmic-700">
+                            <span class="text-slate-300">Probabilità Riflessione (R)</span>
+                            <span class="font-mono font-semibold text-quantum-cyan">${(R * 100).toFixed(1)}%</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-rose-950/30 px-3 py-2 rounded-lg border border-quantum-rose/40">
+                            <span class="text-rose-200">Fisica Classica (E &lt; V₀)</span>
+                            <span class="font-mono font-semibold text-quantum-rose">0.0% (Rimbalza sempre)</span>
+                        </div>
+                    </div>
+                `;
+            } else if (tab === 'entanglement') {
+                const samePct = simEntanglement.sameAxisTotal > 0
+                    ? Math.round((simEntanglement.sameAxisOpposite / simEntanglement.sameAxisTotal) * 100)
+                    : 100;
+
+                const rowsHtml = simEntanglement.history.length === 0
+                    ? `<div class="text-xs text-slate-500 py-2">Misura sia Alice sia Bob per registrare la coppia.</div>`
+                    : simEntanglement.history.map(item => `
+                        <div class="flex items-center justify-between text-[11px] font-mono py-1.5 border-b border-cosmic-800 last:border-none">
+                            <span class="text-quantum-cyan">A(${item.aAng}°): ${item.aRes}</span>
+                            <span class="text-quantum-amber">B(${item.bAng}°): ${item.bRes}</span>
+                            <span class="${item.opposite ? 'text-quantum-emerald' : 'text-slate-400'}">
+                                ${item.opposite ? 'OPPOSTI' : 'UGUALI'}
+                            </span>
+                        </div>
+                    `).join('');
+
+                ui.statsPanel.innerHTML = `
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400">
+                            Registro Correlazioni
+                        </h3>
+                        <span class="text-[11px] font-mono text-quantum-emerald">
+                            Stesso asse opposti: ${samePct}% (${simEntanglement.sameAxisOpposite}/${simEntanglement.sameAxisTotal})
+                        </span>
+                    </div>
+                    <div class="bg-cosmic-950/60 px-3 py-1 rounded-lg border border-cosmic-800">
+                        ${rowsHtml}
+                    </div>
+                `;
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+
+            if (tab === 'doubleslit') {
+                ui.telemetryBar.innerHTML = `
+                    <span>Comportamento: <strong class="${simDoubleSlit.observerActive ? 'text-quantum-rose' : 'text-quantum-cyan'}">${simDoubleSlit.observerActive ? 'Particellare (Misurato)' : 'Ondulatorio (Sovrapposizione)'}</strong></span>
+                    <span>Quanti accumulati: <strong class="text-slate-100">${simDoubleSlit.hits.length}</strong></span>
+                `;
+            } else if (tab === 'superposition') {
+                ui.telemetryBar.innerHTML = `
+                    <span>Stato attuale: <strong class="text-quantum-violet">${simSuperposition.isSuperposed ? 'Sovrapposizione |0⟩ + |1⟩' : (simSuperposition.measuredState === 1 ? 'Collassato |1⟩' : 'Collassato |0⟩')}</strong></span>
+                    <span>P(|1⟩) = <strong class="text-quantum-amber">${Math.round(simSuperposition.decayProb * 100)}%</strong></span>
+                `;
+            } else if (tab === 'tunneling') {
+                const T = simTunneling.getTransmissionProb();
+                ui.telemetryBar.innerHTML = `
+                    <span>Rapporto E / V₀: <strong class="text-quantum-cyan">${(simTunneling.particleEnergy / simTunneling.barrierHeight).toFixed(2)}</strong></span>
+                    <span>Trasmissione Quantistica: <strong class="text-quantum-emerald">${(T * 100).toFixed(1)}%</strong></span>
+                `;
+            } else if (tab === 'entanglement') {
+                ui.telemetryBar.innerHTML = `
+                    <span>Angoli: <strong class="text-quantum-cyan">Alice ${simEntanglement.aliceAngle}°</strong> · <strong class="text-quantum-amber">Bob ${simEntanglement.bobAngle}°</strong></span>
+                    <span>Stato: <strong class="text-quantum-violet">${simEntanglement.aliceResult && simEntanglement.bobResult ? 'Coppia Misurata' : 'Entanglement Attivo'}</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-quantum-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-cosmic-800/60 border-cosmic-700 text-slate-400 hover:text-slate-200 hover:bg-cosmic-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.realWorldBody.textContent = content.realWorld;
+
+            renderControlsForTab(tabName);
+            updateStatsPanel();
+            updateTelemetry();
+        }
+
+        function resetActiveModule() {
+            if (appState.activeTab === 'doubleslit') simDoubleSlit.init();
+            if (appState.activeTab === 'superposition') simSuperposition.init();
+            if (appState.activeTab === 'tunneling') simTunneling.init();
+            if (appState.activeTab === 'entanglement') simEntanglement.init();
+            renderControlsForTab(appState.activeTab);
+            updateStatsPanel();
+            updateTelemetry();
+        }
+
+        // =========================================================================
+        // 8. RIDIMENSIONAMENTO HIGH-DPI E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveModule);
+        });
+
+        function drawLabBackground() {
+            ctx.fillStyle = '#0b1120';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            // Sottile punteggiatura scientifica di sfondo
+            ctx.fillStyle = 'rgba(148, 163, 184, 0.14)';
+            for (let i = 0; i < 36; i++) {
+                const sx = ((i * 257) % 1000) / 1000 * appState.width;
+                const sy = ((i * 383) % 1000) / 1000 * appState.height;
+                ctx.beginPath();
+                ctx.arc(sx, sy, 1, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (appState.activeTab === 'doubleslit') {
+                simDoubleSlit.update(dt);
+                if (simDoubleSlit.continuousStream || simDoubleSlit.particles.length > 0) {
+                    updateStatsPanel();
+                }
+            }
+            if (appState.activeTab === 'superposition') simSuperposition.update(dt);
+            if (appState.activeTab === 'tunneling') simTunneling.update(dt);
+            if (appState.activeTab === 'entanglement') simEntanglement.update(dt);
+
+            drawLabBackground();
+
+            if (appState.activeTab === 'doubleslit') simDoubleSlit.draw();
+            if (appState.activeTab === 'superposition') simSuperposition.draw();
+            if (appState.activeTab === 'tunneling') simTunneling.draw();
+            if (appState.activeTab === 'entanglement') simEntanglement.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simDoubleSlit.init();
+            simDoubleSlit.fireQuanta(120); // Mostra subito un primo pattern di interferenza didattico
+            simSuperposition.init();
+            simTunneling.init();
+            simEntanglement.init();
+            switchTab('doubleslit');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

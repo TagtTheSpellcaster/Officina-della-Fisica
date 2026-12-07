@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio della Cromodinamica Quantistica (QCD)</title>
+    <!-- Caricamento di Tailwind CSS per la struttura responsive e il design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Stili essenziali per slider, scrollbar e canvas senza sbavature */
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        /* Scrollbar sobria per il pannello laterale */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Cromodinamica Quantistica (QCD)
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Esplora la carica di colore dei quark, i gluoni, il confinamento forte e la libertà asintotica
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (visibili su mobile in alto) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Esperimenti -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="color" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Carica di Colore e Neutralità
+                </button>
+                <button data-tab="gluons" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Scambio di Gluoni
+                </button>
+                <button data-tab="confinement" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Confinamento e Tubo di Flusso
+                </button>
+                <button data-tab="asymptotic" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Libertà Asintotica e Plasma QGP
+                </button>
+            </nav>
+
+            <!-- Controlli globali Desktop -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Spiegazioni -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7/8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Carica di Colore e Neutralità</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[60%] text-right">
+                        Assegna i colori ai quark per ottenere uno stato neutro (Bianco)
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[340px] sm:h-[430px] lg:h-[510px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS per ciascun modulo -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (5/4 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente per il modulo attivo -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa succede" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa succede?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico chiaro -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Collegamento alla realtà -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LABORATORIO DELLA CROMODINAMICA QUANTISTICA (QCD)
+     * Applicazione educativa interattiva a file singolo.
+     * Gestisce 4 simulazioni fisiche su Canvas HTML5 con supporto mouse e touch.
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. STATO GLOBALE E RIFERIMENTI DOM
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'color', // 'color' | 'gluons' | 'confinement' | 'asymptotic'
+            paused: false,
+            width: 800,
+            height: 500,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            pointer: {
+                isDown: false,
+                startX: 0,
+                startY: 0,
+                currX: 0,
+                currY: 0
+            }
+        };
+
+        // Palette dei colori di carica QCD (con contrasto ottimale su sfondo space-950)
+        const QCD_COLORS = {
+            R:  { label: 'Rosso (R)',      short: 'R',  hex: '#fb7185', angle: 0 },
+            G:  { label: 'Verde (G)',      short: 'G',  hex: '#34d399', angle: (2 * Math.PI) / 3 },
+            B:  { label: 'Blu (B)',        short: 'B',  hex: '#38bdf8', angle: (4 * Math.PI) / 3 },
+            aR: { label: 'Anticiano (R̄)',  short: 'R̄', hex: '#22d3ee', angle: Math.PI },
+            aG: { label: 'Antimagenta (Ḡ)',short: 'Ḡ', hex: '#e879f9', angle: (5 * Math.PI) / 3 },
+            aB: { label: 'Antigiallo (B̄)', short: 'B̄', hex: '#fbbf24', angle: Math.PI / 3 }
+        };
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO MODULI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            color: {
+                title: '1. Carica di Colore e Neutralità (Singoletto di Colore)',
+                hint: 'Cambia i colori dei quark e verifica la risultante sulla ruota di colore',
+                heading: 'Cosa succede? Perché i quark devono formare combinazioni "bianche"',
+                body: `
+                    <p>Nella forza elettromagnetica esiste un solo tipo di carica (positiva o negativa). Nella <strong>Cromodinamica Quantistica (QCD)</strong>, invece, i quark possiedono tre diversi tipi di carica forte, chiamati per analogia ottica <strong>Rosso (R)</strong>, <strong>Verde (G)</strong> e <strong>Blu (B)</strong>, mentre gli antiquark portano gli anticolori <strong>R̄</strong>, <strong>Ḡ</strong> e <strong>B̄</strong>.</p>
+                    <p>Una legge fondamentale della natura impone che <strong>ogni particella osservabile libera debba essere neutra di colore ("Bianca")</strong>: i <em>Barioni</em> (come protone e neutrone) ottengono il bianco unendo tre quark con colori diversi (R + G + B), mentre i <em>Mesoni</em> (come i pioni) uniscono un quark e un antiquark dello stesso colore/anticolore (es. R + R̄).</p>
+                `,
+                didYouKnow: 'La "carica di colore" non ha nulla a che vedere con i colori visibili agli occhi: è un\'etichetta matematica inventata dai fisici negli anni \'60 per spiegare come tre quark identici (per esempio nella particella Delta++ composta da tre quark up) possano coesistere nello stesso stato senza violare il Principio di Esclusione di Pauli.'
+            },
+            gluons: {
+                title: '2. Scambio di Gluoni (I Messaggeri Bicolore)',
+                hint: 'Osserva lo scambio continuo di gluoni o inviane uno manualmente',
+                heading: 'Cosa succede? Il cambio continuo di identità cromatica dentro il nucleone',
+                body: `
+                    <p>I quark rimangono legati all'interno di protoni e neutroni scambiandosi continuamente i bosoni mediatori della forza forte: i <strong>gluoni</strong> (dall'inglese <em>glue</em>, colla). A differenza dei fotoni dell'elettromagnetismo, che sono elettricamente neutri, <strong>i gluoni trasportano contemporaneamente una carica di colore e una di anticolore</strong>.</p>
+                    <p>Quando un quark Rosso emette un gluone Rosso-Antiverde (RḠ), diventa istantaneamente Verde; quando il quark Verde vicino assorbe quel gluone, si trasforma in Rosso. I singoli quark cambiano continuamente colore decine di migliaia di miliardi di miliardi di volte al secondo, ma <strong>la somma complessiva del protone rimane sempre neutra (Bianca)</strong>.</p>
+                `,
+                didYouKnow: 'Poiché i gluoni possiedono essi stessi carica di colore, possono interagire direttamente tra loro (a differenza dei fotoni che si attraversano senza interagire). Questa auto-interazione dei gluoni è il segreto che rende la forza forte così radicalmente diversa da tutte le altre forze dell\'universo.'
+            },
+            confinement: {
+                title: '3. Confinamento e Tubo di Flusso (Rottura della Stringa)',
+                hint: 'Trascina il quark verso destra per tendere il tubo di flusso fino alla rottura',
+                heading: 'Cosa succede? Perché non vedremo mai un quark isolato',
+                body: `
+                    <p>Se allontani due cariche elettriche o due pianeti, la forza tra loro diminuisce con il quadrato della distanza. Nella forza forte accade l'opposto: a causa dell'auto-interazione dei gluoni, le linee di campo vengono schiacciate in uno stretto <strong>tubo di flusso</strong> cilindrico con tensione costante (circa 16 tonnellate-forza), per cui l'energia cresce linearmente con la distanza (<em>E ∝ r</em>).</p>
+                    <p>Provando a strappare via un quark, l'energia accumulata nel tubo diventa così grande da superare la massa di due nuovi quark (<em>E ≥ 2 m<sub>q</sub> c²</em>). Il tubo si spezza di colpo convertendo energia in materia (<em>E = mc²</em>): <strong>nasce una nuova coppia quark-antiquark</strong> che richiude immediatamente i legami. Al posto di quark liberi ottieni due nuovi adroni completi!</p>
+                `,
+                didYouKnow: 'Questo fenomeno è chiamato "adronizzazione" ed è ciò che gli esperimenti al CERN di Ginevra (come ATLAS e CMS) osservano ogni giorno: quando un quark viene espulso ad altissima energia in una collisione, la rottura a catena dei tubi di flusso genera un cono stretto di decine di particelle chiamate "getti adronici" (jet).'
+            },
+            asymptotic: {
+                title: '4. Libertà Asintotica e Plasma di Quark e Gluoni (QGP)',
+                hint: 'Aumenta la scala di energia/temperatura fino al regime del Big Bang',
+                heading: 'Cosa succede? Il paradosso della forza forte ad altissime energie',
+                body: `
+                    <p>Nel 1973 David Gross, Frank Wilczek e David Politzer scoprirono una proprietà straordinaria della QCD chiamata <strong>libertà asintotica</strong> (Premio Nobel 2004): a grandi distanze e basse temperature la costante di accoppiamento forte <strong>α<sub>s</sub></strong> è molto grande (bloccando i quark negli adroni), ma <strong>a distanze piccolissime o energie altissime α<sub>s</sub> diventa piccola</strong> e i quark si comportano quasi come particelle libere.</p>
+                    <p>Portando la materia oltre i <strong>2 trilioni di Kelvin</strong> (circa 150.000 volte più caldo del centro del Sole), i confini di protoni e neutroni si dissolvono completamente formando un fluido denso e quasi privo di viscosità: il <strong>Plasma di Quark e Gluoni (QGP)</strong>, lo stato che riempiva l'universo nei primi microsecondi dopo il Big Bang.</p>
+                `,
+                didYouKnow: 'Quasi il 99% della massa di un protone (e quindi della massa visibile del tuo corpo e delle stelle) non proviene dalla massa dei suoi tre quark, ma dall\'energia cinetica dei quark in rapido movimento e dal campo di gluoni confinato al suo interno, secondo la celebre relazione di Einstein m = E/c².'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO MODULI DI SIMULAZIONE
+        // =========================================================================
+
+        // --- Modulo 1: Carica di Colore e Neutralità ---
+        const simColor = {
+            preset: 'proton', // 'proton' | 'neutron' | 'pion' | 'unstable'
+            slots: [
+                { role: 'Quark u', isAnti: false, color: 'R' },
+                { role: 'Quark u', isAnti: false, color: 'G' },
+                { role: 'Quark d', isAnti: false, color: 'B' }
+            ],
+            phase: 0,
+            init() {
+                this.applyPreset('proton');
+            },
+            applyPreset(name) {
+                this.preset = name;
+                if (name === 'proton') {
+                    this.slots = [
+                        { role: 'Quark u', isAnti: false, color: 'R' },
+                        { role: 'Quark u', isAnti: false, color: 'G' },
+                        { role: 'Quark d', isAnti: false, color: 'B' }
+                    ];
+                } else if (name === 'neutron') {
+                    this.slots = [
+                        { role: 'Quark u', isAnti: false, color: 'R' },
+                        { role: 'Quark d', isAnti: false, color: 'G' },
+                        { role: 'Quark d', isAnti: false, color: 'B' }
+                    ];
+                } else if (name === 'pion') {
+                    this.slots = [
+                        { role: 'Quark u', isAnti: false, color: 'R' },
+                        { role: 'Antiquark d̄', isAnti: true, color: 'aR' }
+                    ];
+                } else if (name === 'unstable') {
+                    this.slots = [
+                        { role: 'Quark u', isAnti: false, color: 'R' },
+                        { role: 'Quark u', isAnti: false, color: 'R' },
+                        { role: 'Quark d', isAnti: false, color: 'G' }
+                    ];
+                }
+            },
+            // Calcola la somma vettoriale delle cariche di colore nel piano complesso SU(3)
+            // Se la somma vettoriale è ~0, la particella è un singoletto neutro ("Bianco")!
+            evaluateNeutrality() {
+                let vx = 0;
+                let vy = 0;
+                for (const s of this.slots) {
+                    const ang = QCD_COLORS[s.color].angle;
+                    vx += Math.cos(ang);
+                    vy += Math.sin(ang);
+                }
+                const netMag = Math.hypot(vx, vy);
+                const isNeutral = netMag < 0.08;
+                return { vx, vy, netMag, isNeutral };
+            },
+            update(dt) {
+                this.phase += dt * 1.4;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const status = this.evaluateNeutrality();
+
+                // Layout: Sinistra Confinamento dell'Adrone (58%), Destra Ruota Vettoriale del Colore (42%)
+                const leftCx = w * 0.31;
+                const rightCx = w * 0.76;
+                const cy = h * 0.50;
+                const hadronR = Math.min(w * 0.22, h * 0.33);
+
+                // Separatore discreto centrale
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.5)';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(w * 0.56, 24);
+                ctx.lineTo(w * 0.56, h - 24);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // --- LATO SINISTRO: STRUTTURA DELL'ADRONE ---
+                // Guscio dell'adrone (stabile se bianco, pulsante/frastagliato se carico di colore)
+                const jitter = status.isNeutral ? 0 : Math.sin(this.phase * 9) * 4;
+                ctx.fillStyle = status.isNeutral ? 'rgba(248, 250, 252, 0.06)' : 'rgba(251, 113, 133, 0.08)';
+                ctx.strokeStyle = status.isNeutral ? '#f8fafc' : '#fb7185';
+                ctx.lineWidth = status.isNeutral ? 2.2 : 2;
+                if (!status.isNeutral) ctx.setLineDash([6, 4]);
+
+                ctx.beginPath();
+                ctx.arc(leftCx, cy, hadronR + jitter, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Calcola posizioni orbitali dei quark dentro l'adrone
+                const qPositions = this.slots.map((s, idx) => {
+                    const count = this.slots.length;
+                    const orbitR = hadronR * (count === 2 ? 0.44 : 0.48);
+                    const ang = this.phase * 0.65 + (idx * Math.PI * 2) / count - Math.PI / 2;
+                    return {
+                        slot: s,
+                        x: leftCx + Math.cos(ang) * orbitR,
+                        y: cy + Math.sin(ang) * orbitR
+                    };
+                });
+
+                // Linee di forza gluonica tra i quark
+                ctx.strokeStyle = status.isNeutral ? 'rgba(226, 232, 240, 0.25)' : 'rgba(251, 113, 133, 0.45)';
+                ctx.lineWidth = 2;
+                for (let i = 0; i < qPositions.length; i++) {
+                    const a = qPositions[i];
+                    const b = qPositions[(i + 1) % qPositions.length];
+                    ctx.beginPath();
+                    ctx.moveTo(a.x, a.y);
+                    ctx.lineTo(b.x, b.y);
+                    ctx.stroke();
+                }
+
+                // Disegna i singoli quark/antiquark
+                for (const qp of qPositions) {
+                    const colInfo = QCD_COLORS[qp.slot.color];
+                    ctx.fillStyle = colInfo.hex;
+                    ctx.beginPath();
+                    ctx.arc(qp.x, qp.y, 20, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.strokeStyle = '#07090e';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+
+                    // Etichetta colore al centro del quark
+                    ctx.fillStyle = '#07090e';
+                    ctx.font = '700 13px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(colInfo.short, qp.x, qp.y + 4.5);
+
+                    // Sapore del quark sotto la sfera
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '11px Inter, sans-serif';
+                    ctx.fillText(qp.slot.role, qp.x, qp.y + 34);
+                }
+
+                // Titolo e stato di esistenza in basso a sinistra
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 12px Inter, sans-serif';
+                const kindLabel = this.slots.length === 3 ? 'Barione (3 Quark)' : 'Mesone (Quark + Antiquark)';
+                ctx.fillText(kindLabel, leftCx, 32);
+
+                ctx.fillStyle = status.isNeutral ? '#34d399' : '#fb7185';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(
+                    status.isNeutral ? 'Stato Neutro (Bianco): Particella Osservabile' : 'Carica Netta ≠ 0: Proibita dal Confinamento',
+                    leftCx,
+                    h - 20
+                );
+
+                // --- LATO DESTRO: RUOTA VETTORIALE DEL COLORE ---
+                const wheelR = Math.min(w * 0.14, h * 0.24);
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.arc(rightCx, cy, wheelR, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Riferimenti cardinali dei 6 colori/anticolori sul bordo della ruota
+                Object.values(QCD_COLORS).forEach(c => {
+                    const rx = rightCx + Math.cos(c.angle) * (wheelR + 14);
+                    const ry = cy + Math.sin(c.angle) * (wheelR + 14);
+                    ctx.fillStyle = c.hex;
+                    ctx.font = '600 10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(c.short, rx, ry + 3);
+                });
+
+                // Disegna i vettori di colore dei quark presenti
+                for (const s of this.slots) {
+                    const c = QCD_COLORS[s.color];
+                    const tx = rightCx + Math.cos(c.angle) * (wheelR * 0.82);
+                    const ty = cy + Math.sin(c.angle) * (wheelR * 0.82);
+                    ctx.strokeStyle = c.hex;
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.moveTo(rightCx, cy);
+                    ctx.lineTo(tx, ty);
+                    ctx.stroke();
+                }
+
+                // Vettore risultante (deve cadere al centro "Bianco" = 0)
+                const resX = rightCx + (status.vx / 3) * (wheelR * 0.82);
+                const resY = cy + (status.vy / 3) * (wheelR * 0.82);
+
+                if (!status.isNeutral) {
+                    ctx.strokeStyle = '#f8fafc';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(rightCx, cy);
+                    ctx.lineTo(resX, resY);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#fb7185';
+                    ctx.beginPath();
+                    ctx.arc(resX, resY, 5.5, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    // Punto centrale bianco luminoso (equilibrio perfetto)
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.beginPath();
+                    ctx.arc(rightCx, cy, 7, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText('Somma Vettoriale Colore', rightCx, 32);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.fillText(
+                    status.isNeutral ? 'Risultante = 0 (Bianco)' : `Sbilanciamento = ${status.netMag.toFixed(2)}`,
+                    rightCx,
+                    h - 20
+                );
+            }
+        };
+
+        // --- Modulo 2: Scambio di Gluoni ---
+        const simGluons = {
+            autoExchange: true,
+            speed: 1.0,
+            quarks: [
+                { id: 0, label: 'q₁ (u)', color: 'R' },
+                { id: 1, label: 'q₂ (u)', color: 'G' },
+                { id: 2, label: 'q₃ (d)', color: 'B' }
+            ],
+            activeGluon: null, // { fromIdx, toIdx, colorCarry, antiCarry, progress }
+            cooldown: 0.3,
+            lastEventText: 'Pronto allo scambio',
+            init() {
+                this.autoExchange = true;
+                this.speed = 1.0;
+                this.quarks = [
+                    { id: 0, label: 'q₁ (u)', color: 'R' },
+                    { id: 1, label: 'q₂ (u)', color: 'G' },
+                    { id: 2, label: 'q₃ (d)', color: 'B' }
+                ];
+                this.activeGluon = null;
+                this.cooldown = 0.25;
+                this.lastEventText = 'Stato iniziale: R + G + B = Bianco';
+            },
+            launchGluon() {
+                if (this.activeGluon) return;
+                // Sceglie due quark distinti nel protone
+                const fromIdx = Math.floor(Math.random() * 3);
+                const toIdx = (fromIdx + 1 + Math.floor(Math.random() * 2)) % 3;
+                const cFrom = this.quarks[fromIdx].color;
+                const cTo = this.quarks[toIdx].color;
+
+                // Il quark emettitore cede il proprio colore cFrom e assume cTo;
+                // quindi emette un gluone bicolore (cFrom + anti-cTo)!
+                this.quarks[fromIdx].color = cTo;
+                this.activeGluon = {
+                    fromIdx,
+                    toIdx,
+                    colorCarry: cFrom,
+                    antiCarry: 'a' + cTo,
+                    targetNewColor: cFrom,
+                    progress: 0
+                };
+                this.lastEventText = `${this.quarks[fromIdx].label} emette gluone [${cFrom} + ${QCD_COLORS['a' + cTo].short}] → ${this.quarks[toIdx].label}`;
+            },
+            update(dt) {
+                if (this.activeGluon) {
+                    this.activeGluon.progress += dt * 0.95 * this.speed;
+                    if (this.activeGluon.progress >= 1) {
+                        // Assorbimento del gluone: il quark ricevente annichila il proprio colore con l'anticolore del gluone
+                        // e assume il colore trasportato dal gluone!
+                        this.quarks[this.activeGluon.toIdx].color = this.activeGluon.targetNewColor;
+                        this.activeGluon = null;
+                        this.cooldown = 0.45;
+                    }
+                } else if (this.autoExchange) {
+                    this.cooldown -= dt * this.speed;
+                    if (this.cooldown <= 0) {
+                        this.launchGluon();
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const cx = w * 0.50;
+                const cy = h * 0.50;
+                const ringR = Math.min(w * 0.28, h * 0.34);
+
+                // Guscio esterno del protone (resta sempre bianco neutro durante tutto lo scambio!)
+                ctx.fillStyle = 'rgba(248, 250, 252, 0.04)';
+                ctx.strokeStyle = 'rgba(248, 250, 252, 0.45)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(cx, cy, ringR * 1.38, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Posizioni fisse a triangolo equilatero dei 3 quark
+                const qPos = this.quarks.map((q, i) => {
+                    const ang = -Math.PI / 2 + (i * Math.PI * 2) / 3;
+                    return {
+                        q,
+                        x: cx + Math.cos(ang) * ringR,
+                        y: cy + Math.sin(ang) * ringR
+                    };
+                });
+
+                // Canali di interazione di fondo tra le 3 coppie
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.45)';
+                ctx.lineWidth = 1.5;
+                for (let i = 0; i < 3; i++) {
+                    const a = qPos[i];
+                    const b = qPos[(i + 1) % 3];
+                    ctx.beginPath();
+                    ctx.moveTo(a.x, a.y);
+                    ctx.lineTo(b.x, b.y);
+                    ctx.stroke();
+                }
+
+                // Se c'è un gluone in volo, disegna l'onda a spirale bicolore dal quark emettitore al ricevente
+                if (this.activeGluon) {
+                    const g = this.activeGluon;
+                    const pA = qPos[g.fromIdx];
+                    const pB = qPos[g.toIdx];
+                    const dx = pB.x - pA.x;
+                    const dy = pB.y - pA.y;
+                    const len = Math.hypot(dx, dy);
+                    const ux = dx / len;
+                    const uy = dy / len;
+                    const nx = -uy;
+                    const ny = ux;
+
+                    const gx = pA.x + dx * g.progress;
+                    const gy = pA.y + dy * g.progress;
+
+                    // Scia elicoidale del gluone
+                    const col1 = QCD_COLORS[g.colorCarry].hex;
+                    const col2 = QCD_COLORS[g.antiCarry].hex;
+
+                    ctx.lineWidth = 2.5;
+                    ctx.strokeStyle = col1;
+                    ctx.beginPath();
+                    const steps = 36;
+                    for (let s = 0; s <= steps; s++) {
+                        const u = (s / steps) * g.progress;
+                        const wave = Math.sin(u * Math.PI * 10) * 7;
+                        const wx = pA.x + dx * u + nx * wave;
+                        const wy = pA.y + dy * u + ny * wave;
+                        if (s === 0) ctx.moveTo(wx, wy);
+                        else ctx.lineTo(wx, wy);
+                    }
+                    ctx.stroke();
+
+                    // Pacchetto gluone bicolore (due lobi affiancati: Colore + Anticolore)
+                    ctx.fillStyle = col1;
+                    ctx.beginPath();
+                    ctx.arc(gx + nx * 5, gy + ny * 5, 8, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = col2;
+                    ctx.beginPath();
+                    ctx.arc(gx - nx * 5, gy - ny * 5, 8, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Etichetta del gluone in transito
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(
+                        `Gluone [${QCD_COLORS[g.colorCarry].short}${QCD_COLORS[g.antiCarry].short}]`,
+                        gx,
+                        gy - 18
+                    );
+                }
+
+                // Disegna i 3 quark
+                for (const item of qPos) {
+                    const cInfo = QCD_COLORS[item.q.color];
+                    ctx.fillStyle = cInfo.hex;
+                    ctx.beginPath();
+                    ctx.arc(item.x, item.y, 24, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.strokeStyle = '#07090e';
+                    ctx.lineWidth = 2.5;
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#07090e';
+                    ctx.font = '700 14px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(cInfo.short, item.x, item.y + 5);
+
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = '600 11px Inter, sans-serif';
+                    ctx.fillText(item.q.label, item.x, item.y + 39);
+                }
+
+                // Indicatore centrale: la somma del protone resta sempre Bianca
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText('Protone (uud): Somma = Bianco', cx, 28);
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.fillText(this.lastEventText, cx, h - 18);
+            }
+        };
+
+        // --- Modulo 3: Confinamento e Tubo di Flusso (String Breaking) ---
+        const simConfinement = {
+            separation: 0.25,    // 0.15 .. 1.0 (distanza normalizzata tra i quark)
+            broken: false,       // True quando supera la soglia critica E >= 2 m_q c^2
+            breakFlash: 0,
+            phase: 0,
+            init() {
+                this.separation = 0.25;
+                this.broken = false;
+                this.breakFlash = 0;
+            },
+            setSeparation(val) {
+                const clamped = Math.max(0.15, Math.min(1.0, val));
+                if (clamped >= 0.86 && !this.broken) {
+                    this.broken = true;
+                    this.breakFlash = 1.0;
+                } else if (clamped < 0.35 && this.broken) {
+                    // Riavvicinando completamente i quark si ritorna al mesone singolo iniziale
+                    this.broken = false;
+                }
+                this.separation = clamped;
+            },
+            update(dt) {
+                this.phase += dt * 5;
+                if (this.breakFlash > 0) {
+                    this.breakFlash = Math.max(0, this.breakFlash - dt * 2.2);
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const cy = h * 0.44;
+
+                const leftX = w * 0.20;
+                const maxRightX = w * 0.80;
+                const rightX = leftX + this.separation * (maxRightX - leftX);
+                const energyRatio = Math.min(1, (this.separation - 0.15) / (0.86 - 0.15));
+
+                if (!this.broken) {
+                    // === TUBO DI FLUSSO GLUONICO TESO TRA QUARK R E ANTIQUARK R̄ ===
+                    const tubeLen = rightX - leftX;
+                    // Più si allunga, più il tubo diventa stretto e intenso (densità di energia costante)
+                    const tubeHalfH = Math.max(6, 16 - energyRatio * 8);
+
+                    const grad = ctx.createLinearGradient(leftX, cy, rightX, cy);
+                    grad.addColorStop(0, 'rgba(251, 113, 133, 0.55)');
+                    grad.addColorStop(0.5, energyRatio > 0.75 ? 'rgba(251, 191, 36, 0.80)' : 'rgba(167, 139, 250, 0.55)');
+                    grad.addColorStop(1, 'rgba(34, 211, 238, 0.55)');
+
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.roundRect(leftX, cy - tubeHalfH, tubeLen, tubeHalfH * 2, tubeHalfH);
+                    ctx.fill();
+
+                    // Filamenti gluonici interni che vibrano tanto più velocemente quanto più il tubo è teso
+                    ctx.strokeStyle = energyRatio > 0.75 ? '#fbbf24' : '#e2e8f0';
+                    ctx.lineWidth = 1.6;
+                    for (const sign of [-1, 1]) {
+                        ctx.beginPath();
+                        const steps = 40;
+                        for (let i = 0; i <= steps; i++) {
+                            const u = i / steps;
+                            const fx = leftX + u * tubeLen;
+                            const fy = cy + sign * (tubeHalfH * 0.45) * Math.sin(u * Math.PI * 5 + this.phase * (1 + energyRatio * 2));
+                            if (i === 0) ctx.moveTo(fx, fy);
+                            else ctx.lineTo(fx, fy);
+                        }
+                        ctx.stroke();
+                    }
+
+                    // Quark sinistro (fisso, Rosso R)
+                    ctx.fillStyle = QCD_COLORS.R.hex;
+                    ctx.beginPath();
+                    ctx.arc(leftX, cy, 20, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#07090e';
+                    ctx.font = '700 13px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('R', leftX, cy + 4.5);
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '11px Inter, sans-serif';
+                    ctx.fillText('Quark (u)', leftX, cy + 36);
+
+                    // Antiquark destro (trascinabile, Anticiano R̄)
+                    ctx.fillStyle = QCD_COLORS.aR.hex;
+                    ctx.beginPath();
+                    ctx.arc(rightX, cy, 22, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#f8fafc';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#07090e';
+                    ctx.font = '700 13px "JetBrains Mono", monospace';
+                    ctx.fillText('R̄', rightX, cy + 4.5);
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.font = '600 11px Inter, sans-serif';
+                    ctx.fillText('Trascina →', rightX, cy + 38);
+
+                } else {
+                    // === ROTTURA DEL TUBO DI FLUSSO: CREAZIONE DI UNA NUOVA COPPIA QUARK-ANTIQUARK ===
+                    const midX = (leftX + rightX) * 0.5;
+                    const pair1RightX = midX - 28;
+                    const pair2LeftX = midX + 28;
+
+                    // Lampo di conversione E = mc² al centro
+                    if (this.breakFlash > 0) {
+                        ctx.fillStyle = `rgba(251, 191, 36, ${this.breakFlash * 0.35})`;
+                        ctx.beginPath();
+                        ctx.arc(midX, cy, 55 * (1.2 - this.breakFlash * 0.5), 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    // Due nuovi tubi di flusso corti e rilassati (due mesoni completi e neutri!)
+                    ctx.fillStyle = 'rgba(52, 211, 153, 0.25)';
+                    ctx.beginPath();
+                    ctx.roundRect(leftX, cy - 10, pair1RightX - leftX, 20, 10);
+                    ctx.roundRect(pair2LeftX, cy - 10, rightX - pair2LeftX, 20, 10);
+                    ctx.fill();
+
+                    // Mesone 1 (Sinistra): Quark R originale + Nuovo Antiquark R̄ creato dal vuoto
+                    drawQuarkNode(leftX, cy, 'R', 'Quark u');
+                    drawQuarkNode(pair1RightX, cy, 'aR', 'Nuovo d̄');
+
+                    // Mesone 2 (Destra): Nuovo Quark R creato dal vuoto + Antiquark R̄ originale
+                    drawQuarkNode(pair2LeftX, cy, 'R', 'Nuovo d');
+                    drawQuarkNode(rightX, cy, 'aR', 'Antiquark ū');
+
+                    // Contorni dei due nuovi adroni neutri
+                    ctx.strokeStyle = '#34d399';
+                    ctx.lineWidth = 1.6;
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    ctx.roundRect(leftX - 28, cy - 34, (pair1RightX - leftX) + 56, 68, 34);
+                    ctx.roundRect(pair2LeftX - 28, cy - 34, (rightX - pair2LeftX) + 56, 68, 34);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#34d399';
+                    ctx.font = '600 12px Inter, sans-serif';
+                    ctx.fillText('Mesone 1 (Bianco)', (leftX + pair1RightX) * 0.5, cy - 44);
+                    ctx.fillText('Mesone 2 (Bianco)', (pair2LeftX + rightX) * 0.5, cy - 44);
+
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.fillText('E ≥ 2m_q c² → Coppia Creata!', midX, cy + 56);
+                }
+
+                // --- BARRA ENERGETICA POTENZIALE E ∝ r IN BASSO ---
+                const barW = w * 0.68;
+                const barH = 14;
+                const barX = (w - barW) * 0.5;
+                const barY = h - 54;
+
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(barX, barY, barW, barH, 7);
+                ctx.fill();
+                ctx.stroke();
+
+                const fillFrac = this.broken ? 0.25 : energyRatio;
+                ctx.fillStyle = this.broken ? '#34d399' : (energyRatio > 0.75 ? '#fbbf24' : '#38bdf8');
+                ctx.beginPath();
+                ctx.roundRect(barX + 2, barY + 2, Math.max(8, (barW - 4) * fillFrac), barH - 4, 5);
+                ctx.fill();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.fillText(
+                    this.broken
+                        ? 'Energia convertita in massa (E = mc²): due adroni confinati e stabili'
+                        : `Energia potenziale del tubo di flusso: ${Math.round(energyRatio * 100)}% della soglia di rottura`,
+                    w * 0.5,
+                    barY - 8
+                );
+            }
+        };
+
+        function drawQuarkNode(x, y, colorKey, subLabel) {
+            const c = QCD_COLORS[colorKey];
+            ctx.fillStyle = c.hex;
+            ctx.beginPath();
+            ctx.arc(x, y, 18, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#07090e';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = '#07090e';
+            ctx.font = '700 12px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(c.short, x, y + 4);
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '10px Inter, sans-serif';
+            ctx.fillText(subLabel, x, y + 32);
+        }
+
+        // --- Modulo 4: Libertà Asintotica e Plasma di Quark e Gluoni (QGP) ---
+        const simAsymptotic = {
+            energyScale: 0.20, // 0.05 (Freddo / Bassa energia) .. 1.0 (Collisione LHC / Big Bang > 2 Trilioni K)
+            quarks: [],
+            gluons: [],
+            init() {
+                this.energyScale = 0.20;
+                this.quarks = [];
+                this.gluons = [];
+
+                // Crea 4 gruppi da 3 quark (12 quark totali) + 12 gluoni ambientali
+                const colors = ['R', 'G', 'B'];
+                for (let hIdx = 0; hIdx < 4; hIdx++) {
+                    for (let qIdx = 0; qIdx < 3; qIdx++) {
+                        this.quarks.push({
+                            hadronId: hIdx,
+                            slotIdx: qIdx,
+                            color: colors[qIdx],
+                            x: 0.2 + Math.random() * 0.6,
+                            y: 0.2 + Math.random() * 0.6,
+                            vx: (Math.random() - 0.5) * 0.5,
+                            vy: (Math.random() - 0.5) * 0.5
+                        });
+                    }
+                }
+                for (let g = 0; g < 14; g++) {
+                    this.gluons.push({
+                        x: Math.random(),
+                        y: Math.random(),
+                        vx: (Math.random() - 0.5) * 0.7,
+                        vy: (Math.random() - 0.5) * 0.7,
+                        color: colors[g % 3]
+                    });
+                }
+            },
+            // Calcola la costante di accoppiamento forte alpha_s(Q) in funzione della scala energetica
+            getAlphaS() {
+                // Scende da ~0.95 (confinamento forte a bassa energia) fino a ~0.11 (libertà asintotica al TeV)
+                return 0.11 + 0.84 * Math.exp(-this.energyScale * 3.1);
+            },
+            update(dt) {
+                const e = this.energyScale;
+                const isDeconfined = e >= 0.62;
+
+                // Centri dei 4 adroni quando la materia è confinata
+                const hadronCenters = [
+                    { x: 0.28, y: 0.30 },
+                    { x: 0.72, y: 0.30 },
+                    { x: 0.28, y: 0.70 },
+                    { x: 0.72, y: 0.70 }
+                ];
+
+                if (!isDeconfined) {
+                    // Regime confinato: i quark orbitano strettamente dentro i 4 nucleoni
+                    const speed = 2.2 + e * 4.5;
+                    const orbitR = 0.075 + e * 0.035;
+                    for (const q of this.quarks) {
+                        const hc = hadronCenters[q.hadronId];
+                        const angle = performance.now() * 0.001 * speed + (q.slotIdx * Math.PI * 2) / 3 + q.hadronId;
+                        const tx = hc.x + Math.cos(angle) * orbitR;
+                        const ty = hc.y + Math.sin(angle) * orbitR;
+                        q.x += (tx - q.x) * Math.min(1, dt * 8);
+                        q.y += (ty - q.y) * Math.min(1, dt * 8);
+                    }
+                } else {
+                    // Regime Plasma di Quark e Gluoni (QGP): i confini spariscono e i quark nuotano liberi!
+                    const speed = 0.35 + e * 0.65;
+                    for (const q of this.quarks) {
+                        q.x += q.vx * speed * dt;
+                        q.y += q.vy * speed * dt;
+                        if (q.x < 0.07) { q.x = 0.07; q.vx = Math.abs(q.vx); }
+                        if (q.x > 0.93) { q.x = 0.93; q.vx = -Math.abs(q.vx); }
+                        if (q.y < 0.08) { q.y = 0.08; q.vy = Math.abs(q.vy); }
+                        if (q.y > 0.92) { q.y = 0.92; q.vy = -Math.abs(q.vy); }
+                    }
+                }
+
+                // Gluoni liberi nel plasma ad alta temperatura
+                for (const g of this.gluons) {
+                    const gSpeed = 0.25 + e * 0.95;
+                    g.x += g.vx * gSpeed * dt;
+                    g.y += g.vy * gSpeed * dt;
+                    if (g.x < 0.06) { g.x = 0.06; g.vx = Math.abs(g.vx); }
+                    if (g.x > 0.94) { g.x = 0.94; g.vx = -Math.abs(g.vx); }
+                    if (g.y < 0.06) { g.y = 0.06; g.vy = Math.abs(g.vy); }
+                    if (g.y > 0.94) { g.y = 0.94; g.vy = -Math.abs(g.vy); }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const e = this.energyScale;
+                const isDeconfined = e >= 0.62;
+                const alphaS = this.getAlphaS();
+
+                // --- LATO SINISTRO: CAMERA DI REAZIONE / PLASMA QGP (54%) ---
+                const boxX = w * 0.06;
+                const boxY = h * 0.14;
+                const boxW = w * 0.48;
+                const boxH = h * 0.72;
+
+                ctx.fillStyle = isDeconfined ? 'rgba(251, 113, 133, 0.07)' : '#0d111a';
+                ctx.strokeStyle = isDeconfined ? '#fb7185' : '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(boxX, boxY, boxW, boxH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                // Se confinato, disegna i 4 gusci dei nucleoni
+                if (!isDeconfined) {
+                    const hadronCenters = [
+                        { x: 0.28, y: 0.30 },
+                        { x: 0.72, y: 0.30 },
+                        { x: 0.28, y: 0.70 },
+                        { x: 0.72, y: 0.70 }
+                    ];
+                    const shellR = Math.min(boxW, boxH) * 0.17;
+                    for (const hc of hadronCenters) {
+                        ctx.fillStyle = 'rgba(248, 250, 252, 0.04)';
+                        ctx.strokeStyle = 'rgba(248, 250, 252, 0.38)';
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath();
+                        ctx.arc(boxX + hc.x * boxW, boxY + hc.y * boxH, shellR, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+                    }
+                } else {
+                    // Nel regime QGP disegna i gluoni deconfinati come onde/punti luminosi nel fluido
+                    for (const g of this.gluons) {
+                        const gx = boxX + g.x * boxW;
+                        const gy = boxY + g.y * boxH;
+                        ctx.strokeStyle = QCD_COLORS[g.color].hex;
+                        ctx.lineWidth = 1.4;
+                        ctx.beginPath();
+                        ctx.arc(gx, gy, 3.2, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
+                }
+
+                // Disegna i 12 quark
+                for (const q of this.quarks) {
+                    const qx = boxX + q.x * boxW;
+                    const qy = boxY + q.y * boxH;
+                    ctx.fillStyle = QCD_COLORS[q.color].hex;
+                    ctx.beginPath();
+                    ctx.arc(qx, qy, 6.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(
+                    isDeconfined ? 'Plasma di Quark e Gluoni (Deconfinati)' : 'Materia Adronica (Quark Confinati)',
+                    boxX + boxW * 0.5,
+                    boxY - 10
+                );
+
+                // --- LATO DESTRO: GRAFICO DELLA COSTANTE DI ACCOPPIAMENTO FORTE alpha_s(Q) ---
+                const gLeft = w * 0.61;
+                const gRight = w * 0.94;
+                const gTop = h * 0.18;
+                const gBot = h * 0.80;
+                const gW = gRight - gLeft;
+                const gH = gBot - gTop;
+
+                // Griglia e assi
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.45)';
+                ctx.lineWidth = 1;
+                [0.2, 0.5, 0.8].forEach(val => {
+                    const y = gBot - val * gH;
+                    ctx.beginPath();
+                    ctx.moveTo(gLeft, y);
+                    ctx.lineTo(gRight, y);
+                    ctx.stroke();
+                });
+
+                // Soglia di deconfinamento QGP
+                const threshX = gLeft + 0.62 * gW;
+                ctx.strokeStyle = 'rgba(251, 113, 133, 0.45)';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(threshX, gTop);
+                ctx.lineTo(threshX, gBot);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Curva decrescente della libertà asintotica alpha_s(Q)
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2.8;
+                ctx.beginPath();
+                for (let i = 0; i <= 50; i++) {
+                    const u = i / 50;
+                    const aVal = 0.11 + 0.84 * Math.exp(-u * 3.1);
+                    const px = gLeft + u * gW;
+                    const py = gBot - aVal * gH;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // Punto corrente sulla curva
+                const curX = gLeft + e * gW;
+                const curY = gBot - alphaS * gH;
+                ctx.fillStyle = isDeconfined ? '#fb7185' : '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(curX, curY, 6, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Assi cartesiani
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(gLeft, gTop);
+                ctx.lineTo(gLeft, gBot);
+                ctx.lineTo(gRight, gBot);
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText('Forza Forte αₛ(Q)', gLeft + gW * 0.5, gTop - 10);
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillText(`αₛ = ${alphaS.toFixed(2)}`, curX, curY - 12);
+                ctx.fillText('Energia / Temperatura Q →', gLeft + gW * 0.5, gBot + 22);
+            }
+        };
+
+        // =========================================================================
+        // 4. GESTIONE INTERFACCIA E CONTROLLI DINAMICI PER SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'color') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Configurazione Particella</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="col-pre-proton" class="px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simColor.preset === 'proton' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Protone (uud)
+                            </button>
+                            <button id="col-pre-neutron" class="px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simColor.preset === 'neutron' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Neutrone (udd)
+                            </button>
+                            <button id="col-pre-pion" class="px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simColor.preset === 'pion' ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Mesone Pione (ud̄)
+                            </button>
+                            <button id="col-pre-unstable" class="px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simColor.preset === 'unstable' ? 'bg-rose-500/20 border-accent-rose text-rose-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Combinazione Proibita
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5 pt-1">
+                        <label class="block text-xs font-medium text-slate-300">Assegna Manualmente i Colori dei Quark</label>
+                        ${simColor.slots.map((s, idx) => {
+                            const choices = s.isAnti ? ['aR', 'aG', 'aB'] : ['R', 'G', 'B'];
+                            return `
+                                <div class="flex items-center justify-between bg-space-800/70 px-3 py-2 rounded-lg border border-space-700">
+                                    <span class="text-xs font-medium text-slate-200">${s.role}</span>
+                                    <div class="flex gap-1.5">
+                                        ${choices.map(cKey => {
+                                            const cObj = QCD_COLORS[cKey];
+                                            const active = s.color === cKey;
+                                            return `
+                                                <button data-slot="${idx}" data-ckey="${cKey}" class="slot-col-btn px-2.5 py-1 rounded text-xs font-mono font-semibold border transition ${active ? 'border-slate-100 text-slate-950' : 'bg-space-900 border-space-600 text-slate-300'}" style="${active ? 'background-color:' + cObj.hex : ''}">
+                                                    ${cObj.short}
+                                                </button>
+                                            `;
+                                        }).join('')}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+
+                document.getElementById('col-pre-proton').addEventListener('click', () => { simColor.applyPreset('proton'); renderControlsForTab('color'); });
+                document.getElementById('col-pre-neutron').addEventListener('click', () => { simColor.applyPreset('neutron'); renderControlsForTab('color'); });
+                document.getElementById('col-pre-pion').addEventListener('click', () => { simColor.applyPreset('pion'); renderControlsForTab('color'); });
+                document.getElementById('col-pre-unstable').addEventListener('click', () => { simColor.applyPreset('unstable'); renderControlsForTab('color'); });
+
+                document.querySelectorAll('.slot-col-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const slotIdx = Number(btn.dataset.slot);
+                        simColor.slots[slotIdx].color = btn.dataset.ckey;
+                        simColor.preset = 'custom';
+                        renderControlsForTab('color');
+                    });
+                });
+            }
+
+            if (tab === 'gluons') {
+                ui.controlsContainer.innerHTML = `
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="btn-gluon-auto" class="px-3 py-2.5 rounded-lg text-xs font-medium border transition ${simGluons.autoExchange ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                            ${simGluons.autoExchange ? 'Scambio Automatico: ON' : 'Scambio Automatico: OFF'}
+                        </button>
+                        <button id="btn-gluon-fire" class="px-3 py-2.5 rounded-lg text-xs font-medium bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-accent-amber transition">
+                            Emetti Singolo Gluone
+                        </button>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="gluon-speed-slider" class="font-medium text-slate-300">Velocità di Scambio</label>
+                            <span id="gluon-speed-val" class="font-mono text-accent-cyan">${simGluons.speed.toFixed(1)}x</span>
+                        </div>
+                        <input id="gluon-speed-slider" type="range" min="3" max="25" value="${Math.round(simGluons.speed * 10)}" class="w-full">
+                    </div>
+                `;
+
+                document.getElementById('btn-gluon-auto').addEventListener('click', () => {
+                    simGluons.autoExchange = !simGluons.autoExchange;
+                    renderControlsForTab('gluons');
+                });
+                document.getElementById('btn-gluon-fire').addEventListener('click', () => {
+                    simGluons.launchGluon();
+                });
+                document.getElementById('gluon-speed-slider').addEventListener('input', (e) => {
+                    simGluons.speed = Number(e.target.value) / 10;
+                    document.getElementById('gluon-speed-val').textContent = `${simGluons.speed.toFixed(1)}x`;
+                });
+            }
+
+            if (tab === 'confinement') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="conf-sep-slider" class="font-medium text-slate-300">Distanza tra i Quark (r)</label>
+                            <span id="conf-sep-val" class="font-mono text-accent-cyan">${(simConfinement.separation * 1.4).toFixed(2)} fm</span>
+                        </div>
+                        <input id="conf-sep-slider" type="range" min="15" max="100" value="${Math.round(simConfinement.separation * 100)}" class="w-full">
+                        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                            <span>0,2 fm (Legato)</span>
+                            <span>1,2 fm (Soglia rottura E ≥ 2mc²)</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button id="btn-conf-relax" class="px-3 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                            Riavvicina Quark (0,3 fm)
+                        </button>
+                        <button id="btn-conf-break" class="px-3 py-2 rounded-lg text-xs font-medium bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-accent-amber transition">
+                            Tendi fino a Rottura
+                        </button>
+                    </div>
+                `;
+
+                const sepSlider = document.getElementById('conf-sep-slider');
+                sepSlider.addEventListener('input', (e) => {
+                    simConfinement.setSeparation(Number(e.target.value) / 100);
+                    document.getElementById('conf-sep-val').textContent = `${(simConfinement.separation * 1.4).toFixed(2)} fm`;
+                });
+                document.getElementById('btn-conf-relax').addEventListener('click', () => {
+                    simConfinement.init();
+                    renderControlsForTab('confinement');
+                });
+                document.getElementById('btn-conf-break').addEventListener('click', () => {
+                    simConfinement.setSeparation(0.92);
+                    renderControlsForTab('confinement');
+                });
+            }
+
+            if (tab === 'asymptotic') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="asym-energy-slider" class="font-medium text-slate-300">Scala di Energia / Temperatura</label>
+                            <span id="asym-energy-val" class="font-mono text-accent-rose">${Math.round(simAsymptotic.energyScale * 100)}%</span>
+                        </div>
+                        <input id="asym-energy-slider" type="range" min="5" max="100" value="${Math.round(simAsymptotic.energyScale * 100)}" class="w-full">
+                        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                            <span>Nuclei freddi</span>
+                            <span>Soglia QGP (2×10¹² K)</span>
+                            <span>LHC / Big Bang</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button id="btn-asym-cold" class="px-3 py-2 rounded-lg text-xs font-medium bg-sky-500/20 border border-accent-cyan text-sky-200 transition">
+                            Materia Ordinaria (αₛ grande)
+                        </button>
+                        <button id="btn-asym-qgp" class="px-3 py-2 rounded-lg text-xs font-medium bg-rose-500/20 border border-accent-rose text-rose-200 transition">
+                            Plasma QGP (Libertà Asintotica)
+                        </button>
+                    </div>
+                `;
+
+                const eSlider = document.getElementById('asym-energy-slider');
+                eSlider.addEventListener('input', (e) => {
+                    simAsymptotic.energyScale = Number(e.target.value) / 100;
+                    document.getElementById('asym-energy-val').textContent = `${e.target.value}%`;
+                });
+                document.getElementById('btn-asym-cold').addEventListener('click', () => {
+                    simAsymptotic.energyScale = 0.15;
+                    eSlider.value = 15;
+                    document.getElementById('asym-energy-val').textContent = '15%';
+                });
+                document.getElementById('btn-asym-qgp').addEventListener('click', () => {
+                    simAsymptotic.energyScale = 0.88;
+                    eSlider.value = 88;
+                    document.getElementById('asym-energy-val').textContent = '88%';
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+            if (tab === 'color') {
+                const st = simColor.evaluateNeutrality();
+                const comp = simColor.slots.map(s => QCD_COLORS[s.color].short).join(' + ');
+                ui.telemetryBar.innerHTML = `
+                    <span>Composizione: <strong class="text-slate-100">${comp}</strong></span>
+                    <span>Stato QCD: <strong class="${st.isNeutral ? 'text-emerald-300' : 'text-rose-400'}">${st.isNeutral ? 'Singoletto Neutro (Bianco)' : 'Carica Netta (Non Esiste Libero)'}</strong></span>
+                `;
+            } else if (tab === 'gluons') {
+                const cur = simGluons.quarks.map(q => QCD_COLORS[q.color].short).join(' + ');
+                ui.telemetryBar.innerHTML = `
+                    <span>Colori istantanei quark: <strong class="text-sky-300">${cur}</strong></span>
+                    <span>Carica totale protone: <strong class="text-emerald-300">Sempre Bianca (Conservata)</strong></span>
+                `;
+            } else if (tab === 'confinement') {
+                const distFm = (simConfinement.separation * 1.4).toFixed(2);
+                ui.telemetryBar.innerHTML = `
+                    <span>Separazione: <strong class="text-sky-300">${distFm} fm</strong></span>
+                    <span>Stato sistema: <strong class="${simConfinement.broken ? 'text-emerald-300' : 'text-amber-300'}">${simConfinement.broken ? '2 Adroni Neutri (Tubo Spezzato)' : '1 Mesone Teso (Confinato)'}</strong></span>
+                `;
+            } else if (tab === 'asymptotic') {
+                const alphaS = simAsymptotic.getAlphaS();
+                const isQgp = simAsymptotic.energyScale >= 0.62;
+                ui.telemetryBar.innerHTML = `
+                    <span>Accoppiamento αₛ: <strong class="text-sky-300">${alphaS.toFixed(2)}</strong></span>
+                    <span>Fase nucleare: <strong class="${isQgp ? 'text-rose-300' : 'text-emerald-300'}">${isQgp ? 'Plasma di Quark e Gluoni (QGP)' : 'Adroni Confinati'}</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+            if (appState.activeTab === 'color') simColor.init();
+            if (appState.activeTab === 'gluons') simGluons.init();
+            if (appState.activeTab === 'confinement') simConfinement.init();
+            if (appState.activeTab === 'asymptotic') simAsymptotic.init();
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. GESTIONE INTERAZIONI MOUSE / TOUCH SUL CANVAS
+        // =========================================================================
+        function getCanvasCoords(evt) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function updateConfinementFromPointer(px) {
+            const leftX = appState.width * 0.20;
+            const maxRightX = appState.width * 0.80;
+            const newSep = (px - leftX) / (maxRightX - leftX);
+            simConfinement.setSeparation(newSep);
+
+            const sepSlider = document.getElementById('conf-sep-slider');
+            const sepVal = document.getElementById('conf-sep-val');
+            if (sepSlider && sepVal) {
+                sepSlider.value = Math.round(simConfinement.separation * 100);
+                sepVal.textContent = `${(simConfinement.separation * 1.4).toFixed(2)} fm`;
+            }
+        }
+
+        function onPointerDown(evt) {
+            const pos = getCanvasCoords(evt);
+            appState.pointer.isDown = true;
+            appState.pointer.startX = pos.x;
+            appState.pointer.startY = pos.y;
+            appState.pointer.currX = pos.x;
+            appState.pointer.currY = pos.y;
+
+            if (appState.activeTab === 'confinement') {
+                updateConfinementFromPointer(pos.x);
+            }
+        }
+
+        function onPointerMove(evt) {
+            if (!appState.pointer.isDown) return;
+            const pos = getCanvasCoords(evt);
+            appState.pointer.currX = pos.x;
+            appState.pointer.currY = pos.y;
+
+            if (appState.activeTab === 'confinement') {
+                updateConfinementFromPointer(pos.x);
+            }
+        }
+
+        function onPointerUp() {
+            appState.pointer.isDown = false;
+        }
+
+        canvas.addEventListener('mousedown', onPointerDown);
+        window.addEventListener('mousemove', onPointerMove);
+        window.addEventListener('mouseup', onPointerUp);
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.target === canvas) e.preventDefault();
+            onPointerDown(e);
+        }, { passive: false });
+        window.addEventListener('touchmove', (e) => {
+            if (appState.pointer.isDown) onPointerMove(e);
+        }, { passive: false });
+        window.addEventListener('touchend', onPointerUp);
+
+        // =========================================================================
+        // 6. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawStarfieldBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            ctx.fillStyle = 'rgba(226, 232, 240, 0.22)';
+            for (let i = 0; i < 45; i++) {
+                const sx = ((i * 197) % 1000) / 1000 * appState.width;
+                const sy = ((i * 313) % 1000) / 1000 * appState.height;
+                const sr = (i % 3 === 0) ? 1.3 : 0.8;
+                ctx.beginPath();
+                ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                if (appState.activeTab === 'color') simColor.update(dt);
+                if (appState.activeTab === 'gluons') simGluons.update(dt);
+                if (appState.activeTab === 'confinement') simConfinement.update(dt);
+                if (appState.activeTab === 'asymptotic') simAsymptotic.update(dt);
+            }
+
+            drawStarfieldBackground();
+
+            if (appState.activeTab === 'color') simColor.draw();
+            if (appState.activeTab === 'gluons') simGluons.draw();
+            if (appState.activeTab === 'confinement') simConfinement.draw();
+            if (appState.activeTab === 'asymptotic') simAsymptotic.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simColor.init();
+            simGluons.init();
+            simConfinement.init();
+            simAsymptotic.init();
+            switchTab('color');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

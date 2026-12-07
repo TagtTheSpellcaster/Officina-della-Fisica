@@ -1,0 +1,2043 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio di Fisica Nucleare</title>
+    <!-- Caricamento di Tailwind CSS per la struttura responsive e il design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Laboratorio di Fisica Nucleare
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Fisica Moderna &amp; Nucleare
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Struttura del nucleo, isotopi, radioattività &alpha;/&beta;/&gamma;, emivita, fissione e fusione
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (visibili su mobile in alto) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Moduli Sperimentali -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="nuclei" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Nucleo e Isotopi
+                </button>
+                <button data-tab="radiation" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Radioattività &alpha;, &beta;, &gamma;
+                </button>
+                <button data-tab="halflife" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Decadimento ed Emivita (t<sub>1/2</sub>)
+                </button>
+                <button data-tab="reactions" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Fissione e Fusione Nucleare
+                </button>
+            </nav>
+
+            <!-- Controlli globali Desktop -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Teoria -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Nucleo e Isotopi — Costruttore Nuclidico e Stabilità</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[60%] text-right">
+                        Varia protoni Z e neutroni N per esplorare gli isotopi e la valle di stabilità
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[380px] sm:h-[470px] lg:h-[540px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS per ciascun modulo -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente per il modulo attivo -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione Teorica ("Cosa succede?") -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa succede? Forze Nucleari, Isotopi e Stabilità
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo tecnico e formule -->
+                </div>
+            </div>
+
+            <!-- Riquadro Approfondimento / "Nota Tecnica & Applicazioni" -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Nota Tecnica &amp; Applicazioni
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Collegamento storico e osservativo -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LABORATORIO DI FISICA NUCLEARE
+     * Applicazione educativa interattiva a file singolo con 4 moduli sperimentali:
+     * 1. Nucleo e Isotopi: costruttore di nuclidi (Z, N, A), interazione forte vs repulsione coulombiana, curve B/A
+     * 2. Radioattività α, β, γ: emissione di particelle α, β⁻, γ e potere penetrante attraverso carta, alluminio e piombo
+     * 3. Decadimento ed Emivita (t_1/2): simulazione stocastica di N_0 = 200 nuclei e legge esponenziale N(t) = N_0 (1/2)^(t/t_1/2)
+     * 4. Fissione e Fusione Nucleare: scissione di ²³⁵U con reazione a catena controllata vs fusione D-T ad alta temperatura
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. STATO GLOBALE E RIFERIMENTI DOM
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'nuclei', // 'nuclei' | 'radiation' | 'halflife' | 'reactions'
+            paused: false,
+            width: 800,
+            height: 520,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            pointer: {
+                isDown: false,
+                currX: 0,
+                currY: 0
+            }
+        };
+
+        // =========================================================================
+        // 2. CONTENUTI TEORICI DEI QUATTRO MODULI ("Cosa succede?" e "Nota Tecnica")
+        // =========================================================================
+        const MODULES_CONTENT = {
+            nuclei: {
+                title: '1. Nucleo e Isotopi — Costruttore Nuclidico e Stabilità',
+                hint: 'Varia protoni Z e neutroni N per esplorare gli isotopi e la valle di stabilità',
+                heading: 'Cosa succede? Forze Nucleari, Isotopi e Stabilità',
+                body: `
+                    <p>Il nucleo atomico concentra quasi tutta la massa dell'atomo in un raggio dell'ordine di <strong>10<sup>&minus;15</sup> m (femtometri)</strong> ed è composto da <strong>Z protoni</strong> (carica +e) e <strong>N neutroni</strong> (neutri), detti complessivamente <em>nucleoni</em> (<strong>A = Z + N</strong>).</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        Notazione: <sup>A</sup><sub>Z</sub>X &nbsp;&nbsp;|&nbsp;&nbsp; A = Z + N &nbsp;&nbsp;|&nbsp;&nbsp; E<sub>legame</sub> = &Delta;m &middot; c&sup2;
+                    </p>
+                    <p>L'<strong>interazione nucleare forte</strong> (attrattiva, intensissima ma a cortissimo raggio ~1&ndash;2 fm) vince la <strong>repulsione elettrostatica di Coulomb</strong> tra protoni. Gli atomi con lo stesso numero atomico <strong>Z</strong> ma diverso numero di neutroni <strong>N</strong> sono detti <strong>isotopi</strong>: essi hanno identiche proprietà chimiche, ma diversa stabilità nucleare.</p>
+                `,
+                didYouKnow: 'La massa di un nucleo stabile è sempre leggermente inferiore alla somma delle masse dei singoli protoni e neutroni che lo compongono: questa differenza (difetto di massa Δm) corrisponde all\'energia di legame nucleare E = Δm·c² necessaria per separare i nucleoni.'
+            },
+            radiation: {
+                title: '2. Radioattività α, β, γ — Emissioni Nucleari e Potere Penetrante',
+                hint: 'Seleziona il tipo di decadimento, emetti particelle e osserva le barriere di schermatura',
+                heading: 'Cosa succede? Trasmutazione Spontanea e Penetrazione nella Materia',
+                body: `
+                    <p>Un nucleo instabile (radionuclide) raggiunge spontaneamente una configurazione più stabile emettendo particelle o fotoni ad alta energia, trasformandosi spesso in un diverso elemento chimico (<strong>trasmutazione</strong>):</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        &alpha;: <sup>A</sup><sub>Z</sub>X &rarr; <sup>A&minus;4</sup><sub>Z&minus;2</sub>Y + <sup>4</sup><sub>2</sub>He &nbsp;|&nbsp; &beta;<sup>&minus;</sup>: n &rarr; p + e<sup>&minus;</sup> + &nu;&#772;<sub>e</sub> &nbsp;|&nbsp; &gamma;: <sup>A</sup><sub>Z</sub>X* &rarr; <sup>A</sup><sub>Z</sub>X + &gamma;
+                    </p>
+                    <p>Il <strong>potere penetrante</strong> dipende dalla carica e dalla massa: le particelle <strong>&alpha;</strong> (pesanti e con carica +2e) perdono energia in pochi centimetri d'aria e sono fermate da un <strong>foglio di carta</strong>; gli elettroni <strong>&beta;<sup>&minus;</sup></strong> attraversano la carta ma vengono bloccati da pochi millimetri di <strong>alluminio</strong>; i fotoni <strong>&gamma;</strong> (privi di massa e carica) richiedono spessi blocchi di <strong>piombo</strong>.</p>
+                `,
+                didYouKnow: 'La radioattività fu scoperta nel 1896 da Henri Becquerel nei sali di uranio e approfondita da Marie e Pierre Curie (che isolarono polonio e radio). Nel decadimento beta, l\'apparente mancata conservazione dell\'energia portò Wolfgang Pauli nel 1930 a postulare l\'esistenza del neutrino.'
+            },
+            halflife: {
+                title: '3. Decadimento ed Emivita (t₁/₂) — Legge Esponenziale Statistica',
+                hint: 'Osserva il decadimento casuale dei 200 nuclei e la curva teorica N(t) = N₀ · (1/2)^(t / t₁/₂)',
+                heading: 'Cosa succede? Probabilità Quantistica e Tempo di Dimezzamento',
+                body: `
+                    <p>Il decadimento di un singolo nucleo radioattivo è un processo quantistico intrinsecamente casuale: è impossibile prevedere quando decadrà uno specifico atomo, ma per un campione macroscopico la frazione che decade nell'unità di tempo è rigorosamente costante (<strong>costante di decadimento &lambda;</strong>):</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        N(t) = N<sub>0</sub> &middot; e<sup>&minus;&lambda;t</sup> = N<sub>0</sub> &middot; (1/2)<sup>t / t<sub>1/2</sub></sup> &nbsp;&nbsp;|&nbsp;&nbsp; t<sub>1/2</sub> = ln(2) / &lambda; &approx; 0,693 / &lambda;
+                    </p>
+                    <p>L'<strong>emivita (t<sub>1/2</sub>)</strong> è il tempo necessario affinché metà dei nuclei radioattivi iniziali decada. Dopo 1&middot;t<sub>1/2</sub> resta il <strong>50%</strong> del campione, dopo 2&middot;t<sub>1/2</sub> il <strong>25%</strong>, dopo 3&middot;t<sub>1/2</sub> il <strong>12,5%</strong> e così via asintoticamente.</p>
+                `,
+                didYouKnow: 'La datazione radiometrica al Carbonio-14 (t₁/₂ = 5730 anni), ideata da Willard Libby, permette di datare reperti organici fino a circa 50.000 anni fa. Per datare rocce terrestri o meteoriti di miliardi di anni si usano invece coppie a lunga emivita come Uranio-238 / Piombo-206 (t₁/₂ = 4,47 miliardi di anni).'
+            },
+            reactions: {
+                title: '4. Fissione e Fusione Nucleare — Energia dal Difetto di Massa',
+                hint: 'Confronta fissione dell\'Uranio-235 (reazione a catena) e fusione Deuterio-Trizio ad alta T',
+                heading: 'Cosa succede? Scissione dei Nuclei Pesanti e Fusione dei Leggeri',
+                body: `
+                    <p>L'energia di legame per nucleone (<strong>B/A</strong>) raggiunge il massimo attorno al <strong>Ferro-56</strong> (~8,8 MeV/nucleone). Sia la <strong>fissione</strong> di nuclei molto pesanti sia la <strong>fusione</strong> di nuclei molto leggeri producono nuclei più fortemente legati, liberando l'energia corrispondente alla diminuzione di massa:</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        Fissione: <sup>235</sup>U + n &rarr; <sup>141</sup>Ba + <sup>92</sup>Kr + 3n + 200 MeV &nbsp;|&nbsp; Fusione: <sup>2</sup>H + <sup>3</sup>H &rarr; <sup>4</sup>He + n + 17,6 MeV
+                    </p>
+                    <p>Nella <strong>fissione</strong> i neutroni emessi possono innescare una <em>reazione a catena</em> regolata dalle barre di controllo (fattore di moltiplicazione <strong>k &approx; 1</strong>). Nella <strong>fusione</strong> occorre portare il plasma oltre <strong>100 milioni di Kelvin</strong> affinché l'energia cinetica termica e l'effetto tunnel superino la repulsione coulombiana tra i nuclei.</p>
+                `,
+                didYouKnow: 'A parità di massa di combustibile, la fusione Deuterio-Trizio libera circa 4 volte più energia della fissione dell\'Uranio-235 e oltre 4 milioni di volte più energia della combustione del carbone. Nel nucleo del Sole la fusione avviene a 15 milioni di Kelvin grazie all\'enorme pressione gravitazionale e all\'effetto tunnel quantistico.'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO MODULI DI SIMULAZIONE
+        // =========================================================================
+
+        // -------------------------------------------------------------------------
+        // MODULO 1: NUCLEO E ISOTOPI (COSTRUTTORE NUCLIDICO)
+        // -------------------------------------------------------------------------
+        const ELEMENTS_TABLE = [
+            { z: 0, sym: 'n', name: 'Neutrone libero' },
+            { z: 1, sym: 'H', name: 'Idrogeno' },
+            { z: 2, sym: 'He', name: 'Elio' },
+            { z: 3, sym: 'Li', name: 'Litio' },
+            { z: 4, sym: 'Be', name: 'Berillio' },
+            { z: 5, sym: 'B', name: 'Boro' },
+            { z: 6, sym: 'C', name: 'Carbonio' },
+            { z: 7, sym: 'N', name: 'Azoto' },
+            { z: 8, sym: 'O', name: 'Ossigeno' },
+            { z: 9, sym: 'F', name: 'Fluoro' },
+            { z: 10, sym: 'Ne', name: 'Neon' }
+        ];
+
+        // Tabella lookup di stabilità esatta per nuclidi leggeri (Z = 1..10)
+        const STABLE_NUCLIDES = new Set([
+            '1-0',  // 1H (Prozio)
+            '1-1',  // 2H (Deuterio)
+            '2-1',  // 3He
+            '2-2',  // 4He
+            '3-3',  // 6Li
+            '3-4',  // 7Li
+            '4-5',  // 9Be (unico isotopo stabile del Berillio; 8Be decade istantaneamente in 2 alfa!)
+            '5-5',  // 10B
+            '5-6',  // 11B
+            '6-6',  // 12C
+            '6-7',  // 13C
+            '7-7',  // 14N
+            '7-8',  // 15N
+            '8-8',  // 16O
+            '8-9',  // 17O
+            '8-10', // 18O
+            '9-10', // 19F
+            '10-10',// 20Ne
+            '10-11',// 21Ne
+            '10-12' // 22Ne
+        ]);
+
+        const simNuclei = {
+            protonsZ: 6,            // Numero atomico Z [1 .. 10]
+            neutronsN: 6,           // Numero neutroni N [0 .. 14]
+            nucleons: [],           // Posizioni e fasi vibrazionali dei nucleoni
+            electronPhase: 0.0,
+            jitterTime: 0.0,
+
+            init() {
+                this.protonsZ = 6;
+                this.neutronsN = 6; // Carbonio-12 di default
+                this.rebuildNucleus();
+            },
+
+            setNuclide(z, n) {
+                this.protonsZ = Math.max(1, Math.min(10, z));
+                this.neutronsN = Math.max(0, Math.min(14, n));
+                this.rebuildNucleus();
+            },
+
+            rebuildNucleus() {
+                const totalA = this.protonsZ + this.neutronsN;
+                const list = [];
+                for (let i = 0; i < this.protonsZ; i++) list.push({ type: 'p' });
+                for (let i = 0; i < this.neutronsN; i++) list.push({ type: 'n' });
+
+                // Mescolamento deterministico alternato per distribuire uniformemente protoni e neutroni nel nucleo
+                const mixed = [];
+                let pIdx = 0;
+                let nIdx = this.protonsZ;
+                while (pIdx < this.protonsZ || nIdx < totalA) {
+                    if (pIdx < this.protonsZ) mixed.push(list[pIdx++]);
+                    if (nIdx < totalA) mixed.push(list[nIdx++]);
+                }
+
+                // Disposizione a spirale di Vogel (impacchettamento sferico compatto 2D)
+                const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+                this.nucleons = mixed.map((item, idx) => {
+                    const r = idx === 0 ? 0 : Math.sqrt(idx / Math.max(1, totalA)) * (8 + Math.sqrt(totalA) * 5.2);
+                    const theta = idx * goldenAngle;
+                    return {
+                        type: item.type,
+                        baseX: Math.cos(theta) * r,
+                        baseY: Math.sin(theta) * r,
+                        phase: idx * 1.15
+                    };
+                });
+            },
+
+            getStabilityStatus() {
+                const z = this.protonsZ;
+                const n = this.neutronsN;
+                const key = `${z}-${n}`;
+
+                if (z > 1 && n === 0) {
+                    return {
+                        stable: false,
+                        label: 'NON LEGATO (Repulsione Coulombiana)',
+                        detail: 'Senza neutroni l\'interazione forte non basta a tenere uniti i protoni.',
+                        color: '#fb7185'
+                    };
+                }
+                if (z === 4 && n === 4) {
+                    return {
+                        stable: false,
+                        label: 'INSTABILE (Decadimento α istantaneo)',
+                        detail: 'Il Berillio-8 si scinde immediatamente in due particelle alfa (⁴He).',
+                        color: '#fb7185'
+                    };
+                }
+                if (STABLE_NUCLIDES.has(key)) {
+                    return {
+                        stable: true,
+                        label: 'NUCLEO STABILE (Valle di Stabilità)',
+                        detail: 'Equilibrio ottimale tra interazione nucleare forte e repulsione elettrica.',
+                        color: '#34d399'
+                    };
+                }
+                if (n > z + 1) {
+                    return {
+                        stable: false,
+                        label: 'RADIOATTIVO (Eccesso di neutroni → β⁻)',
+                        detail: 'Un neutrone tende a trasformarsi in protone emettendo un elettrone (β⁻).',
+                        color: '#fbbf24'
+                    };
+                }
+                return {
+                    stable: false,
+                    label: 'RADIOATTIVO (Eccesso di protoni → β⁺ / EC)',
+                    detail: 'Un protone tende a trasformarsi in neutrone emettendo un positrone (β⁺).',
+                    color: '#a78bfa'
+                };
+            },
+
+            // Energia di legame per nucleone B/A in MeV (valori realistici per i nuclidi leggeri)
+            getBindingEnergyPerNucleon() {
+                const z = this.protonsZ;
+                const n = this.neutronsN;
+                const a = z + n;
+                if (a <= 1) return 0.0;
+                if (z === 1 && n === 1) return 1.11; // 2H
+                if (z === 1 && n === 2) return 2.83; // 3H
+                if (z === 2 && n === 1) return 2.57; // 3He
+                if (z === 2 && n === 2) return 7.07; // 4He (picco locale molto elevato!)
+                if (z === 6 && n === 6) return 7.68; // 12C
+                if (z === 6 && n === 8) return 7.52; // 14C
+                if (z === 8 && n === 8) return 7.98; // 16O
+                if (z === 10 && n === 10) return 8.03; // 20Ne
+
+                // Formula semi-empirica semplificata di Bethe-Weizsäcker per gli altri casi
+                const symPenalty = 23.0 * Math.pow(n - z, 2) / (a * a);
+                const coulPenalty = 0.71 * z * (z - 1) / Math.pow(a, 4 / 3);
+                const surfPenalty = 17.8 / Math.pow(a, 1 / 3);
+                const val = 15.7 - surfPenalty - coulPenalty - symPenalty;
+                return Math.max(0.0, val);
+            },
+
+            update(dt) {
+                this.electronPhase += dt * 1.4;
+                this.jitterTime += dt * 9.0;
+            },
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const midX = w * 0.56;
+
+                const status = this.getStabilityStatus();
+                const z = this.protonsZ;
+                const n = this.neutronsN;
+                const a = z + n;
+                const elInfo = ELEMENTS_TABLE[z];
+
+                // --- LATO SINISTRO: ATOMO CON ORBITALI ELETTRONICI E NUCLEO ---
+                const cx = midX * 0.50;
+                const cy = h * 0.50;
+                const maxOrbitR = Math.min(midX * 0.43, h * 0.42);
+
+                // Gusci elettronici (K: max 2 elettroni, L: max 8 elettroni)
+                const kCount = Math.min(2, z);
+                const lCount = Math.max(0, z - 2);
+                const rK = maxOrbitR * 0.62;
+                const rL = maxOrbitR * 0.94;
+
+                // Orbita K
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.arc(cx, cy, rK, 0, Math.PI * 2);
+                ctx.stroke();
+
+                if (lCount > 0) {
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, rL, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                ctx.setLineDash([]);
+
+                // Elettroni orbitali (Z elettroni per atomo neutro)
+                ctx.fillStyle = '#38bdf8';
+                for (let i = 0; i < kCount; i++) {
+                    const ang = this.electronPhase * 1.3 + (i * Math.PI);
+                    ctx.beginPath();
+                    ctx.arc(cx + Math.cos(ang) * rK, cy + Math.sin(ang) * rK, 3.3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                for (let i = 0; i < lCount; i++) {
+                    const ang = -this.electronPhase * 0.85 + (i * Math.PI * 2) / lCount;
+                    ctx.beginPath();
+                    ctx.arc(cx + Math.cos(ang) * rL, cy + Math.sin(ang) * rL, 3.3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Campo dell'interazione nucleare forte (alone corto raggio attorno ai nucleoni)
+                const nucRadius = 16 + Math.sqrt(a) * 6.5;
+                const strongGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, nucRadius * 1.45);
+                strongGrad.addColorStop(0.0, status.stable ? 'rgba(52, 211, 153, 0.28)' : 'rgba(251, 191, 36, 0.30)');
+                strongGrad.addColorStop(0.7, 'rgba(167, 139, 250, 0.12)');
+                strongGrad.addColorStop(1.0, 'rgba(7, 9, 14, 0)');
+                ctx.fillStyle = strongGrad;
+                ctx.beginPath();
+                ctx.arc(cx, cy, nucRadius * 1.45, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Disegno dei nucleoni (agitazione maggiore se il nucleo è instabile)
+                const vibAmp = status.stable ? 0.8 : 2.5;
+                for (const nuc of this.nucleons) {
+                    const dx = Math.cos(this.jitterTime + nuc.phase) * vibAmp;
+                    const dy = Math.sin(this.jitterTime * 1.1 + nuc.phase) * vibAmp;
+                    const nx = cx + nuc.baseX + dx;
+                    const ny = cy + nuc.baseY + dy;
+
+                    ctx.beginPath();
+                    ctx.arc(nx, ny, 7.2, 0, Math.PI * 2);
+                    if (nuc.type === 'p') {
+                        ctx.fillStyle = '#fb7185'; // Protone (rosso/rosa)
+                        ctx.fill();
+                        ctx.strokeStyle = '#ffe4e6';
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+
+                        // Simbolo + dentro al protone
+                        ctx.strokeStyle = '#07090e';
+                        ctx.lineWidth = 1.4;
+                        ctx.beginPath();
+                        ctx.moveTo(nx - 2.6, ny);
+                        ctx.lineTo(nx + 2.6, ny);
+                        ctx.moveTo(nx, ny - 2.6);
+                        ctx.lineTo(nx, ny + 2.6);
+                        ctx.stroke();
+                    } else {
+                        ctx.fillStyle = '#94a3b8'; // Neutrone (ardesia/azzurro neutro)
+                        ctx.fill();
+                        ctx.strokeStyle = '#e2e8f0';
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+                    }
+                }
+
+                // Legenda particelle in basso a sinistra
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fb7185';
+                ctx.fillText('● Protone (+e)', cx - 95, h - 16);
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillText('● Neutrone (0)', cx, h - 16);
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText('● Elettrone (−e)', cx + 95, h - 16);
+
+                // --- LATO DESTRO: SCHEDA NUCLIDICA E CURVA ENERGIA DI LEGAME B/A ---
+                const rX = midX + 2;
+                const rY = 16;
+                const rW = w - rX - 16;
+                const rH = h - 32;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(rX, rY, rW, rH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                // Notazione Nuclidica Standard (A / Z / Simbolo)
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '700 28px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(elInfo.sym, rX + 48, rY + 52);
+
+                ctx.font = '600 13px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillText(`${a}`, rX + 44, rY + 34); // Numero di massa A in apice
+                ctx.fillStyle = '#fb7185';
+                ctx.fillText(`${z}`, rX + 44, rY + 55); // Numero atomico Z in pedice
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '700 13px Inter, sans-serif';
+                ctx.fillText(`${elInfo.name}-${a}`, rX + 94, rY + 36);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10.5px "JetBrains Mono", monospace';
+                ctx.fillText(`Z=${z} protoni, N=${n} neutroni`, rX + 94, rY + 54);
+
+                // Riquadro stato di stabilità
+                ctx.fillStyle = 'rgba(21, 28, 42, 0.8)';
+                ctx.strokeStyle = status.color;
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(rX + 14, rY + 70, rW - 28, 52, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = status.color;
+                ctx.font = '700 10.5px "JetBrains Mono", monospace';
+                ctx.fillText(status.label, rX + 22, rY + 88);
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '10px Inter, sans-serif';
+                ctx.fillText(status.detail, rX + 22, rY + 106);
+
+                // Mini-grafico Energia di Legame per Nucleone B/A vs Numero di Massa A
+                const gTop = rY + 144;
+                const gBot = rY + rH - 30;
+                const gLeft = rX + 38;
+                const gRight = rX + rW - 16;
+                const gW = gRight - gLeft;
+                const gH = gBot - gTop;
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 10px Inter, sans-serif';
+                ctx.fillText('Energia di Legame per Nucleone B/A [MeV]', rX + 14, gTop - 8);
+
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(gLeft, gTop);
+                ctx.lineTo(gLeft, gBot);
+                ctx.lineTo(gRight, gBot);
+                ctx.stroke();
+
+                // Curva schematica B/A fino a A = 24
+                const pts = [
+                    [1, 0], [2, 1.11], [3, 2.7], [4, 7.07], [6, 5.3],
+                    [8, 7.06], [12, 7.68], [14, 7.52], [16, 7.98], [20, 8.03], [24, 8.2]
+                ];
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                pts.forEach(([aPt, baPt], idx) => {
+                    const px = gLeft + (aPt / 24) * gW;
+                    const py = gBot - (baPt / 9.5) * gH;
+                    if (idx === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                });
+                ctx.stroke();
+
+                // Punto del nuclide attuale
+                const baCur = this.getBindingEnergyPerNucleon();
+                const curX = gLeft + (Math.min(24, a) / 24) * gW;
+                const curY = gBot - (baCur / 9.5) * gH;
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(curX, curY, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(`B/A = ${baCur.toFixed(2)} MeV/nucleone`, gLeft + 6, gTop + 14);
+            }
+        };
+
+        // -------------------------------------------------------------------------
+        // MODULO 2: RADIOATTIVITÀ α, β, γ E POTERE PENETRANTE
+        // -------------------------------------------------------------------------
+        const simRadiation = {
+            decayMode: 'alpha',     // 'alpha' | 'beta' | 'gamma'
+            continuous: true,
+            emissions: [],          // Particelle/onde emesse in volo verso le barriere
+            emitTimer: 0.0,
+            totalEmitted: 0,
+            stoppedByPaper: 0,
+            stoppedByAl: 0,
+            stoppedByLead: 0,
+
+            init() {
+                this.decayMode = 'alpha';
+                this.continuous = true;
+                this.emissions = [];
+                this.emitTimer = 0.6;
+                this.totalEmitted = 0;
+                this.stoppedByPaper = 0;
+                this.stoppedByAl = 0;
+                this.stoppedByLead = 0;
+            },
+
+            emitSingle() {
+                this.totalEmitted++;
+                this.emissions.push({
+                    type: this.decayMode,
+                    xNorm: 0.0,     // 0 = nucleo sorgente; 0.35 = carta; 0.60 = alluminio; 0.85 = piombo
+                    yOffset: (Math.random() - 0.5) * 44,
+                    phase: Math.random() * Math.PI * 2,
+                    stopped: false,
+                    stopLabel: '',
+                    fade: 1.0
+                });
+            },
+
+            getReactionInfo() {
+                if (this.decayMode === 'alpha') {
+                    return {
+                        title: 'Decadimento Alfa (α)',
+                        eq: '²³⁸₉₂U  →  ²³⁴₉₀Th  +  ⁴₂He²⁺ (Particella α)',
+                        particle: 'Nucleo di Elio-4 (2 protoni + 2 neutroni, carica +2e)',
+                        penetration: 'BASSISSIMO: fermata da un sottile foglio di carta o pochi cm d\'aria.',
+                        col: '#fb7185'
+                    };
+                } else if (this.decayMode === 'beta') {
+                    return {
+                        title: 'Decadimento Beta meno (β⁻)',
+                        eq: '¹⁴₆C  →  ¹⁴₇N  +  e⁻ (Particella β⁻)  +  ν̄ₑ',
+                        particle: 'Elettrone ad alta velocità (carica −e) + antineutrino',
+                        penetration: 'MEDIO: attraversa la carta ma è bloccato da 5 mm di alluminio.',
+                        col: '#38bdf8'
+                    };
+                } else {
+                    return {
+                        title: 'Decadimento Gamma (γ)',
+                        eq: '⁶⁰₂₈Ni*  →  ⁶⁰₂₈Ni  +  γ (Fotone ad alta energia)',
+                        particle: 'Onda elettromagnetica ad altissima frequenza (massa 0, carica 0)',
+                        penetration: 'ALTISSIMO: attraversa carta e alluminio; attenuato solo dal piombo.',
+                        col: '#a78bfa'
+                    };
+                }
+            },
+
+            update(dt) {
+                if (this.continuous) {
+                    this.emitTimer += dt;
+                    if (this.emitTimer >= 0.95) {
+                        this.emitTimer = 0.0;
+                        this.emitSingle();
+                    }
+                }
+
+                // Posizioni normalizzate delle 3 barriere:
+                // Carta: xNorm = 0.36 | Alluminio: xNorm = 0.60 | Piombo: xNorm = 0.84
+                for (let i = this.emissions.length - 1; i >= 0; i--) {
+                    const p = this.emissions[i];
+                    p.phase += dt * 18.0;
+
+                    if (!p.stopped) {
+                        const speed = p.type === 'gamma' ? 0.55 : (p.type === 'beta' ? 0.42 : 0.30);
+                        p.xNorm += speed * dt;
+
+                        if (p.type === 'alpha' && p.xNorm >= 0.35) {
+                            p.xNorm = 0.35;
+                            p.stopped = true;
+                            p.stopLabel = 'Fermata dalla Carta';
+                            this.stoppedByPaper++;
+                        } else if (p.type === 'beta' && p.xNorm >= 0.59) {
+                            p.xNorm = 0.59;
+                            p.stopped = true;
+                            p.stopLabel = 'Fermata dall\'Alluminio';
+                            this.stoppedByAl++;
+                        } else if (p.type === 'gamma' && p.xNorm >= 0.83) {
+                            // Il piombo spesso attenua la quasi totalità dei fotoni gamma
+                            p.xNorm = 0.83;
+                            p.stopped = true;
+                            p.stopLabel = 'Attenuata dal Piombo';
+                            this.stoppedByLead++;
+                        }
+                    } else {
+                        p.fade -= dt * 1.15;
+                        if (p.fade <= 0) {
+                            this.emissions.splice(i, 1);
+                        }
+                    }
+                }
+            },
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const info = this.getReactionInfo();
+
+                // --- Riquadro superiore: Equazione nucleare attiva ---
+                const topX = 16;
+                const topY = 14;
+                const topW = w - 32;
+                const topH = 68;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(topX, topY, topW, topH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = info.col;
+                ctx.font = '700 12px Inter, sans-serif';
+                ctx.fillText(info.title, topX + 14, topY + 22);
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 11.5px "JetBrains Mono", monospace';
+                ctx.fillText(info.eq, topX + 14, topY + 41);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px Inter, sans-serif';
+                ctx.fillText(info.penetration, topX + 14, topY + 58);
+
+                // --- Area centrale/inferiore: Sorgente + 3 Barriere di Schermatura ---
+                const areaY = topY + topH + 12;
+                const areaH = h - areaY - 14;
+                const srcX = 68;
+                const trackStartX = srcX + 26;
+                const trackEndX = w - 36;
+                const trackW = trackEndX - trackStartX;
+                const centerY = areaY + areaH * 0.52;
+
+                // Nucleo sorgente radioattivo a sinistra
+                const srcGrad = ctx.createRadialGradient(srcX, centerY, 4, srcX, centerY, 34);
+                srcGrad.addColorStop(0.0, info.col);
+                srcGrad.addColorStop(0.6, 'rgba(56, 189, 248, 0.25)');
+                srcGrad.addColorStop(1.0, 'rgba(7, 9, 14, 0)');
+                ctx.fillStyle = srcGrad;
+                ctx.beginPath();
+                ctx.arc(srcX, centerY, 34, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = info.col;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(srcX, centerY, 18, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '700 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Nucleo', srcX, centerY - 2);
+                ctx.fillText('Padre', srcX, centerY + 10);
+
+                // 3 Barriere di schermatura (Carta, Alluminio, Piombo)
+                const barriers = [
+                    { xNorm: 0.36, thick: 5, label: 'Carta', sub: '(~0,1 mm)', col: '#e2e8f0' },
+                    { xNorm: 0.60, thick: 14, label: 'Alluminio', sub: '(5 mm)', col: '#38bdf8' },
+                    { xNorm: 0.84, thick: 28, label: 'Piombo (Pb)', sub: '(10 cm)', col: '#a78bfa' }
+                ];
+
+                const barTop = areaY + 26;
+                const barH = areaH - 52;
+
+                barriers.forEach(b => {
+                    const bx = trackStartX + b.xNorm * trackW;
+                    ctx.fillStyle = b.col;
+                    ctx.globalAlpha = 0.26;
+                    ctx.fillRect(bx - b.thick * 0.5, barTop, b.thick, barH);
+                    ctx.globalAlpha = 1.0;
+
+                    ctx.strokeStyle = b.col;
+                    ctx.lineWidth = 1.4;
+                    ctx.strokeRect(bx - b.thick * 0.5, barTop, b.thick, barH);
+
+                    ctx.fillStyle = b.col;
+                    ctx.font = '700 10.5px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(b.label, bx, barTop - 12);
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '9px "JetBrains Mono", monospace';
+                    ctx.fillText(b.sub, bx, barTop + barH + 14);
+                });
+
+                // Disegno delle particelle / onde emesse
+                for (const p of this.emissions) {
+                    const px = trackStartX + p.xNorm * trackW;
+                    const py = centerY + p.yOffset;
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, p.fade);
+
+                    if (p.type === 'alpha') {
+                        // Cluster di 4 nucleoni (2 protoni + 2 neutroni)
+                        const offsets = [[-3, -3], [3, -3], [-3, 3], [3, 3]];
+                        offsets.forEach(([ox, oy], k) => {
+                            ctx.fillStyle = k < 2 ? '#fb7185' : '#94a3b8';
+                            ctx.beginPath();
+                            ctx.arc(px + ox, py + oy, 3.3, 0, Math.PI * 2);
+                            ctx.fill();
+                        });
+                    } else if (p.type === 'beta') {
+                        // Elettrone veloce con scia ciano
+                        ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(px - 18, py);
+                        ctx.lineTo(px, py);
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#38bdf8';
+                        ctx.beginPath();
+                        ctx.arc(px, py, 3.6, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        // Onda elettromagnetica gamma ad alta frequenza
+                        ctx.strokeStyle = '#a78bfa';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        for (let s = -24; s <= 0; s += 2) {
+                            const wy = py + Math.sin((s * 0.45) + p.phase) * 5.5;
+                            if (s === -24) ctx.moveTo(px + s, wy);
+                            else ctx.lineTo(px + s, wy);
+                        }
+                        ctx.stroke();
+                    }
+
+                    if (p.stopped) {
+                        ctx.fillStyle = '#fbbf24';
+                        ctx.font = '600 9px "JetBrains Mono", monospace';
+                        ctx.textAlign = 'right';
+                        ctx.fillText('BLOCCATA', px - 8, py - 8);
+                    }
+                    ctx.restore();
+                }
+            }
+        };
+
+        // -------------------------------------------------------------------------
+        // MODULO 3: DECADIMENTO ED EMIVITA (t_1/2) — 200 NUCLEI STOCASTICI
+        // -------------------------------------------------------------------------
+        const ISOTOPE_PRESETS = {
+            i131: { name: 'Iodio-131 (¹³¹I)', halfLifeStr: '8,02 giorni', halfLifeUnit: 'giorni', halfLifeVal: 8.02 },
+            co60: { name: 'Cobalto-60 (⁶⁰Co)', halfLifeStr: '5,27 anni', halfLifeUnit: 'anni', halfLifeVal: 5.27 },
+            c14:  { name: 'Carbonio-14 (¹⁴C)', halfLifeStr: '5730 anni', halfLifeUnit: 'anni', halfLifeVal: 5730 }
+        };
+
+        const simHalfLife = {
+            isotopeKey: 'c14',
+            timeSpeed: 1.0,         // Velocità simulazione [0.5 .. 3.0]
+            elapsedHalfLives: 0.0,  // Tempo trascorso espresso in multipli di t_1/2 [0 .. 4.5]
+            totalN0: 200,
+            nucleiGrid: [],         // 200 nuclei (decayed: bool, flash: float)
+            historyPoints: [],      // Storico punti (t_hl, remainingRatio)
+
+            init() {
+                this.isotopeKey = 'c14';
+                this.timeSpeed = 1.0;
+                this.resetSample();
+            },
+
+            resetSample() {
+                this.elapsedHalfLives = 0.0;
+                this.nucleiGrid = [];
+                for (let i = 0; i < this.totalN0; i++) {
+                    this.nucleiGrid.push({
+                        decayed: false,
+                        flash: 0.0
+                    });
+                }
+                this.historyPoints = [{ t: 0.0, frac: 1.0 }];
+            },
+
+            getRemainingCount() {
+                let count = 0;
+                for (const item of this.nucleiGrid) {
+                    if (!item.decayed) count++;
+                }
+                return count;
+            },
+
+            update(dt) {
+                if (this.elapsedHalfLives >= 4.5) return;
+
+                const dHalfLife = dt * 0.42 * this.timeSpeed;
+                this.elapsedHalfLives = Math.min(4.5, this.elapsedHalfLives + dHalfLife);
+
+                // Probabilità di decadimento in Δt: p = 1 - (1/2)^(Δt / t_1/2)
+                const probDecay = 1.0 - Math.pow(0.5, dHalfLife);
+
+                for (const item of this.nucleiGrid) {
+                    if (!item.decayed && Math.random() < probDecay) {
+                        item.decayed = true;
+                        item.flash = 1.0;
+                    }
+                    if (item.flash > 0) {
+                        item.flash = Math.max(0, item.flash - dt * 2.2);
+                    }
+                }
+
+                const rem = this.getRemainingCount();
+                const lastPt = this.historyPoints[this.historyPoints.length - 1];
+                if (!lastPt || this.elapsedHalfLives - lastPt.t >= 0.06) {
+                    this.historyPoints.push({
+                        t: this.elapsedHalfLives,
+                        frac: rem / this.totalN0
+                    });
+                }
+            },
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const midX = w * 0.45;
+
+                // --- LATO SINISTRO: GRIGLIA DI 200 NUCLEI RADIOATTIVI ---
+                const boxX = 16;
+                const boxY = 16;
+                const boxW = midX - 24;
+                const boxH = h - 32;
+
+                ctx.fillStyle = '#090d16';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(boxX, boxY, boxW, boxH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                const cols = 10;
+                const rows = 20;
+                const padIn = 18;
+                const cellW = (boxW - padIn * 2) / cols;
+                const cellH = (boxH - 54) / rows;
+                const dotR = Math.min(cellW, cellH) * 0.34;
+
+                for (let idx = 0; idx < this.totalN0; idx++) {
+                    const r = Math.floor(idx / cols);
+                    const c = idx % cols;
+                    const cx = boxX + padIn + (c + 0.5) * cellW;
+                    const cy = boxY + 24 + (r + 0.5) * cellH;
+                    const nuc = this.nucleiGrid[idx];
+
+                    if (nuc.flash > 0.05) {
+                        ctx.fillStyle = `rgba(56, 189, 248, ${nuc.flash * 0.6})`;
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, dotR * 2.2, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    ctx.fillStyle = nuc.decayed ? '#34d399' : '#fbbf24';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, dotR, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Legenda in basso a sinistra
+                ctx.font = '9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillText('● Padre instabile', boxX + boxW * 0.28, boxY + boxH - 10);
+                ctx.fillStyle = '#34d399';
+                ctx.fillText('● Figlio stabile', boxX + boxW * 0.74, boxY + boxH - 10);
+
+                // --- LATO DESTRO: CURVA ESPONENZIALE N(t) = N₀ · (1/2)^(t / t₁/₂) ---
+                const gX = midX + 2;
+                const gY = 16;
+                const gW = w - gX - 16;
+                const gH = h - 32;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(gX, gY, gW, gH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                const iso = ISOTOPE_PRESETS[this.isotopeKey];
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Legge di Decadimento: ${iso.name} (t₁/₂ = ${iso.halfLifeStr})`, gX + 14, gY + 20);
+
+                const pLeft = gX + 44;
+                const pRight = gX + gW - 18;
+                const pTop = gY + 42;
+                const pBottom = gY + gH - 36;
+                const pW = pRight - pLeft;
+                const pH = pBottom - pTop;
+
+                const maxT = 4.5;
+                const tToX = (t) => pLeft + (t / maxT) * pW;
+                const fToY = (f) => pBottom - f * pH;
+
+                // Linee verticali tratteggiate in 1·t1/2 (50%), 2·t1/2 (25%), 3·t1/2 (12.5%), 4·t1/2 (6.25%)
+                [1, 2, 3, 4].forEach(k => {
+                    const tx = tToX(k);
+                    const frac = Math.pow(0.5, k);
+                    const ty = fToY(frac);
+
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                    ctx.setLineDash([3, 3]);
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(tx, pBottom);
+                    ctx.lineTo(tx, ty);
+                    ctx.lineTo(pLeft, ty);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '9px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`${k}·t½`, tx, pBottom + 13);
+                });
+
+                // Assi
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(pLeft, pTop);
+                ctx.lineTo(pLeft, pBottom);
+                ctx.lineTo(pRight, pBottom);
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                ctx.fillText('100%', pLeft - 5, pTop + 5);
+                ctx.fillText('50%', pLeft - 5, fToY(0.5) + 3);
+                ctx.fillText('25%', pLeft - 5, fToY(0.25) + 3);
+                ctx.fillText('0%', pLeft - 5, pBottom);
+
+                // 1. Curva esponenziale teorica N(t) = N_0 (1/2)^(t/t_1/2) [ciano tratteggiata]
+                ctx.save();
+                ctx.strokeStyle = '#38bdf8';
+                ctx.setLineDash([5, 4]);
+                ctx.lineWidth = 2.0;
+                ctx.beginPath();
+                for (let i = 0; i <= 60; i++) {
+                    const tVal = (i / 60) * maxT;
+                    const fVal = Math.pow(0.5, tVal);
+                    const px = tToX(tVal);
+                    const py = fToY(fVal);
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.restore();
+
+                // 2. Curva sperimentale dei nuclei superstiti nel campione [ambra continua]
+                if (this.historyPoints.length > 1) {
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    this.historyPoints.forEach((pt, idx) => {
+                        const px = tToX(pt.t);
+                        const py = fToY(pt.frac);
+                        if (idx === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    });
+                    ctx.stroke();
+                }
+
+                // Legenda grafico
+                ctx.font = '9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText('--- Legge teorica N₀·(1/2)^(t/t½)', pLeft + 8, pTop + 12);
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillText('— Campione simulato (N₀=200)', pLeft + 8, pTop + 26);
+            }
+        };
+
+        // -------------------------------------------------------------------------
+        // MODULO 4: FISSIONE E FUSIONE NUCLEARE
+        // -------------------------------------------------------------------------
+        const simReactions = {
+            mode: 'fission',        // 'fission' | 'fusion'
+            // Parametri Fissione (235U + n)
+            controlRodsPct: 55,     // Inserimento barre di controllo [0 .. 100%] (55% => k ≈ 1 critico)
+            fissionStage: 'idle',   // 'idle' | 'incoming' | 'split'
+            fissionTimer: 0.0,
+            energyPulse: 0.0,
+            chainCount: 1,
+            // Parametri Fusione (2H + 3H)
+            plasmaTempMK: 110,      // Temperatura plasma [10 .. 150 Milioni di Kelvin]
+            fusionStage: 'idle',    // 'idle' | 'approach' | 'fused' | 'rebound'
+            fusionTimer: 0.0,
+
+            init() {
+                this.mode = 'fission';
+                this.controlRodsPct = 55;
+                this.triggerFission();
+                this.plasmaTempMK = 110;
+                this.fusionStage = 'idle';
+                this.fusionTimer = 0.0;
+            },
+
+            triggerFission() {
+                this.fissionStage = 'incoming';
+                this.fissionTimer = 0.0;
+                this.energyPulse = 0.0;
+            },
+
+            triggerFusion() {
+                this.fusionStage = 'approach';
+                this.fusionTimer = 0.0;
+                this.energyPulse = 0.0;
+            },
+
+            // Fattore di moltiplicazione neutronica k in funzione delle barre di controllo
+            getMultiplicationK() {
+                // 0% barre => k = 2.1 (supercritico); 55% barre => k = 1.00 (critico); 100% => k = 0.10 (subcritico)
+                const k = 2.1 - (this.controlRodsPct / 100.0) * 2.0;
+                return Math.max(0.10, k);
+            },
+
+            update(dt) {
+                if (this.energyPulse > 0) {
+                    this.energyPulse = Math.max(0, this.energyPulse - dt * 1.1);
+                }
+
+                if (this.mode === 'fission') {
+                    if (this.fissionStage === 'incoming') {
+                        this.fissionTimer += dt * 0.95;
+                        if (this.fissionTimer >= 1.0) {
+                            this.fissionStage = 'split';
+                            this.fissionTimer = 0.0;
+                            this.energyPulse = 1.0;
+                            const k = this.getMultiplicationK();
+                            if (k > 1.08) {
+                                this.chainCount = Math.min(64, Math.round(this.chainCount * k));
+                            } else if (k >= 0.92) {
+                                this.chainCount = Math.max(1, this.chainCount);
+                            } else {
+                                this.chainCount = Math.max(0, Math.floor(this.chainCount * k));
+                            }
+                        }
+                    } else if (this.fissionStage === 'split') {
+                        this.fissionTimer += dt * 0.65;
+                        if (this.fissionTimer >= 1.6) {
+                            // Se il reattore è critico o supercritico (k >= 0.92), riavvia il ciclo successivo
+                            if (this.getMultiplicationK() >= 0.92) {
+                                this.triggerFission();
+                            } else {
+                                this.fissionStage = 'idle';
+                            }
+                        }
+                    }
+                } else {
+                    // Modalità Fusione Deuterio + Trizio
+                    if (this.fusionStage === 'approach') {
+                        this.fusionTimer += dt * 1.05;
+                        if (this.fusionTimer >= 1.0) {
+                            // Soglia termica + effetto tunnel attorno a 85 MK
+                            if (this.plasmaTempMK >= 85) {
+                                this.fusionStage = 'fused';
+                                this.fusionTimer = 0.0;
+                                this.energyPulse = 1.0;
+                            } else {
+                                this.fusionStage = 'rebound';
+                                this.fusionTimer = 0.0;
+                            }
+                        }
+                    } else if (this.fusionStage === 'fused' || this.fusionStage === 'rebound') {
+                        this.fusionTimer += dt * 0.70;
+                        if (this.fusionTimer >= 1.5) {
+                            this.triggerFusion();
+                        }
+                    }
+                }
+            },
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const topH = h * 0.62;
+
+                // --- PARTE SUPERIORE: CAMERA DI REAZIONE NUCLEARE ---
+                const rX = 16;
+                const rY = 14;
+                const rW = w - 32;
+                const rH = topH - 20;
+                const cx = rX + rW * 0.50;
+                const cy = rY + rH * 0.52;
+
+                ctx.fillStyle = '#090d16';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(rX, rY, rW, rH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                // Onda d'urto energetica (MeV liberati dal difetto di massa)
+                if (this.energyPulse > 0.02) {
+                    const pulseR = (1.0 - this.energyPulse) * 145 + 24;
+                    ctx.strokeStyle = `rgba(251, 191, 36, ${this.energyPulse * 0.85})`;
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, pulseR, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                if (this.mode === 'fission') {
+                    this.drawFissionScene(rX, rY, rW, rH, cx, cy);
+                } else {
+                    this.drawFusionScene(rX, rY, rW, rH, cx, cy);
+                }
+
+                // --- PARTE INFERIORE: CURVA ENERGIA DI LEGAME B/A (PERCHÉ ENTRAMBE LIBERANO ENERGIA) ---
+                const gX = 16;
+                const gY = topH + 2;
+                const gW = w - 32;
+                const gH = h - gY - 14;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(gX, gY, gW, gH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 10.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Curva Energia di Legame per Nucleone (B/A) — Verso il picco di stabilità del Ferro-56', gX + 14, gY + 18);
+
+                const pL = gX + 44;
+                const pR = gX + gW - 18;
+                const pT = gY + 32;
+                const pB = gY + gH - 22;
+                const pW = pR - pL;
+                const pH = pB - pT;
+
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(pL, pT);
+                ctx.lineTo(pL, pB);
+                ctx.lineTo(pR, pB);
+                ctx.stroke();
+
+                // Punti curva B/A fino a A = 240
+                const curvePts = [
+                    [2, 1.1], [4, 7.07], [12, 7.68], [16, 7.98],
+                    [56, 8.79], [100, 8.6], [140, 8.35], [200, 7.9], [235, 7.59]
+                ];
+
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                curvePts.forEach(([aVal, baVal], i) => {
+                    const px = pL + (aVal / 245) * pW;
+                    const py = pB - (baVal / 9.5) * pH;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                });
+                ctx.stroke();
+
+                // Picco Ferro-56
+                const feX = pL + (56 / 245) * pW;
+                const feY = pB - (8.79 / 9.5) * pH;
+                ctx.fillStyle = '#34d399';
+                ctx.beginPath();
+                ctx.arc(feX, feY, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.font = '600 9px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('⁵⁶Fe (Picco 8,8 MeV)', feX, feY - 7);
+
+                // Evidenziazione del salto energetico della modalità attiva
+                if (this.mode === 'fission') {
+                    const uX = pL + (235 / 245) * pW;
+                    const uY = pB - (7.59 / 9.5) * pH;
+                    const prodX = pL + (118 / 245) * pW;
+                    const prodY = pB - (8.5 / 9.5) * pH;
+
+                    ctx.strokeStyle = '#fb7185';
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    ctx.moveTo(uX, uY);
+                    ctx.lineTo(prodX, prodY);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#fb7185';
+                    ctx.fillText('²³⁵U → Frammenti (+200 MeV)', (uX + prodX) * 0.5, prodY - 8);
+                } else {
+                    const dtX = pL + (3 / 245) * pW;
+                    const dtY = pB - (2.2 / 9.5) * pH;
+                    const heX = pL + (4 / 245) * pW;
+                    const heY = pB - (7.07 / 9.5) * pH;
+
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.moveTo(dtX, dtY);
+                    ctx.lineTo(heX, heY);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.textAlign = 'left';
+                    ctx.fillText('²H+³H → ⁴He (+17,6 MeV)', heX + 8, heY + 4);
+                }
+            },
+
+            drawFissionScene(rX, rY, rW, rH, cx, cy) {
+                const k = this.getMultiplicationK();
+
+                // Barre di controllo in Cadmio/Boro che scendono dall'alto in base a controlRodsPct
+                const rodDepth = (this.controlRodsPct / 100.0) * (rH * 0.44);
+                const rodOffsets = [-72, 72];
+                rodOffsets.forEach(dx => {
+                    ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 1.4;
+                    ctx.fillRect(cx + dx - 5, rY + 4, 10, rodDepth);
+                    ctx.strokeRect(cx + dx - 5, rY + 4, 10, rodDepth);
+                });
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Barre di controllo: ${this.controlRodsPct}%  |  Fattore k = ${k.toFixed(2)}`, rX + 12, rY + 18);
+
+                if (this.fissionStage === 'incoming' || this.fissionStage === 'idle') {
+                    // Nucleo bersaglio 235U al centro
+                    ctx.fillStyle = '#fb7185';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#ffe4e6';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#07090e';
+                    ctx.font = '700 10.5px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('²³⁵U', cx, cy + 4);
+
+                    // Neutrone termico in arrivo da sinistra
+                    const t = this.fissionStage === 'incoming' ? this.fissionTimer : 0.0;
+                    const nx = (rX + 45) + t * (cx - rX - 72);
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.beginPath();
+                    ctx.arc(nx, cy, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '9.5px "JetBrains Mono", monospace';
+                    ctx.fillText('n (lento)', nx, cy - 10);
+                } else {
+                    // Scissione in Bario-141 + Kripton-92 + 3 neutroni veloci
+                    const t = Math.min(1.0, this.fissionTimer);
+                    const sep = 26 + t * 88;
+
+                    // Frammento 1: 141Ba
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.beginPath();
+                    ctx.arc(cx - sep * 0.4, cy - sep * 0.55, 17, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#07090e';
+                    ctx.font = '700 9.5px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('¹⁴¹Ba', cx - sep * 0.4, cy - sep * 0.55 + 3);
+
+                    // Frammento 2: 92Kr
+                    ctx.fillStyle = '#a78bfa';
+                    ctx.beginPath();
+                    ctx.arc(cx - sep * 0.35, cy + sep * 0.55, 14, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#07090e';
+                    ctx.fillText('⁹²Kr', cx - sep * 0.35, cy + sep * 0.55 + 3);
+
+                    // 3 Neutroni liberati verso destra (alcuni assorbiti se le barre sono inserite)
+                    const nAngles = [-0.42, 0.0, 0.42];
+                    const activeNeutrons = k > 1.2 ? 3 : (k >= 0.85 ? 1 : 0);
+                    nAngles.forEach((ang, idx) => {
+                        const absorbed = idx >= activeNeutrons && t > 0.45;
+                        const dist = absorbed ? 72 : 24 + t * 145;
+                        const nx = cx + Math.cos(ang) * dist;
+                        const ny = cy + Math.sin(ang) * dist;
+
+                        ctx.fillStyle = absorbed ? 'rgba(56, 189, 248, 0.45)' : '#e2e8f0';
+                        ctx.beginPath();
+                        ctx.arc(nx, ny, 4.2, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = '700 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('+ 200 MeV liberati', cx, rY + rH - 12);
+                }
+            },
+
+            drawFusionScene(rX, rY, rW, rH, cx, cy) {
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(
+                    `Temperatura Plasma: ${this.plasmaTempMK} Milioni K  |  Soglia Fusione D-T: ~85 MK`,
+                    rX + 12,
+                    rY + 18
+                );
+
+                if (this.fusionStage === 'approach' || this.fusionStage === 'idle') {
+                    const t = this.fusionStage === 'approach' ? this.fusionTimer : 0.0;
+                    const dist = 120 * (1.0 - t * 0.86);
+
+                    // Deuterio (1p + 1n) da sinistra
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.beginPath();
+                    ctx.arc(cx - dist, cy, 13, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#07090e';
+                    ctx.font = '700 9.5px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('²H', cx - dist, cy + 3);
+
+                    // Trizio (1p + 2n) da destra
+                    ctx.fillStyle = '#fb7185';
+                    ctx.beginPath();
+                    ctx.arc(cx + dist, cy, 15, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#07090e';
+                    ctx.fillText('³H', cx + dist, cy + 3);
+                } else if (this.fusionStage === 'rebound') {
+                    // Temperatura insufficiente: la repulsione coulombiana respinge i due nuclei
+                    const t = Math.min(1.0, this.fusionTimer);
+                    const dist = 18 + t * 95;
+
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.beginPath();
+                    ctx.arc(cx - dist, cy, 13, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#fb7185';
+                    ctx.beginPath();
+                    ctx.arc(cx + dist, cy, 15, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#fb7185';
+                    ctx.font = '700 10.5px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('BARRIERA COULOMBIANA NON SUPERATA (Aumenta T ≥ 85 MK)', cx, rY + rH - 14);
+                } else {
+                    // Fusione avvenuta: 4He + neutrone veloce (14.1 MeV)
+                    const t = Math.min(1.0, this.fusionTimer);
+                    ctx.fillStyle = '#34d399';
+                    ctx.beginPath();
+                    ctx.arc(cx - t * 32, cy, 17, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#07090e';
+                    ctx.font = '700 10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('⁴He', cx - t * 32, cy + 4);
+
+                    // Neutrone veloce espulso
+                    const nx = cx + 18 + t * 135;
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.beginPath();
+                    ctx.arc(nx, cy - t * 24, 5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = '700 11px "JetBrains Mono", monospace';
+                    ctx.fillText('FUSIONE RIUSCITA! + 17,6 MeV liberati', cx, rY + rH - 12);
+                }
+            }
+        };
+
+        // =========================================================================
+        // 4. GESTIONE INTERFACCIA E CONTROLLI DINAMICI PER SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'nuclei') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="nc-z-slider" class="font-medium text-slate-300">Numero di Protoni (Z)</label>
+                            <span id="nc-z-val" class="font-mono text-accent-rose">Z = ${simNuclei.protonsZ} (${ELEMENTS_TABLE[simNuclei.protonsZ].name})</span>
+                        </div>
+                        <input id="nc-z-slider" type="range" min="1" max="10" step="1" value="${simNuclei.protonsZ}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="nc-n-slider" class="font-medium text-slate-300">Numero di Neutroni (N)</label>
+                            <span id="nc-n-val" class="font-mono text-accent-cyan">N = ${simNuclei.neutronsN} (Massa A = ${simNuclei.protonsZ + simNuclei.neutronsN})</span>
+                        </div>
+                        <input id="nc-n-slider" type="range" min="0" max="14" step="1" value="${simNuclei.neutronsN}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Isotopi Notevoli (Preset Rapidi)</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button data-z="1" data-n="0" class="nc-preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">Idrogeno-1 (¹H)</button>
+                            <button data-z="1" data-n="1" class="nc-preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">Deuterio (²H)</button>
+                            <button data-z="1" data-n="2" class="nc-preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-amber-200 border border-space-600 transition">Trizio (³H - β⁻)</button>
+                            <button data-z="2" data-n="2" class="nc-preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-emerald-200 border border-space-600 transition">Elio-4 (⁴He)</button>
+                            <button data-z="6" data-n="6" class="nc-preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-emerald-200 border border-space-600 transition">Carbonio-12 (¹²C)</button>
+                            <button data-z="6" data-n="8" class="nc-preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-amber-200 border border-space-600 transition">Carbonio-14 (¹⁴C - β⁻)</button>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('nc-z-slider').addEventListener('input', (e) => {
+                    simNuclei.setNuclide(Number(e.target.value), simNuclei.neutronsN);
+                    renderControlsForTab('nuclei');
+                });
+                document.getElementById('nc-n-slider').addEventListener('input', (e) => {
+                    simNuclei.setNuclide(simNuclei.protonsZ, Number(e.target.value));
+                    renderControlsForTab('nuclei');
+                });
+                document.querySelectorAll('.nc-preset-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simNuclei.setNuclide(Number(btn.dataset.z), Number(btn.dataset.n));
+                        renderControlsForTab('nuclei');
+                    });
+                });
+            }
+
+            if (tab === 'radiation') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Tipo di Decadimento Radioattivo</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button data-mode="alpha" class="rd-mode-btn px-2.5 py-2 rounded-lg text-xs font-semibold border transition ${simRadiation.decayMode === 'alpha' ? 'bg-rose-500/20 border-accent-rose text-rose-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Alfa (&alpha;)
+                            </button>
+                            <button data-mode="beta" class="rd-mode-btn px-2.5 py-2 rounded-lg text-xs font-semibold border transition ${simRadiation.decayMode === 'beta' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Beta (&beta;<sup>&minus;</sup>)
+                            </button>
+                            <button data-mode="gamma" class="rd-mode-btn px-2.5 py-2 rounded-lg text-xs font-semibold border transition ${simRadiation.decayMode === 'gamma' ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Gamma (&gamma;)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button id="rd-emit-btn" class="px-3 py-2.5 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-accent-amber transition">
+                            Emetti Impulso Singolo
+                        </button>
+                        <button id="rd-cont-btn" class="px-3 py-2.5 rounded-lg text-xs font-semibold border transition ${simRadiation.continuous ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                            Flusso: ${simRadiation.continuous ? 'CONTINUO' : 'MANUALE'}
+                        </button>
+                    </div>
+                `;
+
+                document.querySelectorAll('.rd-mode-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simRadiation.decayMode = btn.dataset.mode;
+                        simRadiation.emissions = [];
+                        simRadiation.emitSingle();
+                        renderControlsForTab('radiation');
+                    });
+                });
+                document.getElementById('rd-emit-btn').addEventListener('click', () => {
+                    simRadiation.emitSingle();
+                });
+                document.getElementById('rd-cont-btn').addEventListener('click', () => {
+                    simRadiation.continuous = !simRadiation.continuous;
+                    renderControlsForTab('radiation');
+                });
+            }
+
+            if (tab === 'halflife') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Scelta del Radionuclide</label>
+                        <div class="grid grid-cols-1 gap-1.5">
+                            <button data-iso="i131" class="hl-iso-btn px-3 py-2 rounded-lg text-xs font-medium border transition text-left ${simHalfLife.isotopeKey === 'i131' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Iodio-131 (<sup>131</sup>I) &mdash; t<sub>1/2</sub> = 8,02 giorni
+                            </button>
+                            <button data-iso="co60" class="hl-iso-btn px-3 py-2 rounded-lg text-xs font-medium border transition text-left ${simHalfLife.isotopeKey === 'co60' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Cobalto-60 (<sup>60</sup>Co) &mdash; t<sub>1/2</sub> = 5,27 anni
+                            </button>
+                            <button data-iso="c14" class="hl-iso-btn px-3 py-2 rounded-lg text-xs font-medium border transition text-left ${simHalfLife.isotopeKey === 'c14' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Carbonio-14 (<sup>14</sup>C) &mdash; t<sub>1/2</sub> = 5730 anni
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="hl-speed-slider" class="font-medium text-slate-300">Velocità Temporale Simulazione</label>
+                            <span id="hl-speed-val" class="font-mono text-accent-cyan">${simHalfLife.timeSpeed.toFixed(1)}x</span>
+                        </div>
+                        <input id="hl-speed-slider" type="range" min="0.4" max="2.6" step="0.2" value="${simHalfLife.timeSpeed}" class="w-full">
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="hl-new-btn" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-accent-amber transition">
+                            Nuovo Campione Radioattivo (N<sub>0</sub> = 200)
+                        </button>
+                    </div>
+                `;
+
+                document.querySelectorAll('.hl-iso-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simHalfLife.isotopeKey = btn.dataset.iso;
+                        simHalfLife.resetSample();
+                        renderControlsForTab('halflife');
+                    });
+                });
+                document.getElementById('hl-speed-slider').addEventListener('input', (e) => {
+                    simHalfLife.timeSpeed = Number(e.target.value);
+                    document.getElementById('hl-speed-val').textContent = `${simHalfLife.timeSpeed.toFixed(1)}x`;
+                });
+                document.getElementById('hl-new-btn').addEventListener('click', () => {
+                    simHalfLife.resetSample();
+                });
+            }
+
+            if (tab === 'reactions') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Reazione Nucleare</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="rx-mode-fission" class="px-3 py-2 rounded-lg text-xs font-semibold border transition ${simReactions.mode === 'fission' ? 'bg-rose-500/20 border-accent-rose text-rose-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Fissione (<sup>235</sup>U + n)
+                            </button>
+                            <button id="rx-mode-fusion" class="px-3 py-2 rounded-lg text-xs font-semibold border transition ${simReactions.mode === 'fusion' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Fusione (<sup>2</sup>H + <sup>3</sup>H)
+                            </button>
+                        </div>
+                    </div>
+
+                    ${simReactions.mode === 'fission' ? `
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="rx-rods-slider" class="font-medium text-slate-300">Barre di Controllo (Cadmio/Boro)</label>
+                                <span id="rx-rods-val" class="font-mono text-accent-cyan">${simReactions.controlRodsPct}% (k = ${simReactions.getMultiplicationK().toFixed(2)})</span>
+                            </div>
+                            <input id="rx-rods-slider" type="range" min="0" max="100" step="5" value="${simReactions.controlRodsPct}" class="w-full">
+                        </div>
+                        <div class="pt-1">
+                            <button id="rx-trig-btn" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-semibold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-accent-rose transition">
+                                Invia Neutrone Termico su <sup>235</sup>U
+                            </button>
+                        </div>
+                    ` : `
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="rx-temp-slider" class="font-medium text-slate-300">Temperatura del Plasma</label>
+                                <span id="rx-temp-val" class="font-mono text-accent-amber">${simReactions.plasmaTempMK} Milioni K</span>
+                            </div>
+                            <input id="rx-temp-slider" type="range" min="10" max="150" step="5" value="${simReactions.plasmaTempMK}" class="w-full">
+                        </div>
+                        <div class="pt-1">
+                            <button id="rx-trig-btn" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-accent-cyan transition">
+                                Accelera Nuclei <sup>2</sup>H + <sup>3</sup>H
+                            </button>
+                        </div>
+                    `}
+                `;
+
+                document.getElementById('rx-mode-fission').addEventListener('click', () => {
+                    simReactions.mode = 'fission';
+                    simReactions.triggerFission();
+                    renderControlsForTab('reactions');
+                });
+                document.getElementById('rx-mode-fusion').addEventListener('click', () => {
+                    simReactions.mode = 'fusion';
+                    simReactions.triggerFusion();
+                    renderControlsForTab('reactions');
+                });
+
+                if (simReactions.mode === 'fission') {
+                    document.getElementById('rx-rods-slider').addEventListener('input', (e) => {
+                        simReactions.controlRodsPct = Number(e.target.value);
+                        document.getElementById('rx-rods-val').textContent = `${simReactions.controlRodsPct}% (k = ${simReactions.getMultiplicationK().toFixed(2)})`;
+                    });
+                    document.getElementById('rx-trig-btn').addEventListener('click', () => {
+                        simReactions.triggerFission();
+                    });
+                } else {
+                    document.getElementById('rx-temp-slider').addEventListener('input', (e) => {
+                        simReactions.plasmaTempMK = Number(e.target.value);
+                        document.getElementById('rx-temp-val').textContent = `${simReactions.plasmaTempMK} Milioni K`;
+                    });
+                    document.getElementById('rx-trig-btn').addEventListener('click', () => {
+                        simReactions.triggerFusion();
+                    });
+                }
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+            if (tab === 'nuclei') {
+                const z = simNuclei.protonsZ;
+                const n = simNuclei.neutronsN;
+                const a = z + n;
+                const st = simNuclei.getStabilityStatus();
+                ui.telemetryBar.innerHTML = `
+                    <span>Nuclide: <strong class="text-sky-300">${ELEMENTS_TABLE[z].name}-${a} (Z=${z}, N=${n})</strong></span>
+                    <span>Stato: <strong style="color:${st.color}">${st.stable ? 'Stabile' : 'Instabile'}</strong> &nbsp;|&nbsp; B/A: <strong class="text-amber-300">${simNuclei.getBindingEnergyPerNucleon().toFixed(2)} MeV</strong></span>
+                `;
+            } else if (tab === 'radiation') {
+                ui.telemetryBar.innerHTML = `
+                    <span>Emissioni totali: <strong class="text-amber-300">${simRadiation.totalEmitted}</strong></span>
+                    <span>Assorbimenti &mdash; Carta: <strong class="text-slate-200">${simRadiation.stoppedByPaper}</strong> | Alluminio: <strong class="text-sky-300">${simRadiation.stoppedByAl}</strong> | Piombo: <strong class="text-violet-300">${simRadiation.stoppedByLead}</strong></span>
+                `;
+            } else if (tab === 'halflife') {
+                const rem = simHalfLife.getRemainingCount();
+                const pct = ((rem / simHalfLife.totalN0) * 100).toFixed(1);
+                ui.telemetryBar.innerHTML = `
+                    <span>Tempo trascorso: <strong class="text-sky-300">${simHalfLife.elapsedHalfLives.toFixed(2)} &middot; t<sub>1/2</sub></strong></span>
+                    <span>Nuclei superstiti N(t): <strong class="text-amber-300">${rem} / ${simHalfLife.totalN0} (${pct}%)</strong></span>
+                `;
+            } else if (tab === 'reactions') {
+                if (simReactions.mode === 'fission') {
+                    const k = simReactions.getMultiplicationK();
+                    const regime = k > 1.08 ? 'Supercritico (k > 1)' : (k >= 0.92 ? 'Critico Controllato (k ≈ 1)' : 'Subcritico (k < 1)');
+                    ui.telemetryBar.innerHTML = `
+                        <span>Reazione: <strong class="text-rose-300"><sup>235</sup>U + n &rarr; <sup>141</sup>Ba + <sup>92</sup>Kr + 3n (+200 MeV)</strong></span>
+                        <span>Regime reattore: <strong class="text-emerald-300">${regime}</strong></span>
+                    `;
+                } else {
+                    const ready = simReactions.plasmaTempMK >= 85;
+                    ui.telemetryBar.innerHTML = `
+                        <span>Reazione: <strong class="text-sky-300"><sup>2</sup>H + <sup>3</sup>H &rarr; <sup>4</sup>He + n (+17,6 MeV)</strong></span>
+                        <span>Condizione plasma: <strong class="${ready ? 'text-emerald-300' : 'text-rose-300'}">${ready ? 'Ignizione / Fusione Attiva' : 'Sotto soglia coulombiana'}</strong></span>
+                    `;
+                }
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+            if (appState.activeTab === 'nuclei') simNuclei.init();
+            if (appState.activeTab === 'radiation') simRadiation.init();
+            if (appState.activeTab === 'halflife') simHalfLife.init();
+            if (appState.activeTab === 'reactions') simReactions.init();
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. INTERAZIONI DIRETTE MOUSE / TOUCH SUL CANVAS
+        // =========================================================================
+        function getCanvasCoords(evt) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function onPointerDown(evt) {
+            getCanvasCoords(evt);
+            appState.pointer.isDown = true;
+
+            if (appState.activeTab === 'radiation') {
+                simRadiation.emitSingle();
+            } else if (appState.activeTab === 'halflife') {
+                if (simHalfLife.elapsedHalfLives >= 4.4) {
+                    simHalfLife.resetSample();
+                }
+            } else if (appState.activeTab === 'reactions') {
+                if (simReactions.mode === 'fission') simReactions.triggerFission();
+                else simReactions.triggerFusion();
+            }
+        }
+
+        function onPointerUp() {
+            appState.pointer.isDown = false;
+        }
+
+        canvas.addEventListener('mousedown', onPointerDown);
+        window.addEventListener('mouseup', onPointerUp);
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.target === canvas) e.preventDefault();
+            onPointerDown(e);
+        }, { passive: false });
+        window.addEventListener('touchend', onPointerUp);
+
+        // =========================================================================
+        // 6. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawLabBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            // Griglia millimetrata tecnica discreta
+            ctx.strokeStyle = 'rgba(33, 43, 64, 0.28)';
+            ctx.lineWidth = 1;
+            const step = 36;
+            for (let x = step; x < appState.width; x += step) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, appState.height);
+                ctx.stroke();
+            }
+            for (let y = step; y < appState.height; y += step) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(appState.width, y);
+                ctx.stroke();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                if (appState.activeTab === 'nuclei') simNuclei.update(dt);
+                if (appState.activeTab === 'radiation') simRadiation.update(dt);
+                if (appState.activeTab === 'halflife') simHalfLife.update(dt);
+                if (appState.activeTab === 'reactions') simReactions.update(dt);
+            }
+
+            drawLabBackground();
+
+            if (appState.activeTab === 'nuclei') simNuclei.draw();
+            if (appState.activeTab === 'radiation') simRadiation.draw();
+            if (appState.activeTab === 'halflife') simHalfLife.draw();
+            if (appState.activeTab === 'reactions') simReactions.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simNuclei.init();
+            simRadiation.init();
+            simHalfLife.init();
+            simReactions.init();
+            switchTab('nuclei');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

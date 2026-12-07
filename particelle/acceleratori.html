@@ -1,0 +1,1992 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio: Gli Acceleratori di Particelle</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        lab: {
+                            950: '#070a12',
+                            900: '#0b0f19',
+                            800: '#131a2b',
+                            700: '#1d2942',
+                            600: '#2d3f63',
+                        },
+                        acc: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            emerald: '#34d399',
+                            rose: '#fb7185',
+                            violet: '#a78bfa'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0b0f19;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #131a2b;
+            border: 1px solid #1d2942;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -7px;
+            border: 2px solid #0b0f19;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #131a2b;
+            border: 1px solid #1d2942;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0b0f19;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0f19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1d2942;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #2d3f63;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione -->
+    <header class="bg-lab-900/95 backdrop-blur border-b border-lab-700/90 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <!-- Icona vettoriale tecnica: Anello Sincrotrone + Iniettore Lineare -->
+                    <svg class="w-8 h-8 shrink-0" viewBox="0 0 36 36" fill="none" stroke-width="1.7" aria-hidden="true">
+                        <circle cx="20" cy="18" r="11" stroke="#38bdf8" />
+                        <circle cx="20" cy="18" r="7.5" stroke="#1d2942" stroke-dasharray="2.5 2.5" />
+                        <path d="M3 24L11.5 19.5" stroke="#fbbf24" stroke-linecap="round" />
+                        <circle cx="29.5" cy="12.5" r="2.6" fill="#34d399" />
+                        <circle cx="11" cy="24.5" r="2.2" fill="#fb7185" />
+                    </svg>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                                Laboratorio: Gli Acceleratori di Particelle
+                            </h1>
+                            <span class="hidden sm:inline-block text-[11px] font-mono px-2 py-0.5 rounded bg-lab-800 text-acc-cyan border border-lab-700">
+                                Fisica Sperimentale &amp; LHC
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                            Super-microscopi quantistici, campi elettromagnetici e collisioni ad altissima energia
+                        </p>
+                    </div>
+                </div>
+
+                <button id="btn-reset-mobile" class="lg:hidden px-3 py-1.5 rounded-lg text-xs font-medium bg-lab-800 hover:bg-lab-700 text-slate-200 border border-lab-600 transition">
+                    Reset
+                </button>
+            </div>
+
+            <!-- Schede dei 4 Laboratori -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5">
+                <button data-tab="microscope" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Il Super-Microscopio
+                </button>
+                <button data-tab="fields" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Campi Elettrici e Magnetici
+                </button>
+                <button data-tab="architectures" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Lineare vs Circolare
+                </button>
+                <button data-tab="detectors_life" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Rivelatori e Vita Reale
+                </button>
+            </nav>
+
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-lab-800 hover:bg-lab-700 text-slate-200 border border-lab-600 transition">
+                    Ripristina Modulo
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Colonna Sinistra: Canvas Simulazione + Box Didattici -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-4">
+            <div class="relative w-full bg-lab-800/90 backdrop-blur rounded-xl border border-lab-700/90 overflow-hidden shadow-xl">
+                <!-- Intestazione Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-lab-950/90 border-b border-lab-700 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-200">1. Cos'è e Perché Serve (Il Super-Microscopio)</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[55%] text-right">
+                        Aumenta l'energia del fascio per accorciare la lunghezza d'onda λ
+                    </span>
+                </div>
+                
+                <!-- Contenitore Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[390px] sm:h-[465px] lg:h-[525px] bg-lab-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Barra Telemetria in Tempo Reale -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-lab-900 border-t border-lab-700 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Box Esplicativi: "Cosa succede?" e "Perché importa?" -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-lab-800/80 backdrop-blur rounded-xl border border-lab-700/90 p-4 sm:p-5">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="w-2 h-2 rounded-full bg-acc-cyan"></span>
+                        <h2 id="exp-heading" class="text-sm sm:text-base font-semibold text-slate-100">
+                            Cosa succede?
+                        </h2>
+                    </div>
+                    <div id="exp-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed space-y-2">
+                        <!-- Spiegazione fisica chiara -->
+                    </div>
+                </div>
+
+                <div class="bg-lab-800/80 backdrop-blur rounded-xl border border-lab-700/90 p-4 sm:p-5">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="w-2 h-2 rounded-full bg-acc-amber"></span>
+                        <h2 id="imp-heading" class="text-sm sm:text-base font-semibold text-slate-100">
+                            Perché importa?
+                        </h2>
+                    </div>
+                    <div id="imp-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed space-y-2">
+                        <!-- Impatto scientifico e tecnologico -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Colonna Destra: Controlli Interattivi + Metriche / Soglie + Approfondimento -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Pannello Controlli -->
+            <div class="bg-lab-800/80 backdrop-blur rounded-xl border border-lab-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-acc-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Pannello Metriche / Soglie / Dettagli -->
+            <div id="metrics-panel" class="bg-lab-800/80 backdrop-blur rounded-xl border border-lab-700/90 p-4 sm:p-5">
+                <!-- Popolato dinamicamente -->
+            </div>
+
+            <!-- Box Principio Fisico -->
+            <div id="law-panel" class="bg-lab-900/90 rounded-xl border border-lab-700 p-4 sm:p-5">
+                <!-- Popolato dinamicamente -->
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LABORATORIO: GLI ACCELERATORI DI PARTICELLE
+     * Applicazione educativa interattiva a file singolo in italiano per studenti delle scuole medie.
+     * 4 Laboratori:
+     * 1. Cos'è e Perché Serve (Il Super-Microscopio: λ = h/p + Fabbrica di Massa E = mc²)
+     * 2. Come Funziona: Accelerare e Curvare (Cavità RF + Magneti Dipolari Superconduttori + Vuoto Ultra-Spinto)
+     * 3. Lineare vs Circolare (LINAC vs Sincrotrone LHC 27 km + Catena di Accelerazione del CERN)
+     * 4. Dentro lo Scontro e nella Vita Quotidiana (Rivelatore a Cipolla CMS/ATLAS + 4 Applicazioni Reali)
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. RIFERIMENTI DOM E STATO GLOBALE
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnReset: document.getElementById('btn-reset'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            metricsPanel: document.getElementById('metrics-panel'),
+            lawPanel: document.getElementById('law-panel'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            impHeading: document.getElementById('imp-heading'),
+            impBody: document.getElementById('imp-body'),
+        };
+
+        const appState = {
+            activeTab: 'microscope', // 'microscope' | 'fields' | 'architectures' | 'detectors_life'
+            width: 800,
+            height: 525,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0
+        };
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO LABORATORI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            microscope: {
+                title: '1. Cos\'è e Perché Serve (Il Super-Microscopio)',
+                hint: 'Aumenta l\'energia del fascio per accorciare λ e sbloccare nuove particelle',
+                expHeading: 'Cosa succede?',
+                expBody: `
+                    <p>Un acceleratore di particelle ha <strong>due compiti fondamentali</strong>. Il primo è funzionare come un <strong>Super-Microscopio</strong>: secondo la fisica quantistica (<em>relazione di de Broglie, λ = h / p</em>), ogni particella in movimento viaggia come un'onda. Più la acceleri ad alta energia, più la sua <strong>lunghezza d'onda λ diventa corta</strong>, permettendole di distinguere dettagli minuscoli senza "scavalcarli".</p>
+                    <p>Il secondo compito è agire come una <strong>Macchina del Tempo e Fabbrica di Massa (E = mc²)</strong>: facendo scontrare particelle ad altissima energia, tutta l'energia cinetica dello scontro si trasforma in nuove particelle pesanti ed effimere.</p>
+                `,
+                impHeading: 'Perché importa?',
+                impBody: `
+                    <p>Con la luce visibile di un microscopio scolastico possiamo vedere cellule e batteri, ma gli atomi sono migliaia di volte più piccoli delle onde della luce! Per "fotografare" il nucleo atomico e scoprire i <strong>3 quark</strong> al suo interno sono serviti acceleratori sempre più potenti.</p>
+                    <p>Allo stesso modo, concentrando miliardi di elettronvolt nello scontro tra due protoni, i fisici ricreano le condizioni dei <strong>primi miliardesimi di secondo dopo il Big Bang</strong>, osservando particelle come il <strong>Bosone di Higgs (125 GeV)</strong>.</p>
+                `,
+                lawTitle: 'Due Leggi Universali: λ = h / p   e   E = mc²',
+                lawBody: '1) Risoluzione di de Broglie (λ = h / p): per vedere un oggetto piccolo serve un\'onda con lunghezza d\'onda λ più piccola dell\'oggetto stesso. 2) Equivalenza Massa-Energia (E = mc²): l\'energia di collisione può materializzare particelle pesanti che oggi non esistono stabilmente in natura.'
+            },
+            fields: {
+                title: '2. Come Funziona: Accelerare e Curvare (Campi Elettrici e Magnetici)',
+                hint: 'Sincronizza le cavità RF e regola il campo magnetico B per non perdere il fascio',
+                expHeading: 'Cosa succede?',
+                expBody: `
+                    <p>Per accelerare un fascio di protoni servono due strumenti distinti dell'elettromagnetismo:</p>
+                    <p><strong>1. I Campi Elettrici spingono (danno velocità ed energia):</strong> nelle <em>cavità a radiofrequenza (RF)</em> il campo elettrico tira in avanti i protoni positivi con una carica negativa davanti a loro e li spinge da dietro con una carica positiva, invertendo polarità milioni di volte al secondo.</p>
+                    <p><strong>2. I Campi Magnetici curvano (forza di Lorentz):</strong> i magneti superconduttori non aumentano la velocità, ma esercitano una forza perpendicolare che piega la traiettoria mantenendo il fascio al centro del tubo.</p>
+                `,
+                impHeading: 'Perché importa?',
+                impBody: `
+                    <p>Tutto avviene dentro un <strong>tubo a vuoto ultra-spinto</strong> (con una pressione 10 volte inferiore a quella sulla superficie della Luna!): se restasse anche poca aria, i protoni sbatterebbero contro le molecole di gas disperdendosi subito.</p>
+                    <p>Inoltre, per produrre campi magnetici potentissimi fino a <strong>8,3 Tesla</strong> senza fondere i cavi, i magneti di LHC sono raffreddati con elio liquido a <strong>−271,3 °C (1,9 K)</strong>, più freddo dello spazio interstellare!</p>
+                `,
+                lawTitle: 'La Regola d\'Oro: Elettrico = Accelera · Magnetico = Curva',
+                lawBody: 'La forza magnetica di Lorentz F = q · (v × B) è sempre perpendicolare alla velocità v: quindi non compie lavoro (non cambia l\'energia cinetica), ma curva la traiettoria con raggio R = p / (|q| · B). Più cresce l\'energia p, più il campo B deve salire!'
+            },
+            architectures: {
+                title: '3. Lineare vs Circolare (LINAC e Sincrotrone LHC)',
+                hint: 'Confronta il LINAC rettilineo, il Sincrotrone LHC e la Catena del CERN',
+                expHeading: 'Cosa succede?',
+                expBody: `
+                    <p>Esistono due grandi famiglie di acceleratori:</p>
+                    <p><strong>LINAC (Acceleratore Lineare):</strong> è un tubo dritto in cui le particelle attraversano una fila di cavità RF una sola volta. Non perde energia per radiazione nelle curve, ma per raggiungere energie altissime dovrebbe essere lungo decine di chilometri.</p>
+                    <p><strong>SINCROTRONE (es. LHC, anello di 27 km):</strong> le particelle girano in cerchio ripassando <strong>11.245 volte al secondo</strong> nelle stesse cavità RF! Ad ogni giro ricevono una nuova spinta, mentre i magneti aumentano sincronamente il campo B per trattenerle nell'anello.</p>
+                `,
+                impHeading: 'Perché importa?',
+                impBody: `
+                    <p>Vicino alla velocità della luce <strong>c = 299.792.458 m/s</strong> accade un fenomeno previsto dalla Relatività di Einstein: i protoni non possono superare <em>c</em>! Quando aggiungi energia, la loro velocità cresce di pochissimo (da 0,999997 c a <strong>0,999999991 c</strong>), ma aumenta enormemente la loro <strong>energia relativistica (massa-energia)</strong>.</p>
+                    <p>Al CERN i protoni non partono subito a tutta potenza: attraversano una <strong>catena di 5 acceleratori</strong> sempre più grandi (LINAC 4 → Booster → PS → SPS → LHC).</p>
+                `,
+                lawTitle: 'Il Muro della Velocità della Luce (c)',
+                lawBody: 'In un acceleratore relativistico l\'energia totale è E = γ · m₀c². Anche quando la velocità è già al 99,9999991% di c, ogni nuova spinta elettrica continua ad aumentare il fattore relativistico γ e l\'energia disponibile per gli scontri!'
+            },
+            detectors_life: {
+                title: '4. Dentro lo Scontro e nella Vita Quotidiana',
+                hint: 'Esplora il Rivelatore a Cipolla (CMS/ATLAS) o le 4 Applicazioni Reali',
+                expHeading: 'Cosa succede?',
+                expBody: `
+                    <p>Nei punti in cui i fasci opposti si scontrano (40 milioni di volte al secondo!), enormi cilindri alti come palazzi di 5 piani — chiamati <strong>rivelatori a cipolla</strong> come <em>ATLAS</em> e <em>CMS</em> — avvolgono il punto d'impatto.</p>
+                    <p>Ogni strato concentrico riconosce e misura particelle diverse: il <strong>Tracciatore al Silicio</strong> fotografa le curve delle cariche; il <strong>Calorimetro Elettromagnetico</strong> ferma elettroni e fotoni; il <strong>Calorimetro Adronico</strong> assorbe protoni e neutroni; le <strong>Camere esterne</strong> intercettano i <em>muoni</em> penetranti.</p>
+                `,
+                impHeading: 'Perché importa?',
+                impBody: `
+                    <p>Solo l'1% degli acceleratori nel mondo fa ricerca sul Big Bang: gli altri <strong>30.000 acceleratori</strong> lavorano ogni giorno negli ospedali, nei musei e nei laboratori di ricerca!</p>
+                    <p>Dalla <strong>Adroterapia oncologica</strong> che colpisce i tumori risparmiando i tessuti sani grazie al <em>picco di Bragg</em>, fino ai radiofarmaci per la PET, allo studio della struttura dei virus con la luce di sincrotrone e alla datazione al radiocarbonio dei reperti archeologici.</p>
+                `,
+                lawTitle: 'Fotocamere Digitali da 100 Milioni di Pixel',
+                lawBody: 'Un rivelatore come CMS pesa 14.000 tonnellate (più della Torre Eiffel!) e scatta fino a 40 milioni di "fotografie" tridimensionali al secondo per ricostruire ogni singola particella prodotta nello scontro.'
+            }
+        };
+
+        // =========================================================================
+        // 3. LABORATORIO 1: IL SUPER-MICROSCOPIO (λ = h/p) + FABBRICA E = mc²
+        // =========================================================================
+        const MICROSCOPE_PRESETS = [
+            {
+                id: 'visible',
+                label: 'Luce Visibile (~2 eV)',
+                sliderVal: 12,
+                energyText: '2,2 eV',
+                lambdaText: '550 nm (5,5 × 10⁻⁷ m)',
+                resolutionLevel: 0, // 0: Sfocato totale (vede solo nube atomica indistinta)
+                targetName: 'Nube Atomica Sfocata',
+                unlockedMasses: []
+            },
+            {
+                id: 'em',
+                label: 'Microscopio Elettronico (200 keV)',
+                sliderVal: 40,
+                energyText: '200 keV',
+                lambdaText: '2,5 pm (2,5 × 10⁻¹² m)',
+                resolutionLevel: 1, // 1: Risolve l'atomo e gli orbitali elettronici
+                targetName: 'Atomo (Guscio Elettronico)',
+                unlockedMasses: []
+            },
+            {
+                id: 'nuclear',
+                label: 'Sonda Nucleare (5 GeV)',
+                sliderVal: 70,
+                energyText: '5 GeV',
+                lambdaText: '0,25 fm (2,5 × 10⁻¹⁶ m)',
+                resolutionLevel: 2, // 2: Risolve il nucleo e singoli protoni/neutroni
+                targetName: 'Nucleo Atomico (Protoni e Neutroni)',
+                unlockedMasses: ['Coppia Elettrone + Positrone (1,02 MeV)', 'Protone + Antiprotone (1,88 GeV)']
+            },
+            {
+                id: 'lhc',
+                label: 'LHC al CERN (13,6 TeV)',
+                sliderVal: 100,
+                energyText: '13,6 TeV',
+                lambdaText: '0,0001 fm (10⁻¹⁹ m)',
+                resolutionLevel: 3, // 3: Risolve i 3 quark dentro al protone + sblocca Bosone di Higgs!
+                targetName: 'Quark Interni (u, u, d) + Bosone di Higgs',
+                unlockedMasses: [
+                    'Coppia Elettrone + Positrone (1,02 MeV)',
+                    'Protone + Antiprotone (1,88 GeV)',
+                    'Bosoni W± e Z⁰ (80–91 GeV)',
+                    'Bosone di Higgs H⁰ (125,1 GeV)'
+                ]
+            }
+        ];
+
+        const MASS_THRESHOLDS = [
+            { name: 'Elettrone + Positrone (e⁻ e⁺)', massGeV: '0,00102 GeV', minSlider: 48 },
+            { name: 'Protone + Antiprotone (p p̄)', massGeV: '1,88 GeV', minSlider: 64 },
+            { name: 'Bosoni W± e Z⁰ (Forza Debole)', massGeV: '80,4 – 91,2 GeV', minSlider: 82 },
+            { name: 'Bosone di Higgs (H⁰)', massGeV: '125,1 GeV', minSlider: 92 }
+        ];
+
+        const simMicroscope = {
+            sliderValue: 12, // 0 .. 100
+            wavePhase: 0,
+            init() {
+                this.sliderValue = 12;
+            },
+            getStepData() {
+                const v = this.sliderValue;
+                if (v < 28) {
+                    return {
+                        regime: 'Luce Visibile (~2 eV)',
+                        energyText: `${(1.8 + (v / 28) * 10).toFixed(1)} eV`,
+                        lambdaText: `${Math.round(620 - (v / 28) * 220)} nm (Troppo lunga!)`,
+                        wavePeriodPx: 68 - (v / 28) * 18,
+                        resLevel: 0,
+                        detailLabel: 'Nube sfocata: l\'onda scavalca l\'atomo senza vederne i dettagli'
+                    };
+                } else if (v < 58) {
+                    const u = (v - 28) / 30;
+                    return {
+                        regime: 'Fascio Elettronico (keV – MeV)',
+                        energyText: `${Math.round(50 + u * 950)} keV`,
+                        lambdaText: `${(4.5 - u * 3.8).toFixed(2)} pm`,
+                        wavePeriodPx: 36 - u * 16,
+                        resLevel: 1,
+                        detailLabel: 'Risolto l\'Atomo: visibili gli orbitali e il puntino centrale'
+                    };
+                } else if (v < 86) {
+                    const u = (v - 58) / 28;
+                    return {
+                        regime: 'Sonda Nucleare (GeV)',
+                        energyText: `${(1 + u * 49).toFixed(1)} GeV`,
+                        lambdaText: `${(0.85 - u * 0.75).toFixed(2)} fm`,
+                        wavePeriodPx: 16 - u * 8,
+                        resLevel: 2,
+                        detailLabel: 'Risolto il Nucleo: distinti Protoni e Neutroni!'
+                    };
+                } else {
+                    const u = (v - 86) / 14;
+                    return {
+                        regime: 'Collider LHC (TeV)',
+                        energyText: `${(1.0 + u * 12.6).toFixed(1)} TeV`,
+                        lambdaText: `${(0.001 - u * 0.0009).toFixed(4)} fm`,
+                        wavePeriodPx: 6.5 - u * 2.2,
+                        resLevel: 3,
+                        detailLabel: 'Risoluzione sub-nucleare: visibili i 3 Quark (u, u, d)!'
+                    };
+                }
+            },
+            update(dt) {
+                this.wavePhase += dt * (4 + (this.sliderValue / 100) * 10);
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const info = this.getStepData();
+
+                // Layout a due aree:
+                // Sinistra (0..54%): Fascio d'onda di de Broglie λ che colpisce il bersaglio
+                // Destra (58..95%): Monitor di Ricostruzione dell'Immagine (cosa riesce a vedere il rivelatore)
+                const emitterX = w * 0.06;
+                const targetX = w * 0.43;
+                const centerY = h * 0.48;
+
+                // 1. Emettitore del fascio a sinistra
+                ctx.fillStyle = '#131a2b';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(emitterX - 14, centerY - 26, 28, 52, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.fillText('Fascio', emitterX, centerY + 42);
+
+                // 2. Onda quantistica di de Broglie λ = h / p
+                const waveStartX = emitterX + 18;
+                const waveEndX = targetX - 24;
+                const waveLen = waveEndX - waveStartX;
+                const period = info.wavePeriodPx;
+
+                ctx.strokeStyle = info.resLevel >= 2 ? '#fbbf24' : '#38bdf8';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                for (let i = 0; i <= 140; i++) {
+                    const x = waveStartX + (i / 140) * waveLen;
+                    const y = centerY + Math.sin((x / period) * Math.PI * 2 - this.wavePhase) * 18;
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+
+                // Indicatore visivo della lunghezza d'onda λ sopra l'onda
+                const lambdaMarkerX1 = waveStartX + waveLen * 0.25;
+                const lambdaMarkerX2 = Math.min(waveEndX - 6, lambdaMarkerX1 + period);
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(lambdaMarkerX1, centerY - 34);
+                ctx.lineTo(lambdaMarkerX2, centerY - 34);
+                ctx.moveTo(lambdaMarkerX1, centerY - 38);
+                ctx.lineTo(lambdaMarkerX1, centerY - 30);
+                ctx.moveTo(lambdaMarkerX2, centerY - 38);
+                ctx.lineTo(lambdaMarkerX2, centerY - 30);
+                ctx.stroke();
+
+                ctx.fillStyle = '#34d399';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.fillText(`λ = ${info.lambdaText.split(' ')[0]} ${info.lambdaText.split(' ')[1] || ''}`, (lambdaMarkerX1 + lambdaMarkerX2) / 2, centerY - 43);
+
+                // 3. Bersaglio fisico reale al centro-sinistra
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.arc(targetX, centerY, 22, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#fb7185';
+                ctx.beginPath();
+                ctx.arc(targetX, centerY, 5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillText('Bersaglio', targetX, centerY + 36);
+
+                // 4. Schermo di Ricostruzione dell'Immagine a destra
+                const monLeft = w * 0.56;
+                const monRight = w * 0.95;
+                const monW = monRight - monLeft;
+                const monTop = h * 0.14;
+                const monH = h * 0.68;
+                const monCX = monLeft + monW / 2;
+                const monCY = monTop + monH / 2;
+
+                ctx.fillStyle = '#0b0f19';
+                ctx.strokeStyle = '#2d3f63';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(monLeft, monTop, monW, monH, 12);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText('Immagine Ricostruita dal Rivelatore', monCX, monTop + 22);
+
+                const viewR = Math.min(monW, monH) * 0.30;
+
+                if (info.resLevel === 0) {
+                    // Livello 0: Macchia sfocata (l'onda lunga non risolve i dettagli)
+                    const blurGrad = ctx.createRadialGradient(monCX, monCY, 4, monCX, monCY, viewR * 1.15);
+                    blurGrad.addColorStop(0, 'rgba(56, 189, 248, 0.55)');
+                    blurGrad.addColorStop(0.5, 'rgba(56, 189, 248, 0.20)');
+                    blurGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+                    ctx.fillStyle = blurGrad;
+                    ctx.beginPath();
+                    ctx.arc(monCX, monCY, viewR * 1.15, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '11px Inter, sans-serif';
+                    ctx.fillText('Dettagli invisibili (λ troppo grande)', monCX, monTop + monH - 16);
+                } else if (info.resLevel === 1) {
+                    // Livello 1: Atomo con orbitali elettronici e nucleo puntiforme al centro
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.ellipse(monCX, monCY, viewR, viewR * 0.42, 0.4, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.ellipse(monCX, monCY, viewR, viewR * 0.42, -0.4, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    // Elettroni orbitanti
+                    const e1X = monCX + Math.cos(this.wavePhase * 0.35) * viewR;
+                    const e1Y = monCY + Math.sin(this.wavePhase * 0.35) * (viewR * 0.42);
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.beginPath();
+                    ctx.arc(e1X, e1Y, 4.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Nucleo ancora troppo piccolo per vedere dentro
+                    ctx.fillStyle = '#fb7185';
+                    ctx.beginPath();
+                    ctx.arc(monCX, monCY, 7, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.font = '600 11px Inter, sans-serif';
+                    ctx.fillText('Livello Atomico: Gusci Elettronici', monCX, monTop + monH - 16);
+                } else if (info.resLevel === 2) {
+                    // Livello 2: Zoom dentro il nucleo (Protoni e Neutroni distinti!)
+                    const nucleons = [
+                        { dx: -16, dy: -12, isP: true },
+                        { dx: 15, dy: -14, isP: false },
+                        { dx: -14, dy: 15, isP: false },
+                        { dx: 16, dy: 13, isP: true },
+                        { dx: 0, dy: 0, isP: true }
+                    ];
+                    for (const nuc of nucleons) {
+                        ctx.fillStyle = nuc.isP ? '#fb7185' : '#94a3b8';
+                        ctx.strokeStyle = '#0b0f19';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.arc(monCX + nuc.dx, monCY + nuc.dy, 15, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#0b0f19';
+                        ctx.font = '700 10px "JetBrains Mono", monospace';
+                        ctx.fillText(nuc.isP ? 'p⁺' : 'n⁰', monCX + nuc.dx, monCY + nuc.dy + 3.5);
+                    }
+
+                    ctx.fillStyle = '#fb7185';
+                    ctx.font = '600 11px Inter, sans-serif';
+                    ctx.fillText('Livello Nucleare: Protoni e Neutroni', monCX, monTop + monH - 16);
+                } else {
+                    // Livello 3: Zoom dentro un singolo Protone -> 3 Quark (u, u, d) legati dai gluoni!
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    ctx.arc(monCX, monCY, viewR * 0.85, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    const quarks = [
+                        { label: 'u', color: '#fb7185', ang: 0 },
+                        { label: 'u', color: '#34d399', ang: (Math.PI * 2) / 3 },
+                        { label: 'd', color: '#38bdf8', ang: (Math.PI * 4) / 3 }
+                    ];
+
+                    const qCoords = quarks.map(q => ({
+                        ...q,
+                        x: monCX + Math.cos(q.ang + this.wavePhase * 0.18) * (viewR * 0.42),
+                        y: monCY + Math.sin(q.ang + this.wavePhase * 0.18) * (viewR * 0.42)
+                    }));
+
+                    // Molle di gluoni tra i 3 quark
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(qCoords[0].x, qCoords[0].y);
+                    ctx.lineTo(qCoords[1].x, qCoords[1].y);
+                    ctx.lineTo(qCoords[2].x, qCoords[2].y);
+                    ctx.closePath();
+                    ctx.stroke();
+
+                    for (const qc of qCoords) {
+                        ctx.fillStyle = '#0b0f19';
+                        ctx.strokeStyle = qc.color;
+                        ctx.lineWidth = 2.8;
+                        ctx.beginPath();
+                        ctx.arc(qc.x, qc.y, 15, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#f8fafc';
+                        ctx.font = '700 13px Inter, sans-serif';
+                        ctx.fillText(qc.label, qc.x, qc.y + 4.5);
+                    }
+
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = '600 11px Inter, sans-serif';
+                    ctx.fillText('Livello Sub-Nucleare: i 3 Quark!', monCX, monTop + monH - 16);
+                }
+
+                // Barra inferiore riassuntiva
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(info.detailLabel, w * 0.50, h - 14);
+            }
+        };
+
+        // =========================================================================
+        // 4. LABORATORIO 2: CAMPI ELETTRICI (SPINTA) E MAGNETICI (CURVATURA)
+        // =========================================================================
+        const simFields = {
+            autoSyncRF: true,
+            rfVoltageKV: 220,     // 80 .. 400 kV per passaggio RF
+            bFieldTesla: 2.0,     // 0.5 .. 8.3 Tesla
+            energyGeV: 120,       // Energia attuale del pacchetto di protoni (50 .. 6800 GeV)
+            angleRad: 0,
+            turnsCount: 0,
+            rfPolarity: 1,        // +1 o -1 (si inverte ogni mezzo giro per spingere il fascio!)
+            beamLost: false,
+            beamLostReason: '',
+            init() {
+                this.autoSyncRF = true;
+                this.rfVoltageKV = 220;
+                this.bFieldTesla = 2.0;
+                this.energyGeV = 120;
+                this.angleRad = 0;
+                this.turnsCount = 0;
+                this.rfPolarity = 1;
+                this.beamLost = false;
+                this.beamLostReason = '';
+            },
+            manualRFPulse() {
+                if (this.beamLost) return;
+                this.rfPolarity *= -1;
+                // Dà una spinta se il fascio è vicino alle cavità RF (angolo vicino a 0 o PI)
+                const nearCavity = Math.abs(Math.sin(this.angleRad)) < 0.48;
+                if (nearCavity) {
+                    this.energyGeV = Math.min(6800, this.energyGeV + this.rfVoltageKV * 1.4);
+                } else {
+                    // Impulso fuori fase: frena leggermente il fascio!
+                    this.energyGeV = Math.max(50, this.energyGeV - this.rfVoltageKV * 0.6);
+                }
+            },
+            getIdealBTesla() {
+                // Campo magnetico ideale proporzionale all'energia per restare esattamente al centro del tubo
+                return Math.min(8.3, 0.45 + (this.energyGeV / 6800) * 7.85);
+            },
+            getRadialOffsetPx() {
+                // Differenza tra il raggio reale R = p / (q B) e il raggio nominale del tubo
+                const idealB = this.getIdealBTesla();
+                const ratio = idealB / Math.max(0.3, this.bFieldTesla);
+                // ratio > 1 => B troppo debole => il fascio sbanda verso l'esterno (+offset)
+                // ratio < 1 => B troppo forte => il fascio piega troppo verso l'interno (-offset)
+                return (ratio - 1.0) * 28;
+            },
+            getBetaC() {
+                // Calcolo relativistico esatto v/c per un protone (m0 = 0.93827 GeV)
+                const m0 = 0.93827;
+                const gamma = 1 + this.energyGeV / m0;
+                return Math.sqrt(1 - 1 / (gamma * gamma));
+            },
+            update(dt) {
+                if (this.beamLost) return;
+
+                const prevAngle = this.angleRad;
+                const angularSpeed = 2.6 + (this.energyGeV / 6800) * 3.2;
+                this.angleRad += dt * angularSpeed;
+
+                // Conta giri completati
+                if (Math.floor(prevAngle / (Math.PI * 2)) < Math.floor(this.angleRad / (Math.PI * 2))) {
+                    this.turnsCount++;
+                }
+
+                // Passaggio nelle 2 cavità RF (a 0 rad e PI rad)
+                const prevHalf = Math.floor(prevAngle / Math.PI);
+                const currHalf = Math.floor(this.angleRad / Math.PI);
+
+                if (prevHalf !== currHalf) {
+                    if (this.autoSyncRF) {
+                        this.rfPolarity *= -1;
+                        this.energyGeV = Math.min(6800, this.energyGeV + this.rfVoltageKV * 1.15);
+                        // In modalità sincronizzata anche i magneti salgono automaticamente insieme all'energia!
+                        this.bFieldTesla = Number(this.getIdealBTesla().toFixed(2));
+                        const bSlider = document.getElementById('fd-b-slider');
+                        const bVal = document.getElementById('fd-b-val');
+                        if (bSlider) bSlider.value = this.bFieldTesla;
+                        if (bVal) bVal.textContent = `${this.bFieldTesla.toFixed(2)} Tesla`;
+                    }
+                }
+
+                // Controlla se il fascio tocca la parete interna o esterna del tubo a vuoto (semilarghezza tubo = 24 px)
+                const offset = this.getRadialOffsetPx();
+                if (Math.abs(offset) > 24) {
+                    this.beamLost = true;
+                    this.beamLostReason = offset > 0
+                        ? 'Campo magnetico B troppo debole! Il fascio ha urtato la parete esterna del tubo.'
+                        : 'Campo magnetico B troppo forte! Il fascio ha piegato troppo urtando la parete interna.';
+                    updateMetricsPanel();
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const cx = w * 0.50;
+                const cy = h * 0.49;
+                const ringR = Math.min(w * 0.34, h * 0.34);
+                const tubeHalfW = 24;
+
+                // 1. Tubo a Vuoto Ultra-Spinto (Anello con pareti metalliche)
+                ctx.strokeStyle = '#1d2942';
+                ctx.lineWidth = tubeHalfW * 2;
+                ctx.beginPath();
+                ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Bordo esterno ed interno del tubo
+                ctx.strokeStyle = this.beamLost ? '#fb7185' : '#334155';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(cx, cy, ringR + tubeHalfW, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(cx, cy, ringR - tubeHalfW, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Linea ideale centrale tratteggiata
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // 2. Magneti Dipolari Superconduttori (4 settori curvi blu/viola lungo l'anello)
+                const magnetAngles = [Math.PI * 0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75];
+                for (const ma of magnetAngles) {
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+                    ctx.lineWidth = 8;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, ringR + tubeHalfW + 7, ma - 0.24, ma + 0.24);
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, ringR - tubeHalfW - 7, ma - 0.24, ma + 0.24);
+                    ctx.stroke();
+
+                    const lx = cx + Math.cos(ma) * (ringR + tubeHalfW + 24);
+                    const ly = cy + Math.sin(ma) * (ringR + tubeHalfW + 24);
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.font = '600 9px "JetBrains Mono", monospace';
+                    ctx.fillText('Magnete B', lx, ly + 3);
+                }
+
+                // 3. Cavità Acceleratrici a Radiofrequenza (RF) a Destra (0 rad) e Sinistra (PI rad)
+                this.drawRFCavity(cx + ringR, cy, 'Cavità RF 1', this.rfPolarity);
+                this.drawRFCavity(cx - ringR, cy, 'Cavità RF 2', -this.rfPolarity);
+
+                // 4. Pacchetto di Protoni in orbita
+                const offset = Math.max(-25, Math.min(25, this.getRadialOffsetPx()));
+                const currR = ringR + offset;
+                const bx = cx + Math.cos(this.angleRad) * currR;
+                const by = cy + Math.sin(this.angleRad) * currR;
+
+                // Scia luminosa del fascio
+                ctx.strokeStyle = this.beamLost ? 'rgba(251, 113, 133, 0.45)' : 'rgba(251, 191, 36, 0.45)';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.arc(cx, cy, currR, this.angleRad - 0.55, this.angleRad);
+                ctx.stroke();
+
+                // Pacchetto di protoni (Bunch)
+                ctx.fillStyle = this.beamLost ? '#fb7185' : '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(bx, by, 7, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Vettore Velocità (tangente, giallo) e Forza Magnetica di Lorentz (verso il centro, ciano)
+                if (!this.beamLost) {
+                    const tx = -Math.sin(this.angleRad);
+                    const ty = Math.cos(this.angleRad);
+                    const nx = -Math.cos(this.angleRad);
+                    const ny = -Math.sin(this.angleRad);
+
+                    // Freccia velocità tangenziale
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(bx, by);
+                    ctx.lineTo(bx + tx * 28, by + ty * 28);
+                    ctx.stroke();
+
+                    // Freccia forza di Lorentz verso il centro
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.beginPath();
+                    ctx.moveTo(bx, by);
+                    ctx.lineTo(bx + nx * 24, by + ny * 24);
+                    ctx.stroke();
+                }
+
+                // 5. Box centrale telemetrico dentro l'anello
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.fillText('VUOTO ULTRA-SPINTO: 10⁻¹⁰ mbar', cx, cy - 28);
+                ctx.fillText('CRIOGENIA MAGNETI: −271,3 °C', cx, cy - 12);
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '700 16px "JetBrains Mono", monospace';
+                ctx.fillText(`${Math.round(this.energyGeV)} GeV`, cx, cy + 12);
+
+                ctx.fillStyle = '#34d399';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.fillText(`v = ${this.getBetaC().toFixed(7)} c`, cx, cy + 30);
+
+                // Banner allarme se il fascio viene perso
+                if (this.beamLost) {
+                    ctx.fillStyle = 'rgba(244, 63, 94, 0.22)';
+                    ctx.strokeStyle = '#fb7185';
+                    ctx.lineWidth = 1.8;
+                    ctx.beginPath();
+                    ctx.roundRect(w * 0.14, h - 42, w * 0.72, 30, 8);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#fecdd3';
+                    ctx.font = '600 11px Inter, sans-serif';
+                    ctx.fillText(`ALLARME: ${this.beamLostReason}`, cx, h - 23);
+                }
+            },
+            drawRFCavity(x, y, label, polarity) {
+                ctx.fillStyle = '#131a2b';
+                ctx.strokeStyle = polarity > 0 ? '#fbbf24' : '#a78bfa';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.roundRect(x - 20, y - 22, 40, 44, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = polarity > 0 ? '#fbbf24' : '#ddd6fe';
+                ctx.font = '700 11px "JetBrains Mono", monospace';
+                ctx.fillText(polarity > 0 ? '−  +' : '+  −', x, y + 4);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9px "JetBrains Mono", monospace';
+                ctx.fillText(label, x, y - 28);
+            }
+        };
+
+        // =========================================================================
+        // 5. LABORATORIO 3: LINEARE VS CIRCOLARE (LINAC, LHC E CATENA CERN)
+        // =========================================================================
+        const CERN_CHAIN_STAGES = [
+            { id: 'source', name: '1. Sorgente Idrogeno', energy: '0,00009 GeV', size: 'Bottiglia da laboratorio', desc: 'Un campo elettrico strappa gli elettroni dagli atomi di idrogeno lasciando protoni puri (p⁺).' },
+            { id: 'linac4', name: '2. LINAC 4 (Lineare)', energy: '0,16 GeV (160 MeV)', size: '86 metri (dritto)', desc: 'Primo acceleratore lineare: porta i protoni al 50% della velocità della luce in un singolo passaggio rettilineo.' },
+            { id: 'psb', name: '3. Proton Synchrotron Booster', energy: '2 GeV', size: '157 m circonferenza', desc: 'Quattro anelli sovrapposti che compattano i pacchetti di protoni e li portano al 91,6% di c.' },
+            { id: 'ps', name: '4. Proton Synchrotron (PS)', energy: '26 GeV', size: '628 m circonferenza', desc: 'Storico sincrotrone del 1959: porta i protoni al 99,93% della velocità della luce.' },
+            { id: 'sps', name: '5. Super Proton Synchrotron (SPS)', energy: '450 GeV', size: '7 km circonferenza', desc: 'Secondo anello più grande del CERN: prepara i fasci a 450 GeV prima di iniettarli dentro LHC.' },
+            { id: 'lhc', name: '6. Large Hadron Collider (LHC)', energy: '6.800 GeV/fascio (13,6 TeV)', size: '27 km circonferenza (a −100 m)', desc: 'Il più potente acceleratore mai costruito: due fasci opposti compiono 11.245 giri/s scontrandosi a 13,6 TeV!' }
+        ];
+
+        const simArchitectures = {
+            viewMode: 'linac', // 'linac' | 'synchrotron' | 'cern_chain'
+            progress: 0,
+            laps: 0,
+            selectedStageIdx: 5,
+            init() {
+                this.viewMode = 'linac';
+                this.progress = 0;
+                this.laps = 0;
+                this.selectedStageIdx = 5;
+            },
+            update(dt) {
+                if (this.viewMode === 'linac') {
+                    this.progress += dt * 0.42;
+                    if (this.progress > 1.05) this.progress = 0;
+                } else if (this.viewMode === 'synchrotron') {
+                    const prevLaps = Math.floor(this.progress);
+                    this.progress += dt * 0.85;
+                    const currLaps = Math.floor(this.progress);
+                    if (currLaps > prevLaps) {
+                        this.laps = Math.min(20, this.laps + 1);
+                        updateMetricsPanel();
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                if (this.viewMode === 'linac') {
+                    this.drawLinac(w, h);
+                } else if (this.viewMode === 'synchrotron') {
+                    this.drawSynchrotron(w, h);
+                } else {
+                    this.drawCernChain(w, h);
+                }
+            },
+            drawLinac(w, h) {
+                const leftX = w * 0.08;
+                const rightX = w * 0.90;
+                const spanW = rightX - leftX;
+                const midY = h * 0.46;
+                const tubes = 7;
+
+                // Intestazione
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText('LINAC (Acceleratore Lineare): 1 solo passaggio rettilineo attraverso tubi di deriva', w * 0.50, 26);
+
+                // Tubi di deriva (Drift Tubes) sempre più lunghi man mano che il protone accelera!
+                let cursorX = leftX + 28;
+                const tubeCenters = [];
+                for (let i = 0; i < tubes; i++) {
+                    const tLen = 28 + i * 11;
+                    ctx.fillStyle = '#131a2b';
+                    ctx.strokeStyle = i % 2 === 0 ? '#38bdf8' : '#a78bfa';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.roundRect(cursorX, midY - 18, tLen, 36, 6);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    tubeCenters.push(cursorX + tLen / 2);
+                    cursorX += tLen + 14;
+                }
+
+                // Bersaglio finale a destra
+                const targetX = cursorX + 16;
+                ctx.fillStyle = '#fb7185';
+                ctx.fillRect(targetX, midY - 26, 8, 52);
+                ctx.fillStyle = '#fb7185';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.fillText('Bersaglio', targetX + 4, midY + 40);
+
+                // Moto accelerato lungo la retta (x proportional to t^1.55)
+                const t = Math.min(1, this.progress);
+                const eased = Math.pow(t, 1.55);
+                const px = leftX + eased * (targetX - leftX - 6);
+
+                // Scia
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(leftX, midY);
+                ctx.lineTo(px, midY);
+                ctx.stroke();
+
+                // Protone
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(px, midY, 6.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                const energyMeV = Math.round(eased * 160);
+                const beta = Math.min(0.52, eased * 0.52);
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.fillText(`Energia accumulata: ${energyMeV} MeV · Velocità: ${beta.toFixed(2)} c · Passaggi per cavità: 1`, w * 0.50, h - 22);
+            },
+            drawSynchrotron(w, h) {
+                const cx = w * 0.50;
+                const cy = h * 0.47;
+                const r = Math.min(w * 0.32, h * 0.33);
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText('SINCROTRONE (LHC 27 km): due fasci opposti riutilizzano le stesse cavità migliaia di volte', cx, 24);
+
+                // Doppio anello di LHC (Fascio 1 orario, Fascio 2 antiorario)
+                ctx.strokeStyle = '#1d2942';
+                ctx.lineWidth = 16;
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // 4 punti di collisione (ATLAS, CMS, ALICE, LHCb)
+                const experiments = [
+                    { name: 'ATLAS', ang: -Math.PI / 2 },
+                    { name: 'ALICE', ang: 0 },
+                    { name: 'CMS', ang: Math.PI / 2 },
+                    { name: 'LHCb', ang: Math.PI }
+                ];
+                for (const ex of experiments) {
+                    const exX = cx + Math.cos(ex.ang) * r;
+                    const exY = cy + Math.sin(ex.ang) * r;
+                    ctx.fillStyle = '#34d399';
+                    ctx.beginPath();
+                    ctx.arc(exX, exY, 6, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    const lx = cx + Math.cos(ex.ang) * (r + 24);
+                    const ly = cy + Math.sin(ex.ang) * (r + 24);
+                    ctx.fillStyle = '#34d399';
+                    ctx.font = '700 10px "JetBrains Mono", monospace';
+                    ctx.fillText(ex.name, lx, ly + 3);
+                }
+
+                // Fascio 1 (Orario, Ciano) e Fascio 2 (Antiorario, Corallo)
+                const ang1 = this.progress * Math.PI * 2;
+                const ang2 = -this.progress * Math.PI * 2 + Math.PI;
+
+                const b1X = cx + Math.cos(ang1) * (r - 3);
+                const b1Y = cy + Math.sin(ang1) * (r - 3);
+                const b2X = cx + Math.cos(ang2) * (r + 3);
+                const b2Y = cy + Math.sin(ang2) * (r + 3);
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(b1X, b1Y, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#fb7185';
+                ctx.beginPath();
+                ctx.arc(b2X, b2Y, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Telemetria interna
+                const energyGeV = Math.min(6800, 450 + this.laps * 317.5);
+                const gamma = 1 + energyGeV / 0.93827;
+                const beta = Math.sqrt(1 - 1 / (gamma * gamma));
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillText(`Giri simulati: ${this.laps} / 20`, cx, cy - 22);
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '700 15px "JetBrains Mono", monospace';
+                ctx.fillText(`${Math.round(energyGeV)} GeV / fascio`, cx, cy + 2);
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.fillText(`v = ${beta.toFixed(8)} c`, cx, cy + 22);
+            },
+            drawCernChain(w, h) {
+                const cx = w * 0.50;
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText('La Catena di Accelerazione del CERN (6 stadi progressivi)', cx, 24);
+
+                // Disegna i 6 stadi come anelli/linee in sequenza
+                const startX = w * 0.12;
+                const endX = w * 0.88;
+                const rowY = h * 0.45;
+
+                for (let i = 0; i < CERN_CHAIN_STAGES.length; i++) {
+                    const st = CERN_CHAIN_STAGES[i];
+                    const x = startX + (i / (CERN_CHAIN_STAGES.length - 1)) * (endX - startX);
+                    const isSel = this.selectedStageIdx === i;
+                    const radius = 14 + i * 4.5;
+
+                    if (i > 0) {
+                        const prevX = startX + ((i - 1) / (CERN_CHAIN_STAGES.length - 1)) * (endX - startX);
+                        ctx.strokeStyle = '#2d3f63';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(prevX + (14 + (i - 1) * 4.5), rowY);
+                        ctx.lineTo(x - radius, rowY);
+                        ctx.stroke();
+                    }
+
+                    ctx.fillStyle = isSel ? 'rgba(251, 191, 36, 0.22)' : '#131a2b';
+                    ctx.strokeStyle = isSel ? '#fbbf24' : '#38bdf8';
+                    ctx.lineWidth = isSel ? 3 : 1.8;
+                    ctx.beginPath();
+                    if (i <= 1) {
+                        ctx.roundRect(x - radius, rowY - 12, radius * 2, 24, 6);
+                    } else {
+                        ctx.arc(x, rowY, radius, 0, Math.PI * 2);
+                    }
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = isSel ? '#fbbf24' : '#cbd5e1';
+                    ctx.font = '700 10px "JetBrains Mono", monospace';
+                    ctx.fillText(`${i + 1}`, x, rowY + 3.5);
+
+                    ctx.fillStyle = isSel ? '#f8fafc' : '#94a3b8';
+                    ctx.font = '600 9px Inter, sans-serif';
+                    ctx.fillText(st.name.split('. ')[1].split(' (')[0], x, rowY + radius + 16);
+                }
+
+                const activeSt = CERN_CHAIN_STAGES[this.selectedStageIdx];
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '700 13px Inter, sans-serif';
+                ctx.fillText(`${activeSt.name} → Energia: ${activeSt.energy}`, cx, h - 42);
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(activeSt.desc, cx, h - 20);
+            }
+        };
+
+        // =========================================================================
+        // 6. LABORATORIO 4: RIVELATORE A CIPOLLA (CMS/ATLAS) & APPLICAZIONI REALI
+        // =========================================================================
+        const DETECTOR_LAYERS = [
+            {
+                id: 'tracker',
+                name: '1. Tracciatore al Silicio (Interno)',
+                radiusRatio: 0.25,
+                color: '#38bdf8',
+                stops: 'Nessuna (misura solo la scia curva)',
+                desc: 'Centinaia di milioni di sensori al silicio ricostruiscono con precisione micrometrica la traiettoria curva delle particelle cariche (elettroni, protoni, muoni).'
+            },
+            {
+                id: 'ecal',
+                name: '2. Calorimetro Elettromagnetico (ECAL)',
+                radiusRatio: 0.43,
+                color: '#34d399',
+                stops: 'Elettroni (e⁻), Positroni (e⁺) e Fotoni (γ)',
+                desc: 'Cristalli trasparenti densissimi (come il tungstato di piombo) fermano completamente elettroni e fotoni trasformando la loro energia in un lampo di luce misurabile.'
+            },
+            {
+                id: 'hcal',
+                name: '3. Calorimetro Adronico (HCAL)',
+                radiusRatio: 0.62,
+                color: '#fbbf24',
+                stops: 'Protoni (p), Neutroni (n) e Pioni (π)',
+                desc: 'Strati massicci di ottone e acciaio catturano gli adroni (particelle fatte di quark) misurandone l\'energia totale.'
+            },
+            {
+                id: 'magnet',
+                name: '4. Magnete Superconduttore',
+                radiusRatio: 0.76,
+                color: '#a78bfa',
+                stops: 'Curva tutte le particelle cariche',
+                desc: 'Genera un campo magnetico fino a 4 Tesla che piega le traiettorie: dal verso della curva si capisce se la carica è + o −, dal raggio si calcola la velocità.'
+            },
+            {
+                id: 'muon',
+                name: '5. Camere a Muoni (Esterno)',
+                radiusRatio: 0.94,
+                color: '#fb7185',
+                stops: 'Intercetta i Muoni (μ±); i Neutrini (ν) sfuggono!',
+                desc: 'I muoni attraversano metri di ferro senza fermarsi: vengono rilevati nell\'guscio più esterno. I neutrini invece passano indisturbati e si deducono dall\'energia mancante!'
+            }
+        ];
+
+        const REAL_LIFE_APPS = [
+            {
+                id: 'hadrontherapy',
+                name: '1. Adroterapia Oncologica (Picco di Bragg)',
+                badge: 'Medicina · CNAO Pavia / CERN',
+                desc: 'A differenza dei raggi X tradizionali che rilasciano energia lungo tutto il percorso, i fasci di protoni o ioni carbonio accelerati rilasciano quasi tutta la loro energia a una profondità precisa (Picco di Bragg), distruggendo le cellule tumorali profonde senza danneggiare i tessuti sani circostanti!'
+            },
+            {
+                id: 'pet',
+                name: '2. Produzione di Radiofarmaci per la PET',
+                badge: 'Diagnostica Ospedaliera',
+                desc: 'Piccoli ciclotroni ospedalieri accelerano protoni contro bersagli di ossigeno-18 per produrre Fluoro-18, il tracciante che permette agli scanner PET di individuare precocemente tumori e malattie neurologiche.'
+            },
+            {
+                id: 'synchrotron_light',
+                name: '3. Luce di Sincrotrone per Virus e Materiali',
+                badge: 'Biologia & Nanotecnologie · Elettra Trieste',
+                desc: 'Quando gli elettroni curvano in un sincrotrone emettono raggi X ultra-brillanti: funzionano come super-microscopi per mappare la struttura 3D di proteine, virus (come SARS-CoV-2), batterie al litio e chip.'
+            },
+            {
+                id: 'heritage',
+                name: '4. Datazione al Radiocarbonio e Arte (AMS)',
+                badge: 'Archeologia & Beni Culturali · LABEC Firenze',
+                desc: 'Gli acceleratori tandem misurano singoli atomi di Carbonio-14 per datare reperti antichi fino a 50.000 anni fa oppure analizzano i pigmenti dei dipinti di Leonardo e Caravaggio senza prelevare nemmeno un frammento!'
+            }
+        ];
+
+        const simDetectorsLife = {
+            subMode: 'detector',      // 'detector' | 'applications'
+            selectedLayerIdx: 1,
+            collisionProgress: 0,
+            selectedAppIdx: 0,
+            init() {
+                this.subMode = 'detector';
+                this.selectedLayerIdx = 1;
+                this.collisionProgress = 0;
+                this.selectedAppIdx = 0;
+            },
+            triggerCollision() {
+                this.collisionProgress = 0;
+            },
+            update(dt) {
+                if (this.subMode === 'detector') {
+                    if (this.collisionProgress < 1) {
+                        this.collisionProgress = Math.min(1, this.collisionProgress + dt * 0.85);
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                if (this.subMode === 'detector') {
+                    this.drawOnionDetector(w, h);
+                } else {
+                    this.drawRealLifeApps(w, h);
+                }
+            },
+            drawOnionDetector(w, h) {
+                const cx = w * 0.44;
+                const cy = h * 0.50;
+                const maxR = Math.min(w * 0.36, h * 0.41);
+
+                // 1. Disegna i 5 gusci concentrici dall'esterno verso l'interno
+                for (let i = DETECTOR_LAYERS.length - 1; i >= 0; i--) {
+                    const layer = DETECTOR_LAYERS[i];
+                    const r = layer.radiusRatio * maxR;
+                    const isSel = this.selectedLayerIdx === i;
+
+                    ctx.fillStyle = isSel ? 'rgba(56, 189, 248, 0.14)' : '#0d1322';
+                    ctx.strokeStyle = isSel ? layer.color : 'rgba(148, 163, 184, 0.30)';
+                    ctx.lineWidth = isSel ? 2.6 : 1.3;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+
+                // 2. Tracce delle particelle prodotte nello scontro protone-protone al centro!
+                const t = this.collisionProgress;
+
+                // a) Fotone gamma (linea tratteggiata dritta -> si ferma nell'ECAL, r = 0.43)
+                this.drawParticleTrack(cx, cy, -0.55, 0.42 * maxR * t, 0, '#34d399', true, 'γ (Fotone)');
+
+                // b) Elettrone (curva stretta -> si ferma nell'ECAL, r = 0.43)
+                this.drawParticleTrack(cx, cy, 0.45, 0.42 * maxR * t, 0.35, '#38bdf8', false, 'e⁻ (Elettrone)');
+
+                // c) Protone/Adrone (curva moderata -> attraversa ECAL e si ferma nell'HCAL, r = 0.62)
+                this.drawParticleTrack(cx, cy, 2.35, 0.61 * maxR * t, -0.25, '#fbbf24', false, 'p⁺ (Adrone)');
+
+                // d) Muone (curva ampia -> attraversa tutto e arriva alle Camere a Muoni esterne, r = 0.94)
+                this.drawParticleTrack(cx, cy, -2.25, 0.93 * maxR * t, 0.18, '#fb7185', false, 'μ⁻ (Muone)');
+
+                // e) Neutrino (invisibile -> linea fantasma che attraversa tutto senza fermarsi)
+                this.drawParticleTrack(cx, cy, 1.35, 1.05 * maxR * t, 0, '#94a3b8', true, 'ν (Neutrino - sfugge!)');
+
+                // Punto di scontro centrale
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Legenda strati a destra
+                const legX = w * 0.78;
+                ctx.textAlign = 'left';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                for (let i = 0; i < DETECTOR_LAYERS.length; i++) {
+                    const l = DETECTOR_LAYERS[i];
+                    const ly = h * 0.24 + i * 44;
+                    ctx.fillStyle = this.selectedLayerIdx === i ? l.color : '#94a3b8';
+                    ctx.fillText(l.name.split(' (')[0], legX, ly);
+                }
+            },
+            drawParticleTrack(cx, cy, baseAngle, len, curveFactor, color, dashed, label) {
+                if (len < 3) return;
+                ctx.save();
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2.2;
+                if (dashed) ctx.setLineDash([4, 4]);
+
+                ctx.beginPath();
+                let endX = cx;
+                let endY = cy;
+                for (let s = 0; s <= 30; s++) {
+                    const u = s / 30;
+                    const r = u * len;
+                    const a = baseAngle + u * curveFactor;
+                    endX = cx + Math.cos(a) * r;
+                    endY = cy + Math.sin(a) * r;
+                    if (s === 0) ctx.moveTo(endX, endY);
+                    else ctx.lineTo(endX, endY);
+                }
+                ctx.stroke();
+                ctx.restore();
+
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.arc(endX, endY, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                if (this.collisionProgress > 0.75) {
+                    ctx.textAlign = 'left';
+                    ctx.font = '600 10px "JetBrains Mono", monospace';
+                    ctx.fillText(label, endX + 6, endY + 3);
+                }
+            },
+            drawRealLifeApps(w, h) {
+                const app = REAL_LIFE_APPS[this.selectedAppIdx];
+                const cx = w * 0.50;
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#34d399';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(app.name, cx, 28);
+
+                if (this.selectedAppIdx === 0) {
+                    // Grafico comparativo Picco di Bragg (Adroterapia con Protoni vs Raggi X)
+                    const padL = 68;
+                    const padR = 36;
+                    const padT = 62;
+                    const padB = h - 54;
+                    const gW = w - padL - padR;
+                    const gH = padB - padT;
+
+                    // Assi
+                    ctx.strokeStyle = '#2d3f63';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(padL, padT);
+                    ctx.lineTo(padL, padB);
+                    ctx.lineTo(padL + gW, padB);
+                    ctx.stroke();
+
+                    // Zona del tumore bersaglio (profondità 65%..78%)
+                    const tumX1 = padL + gW * 0.64;
+                    const tumX2 = padL + gW * 0.78;
+                    ctx.fillStyle = 'rgba(251, 113, 133, 0.16)';
+                    ctx.fillRect(tumX1, padT, tumX2 - tumX1, gH);
+                    ctx.fillStyle = '#fb7185';
+                    ctx.font = '600 10px "JetBrains Mono", monospace';
+                    ctx.fillText('Bersaglio Tumorale', (tumX1 + tumX2) / 2, padT + 14);
+
+                    // Curva Raggi X tradizionali (picco subito sotto la pelle, poi decresce)
+                    ctx.strokeStyle = '#94a3b8';
+                    ctx.setLineDash([5, 4]);
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    for (let i = 0; i <= 100; i++) {
+                        const u = i / 100;
+                        const dose = Math.min(1, u * 12) * Math.exp(-u * 1.45) * 0.72;
+                        const x = padL + u * gW;
+                        const y = padB - dose * gH;
+                        if (i === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // Curva Protoni / Ioni Carbonio (Picco di Bragg concentrato sul bersaglio, zero dose dopo!)
+                    ctx.strokeStyle = '#34d399';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    for (let i = 0; i <= 120; i++) {
+                        const u = i / 120;
+                        let dose = 0.22 + u * 0.12;
+                        const peakDist = Math.abs(u - 0.71);
+                        if (peakDist < 0.08) {
+                            dose += Math.exp(-(peakDist * peakDist) / 0.0012) * 0.68;
+                        }
+                        if (u > 0.76) {
+                            dose = Math.max(0, dose * Math.exp(-(u - 0.76) * 65));
+                        }
+                        const x = padL + u * gW;
+                        const y = padB - Math.min(0.96, dose) * gH;
+                        if (i === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#34d399';
+                    ctx.font = '600 11px Inter, sans-serif';
+                    ctx.fillText('Verde: Protoni (Picco di Bragg) · Grigio: Raggi X tradizionali', cx, h - 16);
+                } else {
+                    // Scheda visiva per le altre 3 applicazioni reali
+                    const boxW = Math.min(540, w * 0.84);
+                    const boxH = h * 0.56;
+                    ctx.fillStyle = '#131a2b';
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.roundRect(cx - boxW / 2, h * 0.20, boxW, boxH, 14);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.fillText(app.badge, cx, h * 0.28);
+
+                    // Avvolgimento testo multilinea pulito
+                    this.drawWrappedText(app.desc, cx, h * 0.38, boxW - 44, 21);
+                }
+            },
+            drawWrappedText(text, cx, startY, maxWidth, lineHeight) {
+                const words = text.split(' ');
+                let line = '';
+                let y = startY;
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '13px Inter, sans-serif';
+                ctx.textAlign = 'center';
+
+                for (let n = 0; n < words.length; n++) {
+                    const testLine = line + words[n] + ' ';
+                    const metrics = ctx.measureText(testLine);
+                    if (metrics.width > maxWidth && n > 0) {
+                        ctx.fillText(line.trim(), cx, y);
+                        line = words[n] + ' ';
+                        y += lineHeight;
+                    } else {
+                        line = testLine;
+                    }
+                }
+                ctx.fillText(line.trim(), cx, y);
+            }
+        };
+
+        // =========================================================================
+        // 7. CONTROLLI DINAMICI, PANNELLO METRICHE E LEGGE CHIAVE
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'microscope') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="mc-energy-slider" class="font-medium text-slate-300">Energia del Fascio-Sonda</label>
+                            <span id="mc-energy-val" class="font-mono text-acc-cyan">${simMicroscope.getStepData().energyText}</span>
+                        </div>
+                        <input id="mc-energy-slider" type="range" min="0" max="100" step="1" value="${simMicroscope.sliderValue}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Selettori Rapidi</label>
+                        <div class="grid grid-cols-1 gap-1.5">
+                            ${MICROSCOPE_PRESETS.map(pr => `
+                                <button data-mc="${pr.sliderVal}" class="mc-preset-btn px-3 py-2 rounded-lg text-xs font-medium border text-left transition ${Math.abs(simMicroscope.sliderValue - pr.sliderVal) <= 6 ? 'bg-sky-500/20 border-acc-cyan text-sky-200' : 'bg-lab-900 hover:bg-lab-700 border-lab-600 text-slate-300'}">
+                                    ${pr.label}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+
+                const slider = document.getElementById('mc-energy-slider');
+                slider.addEventListener('input', (e) => {
+                    simMicroscope.sliderValue = Number(e.target.value);
+                    document.getElementById('mc-energy-val').textContent = simMicroscope.getStepData().energyText;
+                    updateMetricsPanel();
+                });
+
+                document.querySelectorAll('.mc-preset-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simMicroscope.sliderValue = Number(btn.dataset.mc);
+                        renderControlsForTab('microscope');
+                        updateMetricsPanel();
+                    });
+                });
+            }
+
+            if (tab === 'fields') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Controllo Cavità Elettriche (RF)</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="fd-sync-btn" class="px-3 py-2 rounded-lg text-xs font-semibold border transition ${simFields.autoSyncRF ? 'bg-emerald-500/20 border-acc-emerald text-emerald-200' : 'bg-lab-900 border-lab-600 text-slate-300'}">
+                                Sincronia RF: ${simFields.autoSyncRF ? 'AUTO' : 'MANUALE'}
+                            </button>
+                            <button id="fd-pulse-btn" class="px-3 py-2 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-acc-amber transition">
+                                Impulso RF Manuale
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="fd-rf-slider" class="font-medium text-slate-300">Voltaggio Cavità RF</label>
+                            <span id="fd-rf-val" class="font-mono text-acc-amber">${simFields.rfVoltageKV} kV</span>
+                        </div>
+                        <input id="fd-rf-slider" type="range" min="80" max="400" step="20" value="${simFields.rfVoltageKV}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="fd-b-slider" class="font-medium text-slate-300">Campo Magnetico B (Tesla)</label>
+                            <span id="fd-b-val" class="font-mono text-acc-cyan">${simFields.bFieldTesla.toFixed(2)} Tesla</span>
+                        </div>
+                        <input id="fd-b-slider" type="range" min="0.5" max="8.3" step="0.1" value="${simFields.bFieldTesla}" class="w-full">
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="fd-reinject-btn" class="w-full px-3 py-2 rounded-lg text-xs font-medium bg-lab-900 hover:bg-lab-700 text-slate-200 border border-lab-600 transition">
+                            Re-inietta Fascio di Protoni nel Tubo
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('fd-sync-btn').addEventListener('click', () => {
+                    simFields.autoSyncRF = !simFields.autoSyncRF;
+                    renderControlsForTab('fields');
+                });
+
+                document.getElementById('fd-pulse-btn').addEventListener('click', () => {
+                    simFields.autoSyncRF = false;
+                    simFields.manualRFPulse();
+                    renderControlsForTab('fields');
+                });
+
+                document.getElementById('fd-rf-slider').addEventListener('input', (e) => {
+                    simFields.rfVoltageKV = Number(e.target.value);
+                    document.getElementById('fd-rf-val').textContent = `${simFields.rfVoltageKV} kV`;
+                });
+
+                document.getElementById('fd-b-slider').addEventListener('input', (e) => {
+                    simFields.autoSyncRF = false;
+                    simFields.bFieldTesla = Number(e.target.value);
+                    document.getElementById('fd-b-val').textContent = `${simFields.bFieldTesla.toFixed(2)} Tesla`;
+                });
+
+                document.getElementById('fd-reinject-btn').addEventListener('click', () => {
+                    simFields.init();
+                    renderControlsForTab('fields');
+                    updateMetricsPanel();
+                });
+            }
+
+            if (tab === 'architectures') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Architettura dell'Acceleratore</label>
+                        <div class="grid grid-cols-1 gap-1.5">
+                            <button id="ar-linac" class="px-3 py-2 rounded-lg text-xs font-semibold border text-left transition ${simArchitectures.viewMode === 'linac' ? 'bg-sky-500/20 border-acc-cyan text-sky-200' : 'bg-lab-900 border-lab-600 text-slate-300'}">
+                                1. LINAC Lineare (Tubo dritto)
+                            </button>
+                            <button id="ar-sync" class="px-3 py-2 rounded-lg text-xs font-semibold border text-left transition ${simArchitectures.viewMode === 'synchrotron' ? 'bg-amber-500/20 border-acc-amber text-amber-200' : 'bg-lab-900 border-lab-600 text-slate-300'}">
+                                2. Sincrotrone LHC (Anello 27 km)
+                            </button>
+                            <button id="ar-chain" class="px-3 py-2 rounded-lg text-xs font-semibold border text-left transition ${simArchitectures.viewMode === 'cern_chain' ? 'bg-emerald-500/20 border-acc-emerald text-emerald-200' : 'bg-lab-900 border-lab-600 text-slate-300'}">
+                                3. Catena di Accelerazione del CERN (6 Stadi)
+                            </button>
+                        </div>
+                    </div>
+
+                    ${simArchitectures.viewMode === 'cern_chain' ? `
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1.5">Seleziona Stadio della Catena</label>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                ${CERN_CHAIN_STAGES.map((st, idx) => `
+                                    <button data-st="${idx}" class="ar-stage-btn px-2.5 py-1.5 rounded text-[11px] font-medium border text-left transition ${simArchitectures.selectedStageIdx === idx ? 'bg-amber-500/20 border-acc-amber text-amber-200' : 'bg-lab-900 border-lab-600 text-slate-300'}">
+                                        ${st.name}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+                `;
+
+                document.getElementById('ar-linac').addEventListener('click', () => {
+                    simArchitectures.viewMode = 'linac';
+                    simArchitectures.progress = 0;
+                    renderControlsForTab('architectures');
+                    updateMetricsPanel();
+                });
+
+                document.getElementById('ar-sync').addEventListener('click', () => {
+                    simArchitectures.viewMode = 'synchrotron';
+                    simArchitectures.progress = 0;
+                    simArchitectures.laps = 0;
+                    renderControlsForTab('architectures');
+                    updateMetricsPanel();
+                });
+
+                document.getElementById('ar-chain').addEventListener('click', () => {
+                    simArchitectures.viewMode = 'cern_chain';
+                    renderControlsForTab('architectures');
+                    updateMetricsPanel();
+                });
+
+                document.querySelectorAll('.ar-stage-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simArchitectures.selectedStageIdx = Number(btn.dataset.st);
+                        renderControlsForTab('architectures');
+                        updateMetricsPanel();
+                    });
+                });
+            }
+
+            if (tab === 'detectors_life') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Modalità di Esplorazione</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="dl-mode-det" class="px-3 py-2 rounded-lg text-xs font-semibold border transition ${simDetectorsLife.subMode === 'detector' ? 'bg-sky-500/20 border-acc-cyan text-sky-200' : 'bg-lab-900 border-lab-600 text-slate-300'}">
+                                Rivelatore a Cipolla
+                            </button>
+                            <button id="dl-mode-app" class="px-3 py-2 rounded-lg text-xs font-semibold border transition ${simDetectorsLife.subMode === 'applications' ? 'bg-emerald-500/20 border-acc-emerald text-emerald-200' : 'bg-lab-900 border-lab-600 text-slate-300'}">
+                                Applicazioni Reali
+                            </button>
+                        </div>
+                    </div>
+
+                    ${simDetectorsLife.subMode === 'detector' ? `
+                        <div>
+                            <button id="dl-collide-btn" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-acc-amber transition mb-3">
+                                Scontro Protone-Protone!
+                            </button>
+
+                            <label class="block text-xs font-medium text-slate-300 mb-1.5">Ispeziona gli Strati Concentrici</label>
+                            <div class="grid grid-cols-1 gap-1.5">
+                                ${DETECTOR_LAYERS.map((l, idx) => `
+                                    <button data-lay="${idx}" class="dl-layer-btn px-3 py-1.5 rounded-lg text-xs font-medium border text-left transition ${simDetectorsLife.selectedLayerIdx === idx ? 'bg-sky-500/20 border-acc-cyan text-sky-200' : 'bg-lab-900 hover:bg-lab-700 border-lab-600 text-slate-300'}">
+                                        ${l.name}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : `
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1.5">Scegli l'Applicazione Quotidiana</label>
+                            <div class="grid grid-cols-1 gap-1.5">
+                                ${REAL_LIFE_APPS.map((a, idx) => `
+                                    <button data-app="${idx}" class="dl-app-btn px-3 py-2 rounded-lg text-xs font-medium border text-left transition ${simDetectorsLife.selectedAppIdx === idx ? 'bg-emerald-500/20 border-acc-emerald text-emerald-200' : 'bg-lab-900 hover:bg-lab-700 border-lab-600 text-slate-300'}">
+                                        ${a.name}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `}
+                `;
+
+                document.getElementById('dl-mode-det').addEventListener('click', () => {
+                    simDetectorsLife.subMode = 'detector';
+                    simDetectorsLife.triggerCollision();
+                    renderControlsForTab('detectors_life');
+                    updateMetricsPanel();
+                });
+
+                document.getElementById('dl-mode-app').addEventListener('click', () => {
+                    simDetectorsLife.subMode = 'applications';
+                    renderControlsForTab('detectors_life');
+                    updateMetricsPanel();
+                });
+
+                if (simDetectorsLife.subMode === 'detector') {
+                    document.getElementById('dl-collide-btn').addEventListener('click', () => {
+                        simDetectorsLife.triggerCollision();
+                    });
+                    document.querySelectorAll('.dl-layer-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            simDetectorsLife.selectedLayerIdx = Number(btn.dataset.lay);
+                            renderControlsForTab('detectors_life');
+                            updateMetricsPanel();
+                        });
+                    });
+                } else {
+                    document.querySelectorAll('.dl-app-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            simDetectorsLife.selectedAppIdx = Number(btn.dataset.app);
+                            renderControlsForTab('detectors_life');
+                            updateMetricsPanel();
+                        });
+                    });
+                }
+            }
+        }
+
+        function updateMetricsPanel() {
+            const tab = appState.activeTab;
+
+            if (tab === 'microscope') {
+                const info = simMicroscope.getStepData();
+                ui.metricsPanel.innerHTML = `
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2.5">
+                        Fabbrica di Massa (E = mc²): Soglie Sbloccate
+                    </h3>
+                    <div class="space-y-1.5 text-xs font-mono">
+                        ${MASS_THRESHOLDS.map(th => {
+                            const unlocked = simMicroscope.sliderValue >= th.minSlider;
+                            return `
+                                <div class="flex justify-between items-center px-3 py-2 rounded-lg border ${unlocked ? 'bg-emerald-950/35 border-acc-emerald text-emerald-200' : 'bg-lab-900 border-lab-700 text-slate-500'}">
+                                    <span>${th.name}</span>
+                                    <span>${unlocked ? 'SBLOCCATO' : th.massGeV}</span>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            } else if (tab === 'fields') {
+                const idealB = simFields.getIdealBTesla();
+                ui.metricsPanel.innerHTML = `
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2.5">
+                        Parametri Operativi del Tubo a Vuoto
+                    </h3>
+                    <div class="space-y-2 text-xs font-mono">
+                        <div class="flex justify-between bg-lab-900 px-3 py-2 rounded-lg border border-lab-700">
+                            <span class="text-slate-400">Vuoto nel tubo:</span>
+                            <span class="text-acc-cyan font-semibold">10⁻¹⁰ mbar (Ultra-spinto)</span>
+                        </div>
+                        <div class="flex justify-between bg-lab-900 px-3 py-2 rounded-lg border border-lab-700">
+                            <span class="text-slate-400">Temperatura magneti:</span>
+                            <span class="text-acc-cyan font-semibold">−271,3 °C (1,9 K)</span>
+                        </div>
+                        <div class="flex justify-between bg-lab-900 px-3 py-2 rounded-lg border border-lab-700">
+                            <span class="text-slate-400">Campo B consigliato ora:</span>
+                            <span class="text-acc-amber font-semibold">${idealB.toFixed(2)} Tesla</span>
+                        </div>
+                    </div>
+                `;
+            } else if (tab === 'architectures') {
+                if (simArchitectures.viewMode === 'cern_chain') {
+                    const st = CERN_CHAIN_STAGES[simArchitectures.selectedStageIdx];
+                    ui.metricsPanel.innerHTML = `
+                        <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">
+                            Scheda Tecnica Stadio CERN
+                        </h3>
+                        <div class="space-y-2 text-xs">
+                            <div class="flex justify-between bg-lab-900 px-3 py-2 rounded-lg border border-lab-700 font-mono">
+                                <span class="text-slate-400">Energia in uscita:</span>
+                                <span class="text-acc-amber font-semibold">${st.energy}</span>
+                            </div>
+                            <div class="flex justify-between bg-lab-900 px-3 py-2 rounded-lg border border-lab-700 font-mono">
+                                <span class="text-slate-400">Dimensioni:</span>
+                                <span class="text-acc-cyan font-semibold">${st.size}</span>
+                            </div>
+                            <p class="text-xs text-slate-300 leading-relaxed pt-1">${st.desc}</p>
+                        </div>
+                    `;
+                } else {
+                    const isLinac = simArchitectures.viewMode === 'linac';
+                    ui.metricsPanel.innerHTML = `
+                        <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">
+                            Confronto Diretto: LINAC vs Sincrotrone
+                        </h3>
+                        <div class="space-y-2 text-xs">
+                            <div class="bg-lab-900 px-3 py-2 rounded-lg border border-lab-700">
+                                <strong class="text-acc-cyan">LINAC (Lineare):</strong> passa 1 sola volta nelle cavità; zero perdite nelle curve; ideale per ospedali e come iniettore iniziale.
+                            </div>
+                            <div class="bg-lab-900 px-3 py-2 rounded-lg border border-lab-700">
+                                <strong class="text-acc-amber">Sincrotrone (LHC 27 km):</strong> 11.245 giri/secondo; riutilizza le stesse cavità milioni di volte; raggiunge 13,6 TeV.
+                            </div>
+                        </div>
+                    `;
+                }
+            } else if (tab === 'detectors_life') {
+                if (simDetectorsLife.subMode === 'detector') {
+                    const l = DETECTOR_LAYERS[simDetectorsLife.selectedLayerIdx];
+                    ui.metricsPanel.innerHTML = `
+                        <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">
+                            Dettaglio Strato del Rivelatore
+                        </h3>
+                        <div class="space-y-2 text-xs">
+                            <div class="bg-lab-900 px-3 py-2 rounded-lg border border-lab-700 font-mono">
+                                <span class="text-slate-400">Particelle fermate:</span>
+                                <div class="font-semibold mt-0.5" style="color: ${l.color}">${l.stops}</div>
+                            </div>
+                            <p class="text-xs text-slate-300 leading-relaxed pt-1">${l.desc}</p>
+                        </div>
+                    `;
+                } else {
+                    const a = REAL_LIFE_APPS[simDetectorsLife.selectedAppIdx];
+                    ui.metricsPanel.innerHTML = `
+                        <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">
+                            Impatto nella Società
+                        </h3>
+                        <p class="text-xs text-slate-300 leading-relaxed">${a.desc}</p>
+                    `;
+                }
+            }
+        }
+
+        function updateLawPanel(tab) {
+            const c = MODULES_CONTENT[tab];
+            ui.lawPanel.innerHTML = `
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-acc-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-acc-amber font-semibold">
+                        ${c.lawTitle}
+                    </h3>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${c.lawBody}</p>
+            `;
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+
+            if (tab === 'microscope') {
+                const info = simMicroscope.getStepData();
+                ui.telemetryBar.innerHTML = `
+                    <span>Energia fascio: <strong class="text-acc-cyan">${info.energyText}</strong></span>
+                    <span>Lunghezza d'onda λ: <strong class="text-acc-emerald">${info.lambdaText}</strong></span>
+                `;
+            } else if (tab === 'fields') {
+                ui.telemetryBar.innerHTML = `
+                    <span>Energia: <strong class="text-acc-amber">${Math.round(simFields.energyGeV)} GeV</strong> · B: <strong class="text-acc-cyan">${simFields.bFieldTesla.toFixed(2)} T</strong></span>
+                    <span>Velocità: <strong class="text-acc-emerald">${simFields.getBetaC().toFixed(7)} c</strong></span>
+                `;
+            } else if (tab === 'architectures') {
+                ui.telemetryBar.innerHTML = simArchitectures.viewMode === 'linac'
+                    ? `<span>Architettura: <strong class="text-acc-cyan">LINAC Lineare</strong></span><span>Passaggi per cavità: <strong class="text-slate-100">1 singolo passaggio</strong></span>`
+                    : (simArchitectures.viewMode === 'synchrotron'
+                        ? `<span>Architettura: <strong class="text-acc-amber">Sincrotrone LHC (27 km)</strong></span><span>Frequenza orbita: <strong class="text-acc-emerald">11.245 giri/secondo</strong></span>`
+                        : `<span>Complesso CERN: <strong class="text-acc-emerald">6 Stadi in Cascata</strong></span><span>Energia Finale: <strong class="text-acc-amber">13,6 TeV nel centro di massa</strong></span>`);
+            } else if (tab === 'detectors_life') {
+                ui.telemetryBar.innerHTML = simDetectorsLife.subMode === 'detector'
+                    ? `<span>Rivelatore: <strong class="text-acc-cyan">CMS / ATLAS (Strati Concentrici)</strong></span><span>Frequenza scontri: <strong class="text-acc-amber">40 milioni / secondo</strong></span>`
+                    : `<span>Acceleratori nel mondo: <strong class="text-acc-emerald">Oltre 30.000</strong></span><span>Impiego principale: <strong class="text-acc-cyan">Medicina, Ricerca &amp; Industria</strong></span>`;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-acc-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-lab-800/60 border-lab-700 text-slate-400 hover:text-slate-200 hover:bg-lab-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.expHeading;
+            ui.expBody.innerHTML = content.expBody;
+            ui.impHeading.textContent = content.impHeading;
+            ui.impBody.innerHTML = content.impBody;
+
+            renderControlsForTab(tabName);
+            updateMetricsPanel();
+            updateLawPanel(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveModule() {
+            if (appState.activeTab === 'microscope') simMicroscope.init();
+            if (appState.activeTab === 'fields') simFields.init();
+            if (appState.activeTab === 'architectures') simArchitectures.init();
+            if (appState.activeTab === 'detectors_life') simDetectorsLife.init();
+
+            renderControlsForTab(appState.activeTab);
+            updateMetricsPanel();
+            updateTelemetry();
+        }
+
+        // =========================================================================
+        // 8. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE A 60 FPS
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveModule);
+        });
+
+        function drawBackground() {
+            ctx.fillStyle = '#070a12';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (appState.activeTab === 'microscope') simMicroscope.update(dt);
+            if (appState.activeTab === 'fields') simFields.update(dt);
+            if (appState.activeTab === 'architectures') simArchitectures.update(dt);
+            if (appState.activeTab === 'detectors_life') simDetectorsLife.update(dt);
+
+            drawBackground();
+
+            if (appState.activeTab === 'microscope') simMicroscope.draw();
+            if (appState.activeTab === 'fields') simFields.draw();
+            if (appState.activeTab === 'architectures') simArchitectures.draw();
+            if (appState.activeTab === 'detectors_life') simDetectorsLife.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simMicroscope.init();
+            simFields.init();
+            simArchitectures.init();
+            simDetectorsLife.init();
+            switchTab('microscope');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

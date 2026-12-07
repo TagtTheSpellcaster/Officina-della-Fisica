@@ -1,0 +1,1765 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Problema dei Tre Corpi - Laboratorio Interattivo</title>
+    <!-- Caricamento di Tailwind CSS per la struttura responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-amber inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Il Problema dei Tre Corpi
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Dall'ordine kepleriano al caos deterministico: esplora la meccanica celeste a 3 corpi
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (Mobile) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Moduli -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="two2three" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Da Due a Tre Corpi
+                </button>
+                <button data-tab="butterfly" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Effetto Farfalla (Caos)
+                </button>
+                <button data-tab="periodic" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Soluzioni Stabili Speciali
+                </button>
+                <button data-tab="lagrange" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Punti di Lagrange (L1–L5)
+                </button>
+            </nav>
+
+            <!-- Controlli globali (Desktop) -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Spiegazioni -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Da Due a Tre Corpi</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[58%] text-right">
+                        Aggiungi il 3° corpo per osservare la rottura della simmetria orbitale
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[360px] sm:h-[445px] lg:h-[515px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa sta succedendo?" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa sta succedendo?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Curiosità scientifica reale -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * IL PROBLEMA DEI TRE CORPI - LABORATORIO INTERATTIVO
+     * Applicazione educativa interattiva a file singolo in lingua italiana.
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. RIFERIMENTI DOM E UTILITÀ DI INTEGRAZIONE FISICA (RK4 & VELOCITY VERLET)
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'two2three', // 'two2three' | 'butterfly' | 'periodic' | 'lagrange'
+            paused: false,
+            width: 800,
+            height: 500,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            time: 0
+        };
+
+        function formatIt(num, decimals = 2) {
+            return num.toFixed(decimals).replace('.', ',');
+        }
+
+        // Calcolo accelerazioni gravitazionali N-corpi con softening minimo per evitare singolarità
+        function computeAccelerations(bodies, G, eps2) {
+            const n = bodies.length;
+            const acc = new Array(n);
+            for (let i = 0; i < n; i++) {
+                acc[i] = { ax: 0, ay: 0 };
+            }
+            for (let i = 0; i < n; i++) {
+                for (let j = i + 1; j < n; j++) {
+                    const dx = bodies[j].x - bodies[i].x;
+                    const dy = bodies[j].y - bodies[i].y;
+                    const r2 = dx * dx + dy * dy + eps2;
+                    const invR = 1 / Math.sqrt(r2);
+                    const invR3 = invR * invR * invR;
+                    const f = G * invR3;
+
+                    acc[i].ax += f * bodies[j].m * dx;
+                    acc[i].ay += f * bodies[j].m * dy;
+                    acc[j].ax -= f * bodies[i].m * dx;
+                    acc[j].ay -= f * bodies[i].m * dy;
+                }
+            }
+            return acc;
+        }
+
+        // Integratore Runge-Kutta del 4° ordine (RK4) ad altissima precisione per N corpi
+        function stepRK4(bodies, dt, G, eps2) {
+            const n = bodies.length;
+            const s0 = bodies.map(b => ({ x: b.x, y: b.y, vx: b.vx, vy: b.vy, m: b.m }));
+
+            const k1a = computeAccelerations(s0, G, eps2);
+            const s1 = s0.map((b, i) => ({
+                x: b.x + 0.5 * dt * b.vx,
+                y: b.y + 0.5 * dt * b.vy,
+                vx: b.vx + 0.5 * dt * k1a[i].ax,
+                vy: b.vy + 0.5 * dt * k1a[i].ay,
+                m: b.m
+            }));
+
+            const k2a = computeAccelerations(s1, G, eps2);
+            const s2 = s0.map((b, i) => ({
+                x: b.x + 0.5 * dt * s1[i].vx,
+                y: b.y + 0.5 * dt * s1[i].vy,
+                vx: b.vx + 0.5 * dt * k2a[i].ax,
+                vy: b.vy + 0.5 * dt * k2a[i].ay,
+                m: b.m
+            }));
+
+            const k3a = computeAccelerations(s2, G, eps2);
+            const s3 = s0.map((b, i) => ({
+                x: b.x + dt * s2[i].vx,
+                y: b.y + dt * s2[i].vy,
+                vx: b.vx + dt * k3a[i].ax,
+                vy: b.vy + dt * k3a[i].ay,
+                m: b.m
+            }));
+
+            const k4a = computeAccelerations(s3, G, eps2);
+
+            for (let i = 0; i < n; i++) {
+                bodies[i].x = s0[i].x + (dt / 6) * (s0[i].vx + 2 * s1[i].vx + 2 * s2[i].vx + s3[i].vx);
+                bodies[i].y = s0[i].y + (dt / 6) * (s0[i].vy + 2 * s1[i].vy + 2 * s2[i].vy + s3[i].vy);
+                bodies[i].vx = s0[i].vx + (dt / 6) * (k1a[i].ax + 2 * k2a[i].ax + 2 * k3a[i].ax + k4a[i].ax);
+                bodies[i].vy = s0[i].vy + (dt / 6) * (k1a[i].ay + 2 * k2a[i].ay + 2 * k3a[i].ay + k4a[i].ay);
+            }
+        }
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO MODULI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            two2three: {
+                title: '1. Da Due a Tre Corpi (Ordine contro Caos)',
+                hint: 'Aggiungi il 3° corpo per osservare la rottura della simmetria kepleriana',
+                heading: 'Cosa sta succedendo? Perché due corpi sono prevedibili e tre no',
+                body: `
+                    <p>Quando solo <strong>due corpi</strong> interagiscono tramite la gravità, Isaac Newton dimostrò nel 1687 che il problema ha una <strong>soluzione matematica esatta</strong>: entrambi descrivono orbite ellittiche chiuse, regolari e prevedibili per l'eternità attorno al loro centro di massa (baricentro).</p>
+                    <p>Appena introduci un <strong>terzo corpo</strong>, ogni massa tira contemporaneamente le altre due. Le forze gravitazionali risultanti cambiano continuamente direzione e intensità, scambiando energia e momento angolare tra i corpi fino a produrre orbite intrecciate o l'espulsione di uno dei partecipanti.</p>
+                `,
+                didYouKnow: 'In matematica si dice che il problema dei 2 corpi è "integrabile" perché possiede abbastanza quantità conservate (energia, momento angolare, vettore di Laplace-Runge-Lenz) da bloccare le traiettorie su ellissi fisse. Nel 1887 Heinrich Bruns e Henri Poincaré dimostrarono che per 3 o più corpi non esiste alcuna formula chiusa generale.'
+            },
+            butterfly: {
+                title: '2. Effetto Farfalla e Caos Deterministico',
+                hint: 'Varia lo scarto microscopico iniziale tra Sistema A e Sistema B gemello',
+                heading: 'Cosa sta succedendo? Due universi quasi identici che si separano',
+                body: `
+                    <p>Il Problema dei Tre Corpi è <strong>deterministico</strong> (le leggi di Newton sono esatte, non c'è nulla di casuale), ma è <strong>caotico</strong>: una differenza microscopica nelle posizioni iniziali cresce in modo esponenziale nel tempo.</p>
+                    <p>Qui stai osservando due sistemi gemelli sovrapposti: il <strong>Sistema A (ciano/ambra)</strong> e il <strong>Sistema B (rosa/viola)</strong>, che all'inizio differiscono di una frazione minuscola. Per i primi istanti le scie sembrano coincidere, finché un passaggio ravvicinato amplifica lo scarto e i due sistemi prendono strade completamente diverse.</p>
+                `,
+                didYouKnow: 'Fu proprio studiando il Problema dei Tre Corpi nel 1890 per un concorso indetto dal re Oscar II di Svezia che il matematico francese Henri Poincaré scoprì la sensibilità alle condizioni iniziali, fondando la moderna Teoria del Caos settant\'anni prima dell\'avvento dei computer.'
+            },
+            periodic: {
+                title: '3. Soluzioni Stabili Speciali (Coreografie Cosmiche)',
+                hint: 'Scegli una configurazione esatta e prova a perturbarla del +1%',
+                heading: 'Cosa sta succedendo? Rare isole di armonia nel mare del caos',
+                body: `
+                    <p>Sebbene la quasi totalità delle configurazioni a tre corpi sia caotica, i matematici hanno scoperto <strong>soluzioni periodiche esatte</strong> in cui le tre masse danzano in perfetto sincronismo ripetendo all'infinito la stessa traiettoria chiusa.</p>
+                    <p>Tra queste spiccano il <strong>Triangolo Equilatero di Lagrange</strong> (1772), la celebre <strong>Coreografia a Otto</strong> scoperta da Cristopher Moore (1993) e dimostrata da Chenciner e Montgomery (2000), e i <strong>Sistemi Gerarchici</strong> (come Alfa Centauri), dove due stelle strette orbitano come una coppia mentre la terza ruota molto più lontano.</p>
+                `,
+                didYouKnow: 'La Coreografia a Otto è una soluzione reale delle equazioni di Newton in cui tre stelle di massa identica si inseguono lungo la stessa curva a forma di 8 senza mai scontrarsi. Tuttavia è delicatissima: basta perturbare la velocità di appena l\'1% perché l\'equilibrio si spezzi.'
+            },
+            lagrange: {
+                title: '4. Punti di Lagrange (L1–L5) nel Sistema Rotante',
+                hint: 'Clicca sul canvas o su un punto L1–L5 per rilasciare una sonda spaziale',
+                heading: 'Cosa sta succedendo? Cinque oasi di equilibrio tra due giganti',
+                body: `
+                    <p>Se uno dei tre corpi ha massa trascurabile (come una sonda o un asteroide) rispetto ai due corpi principali (es. <strong>Sole e Terra</strong>), otteniamo il <strong>Problema Ristretto dei Tre Corpi</strong>. Nel sistema di riferimento che ruota insieme ai due corpi principali esistono <strong>5 punti di equilibrio</strong> dove gravità e forza centrifuga si bilanciano esattamente.</p>
+                    <p>I punti allineati <strong>L1, L2 e L3</strong> sono punti di sella <strong>instabili</strong> (come una biglia in cima a una collina), mentre <strong>L4 e L5</strong> (a ±60° rispetto al pianeta) formano regioni <strong>stabili</strong> dove la forza di Coriolis intrappola gli oggetti in orbite a "girino".</p>
+                `,
+                didYouKnow: 'Il telescopio spaziale James Webb (JWST) orbita attorno al punto L2 del sistema Sole-Terra a 1,5 milioni di km da noi, dove Terra e Sole restano sempre alle sue spalle permettendo allo scudo termico di proteggerlo. Nei punti L4 e L5 di Giove orbitano invece oltre 12.000 asteroidi chiamati "Troiani".'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO MODULI INTERATTIVI
+        // =========================================================================
+
+        // --- TAB 1: DA DUE A TRE CORPI ---
+        const simTwo2Three = {
+            hasThirdBody: false,
+            thirdMass: 0.7, // 0.1 .. 1.8 M_unit
+            showVectors: true,
+            G: 1.0,
+            eps2: 0.0025,
+            bodies: [],
+            accCache: [],
+            elapsedSteps: 0,
+            init() {
+                this.hasThirdBody = false;
+                this.thirdMass = 0.7;
+                this.showVectors = true;
+                this.setupSystem();
+            },
+            setupSystem() {
+                this.elapsedSteps = 0;
+                // Sistema a 2 corpi in orbita ellittica kepleriana pulita attorno al baricentro (0,0)
+                const m1 = 1.2;
+                const m2 = 0.8;
+                const d = 1.15;
+                const r1 = (m2 / (m1 + m2)) * d;
+                const r2 = (m1 / (m1 + m2)) * d;
+                // Velocità circolare v_c = sqrt(G*(m1+m2)/d), ridotta a 0.88 per dare una bella ellisse
+                const vRel = Math.sqrt((this.G * (m1 + m2)) / d) * 0.88;
+                const v1 = (m2 / (m1 + m2)) * vRel;
+                const v2 = (m1 / (m1 + m2)) * vRel;
+
+                this.bodies = [
+                    { name: 'Corpo 1', m: m1, x: -r1, y: 0, vx: 0, vy: -v1, color: '#fbbf24', radius: 11, trail: [] },
+                    { name: 'Corpo 2', m: m2, x: r2, y: 0, vx: 0, vy: v2, color: '#38bdf8', radius: 9.5, trail: [] }
+                ];
+
+                if (this.hasThirdBody) {
+                    this.addThirdBodyObject();
+                }
+                this.accCache = computeAccelerations(this.bodies, this.G, this.eps2);
+            },
+            addThirdBodyObject() {
+                // Inserisce il terzo corpo in posizione asimmetrica per rompere subito la simmetria
+                const m3 = this.thirdMass;
+                this.bodies.push({
+                    name: 'Corpo 3',
+                    m: m3,
+                    x: 0.25,
+                    y: -1.35,
+                    vx: -0.68,
+                    vy: 0.18,
+                    color: '#fb7185',
+                    radius: Math.max(6, 6 + m3 * 3.5),
+                    trail: []
+                });
+                // Azzera la quantità di moto totale del sistema affinché il baricentro resti al centro del canvas
+                let px = 0, py = 0, totalM = 0;
+                this.bodies.forEach(b => {
+                    px += b.m * b.vx;
+                    py += b.m * b.vy;
+                    totalM += b.m;
+                });
+                this.bodies.forEach(b => {
+                    b.vx -= px / totalM;
+                    b.vy -= py / totalM;
+                });
+            },
+            toggleThirdBody() {
+                this.hasThirdBody = !this.hasThirdBody;
+                this.setupSystem();
+            },
+            setThirdMass(newMass) {
+                this.thirdMass = newMass;
+                if (this.hasThirdBody && this.bodies[2]) {
+                    this.bodies[2].m = newMass;
+                    this.bodies[2].radius = Math.max(6, 6 + newMass * 3.5);
+                }
+            },
+            update(dt) {
+                const subSteps = 10;
+                const h = (dt * 1.15) / subSteps;
+                for (let s = 0; s < subSteps; s++) {
+                    stepRK4(this.bodies, h, this.G, this.eps2);
+                }
+                this.elapsedSteps++;
+                this.accCache = computeAccelerations(this.bodies, this.G, this.eps2);
+
+                const maxTrail = this.hasThirdBody ? 220 : 140;
+                this.bodies.forEach(b => {
+                    b.trail.push({ x: b.x, y: b.y });
+                    if (b.trail.length > maxTrail) b.trail.shift();
+                });
+
+                // Se un corpo viene espulso troppo lontano (> 4.5 unità), ripristina con avviso morbido
+                const escaped = this.bodies.some(b => Math.hypot(b.x, b.y) > 4.6);
+                if (escaped) {
+                    this.setupSystem();
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const cx = w * 0.5;
+                const cy = h * 0.46;
+                const scale = Math.min(w, h) * 0.21;
+
+                const toPx = (wx, wy) => ({ x: cx + wx * scale, y: cy + wy * scale });
+
+                // Centro di massa (baricentro)
+                let cmX = 0, cmY = 0, totM = 0;
+                this.bodies.forEach(b => {
+                    cmX += b.m * b.x;
+                    cmY += b.m * b.y;
+                    totM += b.m;
+                });
+                const cmPx = toPx(cmX / totM, cmY / totM);
+
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(cmPx.x - 6, cmPx.y);
+                ctx.lineTo(cmPx.x + 6, cmPx.y);
+                ctx.moveTo(cmPx.x, cmPx.y - 6);
+                ctx.lineTo(cmPx.x, cmPx.y + 6);
+                ctx.stroke();
+
+                // Scie orbitali
+                this.bodies.forEach(b => {
+                    if (b.trail.length < 2) return;
+                    for (let i = 1; i < b.trail.length; i++) {
+                        const alpha = (i / b.trail.length) * 0.65;
+                        const p0 = toPx(b.trail[i - 1].x, b.trail[i - 1].y);
+                        const p1 = toPx(b.trail[i].x, b.trail[i].y);
+                        ctx.strokeStyle = b.color;
+                        ctx.globalAlpha = alpha;
+                        ctx.lineWidth = 1.8;
+                        ctx.beginPath();
+                        ctx.moveTo(p0.x, p0.y);
+                        ctx.lineTo(p1.x, p1.y);
+                        ctx.stroke();
+                    }
+                    ctx.globalAlpha = 1;
+                });
+
+                // Vettori forza gravitazionale risultante
+                if (this.showVectors && this.accCache.length === this.bodies.length) {
+                    this.bodies.forEach((b, idx) => {
+                        const pos = toPx(b.x, b.y);
+                        const a = this.accCache[idx];
+                        const fx = a.ax * b.m;
+                        const fy = a.ay * b.m;
+                        const fMag = Math.hypot(fx, fy);
+                        if (fMag > 0.01) {
+                            const vecLen = Math.min(62, Math.max(14, fMag * 28));
+                            const ux = fx / fMag;
+                            const uy = fy / fMag;
+                            const ex = pos.x + ux * vecLen;
+                            const ey = pos.y + uy * vecLen;
+
+                            ctx.strokeStyle = '#34d399';
+                            ctx.lineWidth = 2;
+                            ctx.beginPath();
+                            ctx.moveTo(pos.x, pos.y);
+                            ctx.lineTo(ex, ey);
+                            ctx.stroke();
+
+                            // Punta della freccia
+                            const ang = Math.atan2(uy, ux);
+                            ctx.fillStyle = '#34d399';
+                            ctx.beginPath();
+                            ctx.moveTo(ex, ey);
+                            ctx.lineTo(ex - 7 * Math.cos(ang - 0.45), ey - 7 * Math.sin(ang - 0.45));
+                            ctx.lineTo(ex - 7 * Math.cos(ang + 0.45), ey - 7 * Math.sin(ang + 0.45));
+                            ctx.closePath();
+                            ctx.fill();
+                        }
+                    });
+                }
+
+                // Corpi celesti
+                this.bodies.forEach(b => {
+                    const pos = toPx(b.x, b.y);
+                    const glow = ctx.createRadialGradient(pos.x, pos.y, 2, pos.x, pos.y, b.radius * 2.3);
+                    glow.addColorStop(0, b.color);
+                    glow.addColorStop(1, 'rgba(7, 9, 14, 0)');
+                    ctx.fillStyle = glow;
+                    ctx.beginPath();
+                    ctx.arc(pos.x, pos.y, b.radius * 2.3, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(pos.x, pos.y, b.radius * 0.65, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = '600 11px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(b.name, pos.x, pos.y - b.radius - 7);
+                });
+
+                // Scheda di stato in basso
+                const boxW = Math.min(540, w * 0.92);
+                const boxH = 52;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = this.hasThirdBody ? '#fb7185' : '#34d399';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = this.hasThirdBody ? '#fb7185' : '#34d399';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(
+                    this.hasThirdBody
+                        ? 'Regime a 3 Corpi: Simmetria Rotta — Orbite Non Periodiche'
+                        : 'Regime a 2 Corpi: Moto Kepleriano Ordinato e Periodico',
+                    w * 0.5,
+                    by + 20
+                );
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(
+                    this.hasThirdBody
+                        ? 'Ogni corpo subisce la somma vettoriale variabile delle altre due masse: nessuna ellisse chiusa.'
+                        : 'I due corpi percorrono ellissi chiuse perfette attorno al baricentro comune (+).',
+                    w * 0.5,
+                    by + 39
+                );
+            }
+        };
+
+        // --- TAB 2: EFFETTO FARFALLA (CAOS) ---
+        const simButterfly = {
+            deltaLevel: 0.0001, // 0.00001 (0,001%) .. 0.005 (0,5%)
+            G: 1.0,
+            eps2: 0.002,
+            sysA: [],
+            sysB: [],
+            divergenceHistory: [],
+            simTime: 0,
+            init() {
+                this.deltaLevel = 0.0001;
+                this.resetTwins();
+            },
+            resetTwins() {
+                this.simTime = 0;
+                this.divergenceHistory = [];
+                // Condizioni iniziali identiche per A e B, tranne un micro-scarto su Corpo 1 di B
+                const base = [
+                    { m: 1.0, x: -0.85, y: 0.15, vx: 0.18, vy: -0.48 },
+                    { m: 1.0, x: 0.85, y: -0.10, vx: -0.12, vy: 0.52 },
+                    { m: 1.0, x: 0.05, y: 0.72, vx: -0.06, vy: -0.04 }
+                ];
+
+                this.sysA = base.map((b, idx) => ({
+                    ...b,
+                    color: idx === 0 ? '#38bdf8' : (idx === 1 ? '#fbbf24' : '#34d399'),
+                    trail: []
+                }));
+
+                this.sysB = base.map((b, idx) => ({
+                    ...b,
+                    x: idx === 0 ? b.x + this.deltaLevel : b.x,
+                    color: idx === 0 ? '#fb7185' : (idx === 1 ? '#a78bfa' : '#f472b6'),
+                    trail: []
+                }));
+            },
+            getDivergenceDistance() {
+                if (this.sysA.length < 3 || this.sysB.length < 3) return 0;
+                let sumSq = 0;
+                for (let i = 0; i < 3; i++) {
+                    const dx = this.sysA[i].x - this.sysB[i].x;
+                    const dy = this.sysA[i].y - this.sysB[i].y;
+                    sumSq += dx * dx + dy * dy;
+                }
+                return Math.sqrt(sumSq / 3);
+            },
+            update(dt) {
+                const subSteps = 12;
+                const h = (dt * 1.1) / subSteps;
+                for (let s = 0; s < subSteps; s++) {
+                    stepRK4(this.sysA, h, this.G, this.eps2);
+                    stepRK4(this.sysB, h, this.G, this.eps2);
+                }
+                this.simTime += dt;
+
+                const maxTrail = 130;
+                this.sysA.forEach(b => {
+                    b.trail.push({ x: b.x, y: b.y });
+                    if (b.trail.length > maxTrail) b.trail.shift();
+                });
+                this.sysB.forEach(b => {
+                    b.trail.push({ x: b.x, y: b.y });
+                    if (b.trail.length > maxTrail) b.trail.shift();
+                });
+
+                const div = this.getDivergenceDistance();
+                this.divergenceHistory.push(div);
+                if (this.divergenceHistory.length > 140) {
+                    this.divergenceHistory.shift();
+                }
+
+                // Se uno dei sistemi esplode lontano, riavvia automaticamente
+                const farA = this.sysA.some(b => Math.hypot(b.x, b.y) > 4.5);
+                const farB = this.sysB.some(b => Math.hypot(b.x, b.y) > 4.5);
+                if (farA || farB) {
+                    this.resetTwins();
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const cx = w * 0.44;
+                const cy = h * 0.46;
+                const scale = Math.min(w, h) * 0.21;
+
+                const toPx = (wx, wy) => ({ x: cx + wx * scale, y: cy + wy * scale });
+
+                // Legenda in alto a sinistra
+                ctx.textAlign = 'left';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText('● Sistema A (Originale)', 16, 24);
+                ctx.fillStyle = '#fb7185';
+                ctx.fillText(`● Sistema B (Scarto iniziale Δx₀ = ${(this.deltaLevel * 100).toFixed(4).replace('.', ',')}%)`, 16, 42);
+
+                // Disegna prima scie e corpi del Sistema B (rosa/viola)
+                this.drawSystem(this.sysB, toPx, true);
+                // Poi Sistema A (ciano/ambra)
+                this.drawSystem(this.sysA, toPx, false);
+
+                // Linee tratteggiate di distanza tra i corpi corrispondenti A_i e B_i
+                for (let i = 0; i < 3; i++) {
+                    const pA = toPx(this.sysA[i].x, this.sysA[i].y);
+                    const pB = toPx(this.sysB[i].x, this.sysB[i].y);
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+                    ctx.lineWidth = 1;
+                    ctx.setLineDash([3, 3]);
+                    ctx.beginPath();
+                    ctx.moveTo(pA.x, pA.y);
+                    ctx.lineTo(pB.x, pB.y);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                // Grafico della divergenza in alto a destra
+                const gW = Math.min(200, w * 0.34);
+                const gH = 92;
+                const gx = w - gW - 14;
+                const gy = 14;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.9)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(gx, gy, gW, gH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 10px Inter, sans-serif';
+                ctx.fillText('Divergenza |Δr(t)|', gx + 10, gy + 16);
+
+                if (this.divergenceHistory.length > 1) {
+                    const maxD = Math.max(0.5, ...this.divergenceHistory);
+                    const pL = gx + 10;
+                    const pR = gx + gW - 10;
+                    const pT = gy + 24;
+                    const pB = gy + gH - 12;
+
+                    ctx.strokeStyle = '#fb7185';
+                    ctx.lineWidth = 1.8;
+                    ctx.beginPath();
+                    this.divergenceHistory.forEach((val, idx) => {
+                        const u = idx / (this.divergenceHistory.length - 1);
+                        const px = pL + u * (pR - pL);
+                        const py = pB - Math.min(1, val / maxD) * (pB - pT);
+                        if (idx === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    });
+                    ctx.stroke();
+                }
+
+                // Scheda inferiore
+                const divNow = this.getDivergenceDistance();
+                const isChaotic = divNow > 0.25;
+                const boxW = Math.min(540, w * 0.92);
+                const boxH = 52;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = isChaotic ? '#fb7185' : '#38bdf8';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = isChaotic ? '#fb7185' : '#38bdf8';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(
+                    isChaotic
+                        ? 'Divergenza Esponenziale Raggiunta: Traiettorie Completamente Diverse!'
+                        : 'Fase Iniziale Coerente: I due sistemi sembrano ancora sovrapposti',
+                    w * 0.5,
+                    by + 20
+                );
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(
+                    `Scarto medio attuale tra Sistema A e Sistema B: ${formatIt(divNow, 4)} unità`,
+                    w * 0.5,
+                    by + 39
+                );
+            },
+            drawSystem(sys, toPx, isTwinB) {
+                sys.forEach(b => {
+                    if (b.trail.length > 1) {
+                        for (let i = 1; i < b.trail.length; i++) {
+                            const alpha = (i / b.trail.length) * 0.55;
+                            const p0 = toPx(b.trail[i - 1].x, b.trail[i - 1].y);
+                            const p1 = toPx(b.trail[i].x, b.trail[i].y);
+                            ctx.strokeStyle = b.color;
+                            ctx.globalAlpha = alpha;
+                            ctx.lineWidth = isTwinB ? 1.5 : 1.9;
+                            ctx.beginPath();
+                            ctx.moveTo(p0.x, p0.y);
+                            ctx.lineTo(p1.x, p1.y);
+                            ctx.stroke();
+                        }
+                        ctx.globalAlpha = 1;
+                    }
+
+                    const pos = toPx(b.x, b.y);
+                    ctx.fillStyle = b.color;
+                    ctx.beginPath();
+                    ctx.arc(pos.x, pos.y, isTwinB ? 6 : 7.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    if (!isTwinB) {
+                        ctx.fillStyle = '#ffffff';
+                        ctx.beginPath();
+                        ctx.arc(pos.x, pos.y, 3, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                });
+            }
+        };
+
+        // --- TAB 3: SOLUZIONI STABILI SPECIALI ---
+        const simPeriodic = {
+            presetKey: 'figure8', // 'figure8' | 'lagrange_tri' | 'hierarchical' | 'butterfly_orbit'
+            perturbed: false,
+            G: 1.0,
+            eps2: 0.00001, // Softening quasi nullo per preservare l'esattezza analitica
+            bodies: [],
+            presets: {
+                figure8: {
+                    name: 'Coreografia a Otto (Chenciner–Montgomery)',
+                    desc: 'Tre masse identiche si inseguono sullo stesso tracciato chiuso a forma di otto.',
+                    scaleFactor: 0.34,
+                    trailLen: 210,
+                    build() {
+                        // Condizioni iniziali esatte ad alta precisione di Simó / Chenciner-Montgomery
+                        const x1 = 0.97000436;
+                        const y1 = -0.24308753;
+                        const vx3 = -0.93240737;
+                        const vy3 = -0.86473146;
+                        return [
+                            { name: 'Stella A', m: 1, x: x1, y: y1, vx: -vx3 / 2, vy: -vy3 / 2, color: '#38bdf8', r: 9 },
+                            { name: 'Stella B', m: 1, x: -x1, y: -y1, vx: -vx3 / 2, vy: -vy3 / 2, color: '#fbbf24', r: 9 },
+                            { name: 'Stella C', m: 1, x: 0, y: 0, vx: vx3, vy: vy3, color: '#fb7185', r: 9 }
+                        ];
+                    }
+                },
+                lagrange_tri: {
+                    name: 'Triangolo Equilatero di Lagrange (1772)',
+                    desc: 'Tre corpi ai vertici di un triangolo equilatero ruotano rigidamente attorno al centro di massa.',
+                    scaleFactor: 0.27,
+                    trailLen: 160,
+                    build() {
+                        // Per 3 masse uguali m=1 ai vertici di un triangolo equilatero di raggio R=1 dal baricentro:
+                        // Lato L = sqrt(3)*R. Forza verso il centro F = sqrt(3)*G*m^2 / L^2 = G*m^2 / (sqrt(3)*R^2)
+                        // Quindi omega = sqrt(G*m / (sqrt(3)*R^3))
+                        const R = 1.0;
+                        const omega = Math.sqrt(1.0 / (Math.sqrt(3) * Math.pow(R, 3)));
+                        const angles = [0, (2 * Math.PI) / 3, (4 * Math.PI) / 3];
+                        const colors = ['#38bdf8', '#fbbf24', '#34d399'];
+                        const names = ['Corpo 1', 'Corpo 2', 'Corpo 3'];
+                        return angles.map((ang, i) => {
+                            const x = R * Math.cos(ang);
+                            const y = R * Math.sin(ang);
+                            return {
+                                name: names[i],
+                                m: 1.0,
+                                x,
+                                y,
+                                vx: -omega * y,
+                                vy: omega * x,
+                                color: colors[i],
+                                r: 9.5
+                            };
+                        });
+                    }
+                },
+                hierarchical: {
+                    name: 'Sistema Gerarchico (Stile Alfa Centauri)',
+                    desc: 'Coppia binaria stretta (A + B) orbitata a grande distanza dalla terza stella (Proxima).',
+                    scaleFactor: 0.21,
+                    trailLen: 220,
+                    build() {
+                        // Binaria interna stretta (m1=1, m2=1, separazione d=0.45) + compagna esterna (m3=0.45, D=1.65)
+                        const m1 = 1.0, m2 = 1.0, m3 = 0.45;
+                        const mIn = m1 + m2;
+                        const d = 0.44;
+                        const D = 1.65;
+
+                        const vOutRel = Math.sqrt((mIn + m3) / D);
+                        const vInCM = -(m3 / (mIn + m3)) * vOutRel;
+                        const v3 = (mIn / (mIn + m3)) * vOutRel;
+                        const xInCM = -(m3 / (mIn + m3)) * D;
+                        const x3 = (mIn / (mIn + m3)) * D;
+
+                        const vBin = Math.sqrt(mIn / d) * 0.5;
+                        return [
+                            { name: 'Stella A', m: m1, x: xInCM - d * 0.5, y: 0, vx: 0, vy: vInCM - vBin, color: '#fbbf24', r: 9.5 },
+                            { name: 'Stella B', m: m2, x: xInCM + d * 0.5, y: 0, vx: 0, vy: vInCM + vBin, color: '#38bdf8', r: 9.5 },
+                            { name: 'Proxima C', m: m3, x: x3, y: 0, vx: 0, vy: v3, color: '#fb7185', r: 7 }
+                        ];
+                    }
+                },
+                butterfly_orbit: {
+                    name: 'Orbita Periodica Broucke–Hénon',
+                    desc: 'Soluzione periodica isoscele scoperta negli anni \'70 con intrecci simmetrici.',
+                    scaleFactor: 0.24,
+                    trailLen: 240,
+                    build() {
+                        // Configurazione simmetrica collineare periodica di Broucke / Hénon
+                        const v1 = 0.347111;
+                        const v2 = 0.532728;
+                        return [
+                            { name: 'Corpo 1', m: 1, x: -1.0, y: 0, vx: v1, vy: v2, color: '#a78bfa', r: 9 },
+                            { name: 'Corpo 2', m: 1, x: 1.0, y: 0, vx: v1, vy: v2, color: '#38bdf8', r: 9 },
+                            { name: 'Corpo 3', m: 1, x: 0.0, y: 0, vx: -2 * v1, vy: -2 * v2, color: '#fbbf24', r: 9 }
+                        ];
+                    }
+                }
+            },
+            init() {
+                this.presetKey = 'figure8';
+                this.loadPreset('figure8');
+            },
+            loadPreset(key) {
+                this.presetKey = key;
+                this.perturbed = false;
+                const raw = this.presets[key].build();
+                this.bodies = raw.map(b => ({ ...b, trail: [] }));
+            },
+            perturbSystem() {
+                if (this.perturbed) return;
+                this.perturbed = true;
+                // Applica un disturbo dell'1,5% alla velocità del primo corpo
+                this.bodies[0].vx *= 1.015;
+                this.bodies[0].vy *= 0.985;
+            },
+            update(dt) {
+                const subSteps = 20;
+                const h = (dt * 1.15) / subSteps;
+                for (let s = 0; s < subSteps; s++) {
+                    stepRK4(this.bodies, h, this.G, this.eps2);
+                }
+
+                const maxTrail = this.presets[this.presetKey].trailLen;
+                this.bodies.forEach(b => {
+                    b.trail.push({ x: b.x, y: b.y });
+                    if (b.trail.length > maxTrail) b.trail.shift();
+                });
+
+                // Se dopo perturbazione un corpo viene espulso lontano, ricarica il preset
+                if (this.bodies.some(b => Math.hypot(b.x, b.y) > 5.0)) {
+                    this.loadPreset(this.presetKey);
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const preset = this.presets[this.presetKey];
+                const cx = w * 0.5;
+                const cy = h * 0.45;
+                const scale = Math.min(w, h) * preset.scaleFactor;
+
+                const toPx = (wx, wy) => ({ x: cx + wx * scale, y: cy + wy * scale });
+
+                // Se Triangolo Equilatero, disegna il triangolo geometrico che unisce i 3 corpi
+                if (this.presetKey === 'lagrange_tri' && this.bodies.length === 3) {
+                    const p0 = toPx(this.bodies[0].x, this.bodies[0].y);
+                    const p1 = toPx(this.bodies[1].x, this.bodies[1].y);
+                    const p2 = toPx(this.bodies[2].x, this.bodies[2].y);
+                    ctx.strokeStyle = this.perturbed ? 'rgba(251, 113, 133, 0.35)' : 'rgba(52, 211, 153, 0.35)';
+                    ctx.lineWidth = 1.2;
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(p0.x, p0.y);
+                    ctx.lineTo(p1.x, p1.y);
+                    ctx.lineTo(p2.x, p2.y);
+                    ctx.closePath();
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                // Scie
+                this.bodies.forEach(b => {
+                    if (b.trail.length < 2) return;
+                    for (let i = 1; i < b.trail.length; i++) {
+                        const alpha = (i / b.trail.length) * 0.72;
+                        const p0 = toPx(b.trail[i - 1].x, b.trail[i - 1].y);
+                        const p1 = toPx(b.trail[i].x, b.trail[i].y);
+                        ctx.strokeStyle = b.color;
+                        ctx.globalAlpha = alpha;
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(p0.x, p0.y);
+                        ctx.lineTo(p1.x, p1.y);
+                        ctx.stroke();
+                    }
+                    ctx.globalAlpha = 1;
+                });
+
+                // Corpi
+                this.bodies.forEach(b => {
+                    const pos = toPx(b.x, b.y);
+                    const glow = ctx.createRadialGradient(pos.x, pos.y, 2, pos.x, pos.y, b.r * 2.2);
+                    glow.addColorStop(0, b.color);
+                    glow.addColorStop(1, 'rgba(7, 9, 14, 0)');
+                    ctx.fillStyle = glow;
+                    ctx.beginPath();
+                    ctx.arc(pos.x, pos.y, b.r * 2.2, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(pos.x, pos.y, b.r * 0.62, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                // Scheda inferiore
+                const boxW = Math.min(545, w * 0.92);
+                const boxH = 52;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = this.perturbed ? '#fb7185' : '#34d399';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = this.perturbed ? '#fb7185' : '#34d399';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(
+                    this.perturbed
+                        ? `${preset.name} — PERTURBATA (+1,5% velocità → Caos!)`
+                        : `${preset.name} — Soluzione Esatta Periodica`,
+                    w * 0.5,
+                    by + 20
+                );
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(preset.desc, w * 0.5, by + 39);
+            }
+        };
+
+        // --- TAB 4: PUNTI DI LAGRANGE (L1–L5) NEL SISTEMA ROTANTE ---
+        const simLagrange = {
+            mu: 0.045, // Rapporto di massa didattico m2 / (m1 + m2) affinché L1-L5 siano ben visibili e spaziosi
+            selectedPoint: 'L4',
+            probe: null,
+            lagrangeCoords: {},
+            contourBuffer: null,
+            init() {
+                this.mu = 0.045;
+                this.computeLagrangePoints();
+                this.spawnProbeAt('L4');
+            },
+            computeLagrangePoints() {
+                const mu = this.mu;
+                const x1 = -mu;
+                const x2 = 1 - mu;
+
+                // Risoluzione numerica di Newton-Raphson per L1, L2, L3 lungo l'asse x (y=0)
+                // dOmega/dx = x - (1-mu)*(x - x1)/|x - x1|^3 - mu*(x - x2)/|x - x2|^3 = 0
+                const dOmegaDx = (x) => {
+                    const dx1 = x - x1;
+                    const dx2 = x - x2;
+                    return x - ((1 - mu) * dx1) / Math.pow(Math.abs(dx1), 3) - (mu * dx2) / Math.pow(Math.abs(dx2), 3);
+                };
+                const d2OmegaDx2 = (x) => {
+                    const dx1 = Math.abs(x - x1);
+                    const dx2 = Math.abs(x - x2);
+                    return 1 + (2 * (1 - mu)) / Math.pow(dx1, 3) + (2 * mu) / Math.pow(dx2, 3);
+                };
+
+                const solve1D = (guess) => {
+                    let x = guess;
+                    for (let i = 0; i < 25; i++) {
+                        x = x - dOmegaDx(x) / d2OmegaDx2(x);
+                    }
+                    return x;
+                };
+
+                const hill = Math.pow(mu / 3, 1 / 3);
+                const xL1 = solve1D(x2 - hill);
+                const xL2 = solve1D(x2 + hill);
+                const xL3 = solve1D(-1 - (5 / 12) * mu);
+
+                // Punti triangolari esatti L4 e L5 a ±60°
+                const xL45 = 0.5 - mu;
+                const yL45 = Math.sqrt(3) / 2;
+
+                this.lagrangeCoords = {
+                    L1: { x: xL1, y: 0, stable: false, label: 'L1 (Instabile · Tra i due corpi · Osservatorio SOHO)' },
+                    L2: { x: xL2, y: 0, stable: false, label: 'L2 (Instabile · Oltre il pianeta · Telescopio James Webb)' },
+                    L3: { x: xL3, y: 0, stable: false, label: 'L3 (Instabile · Opposto al pianeta oltre la stella)' },
+                    L4: { x: xL45, y: -yL45, stable: true, label: 'L4 (Stabile +60° · Orbita a girino · Asteroidi Troiani)' },
+                    L5: { x: xL45, y: yL45, stable: true, label: 'L5 (Stabile -60° · Orbita a girino · Asteroidi Greci)' }
+                };
+            },
+            spawnProbeAt(pointKey) {
+                this.selectedPoint = pointKey;
+                const pt = this.lagrangeCoords[pointKey];
+                // Piccolo offset iniziale (0,018 unità) per osservare il comportamento attorno all'equilibrio
+                this.probe = {
+                    x: pt.x + 0.015,
+                    y: pt.y + 0.015,
+                    vx: 0,
+                    vy: 0,
+                    trail: [],
+                    escaped: false
+                };
+            },
+            spawnProbeCustom(wx, wy) {
+                this.selectedPoint = 'Custom';
+                this.probe = {
+                    x: wx,
+                    y: wy,
+                    vx: 0,
+                    vy: 0,
+                    trail: [],
+                    escaped: false
+                };
+            },
+            // Accelerazione nel sistema rotante adimensionalizzato (G*(M1+M2)=1, omega=1)
+            // Include gravità dei due corpi + forza centrifuga + forza di Coriolis (2*vy, -2*vx)
+            getRotatingAccel(x, y, vx, vy) {
+                const mu = this.mu;
+                const x1 = -mu;
+                const x2 = 1 - mu;
+                const eps2 = 0.0004;
+
+                const dx1 = x - x1;
+                const dy1 = y;
+                const r1_3 = Math.pow(dx1 * dx1 + dy1 * dy1 + eps2, 1.5);
+
+                const dx2 = x - x2;
+                const dy2 = y;
+                const r2_3 = Math.pow(dx2 * dx2 + dy2 * dy2 + eps2, 1.5);
+
+                // In canvas Y punta verso il basso, quindi il verso di rotazione antiorario ha Coriolis (-2*vy, +2*vx)
+                const ax = x + 2 * vy - ((1 - mu) * dx1) / r1_3 - (mu * dx2) / r2_3;
+                const ay = y - 2 * vx - ((1 - mu) * dy1) / r1_3 - (mu * dy2) / r2_3;
+                return { ax, ay };
+            },
+            update(dt) {
+                if (!this.probe || this.probe.escaped) return;
+                const subSteps = 16;
+                const h = (dt * 1.1) / subSteps;
+
+                for (let s = 0; s < subSteps; s++) {
+                    const p = this.probe;
+                    const a1 = this.getRotatingAccel(p.x, p.y, p.vx, p.vy);
+
+                    const x2 = p.x + 0.5 * h * p.vx;
+                    const y2 = p.y + 0.5 * h * p.vy;
+                    const vx2 = p.vx + 0.5 * h * a1.ax;
+                    const vy2 = p.vy + 0.5 * h * a1.ay;
+                    const a2 = this.getRotatingAccel(x2, y2, vx2, vy2);
+
+                    const x3 = p.x + 0.5 * h * vx2;
+                    const y3 = p.y + 0.5 * h * vy2;
+                    const vx3 = p.vx + 0.5 * h * a2.ax;
+                    const vy3 = p.vy + 0.5 * h * a2.ay;
+                    const a3 = this.getRotatingAccel(x3, y3, vx3, vy3);
+
+                    const x4 = p.x + h * vx3;
+                    const y4 = p.y + h * vy3;
+                    const vx4 = p.vx + h * a3.ax;
+                    const vy4 = p.vy + h * a3.ay;
+                    const a4 = this.getRotatingAccel(x4, y4, vx4, vy4);
+
+                    p.x += (h / 6) * (p.vx + 2 * vx2 + 2 * vx3 + vx4);
+                    p.y += (h / 6) * (p.vy + 2 * vy2 + 2 * vy3 + vy4);
+                    p.vx += (h / 6) * (a1.ax + 2 * a2.ax + 2 * a3.ax + a4.ax);
+                    p.vy += (h / 6) * (a1.ay + 2 * a2.ay + 2 * a3.ay + a4.ay);
+                }
+
+                this.probe.trail.push({ x: this.probe.x, y: this.probe.y });
+                if (this.probe.trail.length > 260) this.probe.trail.shift();
+
+                if (Math.hypot(this.probe.x, this.probe.y) > 2.4) {
+                    this.probe.escaped = true;
+                }
+            },
+            handleClick(px, py) {
+                const w = appState.width;
+                const h = appState.height;
+                const cx = w * 0.5;
+                const cy = h * 0.45;
+                const scale = Math.min(w, h) * 0.30;
+                const wx = (px - cx) / scale;
+                const wy = (py - cy) / scale;
+
+                // Controlla se l'utente ha cliccato vicino a uno dei 5 punti L1..L5
+                const keys = ['L1', 'L2', 'L3', 'L4', 'L5'];
+                for (let i = 0; i < keys.length; i++) {
+                    const k = keys[i];
+                    const pt = this.lagrangeCoords[k];
+                    if (Math.hypot(wx - pt.x, wy - pt.y) < 0.14) {
+                        this.spawnProbeAt(k);
+                        renderControlsForTab('lagrange');
+                        return;
+                    }
+                }
+                this.spawnProbeCustom(wx, wy);
+                renderControlsForTab('lagrange');
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const cx = w * 0.5;
+                const cy = h * 0.45;
+                const scale = Math.min(w, h) * 0.30;
+
+                const toPx = (wx, wy) => ({ x: cx + wx * scale, y: cy + wy * scale });
+                const mu = this.mu;
+                const x1 = -mu;
+                const x2 = 1 - mu;
+
+                // 1. Mappa del potenziale efficace di Roche (curve equipotenziali)
+                this.drawRochePotentialField(cx, cy, scale, x1, x2, mu);
+
+                // 2. Orbita circolare del pianeta attorno alla stella (nel sistema rotante appare fermo a x2)
+                const orbR = Math.abs(x2 - x1) * scale;
+                const starPx = toPx(x1, 0);
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.arc(starPx.x, starPx.y, orbR, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // 3. Triangoli equilateri di L4 e L5
+                const planetPx = toPx(x2, 0);
+                const l4Px = toPx(this.lagrangeCoords.L4.x, this.lagrangeCoords.L4.y);
+                const l5Px = toPx(this.lagrangeCoords.L5.x, this.lagrangeCoords.L5.y);
+                ctx.strokeStyle = 'rgba(52, 211, 153, 0.22)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(starPx.x, starPx.y);
+                ctx.lineTo(l4Px.x, l4Px.y);
+                ctx.lineTo(planetPx.x, planetPx.y);
+                ctx.lineTo(l5Px.x, l5Px.y);
+                ctx.closePath();
+                ctx.stroke();
+
+                // 4. Stella primaria (M1) e Pianeta secondario (M2)
+                const sGlow = ctx.createRadialGradient(starPx.x, starPx.y, 4, starPx.x, starPx.y, 32);
+                sGlow.addColorStop(0, '#fbbf24');
+                sGlow.addColorStop(1, 'rgba(251, 191, 36, 0)');
+                ctx.fillStyle = sGlow;
+                ctx.beginPath();
+                ctx.arc(starPx.x, starPx.y, 32, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(starPx.x, starPx.y, 12, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(planetPx.x, planetPx.y, 7.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 5. I 5 Punti di Lagrange L1..L5
+                Object.keys(this.lagrangeCoords).forEach((k) => {
+                    const pt = this.lagrangeCoords[k];
+                    const p = toPx(pt.x, pt.y);
+                    const isSel = this.selectedPoint === k;
+
+                    ctx.strokeStyle = pt.stable ? '#34d399' : '#fb7185';
+                    ctx.lineWidth = isSel ? 2.2 : 1.3;
+                    ctx.beginPath();
+                    ctx.moveTo(p.x - 5, p.y - 5);
+                    ctx.lineTo(p.x + 5, p.y + 5);
+                    ctx.moveTo(p.x + 5, p.y - 5);
+                    ctx.lineTo(p.x - 5, p.y + 5);
+                    ctx.stroke();
+
+                    if (isSel) {
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, 11, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
+
+                    ctx.fillStyle = pt.stable ? '#34d399' : '#fda4af';
+                    ctx.font = '700 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    const yOff = k === 'L4' ? -12 : (k === 'L5' ? 19 : -10);
+                    ctx.fillText(k, p.x, p.y + yOff);
+                });
+
+                // 6. Scia e posizione della Sonda Spaziale
+                if (this.probe) {
+                    if (this.probe.trail.length > 1) {
+                        for (let i = 1; i < this.probe.trail.length; i++) {
+                            const alpha = (i / this.probe.trail.length) * 0.85;
+                            const p0 = toPx(this.probe.trail[i - 1].x, this.probe.trail[i - 1].y);
+                            const p1 = toPx(this.probe.trail[i].x, this.probe.trail[i].y);
+                            ctx.strokeStyle = '#a78bfa';
+                            ctx.globalAlpha = alpha;
+                            ctx.lineWidth = 2;
+                            ctx.beginPath();
+                            ctx.moveTo(p0.x, p0.y);
+                            ctx.lineTo(p1.x, p1.y);
+                            ctx.stroke();
+                        }
+                        ctx.globalAlpha = 1;
+                    }
+
+                    if (!this.probe.escaped) {
+                        const prPx = toPx(this.probe.x, this.probe.y);
+                        ctx.fillStyle = '#ffffff';
+                        ctx.beginPath();
+                        ctx.arc(prPx.x, prPx.y, 4.5, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.strokeStyle = '#a78bfa';
+                        ctx.lineWidth = 1.5;
+                        ctx.stroke();
+                    }
+                }
+
+                // Scheda informativa in basso
+                const boxW = Math.min(545, w * 0.92);
+                const boxH = 52;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                const ptInfo = this.lagrangeCoords[this.selectedPoint];
+                const isStable = ptInfo ? ptInfo.stable : false;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = isStable ? '#34d399' : '#fb7185';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = isStable ? '#34d399' : '#fb7185';
+                ctx.font = '600 12px Inter, sans-serif';
+                const headerTxt = ptInfo
+                    ? ptInfo.label
+                    : 'Sonda rilasciata in punto libero del sistema rotante';
+                ctx.fillText(headerTxt, w * 0.5, by + 20);
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                const subTxt = (this.probe && this.probe.escaped)
+                    ? 'La sonda è scivolata via dal punto di sella instabile! Seleziona L4 o L5 per intrappolarla.'
+                    : 'La forza di Coriolis nel sistema rotante fa orbitare stabilmente la sonda attorno a L4 e L5.';
+                ctx.fillText(subTxt, w * 0.5, by + 39);
+            },
+            drawRochePotentialField(cx, cy, scale, x1, x2, mu) {
+                // Griglia di iso-livelli del potenziale efficace di Roche Omega(x, y)
+                const step = 14;
+                const cols = Math.ceil(appState.width / step);
+                const rows = Math.ceil(appState.height / step);
+
+                const omegaVal = (wx, wy) => {
+                    const r1 = Math.hypot(wx - x1, wy) + 0.05;
+                    const r2 = Math.hypot(wx - x2, wy) + 0.05;
+                    return 0.5 * (wx * wx + wy * wy) + (1 - mu) / r1 + mu / r2;
+                };
+
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        const px = c * step;
+                        const py = r * step;
+                        const wx = (px - cx) / scale;
+                        const wy = (py - cy) / scale;
+                        const om = omegaVal(wx, wy);
+
+                        // Bande equipotenziali discrete sottili
+                        const band = Math.floor(om * 6.5) % 2 === 0;
+                        if (band && om < 3.4) {
+                            ctx.fillStyle = 'rgba(56, 189, 248, 0.035)';
+                            ctx.fillRect(px, py, step, step);
+                        }
+                    }
+                }
+            }
+        };
+
+        // =========================================================================
+        // 4. CONTROLLI DINAMICI E TELEMETRIA PER CIASCUNA SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'two2three') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <button id="t23-toggle-btn" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-semibold border transition ${simTwo2Three.hasThirdBody ? 'bg-rose-500/20 border-accent-rose text-rose-200' : 'bg-emerald-500/20 border-accent-emerald text-emerald-200'}">
+                            ${simTwo2Three.hasThirdBody ? 'Rimuovi 3° Corpo (Torna a 2 Corpi)' : 'Aggiungi 3° Corpo (Rompi Simmetria)'}
+                        </button>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="t23-mass-slider" class="font-medium text-slate-300">Massa del 3° Corpo (m₃)</label>
+                            <span id="t23-mass-val" class="font-mono text-accent-rose">${formatIt(simTwo2Three.thirdMass, 2)} M</span>
+                        </div>
+                        <input id="t23-mass-slider" type="range" min="0.10" max="1.80" step="0.05" value="${simTwo2Three.thirdMass.toFixed(2)}" class="w-full" ${simTwo2Three.hasThirdBody ? '' : 'disabled'}>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-1">
+                        <button id="t23-vec-btn" class="w-full px-3 py-2 rounded-lg text-xs font-medium border transition ${simTwo2Three.showVectors ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                            Vettori Forza Gravitazionale: ${simTwo2Three.showVectors ? 'VISIBILI' : 'NASCOSTI'}
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('t23-toggle-btn').addEventListener('click', () => {
+                    simTwo2Three.toggleThirdBody();
+                    renderControlsForTab('two2three');
+                });
+
+                const slider = document.getElementById('t23-mass-slider');
+                slider.addEventListener('input', (e) => {
+                    const val = Number(e.target.value);
+                    simTwo2Three.setThirdMass(val);
+                    document.getElementById('t23-mass-val').textContent = `${formatIt(val, 2)} M`;
+                });
+
+                document.getElementById('t23-vec-btn').addEventListener('click', () => {
+                    simTwo2Three.showVectors = !simTwo2Three.showVectors;
+                    renderControlsForTab('two2three');
+                });
+            }
+
+            if (tab === 'butterfly') {
+                // Slider logaritmico per lo scarto iniziale da 0.00001 (0,001%) a 0.005 (0,5%)
+                const logDelta = Math.log10(simButterfly.deltaLevel);
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="bf-delta-slider" class="font-medium text-slate-300">Scarto Iniziale Δx₀ (Sistema B)</label>
+                            <span id="bf-delta-val" class="font-mono text-accent-rose">${(simButterfly.deltaLevel * 100).toFixed(4).replace('.', ',')}%</span>
+                        </div>
+                        <input id="bf-delta-slider" type="range" min="-5.0" max="-2.3" step="0.1" value="${logDelta.toFixed(1)}" class="w-full">
+                    </div>
+
+                    <div>
+                        <button id="bf-restart-btn" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 border border-accent-cyan text-sky-200 transition">
+                            Riavvia Gemelli con Nuovo Scarto
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('bf-delta-slider').addEventListener('input', (e) => {
+                    simButterfly.deltaLevel = Math.pow(10, Number(e.target.value));
+                    simButterfly.resetTwins();
+                    document.getElementById('bf-delta-val').textContent = `${(simButterfly.deltaLevel * 100).toFixed(4).replace('.', ',')}%`;
+                });
+
+                document.getElementById('bf-restart-btn').addEventListener('click', () => {
+                    simButterfly.resetTwins();
+                });
+            }
+
+            if (tab === 'periodic') {
+                const options = [
+                    { key: 'figure8', label: 'Coreografia a Otto (Figura-8)' },
+                    { key: 'lagrange_tri', label: 'Triangolo Equilatero di Lagrange' },
+                    { key: 'hierarchical', label: 'Sistema Gerarchico (Alfa Centauri)' },
+                    { key: 'butterfly_orbit', label: 'Orbita Periodica Broucke–Hénon' }
+                ];
+
+                ui.controlsContainer.innerHTML = `
+                    <div class="space-y-1.5">
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Configurazione Periodica Esatta</label>
+                        ${options.map(opt => `
+                            <button data-preset="${opt.key}" class="pr-preset-btn w-full px-3 py-2 rounded-lg text-xs font-medium text-left border transition ${simPeriodic.presetKey === opt.key ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                ${opt.label}
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="pr-perturb-btn" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-semibold border transition ${simPeriodic.perturbed ? 'bg-rose-500/25 border-accent-rose text-rose-200' : 'bg-amber-500/20 hover:bg-amber-500/30 border-accent-amber text-amber-200'}">
+                            ${simPeriodic.perturbed ? 'Sistema Perturbato (Clicca Reset per ripristinare)' : 'Perturba il sistema (+1,5% velocità)'}
+                        </button>
+                    </div>
+                `;
+
+                document.querySelectorAll('.pr-preset-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simPeriodic.loadPreset(btn.dataset.preset);
+                        renderControlsForTab('periodic');
+                    });
+                });
+
+                document.getElementById('pr-perturb-btn').addEventListener('click', () => {
+                    simPeriodic.perturbSystem();
+                    renderControlsForTab('periodic');
+                });
+            }
+
+            if (tab === 'lagrange') {
+                const pts = ['L1', 'L2', 'L3', 'L4', 'L5'];
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Rilascia Sonda in un Punto di Lagrange</label>
+                        <div class="grid grid-cols-5 gap-1.5">
+                            ${pts.map(k => {
+                                const isStable = k === 'L4' || k === 'L5';
+                                const isSel = simLagrange.selectedPoint === k;
+                                const activeCls = isStable
+                                    ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200'
+                                    : 'bg-rose-500/20 border-accent-rose text-rose-200';
+                                return `
+                                    <button data-lpt="${k}" class="lg-pt-btn py-2 rounded-lg text-xs font-mono font-bold border transition ${isSel ? activeCls : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                        ${k}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="lg-mu-slider" class="font-medium text-slate-300">Rapporto di Massa Pianeta / Stella (μ)</label>
+                            <span id="lg-mu-val" class="font-mono text-accent-cyan">${formatIt(simLagrange.mu, 3)}</span>
+                        </div>
+                        <input id="lg-mu-slider" type="range" min="0.010" max="0.120" step="0.005" value="${simLagrange.mu.toFixed(3)}" class="w-full">
+                    </div>
+                `;
+
+                document.querySelectorAll('.lg-pt-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simLagrange.spawnProbeAt(btn.dataset.lpt);
+                        renderControlsForTab('lagrange');
+                    });
+                });
+
+                document.getElementById('lg-mu-slider').addEventListener('input', (e) => {
+                    simLagrange.mu = Number(e.target.value);
+                    simLagrange.computeLagrangePoints();
+                    if (simLagrange.selectedPoint !== 'Custom') {
+                        simLagrange.spawnProbeAt(simLagrange.selectedPoint);
+                    }
+                    document.getElementById('lg-mu-val').textContent = formatIt(simLagrange.mu, 3);
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+
+            if (tab === 'two2three') {
+                const count = simTwo2Three.bodies.length;
+                ui.telemetryBar.innerHTML = `
+                    <span>Corpi attivi: <strong class="text-sky-300">${count}</strong></span>
+                    <span>Integratore: <strong class="text-emerald-300">Runge-Kutta 4 (RK4)</strong></span>
+                    <span>Regime: <strong class="${count === 2 ? 'text-emerald-300' : 'text-rose-300'}">${count === 2 ? 'Integrabile (Ellissi chiuse)' : 'Non integrabile (Caotico)'}</strong></span>
+                `;
+            } else if (tab === 'butterfly') {
+                const div = simButterfly.getDivergenceDistance();
+                ui.telemetryBar.innerHTML = `
+                    <span>Scarto iniziale Δx₀: <strong class="text-sky-300">${(simButterfly.deltaLevel * 100).toFixed(4).replace('.', ',')}%</strong></span>
+                    <span>Divergenza |Δr|: <strong class="${div > 0.25 ? 'text-rose-300' : 'text-amber-300'}">${formatIt(div, 4)}</strong></span>
+                    <span>Stato: <strong class="${div > 0.25 ? 'text-rose-300' : 'text-emerald-300'}">${div > 0.25 ? 'Separati' : 'Coerenti'}</strong></span>
+                `;
+            } else if (tab === 'periodic') {
+                const preset = simPeriodic.presets[simPeriodic.presetKey];
+                ui.telemetryBar.innerHTML = `
+                    <span>Soluzione: <strong class="text-sky-300">${preset.name.split(' (')[0]}</strong></span>
+                    <span>Stato: <strong class="${simPeriodic.perturbed ? 'text-rose-300' : 'text-emerald-300'}">${simPeriodic.perturbed ? 'Perturbato (Instabile)' : 'Periodico Esatto'}</strong></span>
+                `;
+            } else if (tab === 'lagrange') {
+                const pt = simLagrange.lagrangeCoords[simLagrange.selectedPoint];
+                const stability = pt ? (pt.stable ? 'Stabile (Troiano)' : 'Instabile (Punto di sella)') : 'Traiettoria libera';
+                ui.telemetryBar.innerHTML = `
+                    <span>Punto: <strong class="text-sky-300">${simLagrange.selectedPoint}</strong></span>
+                    <span>Equilibrio: <strong class="${pt && pt.stable ? 'text-emerald-300' : 'text-rose-300'}">${stability}</strong></span>
+                    <span>Rapporto μ: <strong class="text-amber-300">${formatIt(simLagrange.mu, 3)}</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-amber-500/15 border-accent-amber text-amber-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+
+            if (appState.activeTab === 'two2three') simTwo2Three.init();
+            if (appState.activeTab === 'butterfly') simButterfly.init();
+            if (appState.activeTab === 'periodic') simPeriodic.init();
+            if (appState.activeTab === 'lagrange') simLagrange.init();
+
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. INTERAZIONE SUL CANVAS, RIDIMENSIONAMENTO E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function getCanvasPoint(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        canvas.addEventListener('click', (e) => {
+            if (appState.activeTab === 'lagrange') {
+                const pt = getCanvasPoint(e.clientX, e.clientY);
+                simLagrange.handleClick(pt.x, pt.y);
+            }
+        });
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (appState.activeTab === 'lagrange' && e.touches.length > 0) {
+                const pt = getCanvasPoint(e.touches[0].clientX, e.touches[0].clientY);
+                simLagrange.handleClick(pt.x, pt.y);
+            }
+        }, { passive: true });
+
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawSpaceBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            ctx.fillStyle = 'rgba(226, 232, 240, 0.22)';
+            for (let i = 0; i < 48; i++) {
+                const sx = ((i * 223) % 1000) / 1000 * appState.width;
+                const sy = ((i * 349) % 1000) / 1000 * appState.height;
+                const sr = (i % 3 === 0) ? 1.3 : 0.8;
+                ctx.beginPath();
+                ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                appState.time += dt;
+                if (appState.activeTab === 'two2three') simTwo2Three.update(dt);
+                if (appState.activeTab === 'butterfly') simButterfly.update(dt);
+                if (appState.activeTab === 'periodic') simPeriodic.update(dt);
+                if (appState.activeTab === 'lagrange') simLagrange.update(dt);
+            }
+
+            drawSpaceBackground();
+
+            if (appState.activeTab === 'two2three') simTwo2Three.draw();
+            if (appState.activeTab === 'butterfly') simButterfly.draw();
+            if (appState.activeTab === 'periodic') simPeriodic.draw();
+            if (appState.activeTab === 'lagrange') simLagrange.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simTwo2Three.init();
+            simButterfly.init();
+            simPeriodic.init();
+            simLagrange.init();
+            switchTab('two2three');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

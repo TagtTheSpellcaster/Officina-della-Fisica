@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio sui Wormhole (Ponti di Einstein-Rosen)</title>
+    <!-- Caricamento di Tailwind CSS per la struttura responsive e il design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Stili essenziali per slider, scrollbar e canvas senza sbavature */
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        /* Scrollbar sobria per il pannello laterale */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Wormhole (Ponti di Einstein-Rosen)
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Esplora la geometria, la stabilità e gli effetti temporali dei cunicoli spaziotemporali
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (visibili su mobile in alto) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Esperimenti -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="shortcut" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. La Scorciatoia
+                </button>
+                <button data-tab="anatomy" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Anatomia del Ponte
+                </button>
+                <button data-tab="stability" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Instabilità e Materia Esotica
+                </button>
+                <button data-tab="time" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Viaggio nel Tempo e Paradossi
+                </button>
+            </nav>
+
+            <!-- Controlli globali Desktop -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Spiegazioni -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7/8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. La Scorciatoia (Il Foglio Piegato)</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[60%] text-right">
+                        Piega lo spaziotempo e confronta i due percorsi
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[340px] sm:h-[430px] lg:h-[510px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS per ciascun modulo -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (5/4 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente per il modulo attivo -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa succede" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa succede?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico chiaro -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Collegamento alla realtà -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LABORATORIO SUI WORMHOLE (PONTI DI EINSTEIN-ROSEN)
+     * Applicazione educativa interattiva a file singolo.
+     * Gestisce 4 simulazioni fisiche su Canvas HTML5 con supporto mouse e touch.
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. STATO GLOBALE E RIFERIMENTI DOM
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'shortcut', // 'shortcut' | 'anatomy' | 'stability' | 'time'
+            paused: false,
+            width: 800,
+            height: 500,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            pointer: {
+                isDown: false,
+                startX: 0,
+                startY: 0,
+                currX: 0,
+                currY: 0,
+                draggingProbe: false
+            }
+        };
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO MODULI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            shortcut: {
+                title: '1. La Scorciatoia (Il Foglio Piegato)',
+                hint: 'Aumenta la piegatura e lancia le due sonde',
+                heading: 'Cosa succede? Piegare lo spazio per accorciare il viaggio',
+                body: `
+                    <p>Immagina l'intero universo come un sottile foglio bidimensionale. Per andare dal <strong>Punto A</strong> al <strong>Punto B</strong> restando sulla superficie del foglio, un raggio di luce o un'astronave deve percorrere l'intera distanza esterna.</p>
+                    <p>Tuttavia, se lo spaziotempo viene piegato attraverso una dimensione superiore e due regioni distanti vengono collegate da una <em>gola</em> (un <strong>ponte di Einstein-Rosen</strong>), si apre una scorciatoia interna. Nessun oggetto supera la velocità della luce localmente, ma il percorso interno è molto più breve.</p>
+                `,
+                didYouKnow: 'Nel 1935, Albert Einstein e il suo collaboratore Nathan Rosen scoprirono questa soluzione matematica cercando di descrivere le particelle elementari come ponti nel tessuto dello spaziotempo, senza immaginare inizialmente i viaggi interstellari.'
+            },
+            anatomy: {
+                title: '2. Anatomia del Ponte',
+                hint: 'Regola raggio e lunghezza della gola, o trascina la sonda',
+                heading: 'Cosa succede? Com\'è fatto davvero un wormhole',
+                body: `
+                    <p>I disegni su carta mostrano spesso un wormhole come un imbuto piatto, ma è solo una semplificazione (chiamata <em>diagramma di immersione di Flamm</em>) in cui si toglie una dimensione per poterlo disegnare.</p>
+                    <p>Nello spazio tridimensionale reale, la bocca di un wormhole <strong>non è un cerchio piatto come un tombino, ma una sfera</strong>. Avvicinandosi da qualsiasi direzione nello spazio, si vedrebbe una sfera luminosa che mostra l'immagine distorta dell'altro lato del ponte. La parte più stretta al centro si chiama <em>gola</em> (raggio minimo r₀).</p>
+                `,
+                didYouKnow: 'Per realizzare gli effetti visivi realistici del wormhole nel film Interstellar (2014), il fisico teorico Kip Thorne collaborò con gli ingegneri grafici risolvendo le vere equazioni della Relatività Generale: il risultato mostrò proprio una sfera cristallina che rifletteva le galassie dell\'altra regione di spazio.'
+            },
+            stability: {
+                title: '3. Instabilità e Materia Esotica',
+                hint: 'Regola la densità di materia esotica e invia la sonda',
+                heading: 'Cosa succede? Perché i wormhole classici collassano',
+                body: `
+                    <p>Un ponte di Einstein-Rosen formato solo da materia ordinaria è <strong>estremamente instabile</strong>. La gravità normale è sempre attrattiva: tira le pareti della gola verso l'interno, facendola strozzare (<em>pinch-off</em>) e trasformandola in una singolarità prima che persino un fotone riesca ad attraversarla.</p>
+                    <p>Nel 1988, i fisici Kip Thorne e Mike Morris dimostrarono che per tenere aperta la gola serve <strong>materia esotica con densità di energia negativa</strong>, capace di esercitare una repulsione gravitazionale che bilancia il collasso.</p>
+                `,
+                didYouKnow: 'Nella fisica quantistica esiste un fenomeno reale chiamato Effetto Casimir: tra due piastre metalliche vicinissime nel vuoto, l\'energia del vuoto diventa leggermente inferiore a zero (energia negativa). Tuttavia, le quantità osservate finora sono microscopiche, infinitamente inferiori a quelle necessarie per stabilizzare un tunnel macroscopico.'
+            },
+            time: {
+                title: '4. Viaggio nel Tempo e Paradossi',
+                hint: 'Spostando la Bocca B crei uno sfasamento temporale tra i due lati',
+                heading: 'Cosa succede? Dalla scorciatoia spaziale alla macchina del tempo',
+                body: `
+                    <p>Se due bocche di un wormhole sono collegate, gli orologi ai due ingressi restano sincronizzati. Ma se acceleri la <strong>Bocca B</strong> a velocità prossime a quella della luce (o la avvicini a un buco nero) e poi la riporti indietro, il tempo sulla Bocca B scorrerà più lentamente per la dilatazione temporale relativistica.</p>
+                    <p>Si crea così uno <strong>sfasamento fisso tra i due lati</strong>: entrando da A quando segna le 12:00, si può uscire da B quando lì sono ancora le 10:00, trasformando il wormhole in un ponte tra epoche diverse.</p>
+                `,
+                didYouKnow: 'Per evitare paradossi logici (come il paradosso del nonno), il fisico Stephen Hawking formulò la Congettura di Protezione Cronologica: secondo Hawking, le fluttuazioni quantistiche della radiazione attraverserebbero il wormhole in loop infinito proprio nell\'istante in cui diventa una macchina del tempo, distruggendolo prima che possa essere usato.'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO MODULI DI SIMULAZIONE
+        // =========================================================================
+
+        // --- Modulo 1: La Scorciatoia (Il Foglio Piegato) ---
+        const simShortcut = {
+            foldAmount: 0.72,    // 0 (foglio piatto) .. 1 (piegatura completa con ponte)
+            raceRunning: false,
+            probeNormal: { progress: 0, finished: false, time: 0 },
+            probeWormhole: { progress: 0, finished: false, time: 0 },
+            raceClock: 0,
+            init() {
+                this.raceRunning = false;
+                this.raceClock = 0;
+                this.probeNormal = { progress: 0, finished: false, time: 0 };
+                this.probeWormhole = { progress: 0, finished: false, time: 0 };
+            },
+            startRace() {
+                this.init();
+                this.raceRunning = true;
+            },
+            getPathMetrics() {
+                // Distanza normale lungo il foglio (costante = 10.0 anni-luce)
+                const normalDist = 10.0;
+                // Lunghezza del ponte: se foldAmount < 0.35 il ponte non è ancora formato
+                const bridgeActive = this.foldAmount >= 0.35;
+                const throatLen = bridgeActive ? (4.2 - this.foldAmount * 2.4) : null;
+                return { normalDist, bridgeActive, throatLen };
+            },
+            // Restituisce punto (x, y) lungo il profilo del foglio piegato per u in [0, 1]
+            evalSheetPoint(u, w, h) {
+                const f = this.foldAmount;
+                const cx = w * 0.5;
+                const cy = h * 0.5;
+
+                // Profilo parametrico a U che si chiude man mano che f cresce
+                // Quando f = 0: segmento orizzontale piatto da x=0.14w a x=0.86w
+                // Quando f = 1: foglio piegato a U orizzontale con lembo superiore (u < 0.35), curva a sinistra (0.35..0.65), lembo inferiore (u > 0.65)
+                const flatX = w * (0.14 + u * 0.72);
+                const flatY = cy;
+
+                // Forma piegata (U ruotata con apertura a destra)
+                let foldX, foldY;
+                const rightX = w * 0.76;
+                const leftCurveX = w * 0.22;
+                const halfGap = h * (0.34 - f * 0.14); // Distanza verticale tra i due lembi
+
+                if (u < 0.36) {
+                    const t = u / 0.36; // 0 (Punto A a destra) -> 1 (inizio curva a sinistra)
+                    foldX = rightX - t * (rightX - leftCurveX);
+                    foldY = cy - halfGap;
+                } else if (u <= 0.64) {
+                    const t = (u - 0.36) / 0.28; // Semicerchio a sinistra da -PI/2 a -3PI/2
+                    const ang = -Math.PI / 2 - t * Math.PI;
+                    foldX = leftCurveX + Math.cos(ang) * (halfGap * 0.85);
+                    foldY = cy + Math.sin(ang) * halfGap;
+                } else {
+                    const t = (u - 0.64) / 0.36; // 0 (fine curva a sinistra) -> 1 (Punto B a destra)
+                    foldX = leftCurveX + t * (rightX - leftCurveX);
+                    foldY = cy + halfGap;
+                }
+
+                // Interpolazione fluida tra foglio piatto e foglio piegato
+                const blend = Math.pow(f, 0.85);
+                return {
+                    x: flatX * (1 - blend) + foldX * blend,
+                    y: flatY * (1 - blend) + foldY * blend
+                };
+            },
+            update(dt) {
+                if (!this.raceRunning) return;
+                this.raceClock += dt;
+                const metrics = this.getPathMetrics();
+
+                // Velocità costante c = 1.6 anni-luce/sec simulati
+                const speed = 1.85;
+
+                if (!this.probeNormal.finished) {
+                    this.probeNormal.progress += (speed / metrics.normalDist) * dt;
+                    this.probeNormal.time = this.raceClock;
+                    if (this.probeNormal.progress >= 1) {
+                        this.probeNormal.progress = 1;
+                        this.probeNormal.finished = true;
+                    }
+                }
+
+                if (metrics.bridgeActive && !this.probeWormhole.finished) {
+                    this.probeWormhole.progress += (speed / metrics.throatLen) * dt;
+                    this.probeWormhole.time = this.raceClock;
+                    if (this.probeWormhole.progress >= 1) {
+                        this.probeWormhole.progress = 1;
+                        this.probeWormhole.finished = true;
+                    }
+                }
+
+                if (this.probeNormal.finished && (!metrics.bridgeActive || this.probeWormhole.finished)) {
+                    this.raceRunning = false;
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const metrics = this.getPathMetrics();
+
+                // Disegna lo spessore 2.5D del foglio dello spaziotempo
+                const steps = 90;
+                const depthShiftX = 24;
+                const depthShiftY = -18;
+
+                // Superficie del nastro spaziotemporale
+                ctx.beginPath();
+                for (let i = 0; i <= steps; i++) {
+                    const pt = this.evalSheetPoint(i / steps, w, h);
+                    if (i === 0) ctx.moveTo(pt.x + depthShiftX, pt.y + depthShiftY);
+                    else ctx.lineTo(pt.x + depthShiftX, pt.y + depthShiftY);
+                }
+                for (let i = steps; i >= 0; i--) {
+                    const pt = this.evalSheetPoint(i / steps, w, h);
+                    ctx.lineTo(pt.x - depthShiftX, pt.y - depthShiftY);
+                }
+                ctx.closePath();
+                ctx.fillStyle = 'rgba(21, 28, 42, 0.72)';
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+
+                // Tacche trasversali sul nastro per dare percezione di distanza
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+                ctx.lineWidth = 1;
+                for (let i = 1; i < 18; i++) {
+                    const pt = this.evalSheetPoint(i / 18, w, h);
+                    ctx.beginPath();
+                    ctx.moveTo(pt.x + depthShiftX, pt.y + depthShiftY);
+                    ctx.lineTo(pt.x - depthShiftX, pt.y - depthShiftY);
+                    ctx.stroke();
+                }
+
+                // Linea centrale del percorso esterno
+                ctx.beginPath();
+                for (let i = 0; i <= steps; i++) {
+                    const pt = this.evalSheetPoint(i / steps, w, h);
+                    if (i === 0) ctx.moveTo(pt.x, pt.y);
+                    else ctx.lineTo(pt.x, pt.y);
+                }
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Posizioni dei Punti A e B
+                const ptA = this.evalSheetPoint(0.06, w, h);
+                const ptB = this.evalSheetPoint(0.94, w, h);
+
+                // Se la piegatura è sufficiente, disegna il Ponte di Einstein-Rosen tra A e B
+                if (metrics.bridgeActive) {
+                    const alpha = Math.min(1, (this.foldAmount - 0.35) / 0.25);
+                    const neckWidth = 18;
+
+                    // Pareti iperboliche della gola del wormhole
+                    const midY = (ptA.y + ptB.y) * 0.5;
+                    const midX = (ptA.x + ptB.x) * 0.5;
+
+                    ctx.save();
+                    ctx.globalAlpha = alpha;
+
+                    // Riempimento interno della gola
+                    const throatGrad = ctx.createLinearGradient(ptA.x, ptA.y, ptB.x, ptB.y);
+                    throatGrad.addColorStop(0, 'rgba(167, 139, 250, 0.32)');
+                    throatGrad.addColorStop(0.5, 'rgba(56, 189, 248, 0.22)');
+                    throatGrad.addColorStop(1, 'rgba(167, 139, 250, 0.32)');
+
+                    ctx.beginPath();
+                    ctx.moveTo(ptA.x - 24, ptA.y);
+                    ctx.quadraticCurveTo(midX - neckWidth * 0.5, midY, ptB.x - 24, ptB.y);
+                    ctx.lineTo(ptB.x + 24, ptB.y);
+                    ctx.quadraticCurveTo(midX + neckWidth * 0.5, midY, ptA.x + 24, ptA.y);
+                    ctx.closePath();
+                    ctx.fillStyle = throatGrad;
+                    ctx.fill();
+
+                    // Bordi della gola
+                    ctx.strokeStyle = '#a78bfa';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(ptA.x - 24, ptA.y);
+                    ctx.quadraticCurveTo(midX - neckWidth * 0.5, midY, ptB.x - 24, ptB.y);
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.moveTo(ptA.x + 24, ptA.y);
+                    ctx.quadraticCurveTo(midX + neckWidth * 0.5, midY, ptB.x + 24, ptB.y);
+                    ctx.stroke();
+
+                    // Asse centrale della scorciatoia
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.6)';
+                    ctx.setLineDash([3, 3]);
+                    ctx.beginPath();
+                    ctx.moveTo(ptA.x, ptA.y);
+                    ctx.lineTo(ptB.x, ptB.y);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // Etichetta gola
+                    ctx.fillStyle = '#c4b5fd';
+                    ctx.font = '500 11px Inter, sans-serif';
+                    ctx.textAlign = 'left';
+                    ctx.fillText('Gola del Wormhole', midX + 26, midY + 4);
+
+                    ctx.restore();
+                }
+
+                // Disegna Bocca / Punto A
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.ellipse(ptA.x, ptA.y, 24, 9, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Punto A (Partenza)', ptA.x, ptA.y - 18);
+
+                // Disegna Bocca / Punto B
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.ellipse(ptB.x, ptB.y, 24, 9, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillText('Punto B (Arrivo)', ptB.x, ptB.y + 24);
+
+                // Disegna Sonda 1 (Percorso esterno lungo il foglio)
+                const uNorm = 0.06 + this.probeNormal.progress * 0.88;
+                const posNorm = this.evalSheetPoint(uNorm, w, h);
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(posNorm.x, posNorm.y, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#07090e';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                // Disegna Sonda 2 (Attraverso il Wormhole, se attivo)
+                if (metrics.bridgeActive) {
+                    const pWh = this.probeWormhole.progress;
+                    const wx = ptA.x + (ptB.x - ptA.x) * pWh;
+                    const wy = ptA.y + (ptB.y - ptA.y) * pWh;
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.beginPath();
+                    ctx.arc(wx, wy, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#07090e';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+                }
+            }
+        };
+
+        // --- Modulo 2: Anatomia del Ponte (Profilo di Flamm + Vista 3D Bocca) ---
+        const simAnatomy = {
+            throatRadius: 46, // 22 .. 78 px
+            throatLength: 60, // 20 .. 100
+            probeU: -0.75,    // -1 (Regione A) .. +1 (Regione B)
+            autoTravel: true,
+            init() {
+                this.probeU = -0.75;
+                this.autoTravel = true;
+            },
+            // Calcola il profilo radiale r(y) dell'iperboloide di Flamm
+            evalFlammRadius(normY) {
+                // normY in [-1, 1], 0 è il centro della gola
+                const flare = 1.45 - (this.throatLength / 100) * 0.65;
+                return this.throatRadius * Math.sqrt(1 + Math.pow(normY * flare * 2.1, 2));
+            },
+            update(dt) {
+                if (this.autoTravel && !appState.pointer.draggingProbe) {
+                    this.probeU += dt * 0.45;
+                    if (this.probeU > 1) this.probeU = -1;
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                // Layout diviso: a sinistra la sezione di Flamm (65%), a destra la vista 3D reale della bocca (35%)
+                const splitX = w * 0.66;
+                const cx = splitX * 0.52;
+                const cy = h * 0.5;
+                const halfHeight = h * 0.35;
+
+                // --- PARTE 1: DIAGRAMMA DI IMMERSIONE (SEZIONE DI FLAMM) ---
+                const rings = 14;
+                const meridians = 16;
+
+                // Disegna i meridiani (linee verticali curve)
+                for (let m = 0; m < meridians; m++) {
+                    const phi = (m / meridians) * Math.PI * 2;
+                    const cosP = Math.cos(phi);
+                    const sinP = Math.sin(phi);
+                    const isFront = sinP >= 0;
+
+                    ctx.beginPath();
+                    for (let i = 0; i <= 40; i++) {
+                        const normY = -1 + (i / 40) * 2;
+                        const r = this.evalFlammRadius(normY);
+                        const px = cx + cosP * r;
+                        const py = cy + normY * halfHeight + sinP * (r * 0.16);
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.strokeStyle = isFront ? 'rgba(56, 189, 248, 0.28)' : 'rgba(56, 189, 248, 0.09)';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                }
+
+                // Disegna gli anelli orizzontali (paralleli)
+                for (let j = 0; j <= rings; j++) {
+                    const normY = -1 + (j / rings) * 2;
+                    const r = this.evalFlammRadius(normY);
+                    const yPos = cy + normY * halfHeight;
+                    const isThroat = Math.abs(normY) < 0.08;
+
+                    ctx.beginPath();
+                    ctx.ellipse(cx, yPos, r, r * 0.18, 0, 0, Math.PI * 2);
+                    if (isThroat) {
+                        ctx.strokeStyle = '#fbbf24';
+                        ctx.lineWidth = 2;
+                    } else if (j === 0) {
+                        ctx.strokeStyle = '#38bdf8';
+                        ctx.lineWidth = 2;
+                    } else if (j === rings) {
+                        ctx.strokeStyle = '#34d399';
+                        ctx.lineWidth = 2;
+                    } else {
+                        ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+                        ctx.lineWidth = 1;
+                    }
+                    ctx.stroke();
+                }
+
+                // Quota del raggio minimo r0 nella gola
+                ctx.strokeStyle = '#fbbf24';
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(cx + this.throatRadius, cy);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText('r₀', cx + this.throatRadius * 0.42, cy - 6);
+
+                // Etichette strutturali
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText('Bocca Superiore (Regione A)', cx, cy - halfHeight - 24);
+
+                ctx.fillStyle = '#34d399';
+                ctx.fillText('Bocca Inferiore (Regione B)', cx, cy + halfHeight + 32);
+
+                // Traiettoria geodetica e Sonda mobile lungo la parete
+                const probeAngle = 0.35; // Leggermente sul davanti
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                for (let i = 0; i <= 40; i++) {
+                    const u = -1 + (i / 40) * 2;
+                    const r = this.evalFlammRadius(u);
+                    const gx = cx + Math.cos(probeAngle) * r;
+                    const gy = cy + u * halfHeight + Math.sin(probeAngle) * (r * 0.18);
+                    if (i === 0) ctx.moveTo(gx, gy);
+                    else ctx.lineTo(gx, gy);
+                }
+                ctx.stroke();
+
+                // Posizione corrente della sonda
+                const pr = this.evalFlammRadius(this.probeU);
+                const probeX = cx + Math.cos(probeAngle) * pr;
+                const probeY = cy + this.probeU * halfHeight + Math.sin(probeAngle) * (pr * 0.18);
+
+                // Cono di luce locale attorno alla sonda
+                ctx.fillStyle = 'rgba(251, 191, 36, 0.18)';
+                ctx.beginPath();
+                ctx.moveTo(probeX, probeY);
+                ctx.lineTo(probeX - 14, probeY + 24);
+                ctx.lineTo(probeX + 14, probeY + 24);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(probeX, probeY, 6.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#07090e';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                // --- PARTE 2: RIQUADRO LATERALE "ASPETTO 3D REALE" ---
+                const boxX = splitX + 10;
+                const boxW = w - boxX - 16;
+                const boxY = 24;
+                const boxH = h - 48;
+
+                if (boxW > 110) {
+                    ctx.fillStyle = 'rgba(13, 17, 26, 0.75)';
+                    ctx.strokeStyle = '#212b40';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.roundRect(boxX, boxY, boxW, boxH, 10);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    const scx = boxX + boxW * 0.5;
+                    const scy = boxY + boxH * 0.48;
+                    const sphereR = Math.min(boxW * 0.34, 62) * (0.65 + (this.throatRadius / 80) * 0.45);
+
+                    // Griglia sferica per mostrare che la bocca nello spazio 3D è una SFERA
+                    const sGrad = ctx.createRadialGradient(scx - sphereR * 0.3, scy - sphereR * 0.3, sphereR * 0.1, scx, scy, sphereR);
+                    sGrad.addColorStop(0, '#1e293b');
+                    sGrad.addColorStop(0.65, '#0f172a');
+                    sGrad.addColorStop(1, '#38bdf8');
+
+                    ctx.fillStyle = sGrad;
+                    ctx.beginPath();
+                    ctx.arc(scx, scy, sphereR, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Meridiani e paralleli sulla sfera-bocca
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.ellipse(scx, scy, sphereR, sphereR * 0.32, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.ellipse(scx, scy, sphereR * 0.35, sphereR, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    // Stelle dell'altro universo visibili dentro la sfera
+                    ctx.fillStyle = '#34d399';
+                    ctx.beginPath();
+                    ctx.arc(scx - sphereR * 0.2, scy - sphereR * 0.15, 2, 0, Math.PI * 2);
+                    ctx.arc(scx + sphereR * 0.25, scy + sphereR * 0.18, 1.8, 0, Math.PI * 2);
+                    ctx.arc(scx + sphereR * 0.08, scy - sphereR * 0.3, 1.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 1.8;
+                    ctx.beginPath();
+                    ctx.arc(scx, scy, sphereR, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = '600 11px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Aspetto nello Spazio 3D', scx, boxY + 24);
+
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '11px Inter, sans-serif';
+                    ctx.fillText('Bocca sferica', scx, scy + sphereR + 22);
+                    ctx.fillText('(non un buco piatto)', scx, scy + sphereR + 37);
+                }
+            }
+        };
+
+        // --- Modulo 3: Instabilità e Materia Esotica ---
+        const simStability = {
+            exoticDensity: 25, // 0 .. 100%
+            probeActive: false,
+            probeProgress: 0,  // 0 .. 1
+            throatOpenness: 1, // 1 = aperta, 0 = collassata (singolarità)
+            outcome: 'ready',  // 'ready' | 'traveling' | 'crushed' | 'success'
+            pulsePhase: 0,
+            init() {
+                this.probeActive = false;
+                this.probeProgress = 0;
+                this.throatOpenness = 1;
+                this.outcome = 'ready';
+            },
+            launchProbe() {
+                this.probeActive = true;
+                this.probeProgress = 0;
+                this.throatOpenness = 1;
+                this.outcome = 'traveling';
+            },
+            update(dt) {
+                this.pulsePhase += dt * 4;
+
+                if (!this.probeActive) {
+                    // Anteprima statica/pulsante della stabilità in base alla densità esotica
+                    const targetOpen = this.exoticDensity >= 70
+                        ? 1.0
+                        : 0.25 + (this.exoticDensity / 70) * 0.65;
+                    this.throatOpenness += (targetOpen - this.throatOpenness) * Math.min(1, dt * 5);
+                    return;
+                }
+
+                if (this.outcome === 'traveling') {
+                    // Avanzamento della sonda da sinistra (0) a destra (1)
+                    this.probeProgress += dt * 0.42;
+
+                    // Se materia esotica < 70%, la gravità ordinaria strozza la gola durante il transito
+                    if (this.exoticDensity < 70) {
+                        const collapseRate = (70 - this.exoticDensity) / 55;
+                        this.throatOpenness = Math.max(0.02, this.throatOpenness - collapseRate * dt * 0.72);
+
+                        // Quando la sonda raggiunge il centro (0.45..0.55) e la gola è stretta, viene intrappolata
+                        if (this.throatOpenness <= 0.14 && this.probeProgress >= 0.35) {
+                            this.throatOpenness = 0.02;
+                            this.outcome = 'crushed';
+                            this.probeActive = false;
+                        }
+                    } else {
+                        // Materia esotica sufficiente: la gola resta stabile e leggermente oscillante
+                        this.throatOpenness = 0.96 + Math.sin(this.pulsePhase) * 0.03;
+                    }
+
+                    if (this.probeProgress >= 1 && this.outcome === 'traveling') {
+                        this.probeProgress = 1;
+                        this.outcome = 'success';
+                        this.probeActive = false;
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const cx = w * 0.5;
+                const cy = h * 0.5;
+
+                const tunnelHalfW = w * 0.36;
+                const mouthHalfH = h * 0.34;
+                const minThroatH = 4;
+                const maxThroatH = h * 0.18;
+                const currentThroatH = minThroatH + (maxThroatH - minThroatH) * this.throatOpenness;
+
+                // Disegna le pareti superiore e inferiore del cunicolo orizzontale
+                const steps = 60;
+                const topPoints = [];
+                const botPoints = [];
+
+                for (let i = 0; i <= steps; i++) {
+                    const u = -1 + (i / steps) * 2; // -1 .. +1
+                    const x = cx + u * tunnelHalfW;
+                    // Profilo curvo della parete: largo alle bocche, stretto al centro
+                    const profile = Math.pow(Math.abs(u), 2.1);
+                    const halfY = currentThroatH + (mouthHalfH - currentThroatH) * profile;
+                    topPoints.push({ x, y: cy - halfY });
+                    botPoints.push({ x, y: cy + halfY });
+                }
+
+                // Riempimento interno del tunnel
+                ctx.beginPath();
+                topPoints.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+                for (let i = botPoints.length - 1; i >= 0; i--) {
+                    ctx.lineTo(botPoints[i].x, botPoints[i].y);
+                }
+                ctx.closePath();
+                ctx.fillStyle = this.outcome === 'crushed'
+                    ? 'rgba(251, 113, 133, 0.12)'
+                    : 'rgba(13, 17, 26, 0.85)';
+                ctx.fill();
+
+                // Frecce di pressione/tensione sulle pareti
+                // Verso l'interno (gravità attrattiva ordinaria) vs verso l'esterno (repulsione materia esotica)
+                const isRepulsive = this.exoticDensity >= 70;
+                const arrowColor = isRepulsive ? 'rgba(52, 211, 153, 0.65)' : 'rgba(251, 113, 133, 0.65)';
+                ctx.strokeStyle = arrowColor;
+                ctx.lineWidth = 1.5;
+
+                for (let k = -2; k <= 2; k++) {
+                    const ax = cx + k * (tunnelHalfW * 0.24);
+                    const u = (ax - cx) / tunnelHalfW;
+                    const halfY = currentThroatH + (mouthHalfH - currentThroatH) * Math.pow(Math.abs(u), 2.1);
+
+                    // Freccia parete superiore
+                    const topY = cy - halfY;
+                    const dir = isRepulsive ? -1 : 1; // -1 spinge fuori, +1 schiaccia dentro
+                    ctx.beginPath();
+                    ctx.moveTo(ax, topY - dir * 18);
+                    ctx.lineTo(ax, topY - dir * 4);
+                    ctx.lineTo(ax - 4, topY - dir * 9);
+                    ctx.moveTo(ax, topY - dir * 4);
+                    ctx.lineTo(ax + 4, topY - dir * 9);
+                    ctx.stroke();
+
+                    // Freccia parete inferiore
+                    const botY = cy + halfY;
+                    ctx.beginPath();
+                    ctx.moveTo(ax, botY + dir * 18);
+                    ctx.lineTo(ax, botY + dir * 4);
+                    ctx.lineTo(ax - 4, botY + dir * 9);
+                    ctx.moveTo(ax, botY + dir * 4);
+                    ctx.lineTo(ax + 4, botY + dir * 9);
+                    ctx.stroke();
+                }
+
+                // Bordi delle pareti del tunnel
+                ctx.strokeStyle = isRepulsive ? '#34d399' : '#fb7185';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                topPoints.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+                ctx.stroke();
+
+                ctx.beginPath();
+                botPoints.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+                ctx.stroke();
+
+                // Asse centrale
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(cx - tunnelHalfW, cy);
+                ctx.lineTo(cx + tunnelHalfW, cy);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Etichette Ingresso e Uscita
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Ingresso (A)', cx - tunnelHalfW, cy - mouthHalfH - 14);
+                ctx.fillText('Uscita (B)', cx + tunnelHalfW, cy - mouthHalfH - 14);
+
+                // Disegna la Sonda in transito
+                const px = (cx - tunnelHalfW) + this.probeProgress * (tunnelHalfW * 2);
+                if (this.outcome === 'crushed') {
+                    // Indicatore di strozzatura / singolarità al centro
+                    ctx.strokeStyle = '#fb7185';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(px, cy, 12, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#fb7185';
+                    ctx.font = '600 12px Inter, sans-serif';
+                    ctx.fillText('Gola collassata: sonda intrappolata nella singolarità', cx, cy + mouthHalfH + 28);
+                } else {
+                    ctx.fillStyle = this.outcome === 'success' ? '#34d399' : '#38bdf8';
+                    ctx.beginPath();
+                    ctx.arc(px, cy, 7, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#07090e';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+
+                    if (this.outcome === 'success') {
+                        ctx.fillStyle = '#34d399';
+                        ctx.font = '600 12px Inter, sans-serif';
+                        ctx.fillText('Transito completato: la materia esotica ha mantenuto aperta la gola', cx, cy + mouthHalfH + 28);
+                    }
+                }
+            }
+        };
+
+        // --- Modulo 4: Viaggio nel Tempo e Paradossi ---
+        const simTime = {
+            dilationLevel: 0.65, // 0 (nessuno sfasamento) .. 0.90 (forte sfasamento su Bocca B)
+            clockA: 12.0,        // Ore su Bocca A
+            clockB: 12.0,        // Ore su Bocca B
+            tripLog: null,       // Esito ultimo attraversamento
+            travelAnim: null,    // { dir: 'AtoB' | 'BtoA', progress: 0 }
+            init() {
+                this.clockA = 12.0;
+                this.clockB = 12.0;
+                this.tripLog = null;
+                this.travelAnim = null;
+            },
+            triggerTrip(dir) {
+                const entryTime = dir === 'AtoB' ? this.clockA : this.clockB;
+                const exitTime = dir === 'AtoB' ? this.clockB : this.clockA;
+                const delta = exitTime - entryTime;
+                this.travelAnim = { dir, progress: 0 };
+                this.tripLog = {
+                    dir,
+                    entryTime,
+                    exitTime,
+                    delta
+                };
+            },
+            formatHours(hoursFloat) {
+                const totalMinutes = Math.floor(((hoursFloat % 24) + 24) % 24 * 60);
+                const hh = String(Math.floor(totalMinutes / 60)).padStart(2, '0');
+                const mm = String(totalMinutes % 60).padStart(2, '0');
+                return `${hh}:${mm}`;
+            },
+            update(dt) {
+                // Orologio A avanza a velocità normale (1 ora simulata ogni 4 secondi)
+                const rateA = 0.25;
+                // Orologio B rallenta in base a dilationLevel (velocità / gravità intensa)
+                const factorB = Math.max(0.12, 1 - this.dilationLevel * 0.88);
+                this.clockA += rateA * dt;
+                this.clockB += rateA * factorB * dt;
+
+                if (this.travelAnim) {
+                    this.travelAnim.progress += dt * 1.4;
+                    if (this.travelAnim.progress >= 1) {
+                        this.travelAnim = null;
+                    }
+                }
+            },
+            drawClockMini(x, y, radius, hoursVal, color, label, sublabel) {
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(x, y, radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Tacche ore
+                for (let i = 0; i < 12; i++) {
+                    const ang = (i * Math.PI) / 6;
+                    ctx.strokeStyle = 'rgba(203, 213, 225, 0.4)';
+                    ctx.lineWidth = i % 3 === 0 ? 2 : 1;
+                    ctx.beginPath();
+                    ctx.moveTo(x + Math.cos(ang) * (radius * 0.78), y + Math.sin(ang) * (radius * 0.78));
+                    ctx.lineTo(x + Math.cos(ang) * (radius * 0.92), y + Math.sin(ang) * (radius * 0.92));
+                    ctx.stroke();
+                }
+
+                // Lancetta ore e minuti
+                const minAng = ((hoursVal % 1) * Math.PI * 2) - Math.PI / 2;
+                const hourAng = (((hoursVal % 12) / 12) * Math.PI * 2) - Math.PI / 2;
+
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(x + Math.cos(minAng) * (radius * 0.72), y + Math.sin(minAng) * (radius * 0.72));
+                ctx.stroke();
+
+                ctx.strokeStyle = '#f8fafc';
+                ctx.lineWidth = 2.8;
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(x + Math.cos(hourAng) * (radius * 0.48), y + Math.sin(hourAng) * (radius * 0.48));
+                ctx.stroke();
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.beginPath();
+                ctx.arc(x, y, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Etichette
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 13px Inter, sans-serif';
+                ctx.fillText(label, x, y - radius - 24);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(sublabel, x, y - radius - 9);
+
+                ctx.fillStyle = color;
+                ctx.font = '600 14px "JetBrains Mono", monospace';
+                ctx.fillText(this.formatHours(hoursVal), x, y + radius + 22);
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                const leftX = w * 0.24;
+                const rightX = w * 0.76;
+                const cy = h * 0.46;
+                const clockR = Math.min(50, Math.max(36, w * 0.068));
+
+                // Disegna il ponte/tunnel che collega Bocca A e Bocca B
+                const bridgeLeft = leftX + clockR + 18;
+                const bridgeRight = rightX - clockR - 18;
+                const midX = (bridgeLeft + bridgeRight) * 0.5;
+
+                // Alone gravitazionale / relativistico attorno alla Bocca B se dilationLevel > 0.2
+                if (this.dilationLevel > 0.15) {
+                    const glowR = clockR * (1.4 + this.dilationLevel * 0.9);
+                    const grad = ctx.createRadialGradient(rightX, cy, clockR * 0.8, rightX, cy, glowR);
+                    grad.addColorStop(0, 'rgba(167, 139, 250, 0.35)');
+                    grad.addColorStop(1, 'rgba(167, 139, 250, 0)');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(rightX, cy, glowR, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Pareti del ponte temporale
+                ctx.strokeStyle = 'rgba(167, 139, 250, 0.65)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(bridgeLeft, cy - 26);
+                ctx.quadraticCurveTo(midX, cy - 10, bridgeRight, cy - 26);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(bridgeLeft, cy + 26);
+                ctx.quadraticCurveTo(midX, cy + 10, bridgeRight, cy + 26);
+                ctx.stroke();
+
+                ctx.fillStyle = 'rgba(167, 139, 250, 0.12)';
+                ctx.beginPath();
+                ctx.moveTo(bridgeLeft, cy - 26);
+                ctx.quadraticCurveTo(midX, cy - 10, bridgeRight, cy - 26);
+                ctx.lineTo(bridgeRight, cy + 26);
+                ctx.quadraticCurveTo(midX, cy + 10, bridgeLeft, cy + 26);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = '#c4b5fd';
+                ctx.font = '500 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Ponte Spacetime', midX, cy - 22);
+
+                // Orologio Bocca A (Stazionario)
+                this.drawClockMini(
+                    leftX,
+                    cy,
+                    clockR,
+                    this.clockA,
+                    '#38bdf8',
+                    'Bocca A (Stazionaria)',
+                    'Tempo ordinario'
+                );
+
+                // Orologio Bocca B (Accelerata / Vicino a Massa)
+                this.drawClockMini(
+                    rightX,
+                    cy,
+                    clockR,
+                    this.clockB,
+                    '#fbbf24',
+                    'Bocca B (Relativistica)',
+                    `Ritmo: ${Math.round(Math.max(12, (1 - this.dilationLevel * 0.88) * 100))}%`
+                );
+
+                // Animazione del viaggiatore che attraversa il ponte
+                if (this.travelAnim) {
+                    const p = this.travelAnim.progress;
+                    const sx = this.travelAnim.dir === 'AtoB'
+                        ? bridgeLeft + (bridgeRight - bridgeLeft) * p
+                        : bridgeRight - (bridgeRight - bridgeLeft) * p;
+                    ctx.fillStyle = '#34d399';
+                    ctx.beginPath();
+                    ctx.arc(sx, cy, 6.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Riquadro esito dell'ultimo attraversamento in basso nel canvas
+                if (this.tripLog) {
+                    const boxW = Math.min(w - 32, 520);
+                    const boxH = 54;
+                    const bx = (w - boxW) * 0.5;
+                    const by = h - boxH - 14;
+
+                    ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                    ctx.strokeStyle = '#33415c';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.roundRect(bx, by, boxW, boxH, 8);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    const dirLabel = this.tripLog.dir === 'AtoB' ? 'A → B (verso il passato locale)' : 'B → A (verso il futuro locale)';
+                    const diffMin = Math.round(this.tripLog.delta * 60);
+                    const sign = diffMin >= 0 ? '+' : '';
+
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = '600 12px Inter, sans-serif';
+                    ctx.fillText(
+                        `Attraversamento ${dirLabel}: Ingresso ore ${this.formatHours(this.tripLog.entryTime)} · Uscita ore ${this.formatHours(this.tripLog.exitTime)}`,
+                        w * 0.5,
+                        by + 21
+                    );
+
+                    ctx.fillStyle = diffMin < 0 ? '#fbbf24' : '#34d399';
+                    ctx.font = '11px "JetBrains Mono", monospace';
+                    ctx.fillText(
+                        `Sfasamento temporale risultante: ${sign}${diffMin} minuti (Limite: non si torna prima della creazione del ponte)`,
+                        w * 0.5,
+                        by + 40
+                    );
+                }
+            }
+        };
+
+        // =========================================================================
+        // 4. GESTIONE INTERFACCIA E CONTROLLI DINAMICI PER SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'shortcut') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="fold-slider" class="font-medium text-slate-300">Curvatura / Piegatura dello Spaziotempo</label>
+                            <span id="fold-val" class="font-mono text-accent-cyan">${Math.round(simShortcut.foldAmount * 100)}%</span>
+                        </div>
+                        <input id="fold-slider" type="range" min="0" max="100" value="${Math.round(simShortcut.foldAmount * 100)}" class="w-full">
+                        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                            <span>Spazio piatto (nessun ponte)</span>
+                            <span>Piegatura massima</span>
+                        </div>
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="btn-launch-race" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-medium bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-accent-cyan transition">
+                            Lancia Sonde (Percorso Esterno vs Wormhole)
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('fold-slider').addEventListener('input', (e) => {
+                    simShortcut.foldAmount = Number(e.target.value) / 100;
+                    document.getElementById('fold-val').textContent = `${e.target.value}%`;
+                    if (simShortcut.foldAmount < 0.35 && simShortcut.raceRunning) {
+                        simShortcut.probeWormhole.finished = false;
+                    }
+                });
+                document.getElementById('btn-launch-race').addEventListener('click', () => {
+                    simShortcut.startRace();
+                });
+            }
+
+            if (tab === 'anatomy') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="throat-radius-slider" class="font-medium text-slate-300">Raggio della Gola (r₀)</label>
+                            <span id="throat-radius-val" class="font-mono text-accent-amber">${simAnatomy.throatRadius} km</span>
+                        </div>
+                        <input id="throat-radius-slider" type="range" min="24" max="76" value="${simAnatomy.throatRadius}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="throat-len-slider" class="font-medium text-slate-300">Lunghezza della Gola</label>
+                            <span id="throat-len-val" class="font-mono text-accent-cyan">${simAnatomy.throatLength} km</span>
+                        </div>
+                        <input id="throat-len-slider" type="range" min="20" max="100" value="${simAnatomy.throatLength}" class="w-full">
+                    </div>
+
+                    <div class="pt-1 flex gap-2">
+                        <button id="btn-toggle-probe-auto" class="flex-1 px-3 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                            ${simAnatomy.autoTravel ? 'Ferma Transito Sonda' : 'Avvia Transito Sonda'}
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('throat-radius-slider').addEventListener('input', (e) => {
+                    simAnatomy.throatRadius = Number(e.target.value);
+                    document.getElementById('throat-radius-val').textContent = `${simAnatomy.throatRadius} km`;
+                });
+                document.getElementById('throat-len-slider').addEventListener('input', (e) => {
+                    simAnatomy.throatLength = Number(e.target.value);
+                    document.getElementById('throat-len-val').textContent = `${simAnatomy.throatLength} km`;
+                });
+                document.getElementById('btn-toggle-probe-auto').addEventListener('click', () => {
+                    simAnatomy.autoTravel = !simAnatomy.autoTravel;
+                    renderControlsForTab('anatomy');
+                });
+            }
+
+            if (tab === 'stability') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="exotic-slider" class="font-medium text-slate-300">Densità di Materia Esotica (Energia Negativa)</label>
+                            <span id="exotic-val" class="font-mono ${simStability.exoticDensity >= 70 ? 'text-accent-emerald' : 'text-accent-rose'}">${simStability.exoticDensity}%</span>
+                        </div>
+                        <input id="exotic-slider" type="range" min="0" max="100" value="${simStability.exoticDensity}" class="w-full">
+                        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                            <span>0% (Collasso immediato)</span>
+                            <span>Soglia stabile: 70%</span>
+                        </div>
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="btn-send-probe-stab" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-medium bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-accent-cyan transition">
+                            Invia Sonda Attraverso la Gola
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('exotic-slider').addEventListener('input', (e) => {
+                    simStability.exoticDensity = Number(e.target.value);
+                    const valEl = document.getElementById('exotic-val');
+                    valEl.textContent = `${simStability.exoticDensity}%`;
+                    valEl.className = `font-mono ${simStability.exoticDensity >= 70 ? 'text-accent-emerald' : 'text-accent-rose'}`;
+                    if (!simStability.probeActive) {
+                        simStability.outcome = 'ready';
+                        simStability.probeProgress = 0;
+                    }
+                });
+                document.getElementById('btn-send-probe-stab').addEventListener('click', () => {
+                    simStability.launchProbe();
+                });
+            }
+
+            if (tab === 'time') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="time-dilation-slider" class="font-medium text-slate-300">Velocità / Gravità sulla Bocca B</label>
+                            <span id="time-dilation-val" class="font-mono text-accent-amber">${Math.round(simTime.dilationLevel * 100)}%</span>
+                        </div>
+                        <input id="time-dilation-slider" type="range" min="0" max="90" value="${Math.round(simTime.dilationLevel * 100)}" class="w-full">
+                        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                            <span>Sincronizzate</span>
+                            <span>Forte sfasamento</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                        <button id="btn-trip-ab" class="px-3 py-2.5 rounded-lg text-xs font-medium bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-accent-amber transition">
+                            Attraversa da A a B
+                        </button>
+                        <button id="btn-trip-ba" class="px-3 py-2.5 rounded-lg text-xs font-medium bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-accent-cyan transition">
+                            Attraversa da B a A
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('time-dilation-slider').addEventListener('input', (e) => {
+                    simTime.dilationLevel = Number(e.target.value) / 100;
+                    document.getElementById('time-dilation-val').textContent = `${e.target.value}%`;
+                });
+                document.getElementById('btn-trip-ab').addEventListener('click', () => {
+                    simTime.triggerTrip('AtoB');
+                });
+                document.getElementById('btn-trip-ba').addEventListener('click', () => {
+                    simTime.triggerTrip('BtoA');
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+            if (tab === 'shortcut') {
+                const m = simShortcut.getPathMetrics();
+                const whDistText = m.bridgeActive ? `${m.throatLen.toFixed(1)} a.l.` : 'Non attivo';
+                const timeWhText = m.bridgeActive ? `${simShortcut.probeWormhole.time.toFixed(2)} s` : '--';
+                ui.telemetryBar.innerHTML = `
+                    <span>Distanza esterna: <strong class="text-sky-300">${m.normalDist.toFixed(1)} a.l.</strong></span>
+                    <span>Lunghezza gola: <strong class="text-violet-300">${whDistText}</strong></span>
+                    <span>Arrivo Esterno vs Ponte: <strong class="text-amber-300">${simShortcut.probeNormal.time.toFixed(2)}s / ${timeWhText}</strong></span>
+                `;
+            } else if (tab === 'anatomy') {
+                const region = simAnatomy.probeU < -0.25 ? 'Regione A' : (simAnatomy.probeU > 0.25 ? 'Regione B' : 'Gola Centrale');
+                ui.telemetryBar.innerHTML = `
+                    <span>Raggio minimo r₀: <strong class="text-amber-300">${simAnatomy.throatRadius} km</strong></span>
+                    <span>Lunghezza gola: <strong class="text-sky-300">${simAnatomy.throatLength} km</strong></span>
+                    <span>Posizione sonda: <strong class="text-emerald-300">${region}</strong></span>
+                `;
+            } else if (tab === 'stability') {
+                const stateLabel = simStability.exoticDensity >= 70 ? 'Gola Stabilizzata' : 'Instabile (Rischio Collasso)';
+                const stateColor = simStability.exoticDensity >= 70 ? 'text-emerald-300' : 'text-rose-300';
+                ui.telemetryBar.innerHTML = `
+                    <span>Materia esotica: <strong class="text-violet-300">${simStability.exoticDensity}%</strong></span>
+                    <span>Apertura gola: <strong class="text-sky-300">${Math.round(simStability.throatOpenness * 100)}%</strong></span>
+                    <span>Stato ponte: <strong class="${stateColor}">${stateLabel}</strong></span>
+                `;
+            } else if (tab === 'time') {
+                const diffHours = simTime.clockA - simTime.clockB;
+                const diffMinutes = Math.round(diffHours * 60);
+                ui.telemetryBar.innerHTML = `
+                    <span>Orologio A: <strong class="text-sky-300">${simTime.formatHours(simTime.clockA)}</strong></span>
+                    <span>Orologio B: <strong class="text-amber-300">${simTime.formatHours(simTime.clockB)}</strong></span>
+                    <span>Divario accumulato: <strong class="text-violet-300">${diffMinutes} min</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+            if (appState.activeTab === 'shortcut') {
+                simShortcut.foldAmount = 0.72;
+                simShortcut.init();
+            }
+            if (appState.activeTab === 'anatomy') {
+                simAnatomy.throatRadius = 46;
+                simAnatomy.throatLength = 60;
+                simAnatomy.init();
+            }
+            if (appState.activeTab === 'stability') {
+                simStability.exoticDensity = 25;
+                simStability.init();
+            }
+            if (appState.activeTab === 'time') {
+                simTime.dilationLevel = 0.65;
+                simTime.init();
+            }
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. GESTIONE INTERAZIONI MOUSE / TOUCH SUL CANVAS
+        // =========================================================================
+        function getCanvasCoords(evt) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function onPointerDown(evt) {
+            const pos = getCanvasCoords(evt);
+            appState.pointer.isDown = true;
+            appState.pointer.startX = pos.x;
+            appState.pointer.startY = pos.y;
+            appState.pointer.currX = pos.x;
+            appState.pointer.currY = pos.y;
+
+            // Nel modulo 2 (Anatomia), l'utente può trascinare verticalmente la sonda lungo la gola
+            if (appState.activeTab === 'anatomy') {
+                const splitX = appState.width * 0.66;
+                if (pos.x <= splitX) {
+                    appState.pointer.draggingProbe = true;
+                    updateAnatomyProbeFromY(pos.y);
+                }
+            }
+        }
+
+        function onPointerMove(evt) {
+            if (!appState.pointer.isDown) return;
+            const pos = getCanvasCoords(evt);
+            appState.pointer.currX = pos.x;
+            appState.pointer.currY = pos.y;
+
+            if (appState.activeTab === 'anatomy' && appState.pointer.draggingProbe) {
+                updateAnatomyProbeFromY(pos.y);
+            }
+        }
+
+        function onPointerUp() {
+            appState.pointer.isDown = false;
+            appState.pointer.draggingProbe = false;
+        }
+
+        function updateAnatomyProbeFromY(py) {
+            const cy = appState.height * 0.5;
+            const halfHeight = appState.height * 0.35;
+            const u = (py - cy) / halfHeight;
+            simAnatomy.probeU = Math.max(-1, Math.min(1, u));
+        }
+
+        canvas.addEventListener('mousedown', onPointerDown);
+        window.addEventListener('mousemove', onPointerMove);
+        window.addEventListener('mouseup', onPointerUp);
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.target === canvas) e.preventDefault();
+            onPointerDown(e);
+        }, { passive: false });
+        window.addEventListener('touchmove', (e) => {
+            if (appState.pointer.isDown) onPointerMove(e);
+        }, { passive: false });
+        window.addEventListener('touchend', onPointerUp);
+
+        // =========================================================================
+        // 6. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawStarfieldBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            ctx.fillStyle = 'rgba(226, 232, 240, 0.22)';
+            for (let i = 0; i < 45; i++) {
+                const sx = ((i * 197) % 1000) / 1000 * appState.width;
+                const sy = ((i * 313) % 1000) / 1000 * appState.height;
+                const sr = (i % 3 === 0) ? 1.3 : 0.8;
+                ctx.beginPath();
+                ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                if (appState.activeTab === 'shortcut') simShortcut.update(dt);
+                if (appState.activeTab === 'anatomy') simAnatomy.update(dt);
+                if (appState.activeTab === 'stability') simStability.update(dt);
+                if (appState.activeTab === 'time') simTime.update(dt);
+            }
+
+            drawStarfieldBackground();
+
+            if (appState.activeTab === 'shortcut') simShortcut.draw();
+            if (appState.activeTab === 'anatomy') simAnatomy.draw();
+            if (appState.activeTab === 'stability') simStability.draw();
+            if (appState.activeTab === 'time') simTime.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simShortcut.init();
+            simAnatomy.init();
+            simStability.init();
+            simTime.init();
+            switchTab('shortcut');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

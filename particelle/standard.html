@@ -1,0 +1,2164 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modello Standard: Laboratorio Interattivo</title>
+    <!-- Caricamento di Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono via Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Modello Standard
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Esplora i mattoni fondamentali della materia e le forze che li tengono insieme
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (Mobile) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Moduli -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="table" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Tavola delle Particelle
+                </button>
+                <button data-tab="hadrons" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Quark e Adroni
+                </button>
+                <button data-tab="forces" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Le Quattro Forze
+                </button>
+                <button data-tab="higgs" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Il Campo di Higgs
+                </button>
+            </nav>
+
+            <!-- Controlli globali (Desktop) -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Spiegazioni -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Tavola delle Particelle</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[60%] text-right">
+                        Tocca o clicca una particella per osservarne massa, carica, spin e interazioni
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[350px] sm:h-[440px] lg:h-[515px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa sta succedendo?" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa sta succedendo?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Curiosità scientifica reale -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * MODELLO STANDARD - LABORATORIO INTERATTIVO
+     * Applicazione educativa interattiva a file singolo in lingua italiana.
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. RIFERIMENTI DOM E UTILITÀ DI FORMATTAZIONE / GRAFICA
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'table', // 'table' | 'hadrons' | 'forces' | 'higgs'
+            paused: false,
+            width: 800,
+            height: 500,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            time: 0,
+            stars: []
+        };
+
+        function initStars() {
+            appState.stars = [];
+            for (let i = 0; i < 65; i++) {
+                appState.stars.push({
+                    x: Math.random(),
+                    y: Math.random(),
+                    r: Math.random() * 1.1 + 0.3,
+                    alpha: Math.random() * 0.45 + 0.12
+                });
+            }
+        }
+
+        function formatIt(num, decimals = 2) {
+            if (!Number.isFinite(num)) return '∞';
+            return num.toFixed(decimals).replace('.', ',');
+        }
+
+        function drawArrow(x1, y1, x2, y2, color, lineWidth = 2, headSize = 7) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            if (len < 2) return;
+            const ang = Math.atan2(dy, dx);
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = lineWidth;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - headSize * Math.cos(ang - 0.42), y2 - headSize * Math.sin(ang - 0.42));
+            ctx.lineTo(x2 - headSize * Math.cos(ang + 0.42), y2 - headSize * Math.sin(ang + 0.42));
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawSpringWave(x1, y1, x2, y2, color, coils = 8, amp = 5, lineWidth = 2, phase = 0) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            if (len < 4) return;
+            const ux = dx / len;
+            const uy = dy / len;
+            const nx = -uy;
+            const ny = ux;
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = lineWidth;
+            ctx.beginPath();
+            const steps = Math.max(24, Math.floor(len / 3));
+            for (let i = 0; i <= steps; i++) {
+                const t = i / steps;
+                const env = Math.sin(Math.PI * t);
+                const offset = Math.sin(t * Math.PI * 2 * coils - phase) * amp * env;
+                const px = x1 + dx * t + nx * offset;
+                const py = y1 + dy * t + ny * offset;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // =========================================================================
+        // 2. DATI FISICI PDG E CONTENUTI DIDATTICI DEI QUATTRO MODULI
+        // =========================================================================
+        const PARTICLES_DATA = [
+            // --- QUARK (Fermioni, spin 1/2) ---
+            {
+                id: 'u', symbol: 'u', name: 'Quark Up', family: 'quark', gen: 1,
+                col: 0, row: 0, color: '#a78bfa',
+                massStr: '2,16 MeV/c²', chargeStr: '+2/3 e', spinStr: '1/2',
+                forces: ['Forte (g)', 'Elettromagnetica (γ)', 'Debole (W±, Z⁰)', 'Higgs (H)'],
+                couplings: ['g', 'gamma', 'z', 'w', 'h'],
+                role: 'Costituente fondamentale dei protoni (uud) e dei neutroni (udd) nei nuclei atomici.'
+            },
+            {
+                id: 'c', symbol: 'c', name: 'Quark Charm', family: 'quark', gen: 2,
+                col: 1, row: 0, color: '#a78bfa',
+                massStr: '1,27 GeV/c²', chargeStr: '+2/3 e', spinStr: '1/2',
+                forces: ['Forte (g)', 'Elettromagnetica (γ)', 'Debole (W±, Z⁰)', 'Higgs (H)'],
+                couplings: ['g', 'gamma', 'z', 'w', 'h'],
+                role: 'Quark pesante della 2ª generazione: forma mesoni J/ψ e adroni incantati instabili.'
+            },
+            {
+                id: 't', symbol: 't', name: 'Quark Top', family: 'quark', gen: 3,
+                col: 2, row: 0, color: '#a78bfa',
+                massStr: '172,7 GeV/c²', chargeStr: '+2/3 e', spinStr: '1/2',
+                forces: ['Forte (g)', 'Elettromagnetica (γ)', 'Debole (W±, Z⁰)', 'Higgs (H)'],
+                couplings: ['g', 'gamma', 'z', 'w', 'h'],
+                role: 'La particella elementare più massiccia conosciuta (quasi quanto un atomo di tungsteno).'
+            },
+            {
+                id: 'd', symbol: 'd', name: 'Quark Down', family: 'quark', gen: 1,
+                col: 0, row: 1, color: '#a78bfa',
+                massStr: '4,67 MeV/c²', chargeStr: '−1/3 e', spinStr: '1/2',
+                forces: ['Forte (g)', 'Elettromagnetica (γ)', 'Debole (W±, Z⁰)', 'Higgs (H)'],
+                couplings: ['g', 'gamma', 'z', 'w', 'h'],
+                role: 'Secondo mattone dei nuclei atomici: insieme al quark up forma protoni e neutroni.'
+            },
+            {
+                id: 's', symbol: 's', name: 'Quark Strange', family: 'quark', gen: 2,
+                col: 1, row: 1, color: '#a78bfa',
+                massStr: '93,4 MeV/c²', chargeStr: '−1/3 e', spinStr: '1/2',
+                forces: ['Forte (g)', 'Elettromagnetica (γ)', 'Debole (W±, Z⁰)', 'Higgs (H)'],
+                couplings: ['g', 'gamma', 'z', 'w', 'h'],
+                role: 'Presente nei kaoni e negli iperoni (come il barione Lambda); osservato nei raggi cosmici.'
+            },
+            {
+                id: 'b', symbol: 'b', name: 'Quark Bottom', family: 'quark', gen: 3,
+                col: 2, row: 1, color: '#a78bfa',
+                massStr: '4,18 GeV/c²', chargeStr: '−1/3 e', spinStr: '1/2',
+                forces: ['Forte (g)', 'Elettromagnetica (γ)', 'Debole (W±, Z⁰)', 'Higgs (H)'],
+                couplings: ['g', 'gamma', 'z', 'w', 'h'],
+                role: 'Fondamentale negli esperimenti di fisica delle alte energie per studiare l\'asimmetria materia-antimateria.'
+            },
+
+            // --- LEPTONI (Fermioni, spin 1/2) ---
+            {
+                id: 'e', symbol: 'e⁻', name: 'Elettrone', family: 'lepton', gen: 1,
+                col: 0, row: 2, color: '#34d399',
+                massStr: '0,511 MeV/c²', chargeStr: '−1 e', spinStr: '1/2',
+                forces: ['Elettromagnetica (γ)', 'Debole (W±, Z⁰)', 'Higgs (H)'],
+                couplings: ['gamma', 'z', 'w', 'h'],
+                role: 'Orbita attorno ai nuclei formando gli atomi, i legami chimici e le correnti elettriche.'
+            },
+            {
+                id: 'mu', symbol: 'μ⁻', name: 'Muone', family: 'lepton', gen: 2,
+                col: 1, row: 2, color: '#34d399',
+                massStr: '105,66 MeV/c²', chargeStr: '−1 e', spinStr: '1/2',
+                forces: ['Elettromagnetica (γ)', 'Debole (W±, Z⁰)', 'Higgs (H)'],
+                couplings: ['gamma', 'z', 'w', 'h'],
+                role: 'Cugino pesante dell\'elettrone (circa 207 volte più massiccio); decade in 2,2 microsecondi.'
+            },
+            {
+                id: 'tau', symbol: 'τ⁻', name: 'Tauone', family: 'lepton', gen: 3,
+                col: 2, row: 2, color: '#34d399',
+                massStr: '1,777 GeV/c²', chargeStr: '−1 e', spinStr: '1/2',
+                forces: ['Elettromagnetica (γ)', 'Debole (W±, Z⁰)', 'Higgs (H)'],
+                couplings: ['gamma', 'z', 'w', 'h'],
+                role: 'Il leptone carico più pesante (quasi il doppio di un protone): decade in appena 2,9·10⁻¹³ s.'
+            },
+            {
+                id: 'nue', symbol: 'ν_e', name: 'Neutrino Elettronico', family: 'lepton', gen: 1,
+                col: 0, row: 3, color: '#34d399',
+                massStr: '< 0,8 eV/c²', chargeStr: '0 e', spinStr: '1/2',
+                forces: ['Debole (W±, Z⁰)'],
+                couplings: ['z', 'w'],
+                role: 'Particella neutra quasi priva di massa prodotta nelle reazioni nucleari del Sole e nei decadimenti beta.'
+            },
+            {
+                id: 'numu', symbol: 'ν_μ', name: 'Neutrino Muonico', family: 'lepton', gen: 2,
+                col: 1, row: 3, color: '#34d399',
+                massStr: '< 0,17 MeV/c²', chargeStr: '0 e', spinStr: '1/2',
+                forces: ['Debole (W±, Z⁰)'],
+                couplings: ['z', 'w'],
+                role: 'Accompagna il muone nelle interazioni deboli; attraversa la Terra quasi senza interagire.'
+            },
+            {
+                id: 'nutau', symbol: 'ν_τ', name: 'Neutrino Tauonico', family: 'lepton', gen: 3,
+                col: 2, row: 3, color: '#34d399',
+                massStr: '< 18,2 MeV/c²', chargeStr: '0 e', spinStr: '1/2',
+                forces: ['Debole (W±, Z⁰)'],
+                couplings: ['z', 'w'],
+                role: 'Neutrino associato al leptone tau; i tre tipi di neutrino oscillano trasformandosi l\'uno nell\'altro.'
+            },
+
+            // --- BOSONI DI GAUGE (Spin 1) ---
+            {
+                id: 'g', symbol: 'g', name: 'Gluone', family: 'boson', gen: 0,
+                col: 3, row: 0, color: '#fb7185',
+                massStr: '0 MeV/c²', chargeStr: '0 e', spinStr: '1',
+                forces: ['Mediatore Forza Forte'],
+                couplings: ['u', 'c', 't', 'd', 's', 'b', 'g'],
+                role: 'Incolla insieme i quark dentro protoni e neutroni; porta carica di colore e interagisce con se stesso.'
+            },
+            {
+                id: 'gamma', symbol: 'γ', name: 'Fotone', family: 'boson', gen: 0,
+                col: 3, row: 1, color: '#fb7185',
+                massStr: '0 MeV/c²', chargeStr: '0 e', spinStr: '1',
+                forces: ['Mediatore Elettromagnetico'],
+                couplings: ['u', 'c', 't', 'd', 's', 'b', 'e', 'mu', 'tau', 'w'],
+                role: 'Quanto della luce e di ogni onda elettromagnetica: interagisce con tutte le particelle cariche.'
+            },
+            {
+                id: 'z', symbol: 'Z⁰', name: 'Bosone Z', family: 'boson', gen: 0,
+                col: 3, row: 2, color: '#fb7185',
+                massStr: '91,19 GeV/c²', chargeStr: '0 e', spinStr: '1',
+                forces: ['Mediatore Debole (correnti neutre)', 'Higgs (H)'],
+                couplings: ['u', 'c', 't', 'd', 's', 'b', 'e', 'mu', 'tau', 'nue', 'numu', 'nutau', 'w', 'h'],
+                role: 'Mediatore neutro della forza debole; la sua enorme massa limita l\'interazione a distanze subnucleari.'
+            },
+            {
+                id: 'w', symbol: 'W±', name: 'Bosone W', family: 'boson', gen: 0,
+                col: 3, row: 3, color: '#fb7185',
+                massStr: '80,38 GeV/c²', chargeStr: '±1 e', spinStr: '1',
+                forces: ['Mediatore Debole (cambio sapore)', 'Elettromagnetica (γ)', 'Higgs (H)'],
+                couplings: ['u', 'c', 't', 'd', 's', 'b', 'e', 'mu', 'tau', 'nue', 'numu', 'nutau', 'gamma', 'z', 'h'],
+                role: 'Unico bosone che cambia il "sapore" dei quark (es. da down a up nel decadimento beta radioattivo).'
+            },
+
+            // --- BOSONE SCALARE DI HIGGS (Spin 0) ---
+            {
+                id: 'h', symbol: 'H', name: 'Bosone di Higgs', family: 'higgs', gen: 0,
+                col: 4, row: 0, color: '#fbbf24',
+                massStr: '125,25 GeV/c²', chargeStr: '0 e', spinStr: '0',
+                forces: ['Meccanismo di Higgs (conferisce massa)'],
+                couplings: ['u', 'c', 't', 'd', 's', 'b', 'e', 'mu', 'tau', 'z', 'w', 'h'],
+                role: 'Eccitazione quantistica del campo di Higgs che permea lo spazio e conferisce massa alle particelle elementari.'
+            }
+        ];
+
+        const MODULES_CONTENT = {
+            table: {
+                title: '1. Tavola delle Particelle',
+                hint: 'Tocca o clicca una particella per osservarne massa, carica, spin e interazioni',
+                heading: 'Cosa sta succedendo? La mappa dei 17 mattoni elementari',
+                body: `
+                    <p>Il <strong>Modello Standard</strong> classifica tutte le particelle elementari conosciute in due grandi famiglie: i <strong>Fermioni</strong> (spin 1/2, i mattoni della materia) e i <strong>Bosoni</strong> (spin 1 e 0, i messaggeri delle forze e del campo di Higgs). I fermioni si dividono a loro volta in <strong>6 Quark</strong> (che sentono la forza nucleare forte) e <strong>6 Leptoni</strong> (che non la sentono).</p>
+                    <p>La materia fermione è organizzata in <strong>tre generazioni</strong>: la <strong>1ª Generazione</strong> (quark <em>up</em>, quark <em>down</em>, elettrone e neutrino elettronico) costituisce <strong>tutta la materia ordinaria stabile dell'Universo</strong>. La 2ª e la 3ª generazione sono copie più pesanti e instabili che decadono rapidamente in particelle della prima generazione.</p>
+                `,
+                didYouKnow: 'Il Modello Standard è una delle teorie più precise della storia della scienza: le sue previsioni sul momento magnetico dell\'elettrone coincidono con le misure sperimentali fino alla dodicesima cifra decimale, l\'equivalente di misurare la distanza tra Roma e New York con un errore inferiore allo spessore di un capello.'
+            },
+            hadrons: {
+                title: '2. Quark e Adroni',
+                hint: 'Assembla protoni, neutroni o mesoni e prova a separare un quark',
+                heading: 'Cosa sta succedendo? Carica di colore e confinamento forte',
+                body: `
+                    <p>I quark non possono mai essere osservati isolati in natura: sono sempre intrappolati all'interno di particelle composte chiamate <strong>adroni</strong>. Oltre alla carica elettrica frazionaria (+2/3 e o −1/3 e), ogni quark possiede una <strong>carica di colore</strong> (Rosso, Verde o Blu) e scambia continuamente <strong>gluoni</strong> con i compagni.</p>
+                    <p>Per il principio del <strong>confinamento</strong>, ogni adrone stabile deve essere complessivamente <strong>neutro di colore ("bianco")</strong>: un <strong>barione</strong> (3 quark, come il protone <em>uud</em>) combina Rosso + Verde + Blu, mentre un <strong>mesone</strong> (1 quark + 1 antiquark) combina un colore con il suo anticolore. Se provi a strappare via un quark, l'energia accumulata nel tubo di flusso gluonico si spezza creando una nuova coppia quark-antiquark!</p>
+                `,
+                didYouKnow: 'La massa di un protone è circa 938 MeV/c², ma sommando le masse dei tre quark che lo compongono (due up da 2,16 MeV e un down da 4,67 MeV) si ottiene appena 9 MeV/c²: oltre il 99% della massa dei protoni e dei neutroni — e quindi del tuo corpo — deriva dall\'energia cinetica e di legame dei gluoni secondo E = mc².'
+            },
+            forces: {
+                title: '3. Le Quattro Forze',
+                hint: 'Confronta le 4 interazioni fondamentali e varia la distanza r',
+                heading: 'Cosa sta succedendo? Le forze come scambio di bosoni mediatori',
+                body: `
+                    <p>Nella fisica quantistica delle particelle, le forze non agiscono istantaneamente a distanza, ma attraverso lo scambio continuo di <strong>bosoni mediatori</strong>. La portata e l'intensità di ogni forza dipendono dalla massa e dalle proprietà del suo bosone: il <strong>fotone (γ)</strong> ha massa nulla e conferisce all'elettromagnetismo una portata infinita (1/r²).</p>
+                    <p>Al contrario, la <strong>forza nucleare debole</strong> è mediata dai pesantissimi bosoni <strong>W± (80,4 GeV)</strong> e <strong>Z⁰ (91,2 GeV)</strong>: per crearli come particelle virtuali il principio di indeterminazione consente solo tempi e distanze minuscole (~10⁻¹⁸ m). La <strong>gravità</strong> ha portata infinita ma è ~10³⁸ volte più debole della forza forte e non è ancora inclusa nel Modello Standard.</p>
+                `,
+                didYouKnow: 'Senza l\'interazione nucleare debole il Sole non potrebbe brillare: nel nucleo solare la fusione inizia quando due protoni si fondono e uno dei due si trasforma in un neutrone emettendo un bosone W+, un positrone e un neutrino elettronico. Proprio perché la forza debole è molto lenta, il Sole brucia il suo idrogeno in miliardi di anni anziché esplodere in un istante.'
+            },
+            higgs: {
+                title: '4. Il Campo di Higgs',
+                hint: 'Lancia diverse particelle o disattiva il campo di Higgs per vederne l\'effetto',
+                heading: 'Cosa sta succedendo? L\'origine della massa delle particelle elementari',
+                body: `
+                    <p>Nelle equazioni originarie del Modello Standard, per preservare le simmetrie matematiche fondamentali, tutte le particelle elementari avrebbero dovuto avere <strong>massa esattamente nulla</strong> e viaggiare alla velocità della luce <em>c</em>. Nel 1964 Brout, Englert e Higgs proposero che l'intero spazio vuoto sia permeato da un campo invisibile: il <strong>Campo di Higgs</strong>.</p>
+                    <p>Le particelle che <strong>non interagiscono</strong> con questo campo (come il <strong>fotone</strong>) restano prive di massa e viaggiano sempre a 1,00 <em>c</em>. Le altre particelle interagiscono con il campo con un'intensità chiamata <strong>accoppiamento di Yukawa</strong>: più forte è l'interazione (piccola per l'elettrone, enorme per il quark top), maggiore è l'inerzia — cioè la <strong>massa</strong> — che la particella acquisisce.</p>
+                `,
+                didYouKnow: 'Il Bosone di Higgs, scoperto il 4 luglio 2012 al CERN di Ginevra con l\'acceleratore LHC (Large Hadron Collider), non è la forza che "dà massa" come una colla: è piuttosto un\'increspatura localizzata del campo di Higgs stesso, la cui rivelazione ha dimostrato che quel campo invisibile esiste davvero in tutto l\'Universo.'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO MODULI SPERIMENTALI
+        // =========================================================================
+
+        // --- TAB 1: TAVOLA DELLE PARTICELLE ---
+        const simTable = {
+            selectedId: 'u',
+            familyFilter: 'all', // 'all' | 'quark' | 'lepton' | 'boson'
+            genFilter: 'all',    // 'all' | 1 | 2 | 3
+            cellBoxes: [],       // Rettangoli cliccabili sul canvas { id, x, y, w, h }
+            pulseTime: 0,
+            init() {
+                this.selectedId = 'u';
+                this.familyFilter = 'all';
+                this.genFilter = 'all';
+                this.pulseTime = 0;
+            },
+            getSelectedParticle() {
+                return PARTICLES_DATA.find(p => p.id === this.selectedId) || PARTICLES_DATA[0];
+            },
+            isParticleHighlighted(p) {
+                if (this.familyFilter !== 'all') {
+                    if (this.familyFilter === 'boson' && p.family !== 'boson' && p.family !== 'higgs') return false;
+                    if (this.familyFilter !== 'boson' && p.family !== this.familyFilter) return false;
+                }
+                if (this.genFilter !== 'all') {
+                    if (p.gen !== 0 && p.gen !== this.genFilter) return false;
+                }
+                return true;
+            },
+            handleCanvasClick(px, py) {
+                for (let i = 0; i < this.cellBoxes.length; i++) {
+                    const b = this.cellBoxes[i];
+                    if (px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h) {
+                        this.selectedId = b.id;
+                        updateTelemetry();
+                        return;
+                    }
+                }
+            },
+            update(dt) {
+                this.pulseTime += dt;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const selected = this.getSelectedParticle();
+
+                // Geometria adattiva della griglia 5 colonne x 4 righe nella parte superiore
+                const topMargin = 34;
+                const cardAreaH = 112;
+                const gridAvailH = Math.max(195, h - topMargin - cardAreaH - 18);
+                const sideMargin = Math.max(18, w * 0.04);
+                const colGap = w < 520 ? 6 : 12;
+                const rowGap = w < 520 ? 6 : 10;
+                const extraBosonGap = w < 520 ? 6 : 16;
+
+                const totalGapsW = colGap * 3 + extraBosonGap;
+                const cellW = Math.min(92, (w - sideMargin * 2 - totalGapsW) / 5);
+                const cellH = Math.min(68, (gridAvailH - rowGap * 3) / 4);
+
+                const totalGridW = cellW * 5 + totalGapsW;
+                const startX = (w - totalGridW) * 0.5;
+                const startY = topMargin + 6;
+
+                // Intestazioni delle colonne (Generazioni I, II, III, Gauge, Scalare)
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                const colHeaders = [
+                    { col: 0, text: 'I GEN.' },
+                    { col: 1, text: 'II GEN.' },
+                    { col: 2, text: 'III GEN.' },
+                    { col: 3, text: 'GAUGE' },
+                    { col: 4, text: 'SCALARE' }
+                ];
+                colHeaders.forEach(ch => {
+                    const cx = startX + ch.col * (cellW + colGap) + (ch.col >= 3 ? extraBosonGap - colGap : 0) + cellW * 0.5;
+                    ctx.fillStyle = (this.genFilter === ch.col + 1) ? '#38bdf8' : '#64748b';
+                    ctx.fillText(ch.text, cx, startY - 12);
+                });
+
+                // Etichette laterali Famiglie (Quark / Leptoni) se lo spazio orizzontale lo consente
+                if (startX > 46) {
+                    ctx.save();
+                    ctx.font = '600 10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'right';
+                    ctx.fillStyle = '#a78bfa';
+                    ctx.fillText('QUARK', startX - 10, startY + cellH + rowGap * 0.5 + 3);
+                    ctx.fillStyle = '#34d399';
+                    ctx.fillText('LEPTONI', startX - 10, startY + cellH * 3 + rowGap * 2.5 + 3);
+                    ctx.restore();
+                }
+
+                // Calcolo rettangoli delle 17 celle
+                this.cellBoxes = [];
+                const centerById = {};
+                PARTICLES_DATA.forEach(p => {
+                    const xOffset = p.col * (cellW + colGap) + (p.col >= 3 ? extraBosonGap - colGap : 0);
+                    const yOffset = p.row * (cellH + rowGap);
+                    const bx = startX + xOffset;
+                    const by = startY + yOffset;
+                    this.cellBoxes.push({ id: p.id, x: bx, y: by, w: cellW, h: cellH, particle: p });
+                    centerById[p.id] = { x: bx + cellW * 0.5, y: by + cellH * 0.5 };
+                });
+
+                // Disegno archi di interazione tra la particella selezionata e i suoi partner
+                const srcCenter = centerById[selected.id];
+                if (srcCenter && selected.couplings) {
+                    const pulse = 0.55 + 0.35 * Math.sin(this.pulseTime * 4.5);
+                    selected.couplings.forEach(targetId => {
+                        if (targetId === selected.id) return;
+                        const dstCenter = centerById[targetId];
+                        if (!dstCenter) return;
+
+                        ctx.save();
+                        ctx.strokeStyle = selected.color;
+                        ctx.globalAlpha = pulse * 0.55;
+                        ctx.lineWidth = 1.8;
+                        ctx.setLineDash([4, 4]);
+                        ctx.lineDashOffset = -this.pulseTime * 18;
+                        ctx.beginPath();
+                        const midX = (srcCenter.x + dstCenter.x) * 0.5;
+                        const midY = (srcCenter.y + dstCenter.y) * 0.5 - 12;
+                        ctx.moveTo(srcCenter.x, srcCenter.y);
+                        ctx.quadraticCurveTo(midX, midY, dstCenter.x, dstCenter.y);
+                        ctx.stroke();
+                        ctx.restore();
+                    });
+                }
+
+                // Disegno delle 17 celle
+                this.cellBoxes.forEach(box => {
+                    const p = box.particle;
+                    const isSelected = p.id === selected.id;
+                    const isCoupled = selected.couplings && selected.couplings.includes(p.id) && !isSelected;
+                    const isFilteredIn = this.isParticleHighlighted(p);
+
+                    ctx.save();
+                    ctx.globalAlpha = isFilteredIn ? 1.0 : 0.25;
+
+                    // Sfondo cella
+                    ctx.fillStyle = isSelected
+                        ? 'rgba(56, 189, 248, 0.20)'
+                        : (isCoupled ? 'rgba(21, 28, 42, 0.95)' : 'rgba(13, 17, 26, 0.88)');
+                    ctx.beginPath();
+                    ctx.roundRect(box.x, box.y, box.w, box.h, 8);
+                    ctx.fill();
+
+                    // Bordo cella
+                    ctx.strokeStyle = isSelected
+                        ? '#38bdf8'
+                        : (isCoupled ? p.color : 'rgba(51, 65, 92, 0.75)');
+                    ctx.lineWidth = isSelected ? 2.4 : (isCoupled ? 1.6 : 1);
+                    ctx.stroke();
+
+                    // Angolo superiore sinistro: carica elettrica
+                    if (box.w >= 54) {
+                        ctx.fillStyle = '#94a3b8';
+                        ctx.font = '9px "JetBrains Mono", monospace';
+                        ctx.textAlign = 'left';
+                        ctx.fillText(p.chargeStr.replace(' e', ''), box.x + 6, box.y + 12);
+                    }
+
+                    // Simbolo centrale
+                    ctx.fillStyle = isSelected ? '#ffffff' : p.color;
+                    ctx.font = `700 ${box.w < 56 ? 14 : 17}px Inter, sans-serif`;
+                    ctx.textAlign = 'center';
+                    ctx.fillText(p.symbol, box.x + box.w * 0.5, box.y + box.h * 0.56);
+
+                    // Nome breve in basso
+                    if (box.h >= 48) {
+                        ctx.fillStyle = isSelected ? '#e2e8f0' : '#94a3b8';
+                        ctx.font = `${box.w < 58 ? 8 : 9.5}px Inter, sans-serif`;
+                        const shortName = p.name.replace('Quark ', '').replace('Neutrino ', 'ν ');
+                        ctx.fillText(shortName, box.x + box.w * 0.5, box.y + box.h - 7);
+                    }
+                    ctx.restore();
+                });
+
+                // Scheda di dettaglio della particella selezionata in basso
+                const cardW = Math.min(680, w - 28);
+                const cardH = 92;
+                const cardX = (w - cardW) * 0.5;
+                const cardY = h - cardH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.94)';
+                ctx.strokeStyle = selected.color;
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.roundRect(cardX, cardY, cardW, cardH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                // Badge simbolo a sinistra della scheda
+                const badgeSize = 48;
+                const badgeX = cardX + 14;
+                const badgeY = cardY + (cardH - badgeSize) * 0.5;
+                ctx.fillStyle = 'rgba(21, 28, 42, 0.95)';
+                ctx.strokeStyle = selected.color;
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.roundRect(badgeX, badgeY, badgeSize, badgeSize, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = selected.color;
+                ctx.font = '700 18px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(selected.symbol, badgeX + badgeSize * 0.5, badgeY + badgeSize * 0.63);
+
+                // Dati testuali della particella selezionata
+                const textX = badgeX + badgeSize + 14;
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '700 13px Inter, sans-serif';
+                ctx.fillText(
+                    `${selected.name}  (${selected.gen > 0 ? selected.gen + 'ª Generazione' : (selected.family === 'higgs' ? 'Bosone Scalare' : 'Bosone di Gauge')})`,
+                    textX,
+                    cardY + 23
+                );
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.fillText(
+                    `Massa: ${selected.massStr}  ·  Carica: ${selected.chargeStr}  ·  Spin: ${selected.spinStr}`,
+                    textX,
+                    cardY + 42
+                );
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '10.5px Inter, sans-serif';
+                ctx.fillText(
+                    `Interazioni: ${selected.forces.join(' · ')}`,
+                    textX,
+                    cardY + 60
+                );
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                const maxDescChars = Math.max(46, Math.floor((cardW - 95) / 5.7));
+                const clippedRole = selected.role.length > maxDescChars
+                    ? selected.role.slice(0, maxDescChars - 3) + '...'
+                    : selected.role;
+                ctx.fillText(clippedRole, textX, cardY + 78);
+            }
+        };
+
+        // --- TAB 2: QUARK E ADRONI (CONFINAMENTO E CARICA DI COLORE) ---
+        const HADRONS_PRESETS = {
+            proton: {
+                id: 'proton',
+                name: 'Protone (uud)',
+                type: 'Barione (3 Quark)',
+                massStr: '938,27 MeV/c²',
+                totalChargeStr: '+1 e',
+                quarks: [
+                    { sym: 'u', charge: '+2/3', val: 2 / 3, colorIdx: 0 },
+                    { sym: 'u', charge: '+2/3', val: 2 / 3, colorIdx: 1 },
+                    { sym: 'd', charge: '−1/3', val: -1 / 3, colorIdx: 2 }
+                ],
+                isMeson: false
+            },
+            neutron: {
+                id: 'neutron',
+                name: 'Neutrone (udd)',
+                type: 'Barione (3 Quark)',
+                massStr: '939,57 MeV/c²',
+                totalChargeStr: '0 e',
+                quarks: [
+                    { sym: 'u', charge: '+2/3', val: 2 / 3, colorIdx: 0 },
+                    { sym: 'd', charge: '−1/3', val: -1 / 3, colorIdx: 1 },
+                    { sym: 'd', charge: '−1/3', val: -1 / 3, colorIdx: 2 }
+                ],
+                isMeson: false
+            },
+            pion: {
+                id: 'pion',
+                name: 'Pione π⁺ (u d̄)',
+                type: 'Mesone (Quark + Antiquark)',
+                massStr: '139,57 MeV/c²',
+                totalChargeStr: '+1 e',
+                quarks: [
+                    { sym: 'u', charge: '+2/3', val: 2 / 3, colorIdx: 0, anti: false },
+                    { sym: 'd̄', charge: '+1/3', val: 1 / 3, colorIdx: 0, anti: true }
+                ],
+                isMeson: true
+            },
+            delta: {
+                id: 'delta',
+                name: 'Barione Δ⁺⁺ (uuu)',
+                type: 'Barione (3 Quark)',
+                massStr: '1232 MeV/c²',
+                totalChargeStr: '+2 e',
+                quarks: [
+                    { sym: 'u', charge: '+2/3', val: 2 / 3, colorIdx: 0 },
+                    { sym: 'u', charge: '+2/3', val: 2 / 3, colorIdx: 1 },
+                    { sym: 'u', charge: '+2/3', val: 2 / 3, colorIdx: 2 }
+                ],
+                isMeson: false
+            },
+            lambda: {
+                id: 'lambda',
+                name: 'Iperone Λ⁰ (uds)',
+                type: 'Barione Strano (3 Quark)',
+                massStr: '1115,68 MeV/c²',
+                totalChargeStr: '0 e',
+                quarks: [
+                    { sym: 'u', charge: '+2/3', val: 2 / 3, colorIdx: 0 },
+                    { sym: 'd', charge: '−1/3', val: -1 / 3, colorIdx: 1 },
+                    { sym: 's', charge: '−1/3', val: -1 / 3, colorIdx: 2 }
+                ],
+                isMeson: false
+            }
+        };
+
+        const COLOR_CHARGES = [
+            { name: 'Rosso', antiName: 'Anti-Rosso', hex: '#fb7185', antiHex: '#38bdf8' },
+            { name: 'Verde', antiName: 'Anti-Verde', hex: '#34d399', antiHex: '#e879f9' },
+            { name: 'Blu', antiName: 'Anti-Blu', hex: '#38bdf8', antiHex: '#fbbf24' }
+        ];
+
+        const simHadrons = {
+            presetKey: 'proton',
+            simTime: 0,
+            colorSwapTimer: 0,
+            colorPermutation: 0,
+            pullProgress: 0,     // 0 = confinato, >0 = tentativo di separazione quark
+            isPulling: false,
+            snapped: false,
+            snapTimer: 0,
+            init() {
+                this.presetKey = 'proton';
+                this.simTime = 0;
+                this.colorSwapTimer = 0;
+                this.colorPermutation = 0;
+                this.pullProgress = 0;
+                this.isPulling = false;
+                this.snapped = false;
+                this.snapTimer = 0;
+            },
+            triggerQuarkSeparation() {
+                this.isPulling = true;
+                this.snapped = false;
+                this.pullProgress = 0.02;
+                this.snapTimer = 0;
+            },
+            getPreset() {
+                return HADRONS_PRESETS[this.presetKey] || HADRONS_PRESETS.proton;
+            },
+            update(dt) {
+                this.simTime += dt;
+                this.colorSwapTimer += dt;
+                if (this.colorSwapTimer >= 1.1) {
+                    this.colorSwapTimer = 0;
+                    this.colorPermutation = (this.colorPermutation + 1) % 3;
+                }
+
+                if (this.isPulling && !this.snapped) {
+                    this.pullProgress += dt * 0.45;
+                    if (this.pullProgress >= 1.0) {
+                        this.pullProgress = 1.0;
+                        this.snapped = true;
+                        this.snapTimer = 0;
+                    }
+                } else if (this.snapped) {
+                    this.snapTimer += dt;
+                    if (this.snapTimer >= 3.2) {
+                        // Ritorna dolcemente allo stato legato normale
+                        this.isPulling = false;
+                        this.snapped = false;
+                        this.pullProgress = 0;
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const preset = this.getPreset();
+
+                const centerY = h * 0.43;
+                const baseCenterX = this.isPulling ? w * 0.36 : w * 0.5;
+                const bagRadius = Math.min(118, h * 0.24);
+
+                // 1. Disegno della "sacca" di confinamento dell'adrone
+                ctx.save();
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.05)';
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.32)';
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([6, 4]);
+                ctx.beginPath();
+                ctx.arc(baseCenterX, centerY, bagRadius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+
+                // 2. Calcolo posizioni dei quark interni
+                const orbitR = bagRadius * 0.50;
+                const positions = [];
+                const count = preset.quarks.length;
+
+                for (let i = 0; i < count; i++) {
+                    const baseAngle = this.simTime * 1.45 + (i * Math.PI * 2) / count;
+                    let qx = baseCenterX + Math.cos(baseAngle) * orbitR;
+                    let qy = centerY + Math.sin(baseAngle) * orbitR;
+
+                    // Se stiamo tirando il primo quark verso destra
+                    if (i === 0 && this.isPulling) {
+                        const pullDist = this.pullProgress * Math.min(230, w * 0.34);
+                        qx = baseCenterX + orbitR * 0.5 + pullDist;
+                        qy = centerY;
+                    }
+
+                    const cIdx = (preset.quarks[i].colorIdx + this.colorPermutation) % 3;
+                    const isAnti = Boolean(preset.quarks[i].anti);
+                    const cObj = COLOR_CHARGES[cIdx];
+
+                    positions.push({
+                        x: qx,
+                        y: qy,
+                        sym: preset.quarks[i].sym,
+                        charge: preset.quarks[i].charge,
+                        colorHex: isAnti ? cObj.antiHex : cObj.hex,
+                        colorName: isAnti ? cObj.antiName : cObj.name
+                    });
+                }
+
+                // 3. Disegno dei tubi di flusso gluonici (molle colorate tra i quark)
+                if (!this.snapped) {
+                    for (let i = 0; i < positions.length; i++) {
+                        for (let j = i + 1; j < positions.length; j++) {
+                            const pA = positions[i];
+                            const pB = positions[j];
+                            const isStretched = (i === 0 && this.isPulling);
+                            const amp = isStretched ? 4 + this.pullProgress * 6 : 5;
+                            const coils = isStretched ? Math.round(8 + this.pullProgress * 10) : 7;
+                            const lw = isStretched ? 2.8 : 2.0;
+
+                            drawSpringWave(pA.x, pA.y, pB.x, pB.y, pA.colorHex, coils, amp, lw, this.simTime * 6);
+                        }
+                    }
+                } else {
+                    // Dopo la rottura: tubo corto interno + nuovo mesone a destra
+                    if (positions.length === 3) {
+                        drawSpringWave(positions[1].x, positions[1].y, positions[2].x, positions[2].y, positions[1].colorHex, 7, 5, 2.2, this.simTime * 6);
+                    }
+                }
+
+                // 4. Se in trazione, mostra tensione energetica e poi la coppia d + d-bar creata dal vuoto
+                if (this.isPulling && !this.snapped) {
+                    const p0 = positions[0];
+                    drawArrow(p0.x + 22, p0.y, p0.x + 56, p0.y, '#fbbf24', 2.4, 7);
+
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(
+                        `Energia tubo gluonico: ${Math.round(this.pullProgress * 100)}% (Soglia creazione coppia)`,
+                        (baseCenterX + p0.x) * 0.5,
+                        centerY - 46
+                    );
+                }
+
+                if (this.snapped && positions.length > 0) {
+                    const p0 = positions[0];
+                    // Nuovo antiquark d-bar legato a p0 (forma un pione pi+ a destra!)
+                    const newAntiX = p0.x - 42;
+                    const newAntiY = p0.y;
+                    drawSpringWave(newAntiX, newAntiY, p0.x, p0.y, '#38bdf8', 5, 4, 2.2, this.simTime * 7);
+
+                    this.drawQuarkSphere(newAntiX, newAntiY, 'd̄', '#38bdf8', 'Anti-Rosso');
+
+                    // Nuovo quark d che rientra nell'adrone a sinistra (restituendo il neutrone udd!)
+                    const newQuarkX = baseCenterX + orbitR * 0.65;
+                    const newQuarkY = centerY;
+                    if (positions.length === 3) {
+                        drawSpringWave(positions[1].x, positions[1].y, newQuarkX, newQuarkY, '#fb7185', 6, 4.5, 2.0, this.simTime * 6);
+                        drawSpringWave(positions[2].x, positions[2].y, newQuarkX, newQuarkY, '#34d399', 6, 4.5, 2.0, this.simTime * 6);
+                    }
+                    this.drawQuarkSphere(newQuarkX, newQuarkY, 'd', '#fb7185', 'Rosso');
+
+                    // Cornice del nuovo mesone creato
+                    ctx.strokeStyle = '#34d399';
+                    ctx.lineWidth = 1.4;
+                    ctx.setLineDash([4, 3]);
+                    ctx.beginPath();
+                    ctx.roundRect(newAntiX - 24, p0.y - 32, 90, 64, 14);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.fillStyle = '#34d399';
+                    ctx.font = '600 10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Nuovo Mesone π⁺ (u d̄)', newAntiX + 21, p0.y - 40);
+                }
+
+                // 5. Disegno delle sfere dei quark principali
+                positions.forEach(pq => {
+                    this.drawQuarkSphere(pq.x, pq.y, pq.sym, pq.colorHex, pq.colorName);
+                });
+
+                // 6. Legenda neutralità di colore in alto
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(
+                    preset.isMeson
+                        ? 'Stato di Colore: Colore + Anticolore = BIANCO (Neutro)'
+                        : 'Stato di Colore: Rosso + Verde + Blu = BIANCO (Neutro)',
+                    w * 0.5,
+                    24
+                );
+
+                // 7. Scheda informativa inferiore
+                const sumFormula = preset.quarks.map(q => `${q.sym}(${q.charge})`).join(' + ');
+                const boxW = Math.min(560, w * 0.92);
+                const boxH = 54;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = this.snapped ? '#34d399' : '#a78bfa';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                if (this.snapped) {
+                    ctx.fillStyle = '#34d399';
+                    ctx.font = '600 12px Inter, sans-serif';
+                    ctx.fillText(
+                        'ADRONIZZAZIONE! Il tubo gluonico si spezza creando una coppia d + d̄ dal vuoto',
+                        w * 0.5,
+                        by + 20
+                    );
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '11px Inter, sans-serif';
+                    ctx.fillText(
+                        'Risultato: due adroni neutri di colore invece di quark liberi. Il confinamento è sempre rispettato.',
+                        w * 0.5,
+                        by + 40
+                    );
+                } else {
+                    ctx.fillStyle = '#a78bfa';
+                    ctx.font = '600 12px Inter, sans-serif';
+                    ctx.fillText(
+                        `${preset.name} · ${preset.type} · Massa = ${preset.massStr}`,
+                        w * 0.5,
+                        by + 20
+                    );
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '11px "JetBrains Mono", monospace';
+                    ctx.fillText(
+                        `Carica elettrica: ${sumFormula} = ${preset.totalChargeStr}`,
+                        w * 0.5,
+                        by + 40
+                    );
+                }
+            },
+            drawQuarkSphere(x, y, symbol, colorHex, colorLabel) {
+                ctx.save();
+                ctx.fillStyle = colorHex;
+                ctx.beginPath();
+                ctx.arc(x, y, 17, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.8;
+                ctx.stroke();
+
+                ctx.fillStyle = '#07090e';
+                ctx.font = '700 13px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(symbol, x, y + 4.5);
+
+                ctx.fillStyle = colorHex;
+                ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                ctx.fillText(colorLabel, x, y + 29);
+                ctx.restore();
+            }
+        };
+
+        // --- TAB 3: LE QUATTRO FORZE FONDAMENTALI ---
+        const FORCES_DATA = {
+            em: {
+                id: 'em',
+                name: 'Elettromagnetica',
+                boson: 'Fotone (γ)',
+                bosonMass: '0 MeV/c²',
+                rangeStr: 'Infinita (1 / r²)',
+                relStrength: '1 / 137  (≈ 7,3 · 10⁻³)',
+                color: '#38bdf8'
+            },
+            strong: {
+                id: 'strong',
+                name: 'Nucleare Forte',
+                boson: 'Gluone (g)',
+                bosonMass: '0 MeV/c² (confinato)',
+                rangeStr: 'Corta (~10⁻¹⁵ m)',
+                relStrength: '1  (La più intensa)',
+                color: '#fb7185'
+            },
+            weak: {
+                id: 'weak',
+                name: 'Nucleare Debole',
+                boson: 'Bosoni W± e Z⁰',
+                bosonMass: '80,4 / 91,2 GeV/c²',
+                rangeStr: 'Cortissima (~10⁻¹⁸ m)',
+                relStrength: '≈ 10⁻⁶',
+                color: '#fbbf24'
+            },
+            gravity: {
+                id: 'gravity',
+                name: 'Gravitazionale',
+                boson: 'Gravitone (ipotetico)',
+                bosonMass: '0 (fuori Modello Standard)',
+                rangeStr: 'Infinita (1 / r²)',
+                relStrength: '≈ 10⁻³⁸ (Debolissima)',
+                color: '#a78bfa'
+            }
+        };
+
+        const simForces = {
+            forceKey: 'em',       // 'em' | 'strong' | 'weak' | 'gravity'
+            distanceNorm: 0.45,   // 0.15 .. 1.00 (distanza normalizzata r)
+            oppositeCharge: false,// Per EM: false = e- / e- (repulsione), true = e- / e+ (attrazione)
+            simTime: 0,
+            betaTimer: 0,         // Ciclo animazione decadimento beta per forza debole
+            init() {
+                this.forceKey = 'em';
+                this.distanceNorm = 0.45;
+                this.oppositeCharge = false;
+                this.simTime = 0;
+                this.betaTimer = 0;
+            },
+            getRelativeIntensity() {
+                const r = this.distanceNorm;
+                if (this.forceKey === 'em') {
+                    return 0.0073 / (r * r);
+                }
+                if (this.forceKey === 'gravity') {
+                    return 1e-38 / (r * r);
+                }
+                if (this.forceKey === 'strong') {
+                    // Confinamento forte: cresce con la distanza fino al raggio adronico ~0.85, poi decade fuori dal nucleo
+                    return r <= 0.85 ? (0.45 + 0.65 * r) : Math.exp(-(r - 0.85) * 9);
+                }
+                // Debole: decadimento esponenziale ripidissimo e^(-r / R_W)
+                return 1e-6 * Math.exp(-r * 6.5);
+            },
+            update(dt) {
+                this.simTime += dt;
+                if (this.forceKey === 'weak') {
+                    this.betaTimer = (this.betaTimer + dt * 0.34) % 1.0;
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const fData = FORCES_DATA[this.forceKey];
+
+                // Area superiore: Scambio di Bosoni Mediatori (o Decadimento Beta per forza debole)
+                const stageTop = 26;
+                const stageBot = Math.round(h * 0.56);
+                const stageMidY = (stageTop + stageBot) * 0.5;
+
+                if (this.forceKey === 'weak') {
+                    this.drawBetaDecayStage(w, stageTop, stageBot);
+                } else {
+                    this.drawBosonExchangeStage(w, stageMidY, fData);
+                }
+
+                // Area inferiore: Grafico Intensità Relativa in funzione della distanza r
+                this.drawRangeCurve(w, stageBot + 14, h - 76, fData);
+
+                // Scheda informativa inferiore
+                const boxW = Math.min(560, w * 0.92);
+                const boxH = 52;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = fData.color;
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = fData.color;
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(
+                    `Forza ${fData.name} · Mediatore: ${fData.boson} (Massa: ${fData.bosonMass})`,
+                    w * 0.5,
+                    by + 20
+                );
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(
+                    `Portata: ${fData.rangeStr}  ·  Intensità relativa: ${fData.relStrength}`,
+                    w * 0.5,
+                    by + 39
+                );
+            },
+            drawBosonExchangeStage(w, midY, fData) {
+                const minSep = Math.min(120, w * 0.18);
+                const maxSep = Math.min(440, w * 0.68);
+                const sep = minSep + ((this.distanceNorm - 0.15) / 0.85) * (maxSep - minSep);
+                const x1 = w * 0.5 - sep * 0.5;
+                const x2 = w * 0.5 + sep * 0.5;
+
+                // Linea guida distanza r
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(x1, midY + 34);
+                ctx.lineTo(x2, midY + 34);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`Distanza relativa r = ${formatIt(this.distanceNorm, 2)}`, w * 0.5, midY + 48);
+
+                // Bosone mediatore che viaggia avanti e indietro (o molla di colore per gluone)
+                if (this.forceKey === 'strong') {
+                    drawSpringWave(x1, midY, x2, midY, '#fb7185', 9, 6 + this.distanceNorm * 5, 2.5, this.simTime * 7);
+                    ctx.fillStyle = '#fb7185';
+                    ctx.font = '600 10px "JetBrains Mono", monospace';
+                    ctx.fillText('Scambio continuo di Gluoni (g)', w * 0.5, midY - 22);
+                } else {
+                    // Scia ondulata tra le due particelle
+                    drawSpringWave(x1, midY, x2, midY, fData.color, 6, 4, 1.4, this.simTime * 5);
+
+                    // Pacchetto bosone virtuale in transito
+                    const cycle = (this.simTime * 0.85) % 2;
+                    const u = cycle < 1 ? cycle : 2 - cycle;
+                    const bx = x1 + (x2 - x1) * u;
+                    const by = midY - Math.sin(Math.PI * u) * 14;
+
+                    ctx.fillStyle = fData.color;
+                    ctx.beginPath();
+                    ctx.arc(bx, by, 7, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 1.4;
+                    ctx.stroke();
+
+                    ctx.fillStyle = fData.color;
+                    ctx.font = '600 10px "JetBrains Mono", monospace';
+                    ctx.fillText(this.forceKey === 'em' ? 'Fotone virtuale γ' : 'Gravitone (ipotetico)', bx, by - 13);
+                }
+
+                // Frecce di attrazione o repulsione sulle due particelle
+                const isRepulsive = (this.forceKey === 'em' && !this.oppositeCharge);
+                const arrowLen = 36;
+                if (isRepulsive) {
+                    drawArrow(x1 - 22, midY, x1 - 22 - arrowLen, midY, '#fb7185', 2.4, 7);
+                    drawArrow(x2 + 22, midY, x2 + 22 + arrowLen, midY, '#fb7185', 2.4, 7);
+                } else {
+                    drawArrow(x1 + 22, midY, x1 + 22 + Math.min(arrowLen, sep * 0.25), midY, '#34d399', 2.4, 7);
+                    drawArrow(x2 - 22, midY, x2 - 22 - Math.min(arrowLen, sep * 0.25), midY, '#34d399', 2.4, 7);
+                }
+
+                // Particelle 1 e 2
+                let p1Sym = 'e⁻', p2Sym = this.oppositeCharge ? 'e⁺' : 'e⁻';
+                let p1Col = '#38bdf8', p2Col = this.oppositeCharge ? '#fb7185' : '#38bdf8';
+                if (this.forceKey === 'strong') {
+                    p1Sym = 'q₁'; p2Sym = 'q₂';
+                    p1Col = '#a78bfa'; p2Col = '#34d399';
+                } else if (this.forceKey === 'gravity') {
+                    p1Sym = 'm₁'; p2Sym = 'm₂';
+                    p1Col = '#a78bfa'; p2Col = '#a78bfa';
+                }
+
+                this.drawForceParticle(x1, midY, p1Sym, p1Col);
+                this.drawForceParticle(x2, midY, p2Sym, p2Col);
+            },
+            drawBetaDecayStage(w, topY, botY) {
+                // Diagramma dinamico di Feynman del Decadimento Beta-: n (udd) -> p (uud) + W- -> p + e- + anti-nu_e
+                const t = this.betaTimer;
+                const midY = (topY + botY) * 0.5;
+                const leftX = w * 0.20;
+                const vertex1X = w * 0.46;
+                const vertex2X = w * 0.64;
+                const rightX = w * 0.84;
+
+                // Quark spettatori (u, d) che proseguono dal neutrone al protone
+                ctx.strokeStyle = 'rgba(167, 139, 250, 0.35)';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(leftX, midY - 34);
+                ctx.lineTo(rightX, midY - 46);
+                ctx.moveTo(leftX, midY - 22);
+                ctx.lineTo(rightX, midY - 34);
+                ctx.stroke();
+
+                // Quark d incidente -> vertice 1 -> Quark u uscente
+                ctx.strokeStyle = '#a78bfa';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.moveTo(leftX, midY - 8);
+                ctx.lineTo(vertex1X, midY - 8);
+                ctx.lineTo(rightX, midY - 22);
+                ctx.stroke();
+
+                // Bosone W- tra vertice 1 e vertice 2
+                drawSpringWave(vertex1X, midY - 8, vertex2X, midY + 24, '#fbbf24', 5, 4.5, 2.4, this.simTime * 8);
+
+                // Prodotti leptonici dal vertice 2: elettrone e- e antineutrino elettronico
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.moveTo(vertex2X, midY + 24);
+                ctx.lineTo(rightX, midY + 10);
+                ctx.moveTo(vertex2X, midY + 24);
+                ctx.lineTo(rightX, midY + 42);
+                ctx.stroke();
+
+                // Vertici di interazione
+                [{ x: vertex1X, y: midY - 8 }, { x: vertex2X, y: midY + 24 }].forEach(v => {
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.beginPath();
+                    ctx.arc(v.x, v.y, 4.5, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                // Particella animata lungo il processo
+                if (t < 0.35) {
+                    const u = t / 0.35;
+                    const px = leftX + (vertex1X - leftX) * u;
+                    this.drawForceParticle(px, midY - 8, 'd', '#a78bfa', 13);
+                } else if (t < 0.65) {
+                    const u = (t - 0.35) / 0.30;
+                    const wx = vertex1X + (vertex2X - vertex1X) * u;
+                    const wy = (midY - 8) + 32 * u;
+                    this.drawForceParticle(wx, wy, 'W⁻', '#fbbf24', 14);
+                } else {
+                    const u = (t - 0.65) / 0.35;
+                    const ex = vertex2X + (rightX - vertex2X) * u;
+                    const ey = (midY + 24) - 14 * u;
+                    const nx = vertex2X + (rightX - vertex2X) * u;
+                    const ny = (midY + 24) + 18 * u;
+                    this.drawForceParticle(ex, ey, 'e⁻', '#34d399', 12);
+                    this.drawForceParticle(nx, ny, 'ν̄_e', '#38bdf8', 12);
+                }
+
+                // Etichette del decadimento beta
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillText('Neutrone (udd)', leftX - 8, midY - 18);
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#a78bfa';
+                ctx.fillText('Protone (uud)', rightX + 8, midY - 32);
+                ctx.fillStyle = '#34d399';
+                ctx.fillText('e⁻ (elettrone)', rightX + 8, midY + 12);
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText('ν̄_e (antineutrino)', rightX + 8, midY + 44);
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillText('Bosone W⁻ (80,4 GeV)', (vertex1X + vertex2X) * 0.5 - 12, midY + 28);
+            },
+            drawForceParticle(x, y, label, color, radius = 16) {
+                ctx.save();
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.arc(x, y, radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.6;
+                ctx.stroke();
+
+                ctx.fillStyle = '#07090e';
+                ctx.font = '700 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(label, x, y + 4);
+                ctx.restore();
+            },
+            drawRangeCurve(w, topY, botY, fData) {
+                const left = 54;
+                const right = w - 26;
+                const plotW = right - left;
+                const plotH = botY - topY;
+                if (plotH < 50) return;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.58)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.65)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(left, topY, plotW, plotH, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText('Profilo Intensità F(r) al variare della distanza r', left + 8, topY + 13);
+
+                // Curve normalizzate sul grafico per confrontare la portata (1/r^2 vs corto raggio)
+                const evalNormCurve = (key, r) => {
+                    if (key === 'em' || key === 'gravity') {
+                        return Math.min(1, 0.0225 / (r * r));
+                    }
+                    if (key === 'strong') {
+                        return r <= 0.85 ? (0.45 + 0.55 * r) : Math.exp(-(r - 0.85) * 9);
+                    }
+                    return Math.exp(-(r - 0.15) * 7.5);
+                };
+
+                const rToX = (r) => left + ((r - 0.15) / 0.85) * plotW;
+                const valToY = (v) => botY - 8 - v * (plotH - 24);
+
+                // Disegna le altre forze in trasparenza come riferimento
+                ['em', 'strong', 'weak'].forEach(k => {
+                    if (k === this.forceKey) return;
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    for (let i = 0; i <= 80; i++) {
+                        const r = 0.15 + (i / 80) * 0.85;
+                        const px = rToX(r);
+                        const py = valToY(evalNormCurve(k, r));
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+                });
+
+                // Curva della forza attiva
+                ctx.strokeStyle = fData.color;
+                ctx.lineWidth = 2.6;
+                ctx.beginPath();
+                for (let i = 0; i <= 100; i++) {
+                    const r = 0.15 + (i / 100) * 0.85;
+                    const px = rToX(r);
+                    const py = valToY(evalNormCurve(this.forceKey, r));
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // Cursore sulla distanza attuale
+                const curX = rToX(this.distanceNorm);
+                const curY = valToY(evalNormCurve(this.forceKey, this.distanceNorm));
+                ctx.fillStyle = fData.color;
+                ctx.beginPath();
+                ctx.arc(curX, curY, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.4;
+                ctx.stroke();
+            }
+        };
+
+        // --- TAB 4: IL CAMPO DI HIGGS ---
+        const HIGGS_PARTICLES = {
+            photon: {
+                id: 'photon',
+                symbol: 'γ',
+                name: 'Fotone',
+                massStr: '0 MeV/c²',
+                yukawaStr: '0 (Nessun accoppiamento)',
+                speedWithHiggs: 1.00,
+                dragStrength: 0.0,
+                color: '#38bdf8'
+            },
+            neutrino: {
+                id: 'neutrino',
+                symbol: 'ν_e',
+                name: 'Neutrino Elettronico',
+                massStr: '< 0,8 eV/c²',
+                yukawaStr: '~10⁻¹² (Quasi nullo)',
+                speedWithHiggs: 0.999999,
+                dragStrength: 0.08,
+                color: '#34d399'
+            },
+            electron: {
+                id: 'electron',
+                symbol: 'e⁻',
+                name: 'Elettrone',
+                massStr: '0,511 MeV/c²',
+                yukawaStr: '2,9 · 10⁻⁶ (Debole)',
+                speedWithHiggs: 0.72,
+                dragStrength: 0.42,
+                color: '#a78bfa'
+            },
+            top: {
+                id: 'top',
+                symbol: 't',
+                name: 'Quark Top',
+                massStr: '172,7 GeV/c²',
+                yukawaStr: '≈ 1,00 (Massimo)',
+                speedWithHiggs: 0.24,
+                dragStrength: 1.00,
+                color: '#fb7185'
+            }
+        };
+
+        const simHiggs = {
+            particleKey: 'electron',
+            higgsEnabled: true,
+            particleX: 60,
+            simTime: 0,
+            gridNodes: [],
+            init() {
+                this.particleKey = 'electron';
+                this.higgsEnabled = true;
+                this.simTime = 0;
+                this.relaunchParticle();
+            },
+            relaunchParticle() {
+                this.particleX = 48;
+            },
+            getParticle() {
+                return HIGGS_PARTICLES[this.particleKey] || HIGGS_PARTICLES.electron;
+            },
+            getEffectiveSpeedC() {
+                if (!this.higgsEnabled) return 1.00;
+                return this.getParticle().speedWithHiggs;
+            },
+            update(dt) {
+                this.simTime += dt;
+                const w = appState.width;
+                const speedC = this.getEffectiveSpeedC();
+                // Velocità visiva proporzionale a v/c (1.00 c -> 250 px/s)
+                const vPx = speedC * 245;
+                this.particleX += vPx * dt;
+
+                if (this.particleX > w - 36) {
+                    this.particleX = 48;
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const pData = this.getParticle();
+                const speedC = this.getEffectiveSpeedC();
+
+                const topY = 38;
+                const botY = h - 78;
+                const midY = (topY + botY) * 0.5;
+                const leftX = 30;
+                const rightX = w - 30;
+
+                // 1. Reticolo del Campo di Higgs che permea lo spazio
+                const cols = Math.max(16, Math.floor((rightX - leftX) / 28));
+                const rows = Math.max(8, Math.floor((botY - topY) / 28));
+                const stepX = (rightX - leftX) / (cols - 1);
+                const stepY = (botY - topY) / (rows - 1);
+
+                const drag = this.higgsEnabled ? pData.dragStrength : 0;
+
+                if (this.higgsEnabled) {
+                    // Sfondo sferico di condensazione del campo intorno alla particella massiccia
+                    if (drag > 0.05) {
+                        const haloR = 36 + drag * 58;
+                        const grad = ctx.createRadialGradient(this.particleX, midY, 4, this.particleX, midY, haloR);
+                        grad.addColorStop(0, `rgba(251, 191, 36, ${0.14 + drag * 0.24})`);
+                        grad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+                        ctx.fillStyle = grad;
+                        ctx.beginPath();
+                        ctx.arc(this.particleX, midY, haloR, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    // Nodi del campo di Higgs (bosoni virtuali del vuoto)
+                    for (let r = 0; r < rows; r++) {
+                        for (let c = 0; c < cols; c++) {
+                            const gx0 = leftX + c * stepX;
+                            const gy0 = topY + r * stepY;
+
+                            // Fluttuazione quantistica di punto zero
+                            const qOscX = Math.cos(this.simTime * 2.4 + c * 0.7 + r * 0.5) * 2.2;
+                            const qOscY = Math.sin(this.simTime * 2.4 + c * 0.5 + r * 0.8) * 2.2;
+
+                            // Attrazione/addensamento dei quanti di Higgs verso la particella in transito
+                            const dx = this.particleX - gx0;
+                            const dy = midY - gy0;
+                            const dist = Math.hypot(dx, dy);
+                            const influenceRadius = 45 + drag * 75;
+
+                            let pullX = 0;
+                            let pullY = 0;
+                            let excitation = 0;
+                            if (drag > 0.02 && dist < influenceRadius && dist > 1) {
+                                const falloff = Math.pow(1 - dist / influenceRadius, 1.6);
+                                excitation = drag * falloff;
+                                pullX = (dx / dist) * excitation * 14;
+                                pullY = (dy / dist) * excitation * 14;
+                            }
+
+                            const nx = gx0 + qOscX + pullX;
+                            const ny = gy0 + qOscY + pullY;
+
+                            ctx.fillStyle = excitation > 0.12
+                                ? `rgba(251, 191, 36, ${0.35 + excitation * 0.65})`
+                                : 'rgba(251, 191, 36, 0.24)';
+                            ctx.beginPath();
+                            ctx.arc(nx, ny, 2.0 + excitation * 2.6, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    }
+                } else {
+                    // Campo di Higgs disattivato: vuoto privo di valore di aspettazione
+                    ctx.strokeStyle = 'rgba(51, 65, 92, 0.28)';
+                    ctx.lineWidth = 1;
+                    ctx.setLineDash([3, 5]);
+                    ctx.beginPath();
+                    ctx.moveTo(leftX, midY);
+                    ctx.lineTo(rightX, midY);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.fillStyle = '#fb7185';
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('CAMPO DI HIGGS DISATTIVATO: tutte le particelle hanno massa 0 e viaggiano a 1,00 c!', w * 0.5, topY + 18);
+                }
+
+                // 2. Scia di movimento della particella
+                const trailLen = 35 + speedC * 95;
+                const trailGrad = ctx.createLinearGradient(this.particleX - trailLen, midY, this.particleX, midY);
+                trailGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+                trailGrad.addColorStop(1, pData.color);
+                ctx.strokeStyle = trailGrad;
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(Math.max(leftX, this.particleX - trailLen), midY);
+                ctx.lineTo(this.particleX, midY);
+                ctx.stroke();
+
+                // 3. Disegno della particella in transito
+                const pRadius = 15 + (this.higgsEnabled ? drag * 5 : 0);
+                ctx.fillStyle = pData.color;
+                ctx.beginPath();
+                ctx.arc(this.particleX, midY, pRadius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.fillStyle = '#07090e';
+                ctx.font = '700 13px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(pData.symbol, this.particleX, midY + 4.5);
+
+                // Vettore velocità sopra la particella
+                drawArrow(this.particleX, midY - pRadius - 12, this.particleX + speedC * 62, midY - pRadius - 12, '#38bdf8', 2.2, 6);
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.fillText(`v = ${speedC === 0.999999 ? '0,999999' : formatIt(speedC, 2)} c`, this.particleX + speedC * 30, midY - pRadius - 19);
+
+                // 4. Scheda informativa inferiore
+                const boxW = Math.min(560, w * 0.92);
+                const boxH = 52;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = this.higgsEnabled ? '#fbbf24' : '#fb7185';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = this.higgsEnabled ? '#fbbf24' : '#fb7185';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(
+                    this.higgsEnabled
+                        ? `${pData.name} (${pData.symbol}) · Massa = ${pData.massStr} · Accoppiamento Yukawa: ${pData.yukawaStr}`
+                        : `${pData.name} (${pData.symbol}) senza meccanismo di Higgs → Massa = 0 MeV/c² · Velocità = 1,00 c`,
+                    w * 0.5,
+                    by + 20
+                );
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(
+                    this.higgsEnabled
+                        ? (drag === 0
+                            ? 'Il fotone non interagisce con il campo di Higgs: nessuna resistenza, velocità sempre uguale a c.'
+                            : 'I quanti del campo di Higgs si addensano intorno alla particella conferendole inerzia (massa).')
+                        : 'Senza massa per gli elettroni non potrebbero esistere atomi stabili né chimica nell\'Universo.',
+                    w * 0.5,
+                    by + 39
+                );
+            }
+        };
+
+        // =========================================================================
+        // 4. CONTROLLI DINAMICI E TELEMETRIA PER CIASCUNA SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'table') {
+                const families = [
+                    { id: 'all', label: 'Tutte (17)' },
+                    { id: 'quark', label: 'Quark (6)' },
+                    { id: 'lepton', label: 'Leptoni (6)' },
+                    { id: 'boson', label: 'Bosoni (5)' }
+                ];
+                const gens = [
+                    { id: 'all', label: 'Tutte' },
+                    { id: 1, label: '1ª Gen. (Materia)' },
+                    { id: 2, label: '2ª Gen.' },
+                    { id: 3, label: '3ª Gen.' }
+                ];
+
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Filtra per Famiglia</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            ${families.map(f => `
+                                <button data-fam="${f.id}" class="tb-fam-btn py-1.5 px-2.5 rounded-lg text-xs font-medium border transition ${simTable.familyFilter === f.id ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                    ${f.label}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Evidenzia Generazione di Materia</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            ${gens.map(g => `
+                                <button data-gen="${g.id}" class="tb-gen-btn py-1.5 px-2.5 rounded-lg text-xs font-medium border transition ${String(simTable.genFilter) === String(g.id) ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                    ${g.label}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Particelle Chiave (Selezione Rapida)</label>
+                        <div class="grid grid-cols-4 gap-1.5">
+                            ${['u', 'd', 'e', 'nue', 'g', 'gamma', 'w', 'h'].map(pid => {
+                                const p = PARTICLES_DATA.find(item => item.id === pid);
+                                const active = simTable.selectedId === pid;
+                                return `
+                                    <button data-pid="${pid}" class="tb-part-btn py-1.5 rounded-lg text-xs font-mono font-bold border transition ${active ? 'bg-sky-500/25 border-accent-cyan text-white' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                        ${p.symbol}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+
+                document.querySelectorAll('.tb-fam-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simTable.familyFilter = btn.dataset.fam;
+                        renderControlsForTab('table');
+                    });
+                });
+
+                document.querySelectorAll('.tb-gen-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const val = btn.dataset.gen;
+                        simTable.genFilter = val === 'all' ? 'all' : Number(val);
+                        renderControlsForTab('table');
+                    });
+                });
+
+                document.querySelectorAll('.tb-part-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simTable.selectedId = btn.dataset.pid;
+                        renderControlsForTab('table');
+                        updateTelemetry();
+                    });
+                });
+            }
+
+            if (tab === 'hadrons') {
+                const keys = ['proton', 'neutron', 'pion', 'delta', 'lambda'];
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Assembla Adrone (Barione o Mesone)</label>
+                        <div class="grid grid-cols-1 gap-1.5">
+                            ${keys.map(k => {
+                                const h = HADRONS_PRESETS[k];
+                                const active = simHadrons.presetKey === k;
+                                return `
+                                    <button data-had="${k}" class="hd-preset-btn py-2 px-3 rounded-lg text-xs font-medium border transition flex items-center justify-between ${active ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                        <span>${h.name}</span>
+                                        <span class="font-mono text-[11px] text-slate-400">Q = ${h.totalChargeStr}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="hd-pull-btn" class="w-full py-2.5 px-3 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 border border-accent-amber text-amber-200 transition">
+                            Tenta di separare un Quark (Confinamento)
+                        </button>
+                    </div>
+                `;
+
+                document.querySelectorAll('.hd-preset-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simHadrons.presetKey = btn.dataset.had;
+                        simHadrons.isPulling = false;
+                        simHadrons.snapped = false;
+                        simHadrons.pullProgress = 0;
+                        renderControlsForTab('hadrons');
+                    });
+                });
+
+                document.getElementById('hd-pull-btn').addEventListener('click', () => {
+                    simHadrons.triggerQuarkSeparation();
+                });
+            }
+
+            if (tab === 'forces') {
+                const fKeys = ['em', 'strong', 'weak', 'gravity'];
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Seleziona Interazione Fondamentale</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            ${fKeys.map(k => {
+                                const f = FORCES_DATA[k];
+                                const active = simForces.forceKey === k;
+                                return `
+                                    <button data-fk="${k}" class="fr-type-btn py-2 px-2.5 rounded-lg text-xs font-medium border transition text-left ${active ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                        <div>${f.name}</div>
+                                        <div class="font-mono text-[10px] text-slate-400">${f.boson}</div>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="fr-dist-slider" class="font-medium text-slate-300">Distanza tra Particelle (r)</label>
+                            <span id="fr-dist-val" class="font-mono text-accent-cyan">${formatIt(simForces.distanceNorm, 2)}</span>
+                        </div>
+                        <input id="fr-dist-slider" type="range" min="0.15" max="1.00" step="0.01" value="${simForces.distanceNorm}" class="w-full">
+                    </div>
+
+                    ${simForces.forceKey === 'em' ? `
+                        <div class="pt-1">
+                            <button id="fr-charge-btn" class="w-full py-2 px-3 rounded-lg text-xs font-medium border transition ${simForces.oppositeCharge ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-rose-500/20 border-accent-rose text-rose-200'}">
+                                ${simForces.oppositeCharge ? 'Cariche Opposte (e⁻ / e⁺): Attrazione' : 'Cariche Uguali (e⁻ / e⁻): Repulsione'}
+                            </button>
+                        </div>
+                    ` : ''}
+                `;
+
+                document.querySelectorAll('.fr-type-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simForces.forceKey = btn.dataset.fk;
+                        renderControlsForTab('forces');
+                    });
+                });
+
+                document.getElementById('fr-dist-slider').addEventListener('input', (e) => {
+                    simForces.distanceNorm = Number(e.target.value);
+                    document.getElementById('fr-dist-val').textContent = formatIt(simForces.distanceNorm, 2);
+                });
+
+                const chargeBtn = document.getElementById('fr-charge-btn');
+                if (chargeBtn) {
+                    chargeBtn.addEventListener('click', () => {
+                        simForces.oppositeCharge = !simForces.oppositeCharge;
+                        renderControlsForTab('forces');
+                    });
+                }
+            }
+
+            if (tab === 'higgs') {
+                const pKeys = ['photon', 'neutrino', 'electron', 'top'];
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Particella da Lanciare nel Campo</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            ${pKeys.map(k => {
+                                const p = HIGGS_PARTICLES[k];
+                                const active = simHiggs.particleKey === k;
+                                return `
+                                    <button data-hp="${k}" class="hg-part-btn py-2 px-2.5 rounded-lg text-xs font-medium border transition text-left ${active ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                        <div class="font-semibold">${p.name} (${p.symbol})</div>
+                                        <div class="font-mono text-[10px] text-slate-400">${p.massStr}</div>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 pt-1">
+                        <button id="hg-toggle-btn" class="w-full py-2.5 px-3 rounded-lg text-xs font-semibold border transition ${simHiggs.higgsEnabled ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-rose-500/20 border-accent-rose text-rose-200'}">
+                            ${simHiggs.higgsEnabled ? 'Campo di Higgs: ATTIVO' : 'Campo di Higgs: DISATTIVATO (Massa 0)'}
+                        </button>
+
+                        <button id="hg-launch-btn" class="w-full py-2 px-3 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 border border-space-600 text-slate-200 transition">
+                            Rilancia Particella da Sinistra
+                        </button>
+                    </div>
+                `;
+
+                document.querySelectorAll('.hg-part-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simHiggs.particleKey = btn.dataset.hp;
+                        simHiggs.relaunchParticle();
+                        renderControlsForTab('higgs');
+                    });
+                });
+
+                document.getElementById('hg-toggle-btn').addEventListener('click', () => {
+                    simHiggs.higgsEnabled = !simHiggs.higgsEnabled;
+                    renderControlsForTab('higgs');
+                });
+
+                document.getElementById('hg-launch-btn').addEventListener('click', () => {
+                    simHiggs.relaunchParticle();
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+
+            if (tab === 'table') {
+                const p = simTable.getSelectedParticle();
+                ui.telemetryBar.innerHTML = `
+                    <span>Particella: <strong style="color:${p.color}">${p.name} (${p.symbol})</strong></span>
+                    <span>Massa: <strong class="text-sky-300">${p.massStr}</strong></span>
+                    <span>Carica / Spin: <strong class="text-amber-300">${p.chargeStr} · s = ${p.spinStr}</strong></span>
+                `;
+            } else if (tab === 'hadrons') {
+                const h = simHadrons.getPreset();
+                ui.telemetryBar.innerHTML = `
+                    <span>Adrone: <strong class="text-violet-300">${h.name}</strong></span>
+                    <span>Carica Totale: <strong class="text-emerald-300">${h.totalChargeStr}</strong></span>
+                    <span>Colore Netto: <strong class="text-sky-300">Bianco (Neutro)</strong></span>
+                `;
+            } else if (tab === 'forces') {
+                const f = FORCES_DATA[simForces.forceKey];
+                ui.telemetryBar.innerHTML = `
+                    <span>Forza: <strong style="color:${f.color}">${f.name}</strong></span>
+                    <span>Bosone: <strong class="text-amber-300">${f.boson}</strong></span>
+                    <span>Portata: <strong class="text-sky-300">${f.rangeStr}</strong></span>
+                `;
+            } else if (tab === 'higgs') {
+                const p = simHiggs.getParticle();
+                const speedC = simHiggs.getEffectiveSpeedC();
+                ui.telemetryBar.innerHTML = `
+                    <span>Particella: <strong style="color:${p.color}">${p.name}</strong></span>
+                    <span>Massa: <strong class="text-amber-300">${simHiggs.higgsEnabled ? p.massStr : '0 MeV/c²'}</strong></span>
+                    <span>Velocità: <strong class="text-sky-300">${speedC === 0.999999 ? '0,999999' : formatIt(speedC, 2)} c</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+
+            if (appState.activeTab === 'table') simTable.init();
+            if (appState.activeTab === 'hadrons') simHadrons.init();
+            if (appState.activeTab === 'forces') simForces.init();
+            if (appState.activeTab === 'higgs') simHiggs.init();
+
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. INTERAZIONE SUL CANVAS, RIDIMENSIONAMENTO E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function getCanvasCoords(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        canvas.addEventListener('click', (e) => {
+            if (appState.activeTab === 'table') {
+                const pt = getCanvasCoords(e.clientX, e.clientY);
+                simTable.handleCanvasClick(pt.x, pt.y);
+                renderControlsForTab('table');
+            }
+        });
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (appState.activeTab === 'table' && e.touches.length > 0) {
+                const pt = getCanvasCoords(e.touches[0].clientX, e.touches[0].clientY);
+                simTable.handleCanvasClick(pt.x, pt.y);
+                renderControlsForTab('table');
+            }
+        }, { passive: true });
+
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawSpaceBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            // Stelle sottili sullo sfondo spaziale
+            for (let i = 0; i < appState.stars.length; i++) {
+                const s = appState.stars[i];
+                ctx.fillStyle = `rgba(226, 232, 240, ${s.alpha})`;
+                ctx.beginPath();
+                ctx.arc(s.x * appState.width, s.y * appState.height, s.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Griglia sottile di laboratorio
+            ctx.strokeStyle = 'rgba(33, 43, 64, 0.25)';
+            ctx.lineWidth = 1;
+            const gridStep = 40;
+            for (let gx = gridStep; gx < appState.width; gx += gridStep) {
+                ctx.beginPath();
+                ctx.moveTo(gx, 0);
+                ctx.lineTo(gx, appState.height);
+                ctx.stroke();
+            }
+            for (let gy = gridStep; gy < appState.height; gy += gridStep) {
+                ctx.beginPath();
+                ctx.moveTo(0, gy);
+                ctx.lineTo(appState.width, gy);
+                ctx.stroke();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                appState.time += dt;
+                if (appState.activeTab === 'table') simTable.update(dt);
+                if (appState.activeTab === 'hadrons') simHadrons.update(dt);
+                if (appState.activeTab === 'forces') simForces.update(dt);
+                if (appState.activeTab === 'higgs') simHiggs.update(dt);
+            }
+
+            drawSpaceBackground();
+
+            if (appState.activeTab === 'table') simTable.draw();
+            if (appState.activeTab === 'hadrons') simHadrons.draw();
+            if (appState.activeTab === 'forces') simForces.draw();
+            if (appState.activeTab === 'higgs') simHiggs.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            initStars();
+            resizeCanvas();
+            simTable.init();
+            simHadrons.init();
+            simForces.init();
+            simHiggs.init();
+            switchTab('table');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

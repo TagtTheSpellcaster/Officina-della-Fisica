@@ -1,0 +1,2218 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Temperatura, Calore ed Equilibrio Termico - Laboratorio Interattivo</title>
+    <!-- Caricamento di Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono via Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-amber inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Temperatura, Calore ed Equilibrio Termico
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Esplora agitazione termica, scale termometriche, equilibrio termico, calore specifico e propagazione del calore
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (Mobile) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Moduli -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="temp_heat" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Temperatura e Calore
+                </button>
+                <button data-tab="equilibrium" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Equilibrio Termico e Principio Zero
+                </button>
+                <button data-tab="specific_heat" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Calore Specifico
+                </button>
+                <button data-tab="transfer" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Conduzione, Convezione e Irraggiamento
+                </button>
+            </nav>
+
+            <!-- Controlli globali (Desktop) -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Spiegazioni -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Temperatura e Calore</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[60%] text-right">
+                        Varia la temperatura per osservare agitazione molecolare e scale termometriche
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[360px] sm:h-[450px] lg:h-[525px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa sta succedendo?" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa sta succedendo?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Curiosità scientifica reale -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * TEMPERATURA, CALORE ED EQUILIBRIO TERMICO - LABORATORIO INTERATTIVO
+     * Applicazione educativa interattiva a file singolo in lingua italiana.
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. RIFERIMENTI DOM E UTILITÀ DI FORMATTAZIONE / COLORE TERMICO
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'temp_heat', // 'temp_heat' | 'equilibrium' | 'specific_heat' | 'transfer'
+            paused: false,
+            width: 800,
+            height: 500,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            time: 0
+        };
+
+        function formatIt(num, decimals = 1) {
+            if (!Number.isFinite(num)) return '∞';
+            return num.toFixed(decimals).replace('.', ',');
+        }
+
+        // Mappa una temperatura (°C) in un colore termico continuo dal blu ghiaccio al rosso-ambra
+        function tempToColor(tempC, minC = 0, maxC = 100, alpha = 1) {
+            const u = Math.max(0, Math.min(1, (tempC - minC) / Math.max(1, maxC - minC)));
+            // Interpolazione a 4 tappe: Blu freddo (#38bdf8) -> Smeraldo (#34d399) -> Ambra (#fbbf24) -> Rosso caldo (#fb7185)
+            let r, g, b;
+            if (u < 0.35) {
+                const t = u / 0.35;
+                r = Math.round(56 + (52 - 56) * t);
+                g = Math.round(189 + (211 - 189) * t);
+                b = Math.round(248 + (153 - 248) * t);
+            } else if (u < 0.7) {
+                const t = (u - 0.35) / 0.35;
+                r = Math.round(52 + (251 - 52) * t);
+                g = Math.round(211 + (191 - 211) * t);
+                b = Math.round(153 + (36 - 153) * t);
+            } else {
+                const t = (u - 0.7) / 0.3;
+                r = Math.round(251 + (251 - 251) * t);
+                g = Math.round(191 + (113 - 191) * t);
+                b = Math.round(36 + (133 - 36) * t);
+            }
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+
+        function drawArrow(x1, y1, x2, y2, color, lineWidth = 2, headSize = 7) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            if (len < 2) return;
+            const ang = Math.atan2(dy, dx);
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = lineWidth;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - headSize * Math.cos(ang - 0.42), y2 - headSize * Math.sin(ang - 0.42));
+            ctx.lineTo(x2 - headSize * Math.cos(ang + 0.42), y2 - headSize * Math.sin(ang + 0.42));
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawSineWave(x1, y1, x2, y2, color, cycles = 6, amp = 4.5, lineWidth = 2, phase = 0) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            if (len < 4) return;
+            const ux = dx / len;
+            const uy = dy / len;
+            const nx = -uy;
+            const ny = ux;
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = lineWidth;
+            ctx.beginPath();
+            const steps = Math.max(24, Math.floor(len / 3));
+            for (let i = 0; i <= steps; i++) {
+                const t = i / steps;
+                const offset = Math.sin(t * Math.PI * 2 * cycles - phase) * amp;
+                const px = x1 + dx * t + nx * offset;
+                const py = y1 + dy * t + ny * offset;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // =========================================================================
+        // 2. DATI MATERIALI E CONTENUTI DIDATTICI DEI QUATTRO MODULI
+        // =========================================================================
+        const MATERIALS_DATA = {
+            water: {
+                id: 'water',
+                name: 'Acqua',
+                c: 4186,            // J/(kg·K)
+                k: 0.60,            // W/(m·K)
+                color: '#38bdf8'
+            },
+            oil: {
+                id: 'oil',
+                name: 'Olio d\'oliva',
+                c: 2000,            // J/(kg·K)
+                k: 0.17,
+                color: '#fbbf24'
+            },
+            glass: {
+                id: 'glass',
+                name: 'Vetro',
+                c: 840,             // J/(kg·K)
+                k: 1.05,
+                color: '#34d399'
+            },
+            aluminum: {
+                id: 'aluminum',
+                name: 'Alluminio',
+                c: 900,             // J/(kg·K)
+                k: 237,
+                color: '#a78bfa'
+            },
+            iron: {
+                id: 'iron',
+                name: 'Ferro',
+                c: 450,             // J/(kg·K)
+                k: 80,
+                color: '#fb7185'
+            },
+            copper: {
+                id: 'copper',
+                name: 'Rame',
+                c: 385,             // J/(kg·K)
+                k: 401,
+                color: '#f97316'
+            }
+        };
+
+        const MODULES_CONTENT = {
+            temp_heat: {
+                title: '1. Temperatura e Calore',
+                hint: 'Varia la temperatura per osservare agitazione molecolare e scale termometriche',
+                heading: 'Cosa sta succedendo? Temperatura e Calore non sono la stessa cosa',
+                body: `
+                    <p>Dal punto di vista microscopico, la <strong>temperatura</strong> misura l'<strong>energia cinetica media</strong> di agitazione delle singole particelle (atomi o molecole) che compongono un corpo. Nella scala assoluta <strong>Kelvin (K = °C + 273,15)</strong>, allo <strong>Zero Assoluto (0 K = −273,15 °C)</strong> l'agitazione termica si riduce al minimo quantistico possibile.</p>
+                    <p>Il <strong>calore</strong> (o energia termica interna trasferibile) è invece l'<strong>energia complessiva</strong> legata al moto di <em>tutte</em> le particelle messe insieme, quindi dipende anche dalla <strong>massa</strong> e dal materiale: una vasca d'acqua tiepida a 35 °C ha temperatura più bassa di una tazzina di tè a 85 °C, ma contiene <strong>molta più energia termica totale</strong> perché possiede dieci volte più molecole!</p>
+                `,
+                didYouKnow: 'La scala Fahrenheit (°F), ideata nel 1724 dal fisico Daniel Gabriel Fahrenheit, fissava a 0 °F la temperatura di una miscela frigorifera di ghiaccio, acqua e cloruro d\'ammonio e a 96 °F la temperatura corporea umana. Le scale Celsius e Fahrenheit si incrociano in un unico valore numerico: −40 °C corrispondono esattamente a −40 °F.'
+            },
+            equilibrium: {
+                title: '2. Equilibrio Termico e Principio Zero',
+                hint: 'Metti a contatto i corpi A e B (e attiva il termometro C) fino all\'equilibrio',
+                heading: 'Cosa sta succedendo? Flusso spontaneo di calore ed Equilibrio Termico',
+                body: `
+                    <p>Quando due corpi a temperature diverse vengono messi a contatto termico, le particelle più veloci del corpo caldo urtano quelle più lente del corpo freddo cedendo loro energia: questo passaggio spontaneo di energia dal corpo più caldo a quello più freddo è il <strong>calore (Q)</strong>. Man mano che le temperature si avvicinano, il flusso rallenta fino ad annullarsi quando <strong>T<sub>A</sub> = T<sub>B</sub> = T<sub>eq</sub></strong>: i due corpi hanno raggiunto l'<strong>equilibrio termico</strong>.</p>
+                    <p>Il <strong>Principio Zero della Termodinamica</strong> afferma che se un corpo A è in equilibrio termico con un terzo corpo C (un <strong>termometro</strong>), e anche il corpo B è in equilibrio termico con C, allora A e B sono in equilibrio termico tra loro e hanno la stessa temperatura.</p>
+                `,
+                didYouKnow: 'Il Principio Zero della Termodinamica fu formulato esplicitamente da Ralph Fowler negli anni Trenta del Novecento, molto dopo il Primo e il Secondo Principio: i fisici decisero di numerarlo come "Zero" perché definisce il concetto stesso di temperatura e rende possibile l\'uso dei termometri, risultando logicamente precedente agli altri due principi.'
+            },
+            specific_heat: {
+                title: '3. Calore Specifico',
+                hint: 'Confronta materiali diversi riscaldati dalla stessa identica potenza termica',
+                heading: 'Cosa sta succedendo? Perché l\'acqua si scalda molto più lentamente dei metalli',
+                body: `
+                    <p>Fornendo la stessa quantità di calore <strong>Q</strong> a due corpi di uguale massa <strong>m</strong> ma fatti di sostanze diverse, la loro temperatura non aumenta allo stesso modo. La relazione fondamentale della calorimetria è <strong>Q = m · c · ΔT</strong>, dove <strong>c</strong> è il <strong>calore specifico</strong> caratteristico della sostanza, misurato in <strong>J/(kg·K)</strong>.</p>
+                    <p>Il calore specifico indica quanti Joule servono per alzare di 1 °C (o 1 K) la temperatura di 1 kg di materiale: l'<strong>acqua</strong> ha un calore specifico altissimo (<strong>4186 J/(kg·K)</strong>), quasi dieci volte superiore a quello del <strong>ferro (450 J/(kg·K))</strong> e oltre dieci volte superiore a quello del <strong>rame (385 J/(kg·K))</strong>. Il prodotto <strong>C = m · c</strong> si chiama invece <strong>capacità termica</strong> del corpo.</p>
+                `,
+                didYouKnow: 'L\'elevatissimo calore specifico dell\'acqua (4186 J/(kg·K)) regola il clima della Terra: gli oceani assorbono enormi quantità di energia solare in estate senza surriscaldarsi eccessivamente e la rilasciano lentamente in inverno, rendendo il clima delle città costiere molto più mite rispetto all\'entroterra.'
+            },
+            transfer: {
+                title: '4. Conduzione, Convezione e Irraggiamento',
+                hint: 'Esplora i tre modi in cui il calore viaggia: solidi, fluidi e spazio vuoto',
+                heading: 'Cosa sta succedendo? I tre meccanismi di propagazione del calore',
+                body: `
+                    <p>Il calore si propaga da una regione più calda a una più fredda attraverso tre meccanismi distinti: nella <strong>conduzione</strong> (tipica dei solidi) l'energia passa da un atomo all'altro tramite vibrazioni reticolari ed elettroni liberi <em>senza trasporto macroscopico di materia</em>; i metalli come il <strong>rame</strong> conducono centinaia di volte meglio degli isolanti come il <strong>vetro</strong>.</p>
+                    <p>Nella <strong>convezione</strong> (liquidi e gas) il fluido caldo si dilata, diventa meno denso e sale verso l'alto mentre quello freddo scende, creando <strong>correnti convettive</strong> con trasporto di materia. Nell'<strong>irraggiamento</strong>, infine, ogni corpo sopra lo zero assoluto emette <strong>onde elettromagnetiche</strong> (proporzionali a <strong>T⁴</strong>) che viaggiano anche nel <strong>vuoto</strong>, come il calore del Sole fino alla Terra.</p>
+                `,
+                didYouKnow: 'La bottiglia termica (thermos) inventata da James Dewar nel 1892 blocca contemporaneamente tutti e tre i meccanismi di propagazione del calore: una doppia parete con intercapedine sottovuoto impedisce conduzione e convezione, mentre il rivestimento interno argentato a specchio riflette le radiazioni infrarosse bloccando l\'irraggiamento.'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO MODULI SPERIMENTALI
+        // =========================================================================
+
+        // --- TAB 1: TEMPERATURA E CALORE (MICRO-AGITAZIONE, SCALE E CONFRONTO Q vs T) ---
+        const COMPARISON_SCENARIOS = {
+            teacup_bath: {
+                id: 'teacup_bath',
+                name: 'Tazzina 85°C vs Vasca 35°C',
+                obj1: { label: 'Tazzina di tè', massKg: 0.20, tempC: 85, c: 4186, color: '#fb7185' },
+                obj2: { label: 'Vaschetta d\'acqua', massKg: 2.00, tempC: 35, c: 4186, color: '#38bdf8' },
+                note: 'La tazzina ha temperatura più alta (85 °C > 35 °C), ma la vasca contiene 4 volte più calore!'
+            },
+            water_iron: {
+                id: 'water_iron',
+                name: '1 kg Acqua vs 1 kg Ferro (80°C)',
+                obj1: { label: 'Acqua (1,0 kg)', massKg: 1.00, tempC: 80, c: 4186, color: '#38bdf8' },
+                obj2: { label: 'Ferro (1,0 kg)', massKg: 1.00, tempC: 80, c: 450, color: '#fbbf24' },
+                note: 'Stessa temperatura (80 °C) e stessa massa (1 kg), ma l\'acqua immagazzina 9,3 volte più calore!'
+            }
+        };
+
+        const simTempHeat = {
+            tempC: 20,                  // -273.15 .. +200 °C
+            scenarioKey: 'teacup_bath',
+            particles: [],
+            init() {
+                this.tempC = 20;
+                this.scenarioKey = 'teacup_bath';
+                this.buildParticles();
+            },
+            buildParticles() {
+                this.particles = [];
+                for (let i = 0; i < 36; i++) {
+                    const ang = Math.random() * Math.PI * 2;
+                    this.particles.push({
+                        x: 0.1 + Math.random() * 0.8,
+                        y: 0.12 + Math.random() * 0.76,
+                        vx: Math.cos(ang),
+                        vy: Math.sin(ang)
+                    });
+                }
+            },
+            getTempK() {
+                return Math.max(0, this.tempC + 273.15);
+            },
+            getTempF() {
+                return this.tempC * 1.8 + 32;
+            },
+            getStateLabel() {
+                if (this.tempC <= -273.0) return 'Zero Assoluto (Moto minimo)';
+                if (this.tempC < 0) return 'Stato Solido (Ghiaccio)';
+                if (this.tempC < 100) return 'Stato Liquido (Acqua)';
+                return 'Stato Aeriforme (Vapore)';
+            },
+            update(dt) {
+                const tk = this.getTempK();
+                // Velocità termica media proporzionale a sqrt(T_Kelvin)
+                const speedNorm = Math.sqrt(tk / 300) * 0.62;
+                if (speedNorm <= 0.005) return;
+
+                for (let i = 0; i < this.particles.length; i++) {
+                    const p = this.particles[i];
+                    p.x += p.vx * speedNorm * dt;
+                    p.y += p.vy * speedNorm * dt;
+
+                    if (p.x < 0.06) { p.x = 0.06; p.vx = Math.abs(p.vx); }
+                    if (p.x > 0.94) { p.x = 0.94; p.vx = -Math.abs(p.vx); }
+                    if (p.y < 0.10) { p.y = 0.10; p.vy = Math.abs(p.vy); }
+                    if (p.y > 0.90) { p.y = 0.90; p.vy = -Math.abs(p.vy); }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                const topY = 26;
+                const midSplitY = Math.round(h * 0.50);
+                const botY = h - 74;
+                const gap = 14;
+
+                const boxW = Math.floor((w - 40 - gap) * 0.48);
+                const scaleW = w - 40 - gap - boxW;
+                const leftX = 20;
+                const rightX = leftX + boxW + gap;
+
+                // 1. In alto a sinistra: Scatola microscopica delle particelle
+                this.drawMicroBox(leftX, topY, boxW, midSplitY - topY);
+
+                // 2. In alto a destra: Scale termometriche comparate (Celsius, Kelvin, Fahrenheit)
+                this.drawThermometerScales(rightX, topY, scaleW, midSplitY - topY);
+
+                // 3. In basso: Confronto diretto Temperatura (E_cin media) vs Calore (Q totale)
+                this.drawHeatVsTempComparison(20, midSplitY + 14, w - 40, botY - (midSplitY + 14));
+
+                // 4. Scheda informativa inferiore
+                const tk = this.getTempK();
+                const tf = this.getTempF();
+                const cardW = Math.min(560, w * 0.92);
+                const cardH = 50;
+                const cx = w * 0.5 - cardW / 2;
+                const cy = h - cardH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = tempToColor(this.tempC, -100, 150, 0.9);
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(cx, cy, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = tempToColor(this.tempC, -100, 150, 1);
+                ctx.font = '600 12px "JetBrains Mono", monospace';
+                ctx.fillText(
+                    `T = ${formatIt(this.tempC, 1)} °C  =  ${formatIt(tk, 2)} K  =  ${formatIt(tf, 1)} °F`,
+                    w * 0.5,
+                    cy + 20
+                );
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(
+                    `Stato tipico dell'acqua: ${this.getStateLabel()} · Velocità media v_rms ∝ √T(K)`,
+                    w * 0.5,
+                    cy + 38
+                );
+            },
+            drawMicroBox(px, py, pw, ph) {
+                const col = tempToColor(this.tempC, -150, 150, 1);
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.72)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.8)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Agitazione Termica (Modello Microscopico)', px + pw * 0.5, py + 17);
+
+                const innerTop = py + 26;
+                const innerH = ph - 34;
+                const speedFrac = Math.sqrt(this.getTempK() / 473.15);
+
+                for (let i = 0; i < this.particles.length; i++) {
+                    const p = this.particles[i];
+                    const x = px + 12 + p.x * (pw - 24);
+                    const y = innerTop + p.y * innerH;
+
+                    if (speedFrac > 0.03) {
+                        const vLen = speedFrac * 16;
+                        drawArrow(x, y, x + p.vx * vLen, y + p.vy * vLen, 'rgba(251, 191, 36, 0.55)', 1.2, 4);
+                    }
+
+                    ctx.fillStyle = col;
+                    ctx.beginPath();
+                    ctx.arc(x, y, 4.2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            },
+            drawThermometerScales(px, py, pw, ph) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.72)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.8)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Scale Termometriche Comparate', px + pw * 0.5, py + 17);
+
+                const topBar = py + 34;
+                const botBar = py + ph - 24;
+                const barH = botBar - topBar;
+                // Frazione verticale su range [-273.15 °C .. +200 °C]
+                const u = Math.max(0, Math.min(1, (this.tempC + 273.15) / 473.15));
+                const curY = botBar - u * barH;
+
+                const scales = [
+                    { label: 'Celsius', val: `${formatIt(this.tempC, 1)} °C`, color: '#38bdf8' },
+                    { label: 'Kelvin', val: `${formatIt(this.getTempK(), 1)} K`, color: '#fbbf24' },
+                    { label: 'Fahrenheit', val: `${formatIt(this.getTempF(), 1)} °F`, color: '#a78bfa' }
+                ];
+
+                const colW = pw / 3;
+                scales.forEach((sc, idx) => {
+                    const cx = px + colW * (idx + 0.5);
+                    // Colonnina
+                    ctx.fillStyle = 'rgba(33, 43, 64, 0.75)';
+                    ctx.beginPath();
+                    ctx.roundRect(cx - 6, topBar, 12, barH, 6);
+                    ctx.fill();
+
+                    // Mercurio / liquido termometrico colorato
+                    const fillH = Math.max(4, u * barH);
+                    ctx.fillStyle = sc.color;
+                    ctx.beginPath();
+                    ctx.roundRect(cx - 4, botBar - fillH, 8, fillH, 4);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '9.5px Inter, sans-serif';
+                    ctx.fillText(sc.label, cx, topBar - 5);
+
+                    ctx.fillStyle = sc.color;
+                    ctx.font = '700 10px "JetBrains Mono", monospace';
+                    ctx.fillText(sc.val, cx, botBar + 14);
+                });
+
+                // Linea orizzontale isoterma comune attraverso le 3 scale
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(px + 12, curY);
+                ctx.lineTo(px + pw - 12, curY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            },
+            drawHeatVsTempComparison(px, py, pw, ph) {
+                const sc = COMPARISON_SCENARIOS[this.scenarioKey];
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.72)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.8)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Confronto: ${sc.name} (Calore Q rispetto a 0 °C = m · c · T)`, px + 14, py + 17);
+
+                // Calcolo energia termica rispetto a 0 °C in kJ: Q = m * c * T / 1000
+                const q1kJ = (sc.obj1.massKg * sc.obj1.c * sc.obj1.tempC) / 1000;
+                const q2kJ = (sc.obj2.massKg * sc.obj2.c * sc.obj2.tempC) / 1000;
+                const maxT = 100;
+                const maxQ = Math.max(q1kJ, q2kJ) * 1.15;
+
+                const colGap = 20;
+                const halfW = (pw - 28 - colGap) * 0.5;
+                const leftColX = px + 14;
+                const rightColX = leftColX + halfW + colGap;
+                const barsTop = py + 32;
+
+                // Colonna Sinistra: Temperatura (Energia Cinetica Media)
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 10px Inter, sans-serif';
+                ctx.fillText('1) TEMPERATURA (Energia cinetica media)', leftColX, barsTop);
+
+                this.drawHorizontalMeter(leftColX, barsTop + 8, halfW, sc.obj1.label, `${sc.obj1.tempC} °C`, sc.obj1.tempC / maxT, sc.obj1.color);
+                this.drawHorizontalMeter(leftColX, barsTop + 44, halfW, sc.obj2.label, `${sc.obj2.tempC} °C`, sc.obj2.tempC / maxT, sc.obj2.color);
+
+                // Colonna Destra: Calore Accumulato (Energia Termica Totale)
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 10px Inter, sans-serif';
+                ctx.fillText('2) CALORE ACCUMULATO Q (Energia totale)', rightColX, barsTop);
+
+                this.drawHorizontalMeter(rightColX, barsTop + 8, halfW, `${sc.obj1.label} (${formatIt(sc.obj1.massKg, 1)} kg)`, `${formatIt(q1kJ, 1)} kJ`, q1kJ / maxQ, sc.obj1.color);
+                this.drawHorizontalMeter(rightColX, barsTop + 44, halfW, `${sc.obj2.label} (${formatIt(sc.obj2.massKg, 1)} kg)`, `${formatIt(q2kJ, 1)} kJ`, q2kJ / maxQ, sc.obj2.color);
+
+                // Nota sintetica in basso nel riquadro
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10.5px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(sc.note, px + pw * 0.5, py + ph - 9);
+            },
+            drawHorizontalMeter(x, y, width, label, valText, frac, color) {
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(label, x, y + 9);
+
+                ctx.fillStyle = color;
+                ctx.font = '700 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                ctx.fillText(valText, x + width, y + 9);
+
+                ctx.fillStyle = 'rgba(33, 43, 64, 0.8)';
+                ctx.beginPath();
+                ctx.roundRect(x, y + 13, width, 10, 5);
+                ctx.fill();
+
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.roundRect(x, y + 13, Math.max(6, width * Math.min(1, frac)), 10, 5);
+                ctx.fill();
+            }
+        };
+
+        // --- TAB 2: EQUILIBRIO TERMICO E PRINCIPIO ZERO ---
+        const simEquilibrium = {
+            inContact: true,
+            showZeroLaw: false,
+            matA: 'iron',
+            matB: 'water',
+            massA: 2.0,         // kg
+            massB: 1.5,         // kg
+            initTempA: 90,      // °C
+            initTempB: 15,      // °C
+            tempA: 90,
+            tempB: 15,
+            tempC: 22,          // Termometro C (massa trascurabile ma capacità termica piccola)
+            heatTransferredJ: 0,
+            history: [],        // { t, ta, tb, tc }
+            simTime: 0,
+            sampleTimer: 0,
+            particlesA: [],
+            particlesB: [],
+            init() {
+                this.inContact = true;
+                this.showZeroLaw = false;
+                this.matA = 'iron';
+                this.matB = 'water';
+                this.massA = 2.0;
+                this.massB = 1.5;
+                this.initTempA = 90;
+                this.initTempB = 15;
+                this.resetExperiment();
+            },
+            resetExperiment() {
+                this.tempA = this.initTempA;
+                this.tempB = this.initTempB;
+                this.tempC = 22;
+                this.heatTransferredJ = 0;
+                this.simTime = 0;
+                this.sampleTimer = 0;
+                this.history = [{ t: 0, ta: this.tempA, tb: this.tempB, tc: this.tempC }];
+                this.buildBlockParticles();
+            },
+            buildBlockParticles() {
+                this.particlesA = [];
+                this.particlesB = [];
+                for (let i = 0; i < 18; i++) {
+                    this.particlesA.push({ u: 0.15 + (i % 6) * 0.14, v: 0.22 + Math.floor(i / 6) * 0.28, ph: Math.random() * 6.28 });
+                    this.particlesB.push({ u: 0.15 + (i % 6) * 0.14, v: 0.22 + Math.floor(i / 6) * 0.28, ph: Math.random() * 6.28 });
+                }
+            },
+            getTheoreticalTeq() {
+                const cA = MATERIALS_DATA[this.matA].c;
+                const cB = MATERIALS_DATA[this.matB].c;
+                const capA = this.massA * cA;
+                const capB = this.massB * cB;
+                return (capA * this.initTempA + capB * this.initTempB) / (capA + capB);
+            },
+            update(dt) {
+                this.simTime += dt;
+                const cA = MATERIALS_DATA[this.matA].c;
+                const cB = MATERIALS_DATA[this.matB].c;
+                const capA = this.massA * cA; // J/K
+                const capB = this.massB * cB; // J/K
+
+                if (this.inContact) {
+                    // Conduttanza termica efficace G (W/K) scalata per rendere l'evoluzione chiara in ~12-18 s
+                    const gEff = 520;
+                    const dT = this.tempA - this.tempB;
+                    const dQ = gEff * dT * dt; // Joule trasferiti da A a B (positivo se A > B)
+
+                    this.tempA -= dQ / capA;
+                    this.tempB += dQ / capB;
+                    this.heatTransferredJ += Math.abs(dQ);
+
+                    // Il termometro C (piccola capacità termica) si porta in equilibrio con A e B
+                    if (this.showZeroLaw) {
+                        const targetC = 0.5 * (this.tempA + this.tempB);
+                        this.tempC += (targetC - this.tempC) * Math.min(1, dt * 1.4);
+                    }
+                } else if (this.showZeroLaw) {
+                    // Quando separati, se C è attivo mostra comunque il rilassamento verso A o B
+                    this.tempC += (this.tempA - this.tempC) * Math.min(1, dt * 0.9);
+                }
+
+                this.sampleTimer += dt;
+                if (this.sampleTimer >= 0.15) {
+                    this.sampleTimer = 0;
+                    this.history.push({ t: this.simTime, ta: this.tempA, tb: this.tempB, tc: this.tempC });
+                    if (this.history.length > 180) {
+                        this.history.shift();
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const topY = 26;
+                const midY = Math.round(h * 0.46);
+                const graphBotY = h - 76;
+
+                // 1. Parte Superiore: Corpi A e B (e Termometro C) + Flusso di Calore
+                this.drawBlocksStage(w, topY, midY);
+
+                // 2. Parte Inferiore: Grafico Cartesiano T(t) fino a T_eq
+                this.drawTempCurveGraph(24, midY + 12, w - 48, graphBotY - (midY + 12));
+
+                // 3. Scheda informativa inferiore
+                const tEq = this.getTheoreticalTeq();
+                const isEq = Math.abs(this.tempA - this.tempB) < 0.35;
+                const boxW = Math.min(560, w * 0.92);
+                const boxH = 52;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = isEq ? '#34d399' : '#38bdf8';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = isEq ? '#34d399' : '#fbbf24';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(
+                    isEq
+                        ? `EQUILIBRIO TERMICO RAGGIUNTO! T_A = T_B = ${formatIt(this.tempA, 1)} °C · Flusso netto Q̇ = 0`
+                        : `T_eq teorica = ${formatIt(tEq, 1)} °C · Calore scambiato Q = ${formatIt(this.heatTransferredJ / 1000, 1)} kJ`,
+                    w * 0.5,
+                    by + 20
+                );
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(
+                    this.showZeroLaw
+                        ? 'Principio Zero: il termometro C in equilibrio con A e B conferma che T_A = T_B = T_C.'
+                        : (this.inContact
+                            ? 'Contatto termico attivo: il calore fluisce spontaneamente dal corpo più caldo al più freddo.'
+                            : 'Corpi separati (isolati): nessuno scambio di calore (Q̇ = 0), le temperature restano costanti.'),
+                    w * 0.5,
+                    by + 39
+                );
+            },
+            drawBlocksStage(w, topY, botY) {
+                const stageH = botY - topY;
+                const blockW = Math.min(165, w * 0.28);
+                const blockH = Math.min(118, stageH - 36);
+                const cy = topY + stageH * 0.52;
+
+                const gap = this.inContact ? 4 : Math.min(90, w * 0.14);
+                const ax = w * 0.5 - gap * 0.5 - blockW;
+                const bx = w * 0.5 + gap * 0.5;
+                const by = cy - blockH * 0.5;
+
+                // Disegno Blocco A
+                this.drawThermalBlock(ax, by, blockW, blockH, 'Corpo A', MATERIALS_DATA[this.matA].name, this.massA, this.tempA, this.particlesA);
+
+                // Disegno Blocco B
+                this.drawThermalBlock(bx, by, blockW, blockH, 'Corpo B', MATERIALS_DATA[this.matB].name, this.massB, this.tempB, this.particlesB);
+
+                // Frecce del flusso di calore Q_dot attraverso l'interfaccia di contatto
+                const dT = this.tempA - this.tempB;
+                if (this.inContact && Math.abs(dT) >= 0.35) {
+                    const intensity = Math.min(1, Math.abs(dT) / 70);
+                    const dir = dT > 0 ? 1 : -1;
+                    const arrowSpan = 28 + intensity * 26;
+                    [-22, 0, 22].forEach(dyOff => {
+                        drawArrow(
+                            w * 0.5 - dir * arrowSpan * 0.5,
+                            cy + dyOff,
+                            w * 0.5 + dir * arrowSpan * 0.5,
+                            cy + dyOff,
+                            '#fbbf24',
+                            1.8 + intensity * 1.4,
+                            6
+                        );
+                    });
+
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = '600 10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(dir > 0 ? 'Flusso Calore Q̇ (A → B)' : 'Flusso Calore Q̇ (B → A)', w * 0.5, by - 8);
+                } else if (!this.inContact) {
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '600 10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Isolamento (Q̇ = 0)', w * 0.5, by - 8);
+                }
+
+                // Termometro C opzionale (Principio Zero della Termodinamica)
+                if (this.showZeroLaw) {
+                    const thermW = 78;
+                    const thermH = 34;
+                    const tx = w * 0.5 - thermW * 0.5;
+                    const ty = by + blockH - 12;
+
+                    ctx.fillStyle = 'rgba(13, 17, 26, 0.95)';
+                    ctx.strokeStyle = '#34d399';
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.roundRect(tx, ty, thermW, thermH, 7);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#34d399';
+                    ctx.font = '700 9.5px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Termometro C', w * 0.5, ty + 13);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillText(`${formatIt(this.tempC, 1)} °C`, w * 0.5, ty + 27);
+                }
+            },
+            drawThermalBlock(x, y, bw, bh, title, matName, massKg, tempC, particles) {
+                const fillCol = tempToColor(tempC, 0, 100, 0.24);
+                const strokeCol = tempToColor(tempC, 0, 100, 0.95);
+
+                ctx.fillStyle = fillCol;
+                ctx.strokeStyle = strokeCol;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(x, y, bw, bh, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                // Particelle vibranti proporzionalmente alla temperatura
+                const vibAmp = 1.0 + Math.max(0, tempC + 20) * 0.045;
+                ctx.fillStyle = strokeCol;
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    const px = x + p.u * bw + Math.cos(this.simTime * 14 + p.ph) * vibAmp;
+                    const py = y + p.v * bh + Math.sin(this.simTime * 15 + p.ph * 1.3) * vibAmp;
+                    ctx.beginPath();
+                    ctx.arc(px, py, 2.6, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Etichette temperatura e dati blocco
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '700 11px Inter, sans-serif';
+                ctx.fillText(`${title}: ${matName} (${formatIt(massKg, 1)} kg)`, x + bw * 0.5, y - 8);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '700 15px "JetBrains Mono", monospace';
+                ctx.fillText(`${formatIt(tempC, 1)} °C`, x + bw * 0.5, y + bh * 0.54);
+            },
+            drawTempCurveGraph(gx, gy, gw, gh) {
+                if (gh < 60) return;
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.68)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.8)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(gx, gy, gw, gh, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                const left = gx + 42;
+                const right = gx + gw - 18;
+                const top = gy + 24;
+                const bot = gy + gh - 22;
+                const plotW = right - left;
+                const plotH = bot - top;
+
+                // Assi
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
+                ctx.lineWidth = 1.1;
+                ctx.beginPath();
+                ctx.moveTo(left, top);
+                ctx.lineTo(left, bot);
+                ctx.lineTo(right, bot);
+                ctx.stroke();
+
+                const tMin = 0;
+                const tMax = 100;
+                const tempToY = (t) => bot - ((Math.max(tMin, Math.min(tMax, t)) - tMin) / (tMax - tMin)) * plotH;
+
+                // Linea tratteggiata della temperatura di equilibrio teorica T_eq
+                const tEq = this.getTheoreticalTeq();
+                const yEq = tempToY(tEq);
+                ctx.strokeStyle = 'rgba(52, 211, 153, 0.55)';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(left, yEq);
+                ctx.lineTo(right, yEq);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#34d399';
+                ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                ctx.fillText(`T_eq = ${formatIt(tEq, 1)} °C`, right - 4, yEq - 5);
+
+                // Tacche asse Y (0 °C, 50 °C, 100 °C)
+                ctx.fillStyle = '#94a3b8';
+                ctx.textAlign = 'right';
+                [0, 50, 100].forEach(tv => {
+                    const yv = tempToY(tv);
+                    ctx.fillText(`${tv}°`, left - 6, yv + 3);
+                });
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillText('Andamento delle Temperature T(t) verso l\'Equilibrio', left, gy + 14);
+
+                if (this.history.length < 2) return;
+                const tStart = this.history[0].t;
+                const tEnd = Math.max(tStart + 5, this.history[this.history.length - 1].t);
+                const timeToX = (t) => left + ((t - tStart) / (tEnd - tStart)) * plotW;
+
+                // Curva T_A(t)
+                ctx.strokeStyle = '#fb7185';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                this.history.forEach((pt, i) => {
+                    const px = timeToX(pt.t);
+                    const py = tempToY(pt.ta);
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                });
+                ctx.stroke();
+
+                // Curva T_B(t)
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                this.history.forEach((pt, i) => {
+                    const px = timeToX(pt.t);
+                    const py = tempToY(pt.tb);
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                });
+                ctx.stroke();
+
+                // Curva T_C(t) se termometro C attivo
+                if (this.showZeroLaw) {
+                    ctx.strokeStyle = '#34d399';
+                    ctx.lineWidth = 1.8;
+                    ctx.beginPath();
+                    this.history.forEach((pt, i) => {
+                        const px = timeToX(pt.t);
+                        const py = tempToY(pt.tc);
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    });
+                    ctx.stroke();
+                }
+            }
+        };
+
+        // --- TAB 3: CALORE SPECIFICO (CONFRONTO RISCALDAMENTO A PARITÀ DI POTENZA) ---
+        const simSpecificHeat = {
+            mat1Key: 'water',
+            mat2Key: 'iron',
+            powerWatts: 1200,      // Potenza identica su entrambi i fornelli (W)
+            massKg: 1.0,           // Massa uguale per entrambi i blocchi (1,0 kg)
+            initialTempC: 20,
+            heatSuppliedJ: 0,      // Calore Q = P * t fornito a ciascun blocco (J)
+            maxHeatJ: 335000,      // Limite corsa esperimento (~80 °C per 1 kg d'acqua)
+            simTime: 0,
+            init() {
+                this.mat1Key = 'water';
+                this.mat2Key = 'iron';
+                this.powerWatts = 1200;
+                this.massKg = 1.0;
+                this.initialTempC = 20;
+                this.resetHeating();
+            },
+            resetHeating() {
+                this.heatSuppliedJ = 0;
+                this.simTime = 0;
+            },
+            getTemp1() {
+                const c1 = MATERIALS_DATA[this.mat1Key].c;
+                return this.initialTempC + this.heatSuppliedJ / (this.massKg * c1);
+            },
+            getTemp2() {
+                const c2 = MATERIALS_DATA[this.mat2Key].c;
+                return this.initialTempC + this.heatSuppliedJ / (this.massKg * c2);
+            },
+            update(dt) {
+                this.simTime += dt;
+                // Fattore temporale didattico (1 s reale = 18 s di riscaldamento fornello)
+                const timeScale = 18;
+                if (this.heatSuppliedJ < this.maxHeatJ) {
+                    this.heatSuppliedJ = Math.min(this.maxHeatJ, this.heatSuppliedJ + this.powerWatts * dt * timeScale);
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const topY = 28;
+                const botY = h - 78;
+                const gap = 14;
+
+                const leftW = Math.floor((w - 40 - gap) * 0.50);
+                const rightW = w - 40 - gap - leftW;
+                const leftX = 20;
+                const rightX = leftX + leftW + gap;
+
+                // 1. A sinistra: Due fornelli identici + Blocchi + Termometri
+                this.drawBurnersStage(leftX, topY, leftW, botY - topY);
+
+                // 2. A destra: Grafico Temperatura T(Q) con pendenza 1/(m*c)
+                this.drawHeatingCurvePanel(rightX, topY, rightW, botY - topY);
+
+                // 3. Scheda informativa inferiore
+                const m1 = MATERIALS_DATA[this.mat1Key];
+                const m2 = MATERIALS_DATA[this.mat2Key];
+                const t1 = this.getTemp1();
+                const t2 = this.getTemp2();
+                const qkJ = this.heatSuppliedJ / 1000;
+
+                const boxW = Math.min(560, w * 0.92);
+                const boxH = 52;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(
+                    `Calore fornito a ciascun blocco (1,0 kg): Q = ${formatIt(qkJ, 1)} kJ  (Potenza = ${this.powerWatts} W)`,
+                    w * 0.5,
+                    by + 20
+                );
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(
+                    `${m1.name} (c = ${m1.c} J/kg·K): ${formatIt(t1, 1)} °C  vs  ${m2.name} (c = ${m2.c} J/kg·K): ${formatIt(t2, 1)} °C`,
+                    w * 0.5,
+                    by + 39
+                );
+            },
+            drawBurnersStage(px, py, pw, ph) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.68)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.8)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Stessa Massa (1 kg) · Stesso Calore Q', px + pw * 0.5, py + 17);
+
+                const m1 = MATERIALS_DATA[this.mat1Key];
+                const m2 = MATERIALS_DATA[this.mat2Key];
+                const t1 = this.getTemp1();
+                const t2 = this.getTemp2();
+
+                const col1X = px + pw * 0.28;
+                const col2X = px + pw * 0.72;
+                const burnerY = py + ph - 32;
+                const blockW = Math.min(82, pw * 0.34);
+                const blockH = 66;
+                const blockY = burnerY - blockH - 22;
+
+                this.drawSingleBurnerSample(col1X, blockY, blockW, blockH, burnerY, m1, t1);
+                this.drawSingleBurnerSample(col2X, blockY, blockW, blockH, burnerY, m2, t2);
+            },
+            drawSingleBurnerSample(cx, blockY, bw, bh, burnerY, mat, tempC) {
+                const isHeating = this.heatSuppliedJ < this.maxHeatJ;
+                // Fiamma del fornello (identica per entrambi)
+                if (isHeating) {
+                    const flicker = Math.sin(this.simTime * 22 + cx) * 2.5;
+                    const flameH = 14 + (this.powerWatts / 2000) * 8 + flicker;
+                    ctx.fillStyle = 'rgba(251, 191, 36, 0.85)';
+                    ctx.beginPath();
+                    ctx.moveTo(cx - 14, burnerY - 4);
+                    ctx.quadraticCurveTo(cx, burnerY - 4 - flameH * 1.4, cx + 14, burnerY - 4);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                // Base fornello
+                ctx.fillStyle = '#1e293b';
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.roundRect(cx - bw * 0.45, burnerY - 4, bw * 0.9, 10, 3);
+                ctx.fill();
+                ctx.stroke();
+
+                // Blocco di materiale
+                const bx = cx - bw * 0.5;
+                ctx.fillStyle = tempToColor(tempC, 20, 220, 0.28);
+                ctx.strokeStyle = mat.color;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(bx, blockY, bw, bh, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                // Termometro verticale che emerge dal blocco
+                const thermH = 68;
+                const thermTop = blockY - thermH + 14;
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.9)';
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(cx - 5, thermTop, 10, thermH, 5);
+                ctx.fill();
+                ctx.stroke();
+
+                const frac = Math.min(1, Math.max(0, (tempC - 20) / 280));
+                const fillH = Math.max(4, frac * (thermH - 6));
+                ctx.fillStyle = tempToColor(tempC, 20, 220, 1);
+                ctx.beginPath();
+                ctx.roundRect(cx - 3, thermTop + thermH - 3 - fillH, 6, fillH, 3);
+                ctx.fill();
+
+                // Etichette
+                ctx.textAlign = 'center';
+                ctx.fillStyle = mat.color;
+                ctx.font = '700 11px Inter, sans-serif';
+                ctx.fillText(mat.name, cx, thermTop - 16);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '700 10.5px "JetBrains Mono", monospace';
+                ctx.fillText(`${formatIt(tempC, 1)} °C`, cx, thermTop - 4);
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '9.5px "JetBrains Mono", monospace';
+                ctx.fillText(`c = ${mat.c}`, cx, blockY + bh * 0.56);
+            },
+            drawHeatingCurvePanel(px, py, pw, ph) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.68)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.8)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Grafico T(Q): Pendenza = 1 / (m · c)', px + pw * 0.5, py + 17);
+
+                const left = px + 38;
+                const right = px + pw - 16;
+                const top = py + 32;
+                const bot = py + ph - 28;
+                const plotW = right - left;
+                const plotH = bot - top;
+
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+                ctx.lineWidth = 1.1;
+                ctx.beginPath();
+                ctx.moveTo(left, top);
+                ctx.lineTo(left, bot);
+                ctx.lineTo(right, bot);
+                ctx.stroke();
+
+                const m1 = MATERIALS_DATA[this.mat1Key];
+                const m2 = MATERIALS_DATA[this.mat2Key];
+                const qMax = this.maxHeatJ;
+                const tMaxPlot = 300; // °C
+
+                const qToX = (q) => left + (q / qMax) * plotW;
+                const tToY = (t) => bot - (Math.min(tMaxPlot, Math.max(20, t)) - 20) / (tMaxPlot - 20) * plotH;
+
+                // Tacche asse Y
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                [20, 100, 200, 300].forEach(tv => {
+                    ctx.fillText(`${tv}°`, left - 5, tToY(tv) + 3);
+                });
+
+                ctx.textAlign = 'center';
+                ctx.fillText('Calore Q assorbito [kJ]', left + plotW * 0.5, bot + 18);
+
+                // Disegna le due rette T(Q) = T0 + Q / (m * c) fino al calore attuale heatSuppliedJ
+                [m1, m2].forEach(mat => {
+                    const curQ = this.heatSuppliedJ;
+                    const curT = this.initialTempC + curQ / (this.massKg * mat.c);
+                    // Se la retta supera tMaxPlot, trova il punto di intersezione con il bordo superiore
+                    const qCap = Math.min(curQ, (tMaxPlot - this.initialTempC) * this.massKg * mat.c);
+                    const tCap = this.initialTempC + qCap / (this.massKg * mat.c);
+
+                    ctx.strokeStyle = mat.color;
+                    ctx.lineWidth = 2.6;
+                    ctx.beginPath();
+                    ctx.moveTo(qToX(0), tToY(this.initialTempC));
+                    ctx.lineTo(qToX(qCap), tToY(tCap));
+                    ctx.stroke();
+
+                    // Pallino terminale
+                    ctx.fillStyle = mat.color;
+                    ctx.beginPath();
+                    ctx.arc(qToX(qCap), tToY(tCap), 4.5, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            }
+        };
+
+        // --- TAB 4: CONDUZIONE, CONVEZIONE E IRRAGGIAMENTO ---
+        const BAR_MATERIALS = {
+            copper: { id: 'copper', name: 'Rame (Conduttore rapido)', alpha: 0.48, kStr: '401 W/(m·K)', color: '#fb7185' },
+            iron: { id: 'iron', name: 'Ferro (Conduttore medio)', alpha: 0.16, kStr: '80 W/(m·K)', color: '#fbbf24' },
+            glass: { id: 'glass', name: 'Vetro (Isolante termico)', alpha: 0.025, kStr: '1,05 W/(m·K)', color: '#38bdf8' },
+            bimetal: { id: 'bimetal', name: 'Barra Mista (Rame + Vetro)', alpha: 0.48, kStr: '401 / 1,05 W/(m·K)', color: '#a78bfa' }
+        };
+
+        const simTransfer = {
+            mode: 'conduction',    // 'conduction' | 'convection' | 'radiation'
+            barKey: 'copper',
+            sourceTempC: 100,      // Per conduzione (40..150 °C)
+            radTempK: 1500,        // Per irraggiamento (500..3000 K)
+            nodes: [],             // 24 nodi termici per conduzione 1D
+            convParticles: [],     // Particelle fluide per convezione
+            simTime: 0,
+            init() {
+                this.mode = 'conduction';
+                this.barKey = 'copper';
+                this.sourceTempC = 100;
+                this.radTempK = 1500;
+                this.simTime = 0;
+                this.resetNodes();
+                this.buildConvectionParticles();
+            },
+            resetNodes() {
+                this.nodes = new Array(24).fill(20);
+                this.nodes[0] = this.sourceTempC;
+                this.nodes[23] = 20;
+            },
+            buildConvectionParticles() {
+                this.convParticles = [];
+                for (let i = 0; i < 42; i++) {
+                    this.convParticles.push({
+                        u: 0.1 + Math.random() * 0.8,
+                        v: 0.1 + Math.random() * 0.8,
+                        temp: 0.3 + Math.random() * 0.4
+                    });
+                }
+            },
+            update(dt) {
+                this.simTime += dt;
+
+                if (this.mode === 'conduction') {
+                    // Integrazione esplicita stabile dell'equazione del calore 1D dT/dt = alpha * d2T/dx2
+                    const bar = BAR_MATERIALS[this.barKey];
+                    const subSteps = 10;
+                    const subDt = dt / subSteps;
+                    for (let s = 0; s < subSteps; s++) {
+                        this.nodes[0] = this.sourceTempC;
+                        this.nodes[23] = 20;
+                        const next = this.nodes.slice();
+                        for (let i = 1; i < 23; i++) {
+                            let alphaLocal = bar.alpha;
+                            if (this.barKey === 'bimetal') {
+                                alphaLocal = i < 12 ? 0.48 : 0.025;
+                            }
+                            const r = Math.min(0.45, alphaLocal * subDt * 24);
+                            next[i] = this.nodes[i] + r * (this.nodes[i - 1] - 2 * this.nodes[i] + this.nodes[i + 1]);
+                        }
+                        this.nodes = next;
+                    }
+                } else if (this.mode === 'convection') {
+                    // Moti convettivi circolari: fluido caldo sale al centro, si raffredda in alto e scende ai lati
+                    for (let i = 0; i < this.convParticles.length; i++) {
+                        const p = this.convParticles[i];
+                        // Riscaldamento dal basso centrale
+                        if (p.v > 0.78 && Math.abs(p.u - 0.5) < 0.28) {
+                            p.temp = Math.min(1, p.temp + dt * 0.95);
+                        }
+                        // Raffreddamento in superficie
+                        if (p.v < 0.18) {
+                            p.temp = Math.max(0, p.temp - dt * 0.75);
+                        }
+
+                        // Campo di velocità convettivo a doppia cella di Bénard
+                        const cellSign = p.u < 0.5 ? -1 : 1;
+                        const localU = p.u < 0.5 ? (p.u / 0.5) : ((p.u - 0.5) / 0.5); // 0..1 dentro ciascuna cella
+                        const angle = Math.atan2(p.v - 0.5, localU - 0.5);
+                        const speed = 0.26 + p.temp * 0.18;
+
+                        p.u += -Math.sin(angle) * speed * dt * cellSign * 0.65;
+                        p.v += Math.cos(angle) * speed * dt * cellSign * 0.85;
+
+                        p.u = Math.max(0.06, Math.min(0.94, p.u));
+                        p.v = Math.max(0.08, Math.min(0.92, p.v));
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                if (this.mode === 'conduction') {
+                    this.drawConductionView(w, h);
+                } else if (this.mode === 'convection') {
+                    this.drawConvectionView(w, h);
+                } else {
+                    this.drawRadiationView(w, h);
+                }
+            },
+            drawConductionView(w, h) {
+                const bar = BAR_MATERIALS[this.barKey];
+                const barLeft = 64;
+                const barRight = w - 64;
+                const barW = barRight - barLeft;
+                const barTop = 44;
+                const barH = 66;
+
+                // Sorgente calda a sinistra e pozzo freddo a destra
+                ctx.fillStyle = '#fb7185';
+                ctx.beginPath();
+                ctx.roundRect(18, barTop - 6, 40, barH + 12, 6);
+                ctx.fill();
+                ctx.fillStyle = '#07090e';
+                ctx.font = '700 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`${this.sourceTempC}°C`, 38, barTop + barH * 0.5 + 3);
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.roundRect(w - 58, barTop - 6, 40, barH + 12, 6);
+                ctx.fill();
+                ctx.fillStyle = '#07090e';
+                ctx.fillText('20°C', w - 38, barTop + barH * 0.5 + 3);
+
+                // 24 segmenti della barra conduttrice + atomi vibranti sul posto
+                const segW = barW / 24;
+                for (let i = 0; i < 24; i++) {
+                    const tNode = this.nodes[i];
+                    const sx = barLeft + i * segW;
+                    ctx.fillStyle = tempToColor(tNode, 20, 150, 0.36);
+                    ctx.fillRect(sx, barTop, segW + 0.5, barH);
+
+                    // Atomo reticolare che vibra senza spostarsi lungo la barra
+                    const vib = 0.8 + ((tNode - 20) / 130) * 4.5;
+                    const ax = sx + segW * 0.5 + Math.cos(this.simTime * 16 + i * 1.1) * vib;
+                    const ay = barTop + barH * 0.5 + Math.sin(this.simTime * 15 + i * 0.9) * vib;
+                    ctx.fillStyle = tempToColor(tNode, 20, 150, 1);
+                    ctx.beginPath();
+                    ctx.arc(ax, ay, 3.2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Bordo barra e linea giunzione se bimetallica
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.roundRect(barLeft, barTop, barW, barH, 6);
+                ctx.stroke();
+
+                if (this.barKey === 'bimetal') {
+                    const midX = barLeft + barW * 0.5;
+                    ctx.strokeStyle = '#a78bfa';
+                    ctx.setLineDash([4, 3]);
+                    ctx.beginPath();
+                    ctx.moveTo(midX, barTop - 8);
+                    ctx.lineTo(midX, barTop + barH + 8);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.fillStyle = '#a78bfa';
+                    ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                    ctx.fillText('Rame (k=401)', barLeft + barW * 0.25, barTop - 10);
+                    ctx.fillText('Vetro (k=1,05)', barLeft + barW * 0.75, barTop - 10);
+                }
+
+                // Grafico profilo termico T(x) sotto la barra
+                const gTop = barTop + barH + 26;
+                const gBot = h - 78;
+                const gH = gBot - gTop;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.68)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.8)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(barLeft, gTop, barW, gH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText('Profilo di Temperatura lungo la barra T(x)', barLeft + 10, gTop + 15);
+
+                ctx.strokeStyle = bar.color;
+                ctx.lineWidth = 2.6;
+                ctx.beginPath();
+                for (let i = 0; i < 24; i++) {
+                    const px = barLeft + (i + 0.5) * segW;
+                    const u = (this.nodes[i] - 20) / Math.max(20, this.sourceTempC - 20);
+                    const py = gBot - 12 - Math.max(0, Math.min(1, u)) * (gH - 34);
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // Scheda informativa inferiore
+                this.drawTransferFooter(
+                    w, h, bar.color,
+                    `Conduzione nei Solidi · Materiale: ${bar.name} · Conducibilità k = ${bar.kStr}`,
+                    'Gli atomi vibrano attorno alla loro posizione fissa e cedono energia cinetica ai vicini senza spostarsi.'
+                );
+            },
+            drawConvectionView(w, h) {
+                const potW = Math.min(420, w * 0.76);
+                const potH = h - 148;
+                const potX = (w - potW) * 0.5;
+                const potY = 36;
+
+                // Contenitore del fluido
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.72)';
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(potX, potY, potW, potH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                // Fiamma / piastra calda centrale in basso
+                const heatW = potW * 0.44;
+                ctx.fillStyle = 'rgba(251, 113, 133, 0.85)';
+                ctx.beginPath();
+                ctx.roundRect(w * 0.5 - heatW * 0.5, potY + potH + 3, heatW, 10, 4);
+                ctx.fill();
+
+                ctx.fillStyle = '#fb7185';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Sorgente Calda (Fluido sale: ρ minore)', w * 0.5, potY + potH + 25);
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText('Superficie Fredda (Fluido scende: ρ maggiore)', w * 0.5, potY - 10);
+
+                // Frecce circolari guida delle due celle convettive
+                const midX = w * 0.5;
+                drawArrow(midX - 10, potY + potH - 26, midX - 10, potY + 26, 'rgba(251, 113, 133, 0.45)', 2, 6);
+                drawArrow(midX + 10, potY + potH - 26, midX + 10, potY + 26, 'rgba(251, 113, 133, 0.45)', 2, 6);
+                drawArrow(potX + 22, potY + 26, potX + 22, potY + potH - 26, 'rgba(56, 189, 248, 0.45)', 2, 6);
+                drawArrow(potX + potW - 22, potY + 26, potX + potW - 22, potY + potH - 26, 'rgba(56, 189, 248, 0.45)', 2, 6);
+
+                // Particelle fluide in moto convettivo
+                for (let i = 0; i < this.convParticles.length; i++) {
+                    const p = this.convParticles[i];
+                    const px = potX + p.u * potW;
+                    const py = potY + p.v * potH;
+                    ctx.fillStyle = tempToColor(20 + p.temp * 80, 20, 100, 0.95);
+                    ctx.beginPath();
+                    ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                this.drawTransferFooter(
+                    w, h, '#34d399',
+                    'Convezione nei Fluidi (Liquidi e Gas) · Trasporto macroscopico di materia',
+                    'Il fluido scaldato dal basso si espande, diventa meno denso e risale creando correnti circolari.'
+                );
+            },
+            drawRadiationView(w, h) {
+                const topY = 36;
+                const botY = h - 78;
+                const midY = (topY + botY) * 0.5;
+
+                // Sfondo vuoto spaziale (assenza di aria)
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.55)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.75)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(24, topY, w - 48, botY - topY, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('VUOTO SPINTO (Zero molecole tra sorgente e ricevitore)', w * 0.5, topY + 18);
+
+                const srcX = Math.max(92, w * 0.18);
+                const dstX = w - Math.max(92, w * 0.18);
+
+                // Potenza irradiata relativa secondo legge di Stefan-Boltzmann P ~ T^4
+                const pRatio = Math.pow(this.radTempK / 1500, 4);
+                const waveCount = this.radTempK < 1000 ? 3 : (this.radTempK < 2000 ? 5 : 7);
+                const waveCol = this.radTempK < 900 ? '#fb7185' : (this.radTempK < 2000 ? '#fbbf24' : '#f8fafc');
+                const bandName = this.radTempK < 900 ? 'Infrarosso (IR invisibile)' : (this.radTempK < 2200 ? 'Rosso / Arancio incandescente' : 'Luce Bianca + Infrarosso');
+
+                // Onde elettromagnetiche in propagazione nel vuoto
+                const spanY = Math.min(90, (botY - topY) * 0.34);
+                for (let k = 0; k < waveCount; k++) {
+                    const u = waveCount === 1 ? 0 : (k / (waveCount - 1)) * 2 - 1;
+                    const wy = midY + u * spanY;
+                    drawSineWave(srcX + 34, wy, dstX - 28, wy, waveCol, 8, 4.5, 2.2, this.simTime * 11);
+                    drawArrow(dstX - 36, wy, dstX - 22, wy, waveCol, 2, 6);
+                }
+
+                // Corpo Emittente Caldo (Sorgente)
+                const glowR = 46 + Math.min(35, pRatio * 14);
+                const grad = ctx.createRadialGradient(srcX, midY, 8, srcX, midY, glowR);
+                grad.addColorStop(0, waveCol);
+                grad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(srcX, midY, glowR, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = waveCol;
+                ctx.beginPath();
+                ctx.arc(srcX, midY, 26, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.8;
+                ctx.stroke();
+
+                ctx.fillStyle = '#07090e';
+                ctx.font = '700 11px "JetBrains Mono", monospace';
+                ctx.fillText(`${this.radTempK} K`, srcX, midY + 4);
+
+                ctx.fillStyle = waveCol;
+                ctx.fillText('Sorgente Calda', srcX, midY + 42);
+
+                // Corpo Ricevitore che assorbe radiazione
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(dstX - 18, midY - 36, 36, 72, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 10.5px Inter, sans-serif';
+                ctx.fillText('Ricevitore', dstX, midY + 52);
+
+                this.drawTransferFooter(
+                    w, h, waveCol,
+                    `Irraggiamento nel Vuoto (Legge Stefan-Boltzmann P ∝ T⁴) · Spettro: ${bandName}`,
+                    `A ${this.radTempK} K la potenza irradiata è ${formatIt(pRatio, 2)}× rispetto al riferimento di 1500 K.`
+                );
+            },
+            drawTransferFooter(w, h, borderCol, line1, line2) {
+                const boxW = Math.min(560, w * 0.92);
+                const boxH = 52;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = borderCol;
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = borderCol;
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(line1, w * 0.5, by + 20);
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(line2, w * 0.5, by + 39);
+            }
+        };
+
+        // =========================================================================
+        // 4. CONTROLLI DINAMICI E TELEMETRIA PER CIASCUNA SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'temp_heat') {
+                const presets = [
+                    { t: -273.15, label: 'Zero Assoluto' },
+                    { t: 0, label: 'Ghiaccio 0 °C' },
+                    { t: 20, label: 'Ambiente 20 °C' },
+                    { t: 100, label: 'Ebollizione 100 °C' }
+                ];
+                const scenKeys = ['teacup_bath', 'water_iron'];
+
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="th-temp-slider" class="font-medium text-slate-300">Temperatura Campione</label>
+                            <span id="th-temp-val" class="font-mono text-accent-cyan">${formatIt(simTempHeat.tempC, 1)} °C (${formatIt(simTempHeat.getTempK(), 1)} K)</span>
+                        </div>
+                        <input id="th-temp-slider" type="range" min="-273.15" max="200" step="0.5" value="${simTempHeat.tempC}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Punti Fissi Termometrici</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            ${presets.map(p => `
+                                <button data-t="${p.t}" class="th-preset-btn py-1.5 px-2 rounded-lg text-[11px] font-medium border transition ${Math.abs(simTempHeat.tempC - p.t) < 0.3 ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                    ${p.label}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Confronto Temperatura vs Calore</label>
+                        <div class="grid grid-cols-1 gap-1.5">
+                            ${scenKeys.map(k => {
+                                const sc = COMPARISON_SCENARIOS[k];
+                                const active = simTempHeat.scenarioKey === k;
+                                return `
+                                    <button data-sc="${k}" class="th-scen-btn py-2 px-2.5 rounded-lg text-xs font-medium border transition text-left ${active ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                        ${sc.name}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('th-temp-slider').addEventListener('input', (e) => {
+                    simTempHeat.tempC = Number(e.target.value);
+                    document.getElementById('th-temp-val').textContent = `${formatIt(simTempHeat.tempC, 1)} °C (${formatIt(simTempHeat.getTempK(), 1)} K)`;
+                });
+
+                document.querySelectorAll('.th-preset-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simTempHeat.tempC = Number(btn.dataset.t);
+                        renderControlsForTab('temp_heat');
+                    });
+                });
+
+                document.querySelectorAll('.th-scen-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simTempHeat.scenarioKey = btn.dataset.sc;
+                        renderControlsForTab('temp_heat');
+                    });
+                });
+            }
+
+            if (tab === 'equilibrium') {
+                const matOptions = ['water', 'aluminum', 'iron', 'copper'];
+                ui.controlsContainer.innerHTML = `
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-medium text-rose-300 mb-1">Materiale Corpo A</label>
+                            <select id="eq-mata-sel" class="w-full bg-space-800 border border-space-600 rounded-lg px-2 py-1.5 text-xs text-slate-200">
+                                ${matOptions.map(k => `<option value="${k}" ${simEquilibrium.matA === k ? 'selected' : ''}>${MATERIALS_DATA[k].name} (${MATERIALS_DATA[k].c})</option>`).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-sky-300 mb-1">Materiale Corpo B</label>
+                            <select id="eq-matb-sel" class="w-full bg-space-800 border border-space-600 rounded-lg px-2 py-1.5 text-xs text-slate-200">
+                                ${matOptions.map(k => `<option value="${k}" ${simEquilibrium.matB === k ? 'selected' : ''}>${MATERIALS_DATA[k].name} (${MATERIALS_DATA[k].c})</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <div class="flex justify-between text-[11px] mb-1">
+                                <span class="text-slate-300">T₀ Corpo A</span>
+                                <span id="eq-ta-val" class="font-mono text-rose-300">${simEquilibrium.initTempA} °C</span>
+                            </div>
+                            <input id="eq-ta-slider" type="range" min="0" max="100" step="1" value="${simEquilibrium.initTempA}" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px] mb-1">
+                                <span class="text-slate-300">T₀ Corpo B</span>
+                                <span id="eq-tb-val" class="font-mono text-sky-300">${simEquilibrium.initTempB} °C</span>
+                            </div>
+                            <input id="eq-tb-slider" type="range" min="0" max="100" step="1" value="${simEquilibrium.initTempB}" class="w-full">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <div class="flex justify-between text-[11px] mb-1">
+                                <span class="text-slate-300">Massa A</span>
+                                <span id="eq-ma-val" class="font-mono text-slate-200">${formatIt(simEquilibrium.massA, 1)} kg</span>
+                            </div>
+                            <input id="eq-ma-slider" type="range" min="0.5" max="5.0" step="0.5" value="${simEquilibrium.massA}" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px] mb-1">
+                                <span class="text-slate-300">Massa B</span>
+                                <span id="eq-mb-val" class="font-mono text-slate-200">${formatIt(simEquilibrium.massB, 1)} kg</span>
+                            </div>
+                            <input id="eq-mb-slider" type="range" min="0.5" max="5.0" step="0.5" value="${simEquilibrium.massB}" class="w-full">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-0.5">
+                        <button id="eq-contact-btn" class="py-2 px-2 rounded-lg text-xs font-semibold border transition ${simEquilibrium.inContact ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 border-space-600 text-slate-200'}">
+                            ${simEquilibrium.inContact ? 'A Contatto (Separa)' : 'Separati (Metti a Contatto)'}
+                        </button>
+                        <button id="eq-zero-btn" class="py-2 px-2 rounded-lg text-xs font-medium border transition ${simEquilibrium.showZeroLaw ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 border-space-600 text-slate-200'}">
+                            ${simEquilibrium.showZeroLaw ? 'Termometro C: ON' : 'Termometro C (Principio 0)'}
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('eq-mata-sel').addEventListener('change', (e) => {
+                    simEquilibrium.matA = e.target.value;
+                    simEquilibrium.resetExperiment();
+                });
+
+                document.getElementById('eq-matb-sel').addEventListener('change', (e) => {
+                    simEquilibrium.matB = e.target.value;
+                    simEquilibrium.resetExperiment();
+                });
+
+                document.getElementById('eq-ta-slider').addEventListener('input', (e) => {
+                    simEquilibrium.initTempA = Number(e.target.value);
+                    document.getElementById('eq-ta-val').textContent = `${simEquilibrium.initTempA} °C`;
+                    simEquilibrium.resetExperiment();
+                });
+
+                document.getElementById('eq-tb-slider').addEventListener('input', (e) => {
+                    simEquilibrium.initTempB = Number(e.target.value);
+                    document.getElementById('eq-tb-val').textContent = `${simEquilibrium.initTempB} °C`;
+                    simEquilibrium.resetExperiment();
+                });
+
+                document.getElementById('eq-ma-slider').addEventListener('input', (e) => {
+                    simEquilibrium.massA = Number(e.target.value);
+                    document.getElementById('eq-ma-val').textContent = `${formatIt(simEquilibrium.massA, 1)} kg`;
+                    simEquilibrium.resetExperiment();
+                });
+
+                document.getElementById('eq-mb-slider').addEventListener('input', (e) => {
+                    simEquilibrium.massB = Number(e.target.value);
+                    document.getElementById('eq-mb-val').textContent = `${formatIt(simEquilibrium.massB, 1)} kg`;
+                    simEquilibrium.resetExperiment();
+                });
+
+                document.getElementById('eq-contact-btn').addEventListener('click', () => {
+                    simEquilibrium.inContact = !simEquilibrium.inContact;
+                    renderControlsForTab('equilibrium');
+                });
+
+                document.getElementById('eq-zero-btn').addEventListener('click', () => {
+                    simEquilibrium.showZeroLaw = !simEquilibrium.showZeroLaw;
+                    renderControlsForTab('equilibrium');
+                });
+            }
+
+            if (tab === 'specific_heat') {
+                const matKeys = ['water', 'oil', 'glass', 'aluminum', 'iron', 'copper'];
+                ui.controlsContainer.innerHTML = `
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Materiale 1 (Sinistra)</label>
+                            <select id="sh-m1-sel" class="w-full bg-space-800 border border-space-600 rounded-lg px-2 py-1.5 text-xs text-slate-200">
+                                ${matKeys.map(k => `<option value="${k}" ${simSpecificHeat.mat1Key === k ? 'selected' : ''}>${MATERIALS_DATA[k].name} (${MATERIALS_DATA[k].c})</option>`).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Materiale 2 (Destra)</label>
+                            <select id="sh-m2-sel" class="w-full bg-space-800 border border-space-600 rounded-lg px-2 py-1.5 text-xs text-slate-200">
+                                ${matKeys.map(k => `<option value="${k}" ${simSpecificHeat.mat2Key === k ? 'selected' : ''}>${MATERIALS_DATA[k].name} (${MATERIALS_DATA[k].c})</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="sh-pow-slider" class="font-medium text-slate-300">Potenza Identica Fornelli</label>
+                            <span id="sh-pow-val" class="font-mono text-accent-amber">${simSpecificHeat.powerWatts} W</span>
+                        </div>
+                        <input id="sh-pow-slider" type="range" min="400" max="2400" step="100" value="${simSpecificHeat.powerWatts}" class="w-full">
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="sh-cool-btn" class="w-full py-2.5 px-3 rounded-lg text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 border border-accent-cyan text-sky-200 transition">
+                            Raffredda e Riavvia Riscaldamento (20 °C)
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('sh-m1-sel').addEventListener('change', (e) => {
+                    simSpecificHeat.mat1Key = e.target.value;
+                    simSpecificHeat.resetHeating();
+                });
+
+                document.getElementById('sh-m2-sel').addEventListener('change', (e) => {
+                    simSpecificHeat.mat2Key = e.target.value;
+                    simSpecificHeat.resetHeating();
+                });
+
+                document.getElementById('sh-pow-slider').addEventListener('input', (e) => {
+                    simSpecificHeat.powerWatts = Number(e.target.value);
+                    document.getElementById('sh-pow-val').textContent = `${simSpecificHeat.powerWatts} W`;
+                });
+
+                document.getElementById('sh-cool-btn').addEventListener('click', () => {
+                    simSpecificHeat.resetHeating();
+                });
+            }
+
+            if (tab === 'transfer') {
+                const modes = [
+                    { id: 'conduction', label: 'Conduzione (Barra)' },
+                    { id: 'convection', label: 'Convezione (Fluido)' },
+                    { id: 'radiation', label: 'Irraggiamento (Vuoto)' }
+                ];
+
+                let subControls = '';
+                if (simTransfer.mode === 'conduction') {
+                    const bKeys = ['copper', 'iron', 'glass', 'bimetal'];
+                    subControls = `
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1.5">Materiale della Barra Conduttrice</label>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                ${bKeys.map(k => {
+                                    const b = BAR_MATERIALS[k];
+                                    const active = simTransfer.barKey === k;
+                                    return `
+                                        <button data-bk="${k}" class="tr-bar-btn py-1.5 px-2 rounded-lg text-[11px] font-medium border transition text-left truncate ${active ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                            ${b.name.split(' (')[0]}
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="tr-src-slider" class="font-medium text-slate-300">Temperatura Sorgente Sinistra</label>
+                                <span id="tr-src-val" class="font-mono text-rose-300">${simTransfer.sourceTempC} °C</span>
+                            </div>
+                            <input id="tr-src-slider" type="range" min="40" max="150" step="5" value="${simTransfer.sourceTempC}" class="w-full">
+                        </div>
+                    `;
+                } else if (simTransfer.mode === 'radiation') {
+                    subControls = `
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="tr-rad-slider" class="font-medium text-slate-300">Temperatura Assoluta Sorgente (T)</label>
+                                <span id="tr-rad-val" class="font-mono text-accent-amber">${simTransfer.radTempK} K</span>
+                            </div>
+                            <input id="tr-rad-slider" type="range" min="500" max="3000" step="50" value="${simTransfer.radTempK}" class="w-full">
+                        </div>
+                    `;
+                }
+
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Meccanismo di Trasmissione</label>
+                        <div class="grid grid-cols-1 gap-1.5">
+                            ${modes.map(m => `
+                                <button data-md="${m.id}" class="tr-mode-btn py-2 px-3 rounded-lg text-xs font-medium border transition text-left ${simTransfer.mode === m.id ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                    ${m.label}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                    ${subControls}
+                `;
+
+                document.querySelectorAll('.tr-mode-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simTransfer.mode = btn.dataset.md;
+                        renderControlsForTab('transfer');
+                    });
+                });
+
+                document.querySelectorAll('.tr-bar-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simTransfer.barKey = btn.dataset.bk;
+                        simTransfer.resetNodes();
+                        renderControlsForTab('transfer');
+                    });
+                });
+
+                const srcSlider = document.getElementById('tr-src-slider');
+                if (srcSlider) {
+                    srcSlider.addEventListener('input', (e) => {
+                        simTransfer.sourceTempC = Number(e.target.value);
+                        document.getElementById('tr-src-val').textContent = `${simTransfer.sourceTempC} °C`;
+                    });
+                }
+
+                const radSlider = document.getElementById('tr-rad-slider');
+                if (radSlider) {
+                    radSlider.addEventListener('input', (e) => {
+                        simTransfer.radTempK = Number(e.target.value);
+                        document.getElementById('tr-rad-val').textContent = `${simTransfer.radTempK} K`;
+                    });
+                }
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+
+            if (tab === 'temp_heat') {
+                ui.telemetryBar.innerHTML = `
+                    <span>Celsius: <strong class="text-sky-300">${formatIt(simTempHeat.tempC, 1)} °C</strong></span>
+                    <span>Kelvin: <strong class="text-amber-300">${formatIt(simTempHeat.getTempK(), 2)} K</strong></span>
+                    <span>Fahrenheit: <strong class="text-violet-300">${formatIt(simTempHeat.getTempF(), 1)} °F</strong></span>
+                `;
+            } else if (tab === 'equilibrium') {
+                const tEq = simEquilibrium.getTheoreticalTeq();
+                ui.telemetryBar.innerHTML = `
+                    <span>T_A: <strong class="text-rose-300">${formatIt(simEquilibrium.tempA, 1)} °C</strong></span>
+                    <span>T_B: <strong class="text-sky-300">${formatIt(simEquilibrium.tempB, 1)} °C</strong></span>
+                    <span>T_eq teorica: <strong class="text-emerald-300">${formatIt(tEq, 1)} °C</strong></span>
+                `;
+            } else if (tab === 'specific_heat') {
+                const m1 = MATERIALS_DATA[simSpecificHeat.mat1Key];
+                const m2 = MATERIALS_DATA[simSpecificHeat.mat2Key];
+                ui.telemetryBar.innerHTML = `
+                    <span>${m1.name}: <strong style="color:${m1.color}">${formatIt(simSpecificHeat.getTemp1(), 1)} °C</strong></span>
+                    <span>${m2.name}: <strong style="color:${m2.color}">${formatIt(simSpecificHeat.getTemp2(), 1)} °C</strong></span>
+                    <span>Calore Q: <strong class="text-amber-300">${formatIt(simSpecificHeat.heatSuppliedJ / 1000, 1)} kJ</strong></span>
+                `;
+            } else if (tab === 'transfer') {
+                if (simTransfer.mode === 'conduction') {
+                    const midTemp = 0.5 * (simTransfer.nodes[11] + simTransfer.nodes[12]);
+                    ui.telemetryBar.innerHTML = `
+                        <span>Meccanismo: <strong class="text-amber-300">Conduzione 1D</strong></span>
+                        <span>Centro barra: <strong class="text-sky-300">${formatIt(midTemp, 1)} °C</strong></span>
+                        <span>Materiale: <strong class="text-emerald-300">${BAR_MATERIALS[simTransfer.barKey].name.split(' (')[0]}</strong></span>
+                    `;
+                } else if (simTransfer.mode === 'convection') {
+                    ui.telemetryBar.innerHTML = `
+                        <span>Meccanismo: <strong class="text-emerald-300">Convezione</strong></span>
+                        <span>Trasporto: <strong class="text-amber-300">Con materia (Fluidi)</strong></span>
+                        <span>Motore: <strong class="text-sky-300">Spinta di Archimede (Δρ)</strong></span>
+                    `;
+                } else {
+                    const pRel = Math.pow(simTransfer.radTempK / 1500, 4);
+                    ui.telemetryBar.innerHTML = `
+                        <span>Meccanismo: <strong class="text-amber-300">Irraggiamento</strong></span>
+                        <span>Sorgente: <strong class="text-rose-300">${simTransfer.radTempK} K</strong></span>
+                        <span>Potenza (∝ T⁴): <strong class="text-sky-300">${formatIt(pRel, 2)}×</strong></span>
+                    `;
+                }
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+
+            if (appState.activeTab === 'temp_heat') simTempHeat.init();
+            if (appState.activeTab === 'equilibrium') simEquilibrium.init();
+            if (appState.activeTab === 'specific_heat') simSpecificHeat.init();
+            if (appState.activeTab === 'transfer') simTransfer.init();
+
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawSpaceBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            // Griglia sottile di laboratorio
+            ctx.strokeStyle = 'rgba(33, 43, 64, 0.25)';
+            ctx.lineWidth = 1;
+            const gridStep = 40;
+            for (let gx = gridStep; gx < appState.width; gx += gridStep) {
+                ctx.beginPath();
+                ctx.moveTo(gx, 0);
+                ctx.lineTo(gx, appState.height);
+                ctx.stroke();
+            }
+            for (let gy = gridStep; gy < appState.height; gy += gridStep) {
+                ctx.beginPath();
+                ctx.moveTo(0, gy);
+                ctx.lineTo(appState.width, gy);
+                ctx.stroke();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                appState.time += dt;
+                if (appState.activeTab === 'temp_heat') simTempHeat.update(dt);
+                if (appState.activeTab === 'equilibrium') simEquilibrium.update(dt);
+                if (appState.activeTab === 'specific_heat') simSpecificHeat.update(dt);
+                if (appState.activeTab === 'transfer') simTransfer.update(dt);
+            }
+
+            drawSpaceBackground();
+
+            if (appState.activeTab === 'temp_heat') simTempHeat.draw();
+            if (appState.activeTab === 'equilibrium') simEquilibrium.draw();
+            if (appState.activeTab === 'specific_heat') simSpecificHeat.draw();
+            if (appState.activeTab === 'transfer') simTransfer.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simTempHeat.init();
+            simEquilibrium.init();
+            simSpecificHeat.init();
+            simTransfer.init();
+            switchTab('temp_heat');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

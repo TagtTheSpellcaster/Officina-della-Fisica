@@ -1,0 +1,1882 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio sull'Atomo: Struttura e Modello Quantistico</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        lab: {
+                            950: '#070b14',
+                            900: '#0d1422',
+                            800: '#141e33',
+                            700: '#21304d',
+                            600: '#32466e',
+                        },
+                        atom: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #070b14;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #141e33;
+            border: 1px solid #21304d;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -7px;
+            border: 2px solid #070b14;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #141e33;
+            border: 1px solid #21304d;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #070b14;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d1422;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #21304d;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #32466e;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Navigazione -->
+    <header class="bg-lab-900 border-b border-lab-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <!-- Icona vettoriale geometrica: Nucleo + Densità Orbitale -->
+                    <svg class="w-8 h-8 text-atom-cyan shrink-0" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                        <circle cx="18" cy="18" r="14" stroke-dasharray="2 3" opacity="0.45" />
+                        <ellipse cx="18" cy="18" rx="13" ry="5.5" transform="rotate(35 18 18)" stroke="#a78bfa" />
+                        <ellipse cx="18" cy="18" rx="13" ry="5.5" transform="rotate(-35 18 18)" stroke="#38bdf8" />
+                        <circle cx="18" cy="18" r="3" fill="#fbbf24" stroke="none" />
+                    </svg>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                                Laboratorio sull'Atomo
+                            </h1>
+                            <span class="hidden sm:inline-block text-[11px] font-mono px-2 py-0.5 rounded bg-lab-800 text-atom-cyan border border-lab-700">
+                                Struttura e Modello Quantistico
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                            Come è fatta la materia dentro e perché l'atomo non assomiglia affatto a un sistema solare
+                        </p>
+                    </div>
+                </div>
+
+                <button id="btn-reset-mobile" class="lg:hidden px-3 py-1.5 rounded-lg text-xs font-medium bg-lab-800 hover:bg-lab-700 text-slate-200 border border-lab-600 transition">
+                    Reset
+                </button>
+            </div>
+
+            <!-- Schede dei 4 Laboratori -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5">
+                <button data-tab="rutherford" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Scoperta del Nucleo
+                </button>
+                <button data-tab="solarcrisis" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Crisi Sistema Solare
+                </button>
+                <button data-tab="orbitals" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Nuvole di Probabilità
+                </button>
+                <button data-tab="builder" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Costruisci un Atomo
+                </button>
+            </nav>
+
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-lab-800 hover:bg-lab-700 text-slate-200 border border-lab-600 transition">
+                    Ripristina Modulo
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Colonna Sinistra: Canvas Simulazione + Box Didattici -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-4">
+            <div class="relative w-full bg-lab-900 rounded-xl border border-lab-700/90 overflow-hidden shadow-xl">
+                <!-- Intestazione Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-lab-950/80 border-b border-lab-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-200">1. Dalla Palla da Biliardo al Nucleo (Rutherford)</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[55%] text-right">
+                        Spara particelle alfa contro la lamina metallica
+                    </span>
+                </div>
+                
+                <!-- Contenitore Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[360px] sm:h-[440px] lg:h-[505px] bg-lab-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Barra Telemetria in Tempo Reale -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-lab-900 border-t border-lab-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Griglia a 2 Schede Didattiche: "Cosa succede?" e "Perché non è un sistema solare?" -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-lab-900 rounded-xl border border-lab-700/90 p-4 sm:p-5">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="w-2 h-2 rounded-full bg-atom-cyan"></span>
+                        <h2 id="exp-heading" class="text-sm sm:text-base font-semibold text-slate-100">
+                            Cosa succede?
+                        </h2>
+                    </div>
+                    <div id="exp-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed space-y-2">
+                        <!-- Spiegazione fisica chiara -->
+                    </div>
+                </div>
+
+                <div class="bg-lab-900 rounded-xl border border-lab-700/90 p-4 sm:p-5">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="w-2 h-2 rounded-full bg-atom-violet"></span>
+                        <h2 class="text-sm sm:text-base font-semibold text-slate-100">
+                            Perché non è un sistema solare?
+                        </h2>
+                    </div>
+                    <div id="solar-diff-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed space-y-2">
+                        <!-- Confronto diretto con il modello planetario -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Colonna Destra: Controlli Interattivi + Metriche + Formula/Fatto Chiave -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Pannello Controlli -->
+            <div class="bg-lab-900 rounded-xl border border-lab-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-atom-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Pannello Metriche / Scheda Dati -->
+            <div id="metrics-panel" class="bg-lab-900 rounded-xl border border-lab-700/90 p-4 sm:p-5">
+                <!-- Popolato dinamicamente -->
+            </div>
+
+            <!-- Box Legge Fisica / Fatto Chiave -->
+            <div class="bg-lab-800/60 rounded-xl border border-lab-700 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-atom-amber"></span>
+                    <h3 id="law-title" class="text-xs font-mono uppercase tracking-wider text-atom-amber font-semibold">
+                        Regola Fisica Chiave
+                    </h3>
+                </div>
+                <p id="law-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Formula e significato -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LABORATORIO SULL'ATOMO: STRUTTURA E MODELLO QUANTISTICO
+     * Applicazione educativa interattiva a file singolo in italiano.
+     * 4 Laboratori:
+     * 1. Scattering di Rutherford (Lamina d'oro e scala atomica)
+     * 2. Crisi del Modello Planetario (Collasso classico di Maxwell vs Livelli di Bohr)
+     * 3. Nuvole di Probabilità (Orbitali 1s, 2s, 2p, 3d e campionamento Monte Carlo)
+     * 4. Costruttore di Atomi (Z=1..10, stabilità nucleare N/Z, ioni e configurazione elettronica)
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. RIFERIMENTI DOM E STATO GLOBALE
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnReset: document.getElementById('btn-reset'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            metricsPanel: document.getElementById('metrics-panel'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            solarDiffBody: document.getElementById('solar-diff-body'),
+            lawTitle: document.getElementById('law-title'),
+            lawBody: document.getElementById('law-body'),
+        };
+
+        const appState = {
+            activeTab: 'rutherford', // 'rutherford' | 'solarcrisis' | 'orbitals' | 'builder'
+            width: 800,
+            height: 505,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0
+        };
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO LABORATORI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            rutherford: {
+                title: '1. Dalla Palla da Biliardo al Nucleo (Esperimento di Rutherford)',
+                hint: 'Attiva il fascio alfa e alterna tra vista Macroscopica e Scala Atomica',
+                expHeading: 'Cosa succede nella lamina d\'oro?',
+                expBody: `
+                    <p>Nel 1909 Ernest Rutherford sparò un fascio di minuscole <strong>particelle alfa</strong> (cariche positivamente) contro una sottilissima lamina d'oro. Se gli atomi fossero stati "sfere piene" come palle da biliardo, i proiettili sarebbero rimbalzati o rallentati tutti allo stesso modo.</p>
+                    <p>Invece, oltre il <strong>99,9% passò dritto</strong> senza alcuna deviazione, pochissime deviarono leggermente e circa <strong>1 su 8.000 rimbalzò all'indietro</strong>. Rutherford capì che tutta la massa e la carica positiva dell'atomo sono concentrate in un <strong>nucleo minuscolo e densissimo</strong>, circondato da uno spazio quasi completamente vuoto.</p>
+                `,
+                solarDiff: `
+                    <p>A prima vista, un nucleo centrale con gli elettroni attorno ricordava il Sole con i pianeti. Ma c'è una differenza gigantesca nelle proporzioni: nel Sistema Solare i pianeti occupano una fascia relativamente vicina alla stella; nell'atomo lo <strong>spazio vuoto è immenso</strong> (il raggio atomico è circa 100.000 volte più grande del raggio del nucleo).</p>
+                    <p>Inoltre, i pianeti sono tenuti insieme dalla <em>gravità</em> (sempre attrattiva e neutra), mentre nell'atomo agisce la <strong>forza elettrica di Coulomb</strong>, che è circa 10³⁹ volte più intensa della gravità.</p>
+                `,
+                lawTitle: 'Scala Atomica: Lo Stadio e la Biglia',
+                lawBody: 'Se ingrandissimo il nucleo di un atomo fino alle dimensioni di una biglia di 2 cm posta al centro del campo di uno stadio di calcio, gli elettroni più esterni si troverebbero sugli spalti più alti, a oltre 1 chilometro di distanza!'
+            },
+            solarcrisis: {
+                title: '2. Perché il Sistema Solare Non Funziona (Crisi Classica vs Bohr)',
+                hint: 'Avvia il collasso classico a sinistra e invia fotoni esatti a destra',
+                expHeading: 'Cosa succede nei due modelli a confronto?',
+                expBody: `
+                    <p>A sinistra vedi cosa accadrebbe se l'elettrone girasse come un pianeta secondo le leggi classiche dell'elettromagnetismo di <strong>Maxwell</strong>: ogni carica elettrica che curva (accelerazione centripeta) irradia onde elettromagnetiche, perdendo energia. In appena <strong>10⁻¹¹ secondi</strong> (cento miliardesimi di secondo) l'elettrone cadrebbe a spirale nel nucleo!</p>
+                    <p>A destra vedi la svolta di <strong>Niels Bohr (1913)</strong>: nell'atomo esistono solo <strong>livelli energetici permessi</strong> (n = 1, 2, 3, 4). Finché resta su un livello, l'elettrone non irradia; cambia livello solo assorbendo o emettendo un <strong>fotone</strong> con l'esatta differenza di energia ΔE.</p>
+                `,
+                solarDiff: `
+                    <p>Un pianeta o un satellite artificiale può orbitare a <strong>qualsiasi distanza</strong> dal Sole o dalla Terra: basta dargli un po' più di spinta per allargare gradualmente la sua orbita.</p>
+                    <p>Nell'atomo le orbite continue sono <strong>vietate</strong>. Se colpisci l'elettrone con un "fotone sbagliato" (energia intermedia), l'elettrone non sale di poco: <strong>lo ignora completamente</strong>. Salta solo quando riceve il pacchetto esatto, ed è per questo che tutti gli atomi dello stesso elemento sono perfettamente identici.</p>
+                `,
+                lawTitle: 'Salti Quantici e Colori della Luce',
+                lawBody: 'ΔE = E_finale − E_iniziale = h · c / λ. Quando un elettrone dell\'idrogeno ricade verso il livello n = 2, emette luce visibile a colori purissimi: Rosso (656 nm da n=3), Ciano (486 nm da n=4) e Violetto (434 nm da n=5).'
+            },
+            orbitals: {
+                title: '3. Nuvole di Probabilità, Non Orbite (Modello Quantistico)',
+                hint: 'Scegli un orbitale e campiona 500 misure di posizione per costruire la nuvola',
+                expHeading: 'Cosa succede nella meccanica quantistica?',
+                expBody: `
+                    <p>Negli anni '20 Erwin Schrödinger e Werner Heisenberg scoprirono che l'elettrone non è una pallina che percorre un binario circolare. È descritto da un'<strong>onda di probabilità (funzione d'onda ψ)</strong>.</p>
+                    <p>Ogni volta che misuri dove si trova l'elettrone, ottieni un singolo puntino. Ripetendo la misura centinaia di volte, i puntini disegnano una <strong>nuvola tridimensionale chiamata orbitale</strong>: sferica (1s, 2s con un guscio vuoto interno), a due lobi (2p) o a quattro lobi (3d).</p>
+                `,
+                solarDiff: `
+                    <p>Nel Sistema Solare possiamo prevedere con precisione millimetrica dove sarà Marte tra cento anni perché ha una <strong>traiettoria</strong> definita.</p>
+                    <p>Per un elettrone atomico il concetto stesso di "traiettoria" non esiste a causa del <strong>Principio di Indeterminazione di Heisenberg</strong>: conoscere contemporaneamente posizione e velocità è impossibile. Inoltre, in un sistema solare due pianeti potrebbero teoricamente condividere la stessa orbita; negli atomi il <strong>Principio di Esclusione di Pauli</strong> impedisce a due elettroni di occupare lo stesso stato, dando ai materiali volume e solidità.</p>
+                `,
+                lawTitle: 'Perché gli Oggetti Sembrano Solidi se Sono Vuoti?',
+                lawBody: 'Quando appoggi una mano sul tavolo, i nuclei non si toccano mai. Le nuvole elettroniche degli atomi della tua mano e del tavolo si respingono elettricamente e, per il principio di Pauli, non possono sovrapporsi.'
+            },
+            builder: {
+                title: '4. Costruisci un Atomo (Protoni, Neutroni, Elettroni)',
+                hint: 'Aggiungi o rimuovi particelle per creare elementi, isotopi e ioni',
+                expHeading: 'Cosa determinano le tre particelle subatomiche?',
+                expBody: `
+                    <p><strong>Protoni (+1, nel nucleo):</strong> definiscono l'identità chimica dell'atomo attraverso il <strong>Numero Atomico Z</strong>. Cambiare il numero di protoni trasforma un elemento in un altro (es. da Z=6 Carbonio a Z=7 Azoto).</p>
+                    <p><strong>Neutroni (0, nel nucleo):</strong> agiscono come "collante nucleare" (forza nucleare forte) per evitare che i protoni positivi si respingano. Cambiano la massa (<strong>Numero di Massa A = Z + N</strong>) creando gli <em>isotopi</em>. <strong>Elettroni (−1, negli orbitali):</strong> bilanciano la carica; se non sono uguali ai protoni, l'atomo diventa uno <em>ione</em>.</p>
+                `,
+                solarDiff: `
+                    <p>In un sistema solare, se aggiungessi un secondo "Sole" al centro, il sistema diventerebbe caotico. Nel nucleo atomico, invece, decine di protoni con la stessa carica positiva stanno strettissimi grazie all'<strong>interazione nucleare forte</strong>, che a brevissima distanza vince la repulsione elettrica.</p>
+                    <p>Anche gli elettroni esterni non si dispongono su anelli piatti come Saturno, ma riempiono progressivamente gli <strong>orbitali quantistici 1s, 2s e 2p</strong> secondo regole precise.</p>
+                `,
+                lawTitle: 'Identità, Massa e Carica Netta',
+                lawBody: 'Z = numero di protoni (identità) · A = Z + N (numero di massa) · Carica netta = Z − numero di elettroni. Se il rapporto N/Z è sbilanciato, il nucleo diventa instabile (radioattivo).'
+            }
+        };
+
+        // =========================================================================
+        // 3. LABORATORIO 1: SCOPERTA DEL NUCLEO (RUTHERFORD)
+        // =========================================================================
+        const simRutherford = {
+            viewMode: 'atomic',      // 'macro' | 'atomic'
+            nuclearZ: 79,            // 6 (Carbonio), 47 (Argento), 79 (Oro)
+            continuousBeam: true,
+            spawnAcc: 0,
+            alphas: [],
+            stats: {
+                total: 0,
+                undeflected: 0,
+                deflected: 0,
+                bounced: 0
+            },
+            init() {
+                this.alphas = [];
+                this.spawnAcc = 0;
+                this.resetStats();
+            },
+            resetStats() {
+                this.stats = { total: 0, undeflected: 0, deflected: 0, bounced: 0 };
+            },
+            getElementLabel() {
+                if (this.nuclearZ === 6) return 'Carbonio (Z = 6)';
+                if (this.nuclearZ === 47) return 'Argento (Z = 47)';
+                return 'Oro (Z = 79)';
+            },
+            fireSingleAlpha() {
+                // Parametro d'impatto b: distribuito in modo da mostrare sia passaggi diritti che rare collisioni frontali
+                let impactY;
+                const r = Math.random();
+                if (r < 0.14) {
+                    // Mirato vicino al nucleo per rendere visibili deviazioni e rimbalzi durante la sessione
+                    impactY = 0.5 + (Math.random() - 0.5) * 0.09;
+                } else {
+                    impactY = 0.14 + Math.random() * 0.72;
+                }
+
+                this.alphas.push({
+                    x: 0.08,
+                    y: impactY,
+                    vx: 0.44,
+                    vy: 0,
+                    trail: [{ x: 0.08, y: impactY }],
+                    classified: false,
+                    category: 'undeflected',
+                    color: '#38bdf8'
+                });
+            },
+            update(dt) {
+                if (this.continuousBeam) {
+                    this.spawnAcc += dt * 9;
+                    while (this.spawnAcc >= 1) {
+                        this.spawnAcc -= 1;
+                        this.fireSingleAlpha();
+                    }
+                }
+
+                // Posizioni dei nuclei bersaglio in coordinate normalizzate (0..1)
+                const nuclei = this.viewMode === 'atomic'
+                    ? [{ x: 0.58, y: 0.50, z: this.nuclearZ }]
+                    : [
+                        { x: 0.54, y: 0.28, z: this.nuclearZ },
+                        { x: 0.54, y: 0.50, z: this.nuclearZ },
+                        { x: 0.54, y: 0.72, z: this.nuclearZ },
+                        { x: 0.62, y: 0.39, z: this.nuclearZ },
+                        { x: 0.62, y: 0.61, z: this.nuclearZ }
+                    ];
+
+                // Costante di repulsione coulombiana scalata su Z
+                const kCoulomb = (this.nuclearZ / 79) * 0.0024;
+                const subSteps = 5;
+                const sDt = dt / subSteps;
+
+                for (let i = this.alphas.length - 1; i >= 0; i--) {
+                    const p = this.alphas[i];
+
+                    for (let s = 0; s < subSteps; s++) {
+                        let ax = 0;
+                        let ay = 0;
+
+                        for (const nuc of nuclei) {
+                            const dx = p.x - nuc.x;
+                            const dy = p.y - nuc.y;
+                            const distSq = dx * dx + dy * dy;
+                            const dist = Math.sqrt(distSq);
+
+                            // Limite minimo fisico al raggio nucleare
+                            const minR = this.viewMode === 'atomic' ? 0.022 : 0.015;
+                            const effectiveDistSq = Math.max(distSq, minR * minR);
+                            const force = kCoulomb / effectiveDistSq;
+
+                            ax += (dx / Math.max(dist, 0.001)) * force;
+                            ay += (dy / Math.max(dist, 0.001)) * force;
+                        }
+
+                        p.vx += ax * sDt;
+                        p.vy += ay * sDt;
+                        p.x += p.vx * sDt;
+                        p.y += p.vy * sDt;
+                    }
+
+                    p.trail.push({ x: p.x, y: p.y });
+                    if (p.trail.length > 42) p.trail.shift();
+
+                    // Classifica la traiettoria quando ha superato la zona di interazione o è rimbalzata indietro
+                    if (!p.classified && (p.x > 0.74 || p.vx < 0 || p.y < 0.05 || p.y > 0.95)) {
+                        p.classified = true;
+                        this.stats.total++;
+                        const angleDeg = Math.abs(Math.atan2(p.vy, p.vx) * 180 / Math.PI);
+
+                        if (p.vx < 0 || angleDeg > 90) {
+                            p.category = 'bounced';
+                            p.color = '#fb7185';
+                            this.stats.bounced++;
+                        } else if (angleDeg > 8) {
+                            p.category = 'deflected';
+                            p.color = '#fbbf24';
+                            this.stats.deflected++;
+                        } else {
+                            p.category = 'undeflected';
+                            p.color = '#38bdf8';
+                            this.stats.undeflected++;
+                        }
+                    }
+
+                    // Rimuovi particelle uscite dal campo visivo
+                    if (p.x > 1.05 || p.x < -0.05 || p.y < -0.05 || p.y > 1.05) {
+                        this.alphas.splice(i, 1);
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                // 1. Sorgente radioattiva (Blocco di piombo con fenditura a sinistra)
+                const srcX = w * 0.06;
+                const srcY = h * 0.50;
+                ctx.fillStyle = '#141e33';
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(srcX - 24, srcY - 34, 34, 68, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(srcX - 7, srcY, 6, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Sorgente α', srcX - 6, srcY + 50);
+
+                // 2. Schermo rivelatore circolare (Solfuro di zinco) a destra e ai lati
+                ctx.strokeStyle = 'rgba(52, 211, 153, 0.35)';
+                ctx.lineWidth = 6;
+                ctx.beginPath();
+                ctx.arc(w * 0.58, h * 0.50, Math.min(w * 0.38, h * 0.44), -Math.PI * 0.82, Math.PI * 0.82);
+                ctx.stroke();
+
+                ctx.fillStyle = '#34d399';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                ctx.fillText('Schermo Rivelatore (ZnS)', w * 0.94, h * 0.12);
+
+                // 3. Rappresentazione del bersaglio (Vista Atomica vs Vista Lamina Macroscopica)
+                if (this.viewMode === 'atomic') {
+                    const cx = w * 0.58;
+                    const cy = h * 0.50;
+                    const atomR = Math.min(w, h) * 0.38;
+
+                    // Nube elettronica esterna (spazio quasi vuoto)
+                    const cloudGrad = ctx.createRadialGradient(cx, cy, 8, cx, cy, atomR);
+                    cloudGrad.addColorStop(0, 'rgba(56, 189, 248, 0.14)');
+                    cloudGrad.addColorStop(0.6, 'rgba(56, 189, 248, 0.05)');
+                    cloudGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+                    ctx.fillStyle = cloudGrad;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, atomR, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+                    ctx.setLineDash([4, 4]);
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, atomR, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.fillStyle = 'rgba(148, 163, 184, 0.75)';
+                    ctx.font = '11px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Spazio vuoto occupato dalla nube elettronica', cx, cy - atomR + 18);
+
+                    // Nucleo centrale minuscolo e densissimo
+                    const nucR = 6 + (this.nuclearZ / 79) * 6;
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, nucR, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#fef08a';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.fillText(`Nucleo (+${this.nuclearZ}e)`, cx, cy + nucR + 16);
+                } else {
+                    // Vista Macroscopica: Reticolo cristallino della lamina metallica
+                    const foilX = w * 0.58;
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.22)';
+                    ctx.lineWidth = 14;
+                    ctx.beginPath();
+                    ctx.moveTo(foilX, h * 0.14);
+                    ctx.lineTo(foilX, h * 0.86);
+                    ctx.stroke();
+
+                    const nuclei = [
+                        { x: 0.54, y: 0.28 },
+                        { x: 0.54, y: 0.50 },
+                        { x: 0.54, y: 0.72 },
+                        { x: 0.62, y: 0.39 },
+                        { x: 0.62, y: 0.61 }
+                    ];
+                    for (const n of nuclei) {
+                        const nx = n.x * w;
+                        const ny = n.y * h;
+                        ctx.strokeStyle = 'rgba(56, 189, 248, 0.18)';
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.arc(nx, ny, h * 0.10, 0, Math.PI * 2);
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#fbbf24';
+                        ctx.beginPath();
+                        ctx.arc(nx, ny, 4.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = '11px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`Lamina di ${this.getElementLabel()}`, foilX, h * 0.11);
+                }
+
+                // 4. Traiettorie e Particelle Alfa (+2e)
+                for (const p of this.alphas) {
+                    if (p.trail.length > 1) {
+                        ctx.beginPath();
+                        for (let i = 0; i < p.trail.length; i++) {
+                            const pt = p.trail[i];
+                            const px = pt.x * w;
+                            const py = pt.y * h;
+                            if (i === 0) ctx.moveTo(px, py);
+                            else ctx.lineTo(px, py);
+                        }
+                        ctx.strokeStyle = p.color;
+                        ctx.globalAlpha = 0.55;
+                        ctx.lineWidth = 1.8;
+                        ctx.stroke();
+                        ctx.globalAlpha = 1.0;
+                    }
+
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x * w, p.y * h, 3.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // 5. Legenda colori traiettorie in basso a sinistra
+                ctx.textAlign = 'left';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText('● Indisturbate (>99%)', 16, h - 42);
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillText('● Deviate leggermente', 16, h - 26);
+                ctx.fillStyle = '#fb7185';
+                ctx.fillText('● Rimbalzate indietro (~1 su 8.000)', 16, h - 10);
+            }
+        };
+
+        // =========================================================================
+        // 4. LABORATORIO 2: CRISI DEL SISTEMA SOLARE VS LIVELLI DI BOHR
+        // =========================================================================
+        const BOHR_TRANSITIONS = [
+            { id: 'n3_n2', targetN: 3, label: 'Fotone Rosso (1,89 eV)', lambdaNm: 656, color: '#fb7185', desc: 'Salto n=2 → n=3, poi emette luce Rossa (656 nm)' },
+            { id: 'n4_n2', targetN: 4, label: 'Fotone Ciano (2,55 eV)', lambdaNm: 486, color: '#38bdf8', desc: 'Salto n=2 → n=4, poi emette luce Ciano (486 nm)' },
+            { id: 'n3_n1', targetN: 3, fromN1: true, label: 'Fotone UV Lyman (12,1 eV)', lambdaNm: 103, color: '#a78bfa', desc: 'Salto n=1 → n=3, poi emette luce UV/Visibile' },
+            { id: 'wrong', targetN: null, label: 'Fotone Sbagliato (2,15 eV)', lambdaNm: 576, color: '#94a3b8', desc: 'Energia intermedia non permessa: attraversa l\'atomo senza essere assorbito!' }
+        ];
+
+        const simSolarCrisis = {
+            // Lato sinistro: Modello Planetario Classico (spirale di collasso)
+            classical: {
+                running: true,
+                radiusNorm: 1.0, // 1.0 -> 0.08 (collasso)
+                angle: 0,
+                elapsedPs: 0,    // Picosecondi (10^-12 s; collasso completo a 10 ps = 10^-11 s)
+                collapsed: false,
+                trail: [],
+                ripples: [],
+                rippleTimer: 0
+            },
+            // Lato destro: Livelli Quantizzati di Bohr
+            bohr: {
+                currentN: 1,     // 1, 2, 3, 4
+                angle: 0,
+                excitedTimer: 0,
+                incomingPhoton: null,
+                emittedPhoton: null,
+                statusText: 'Stato fondamentale (n = 1)'
+            },
+            init() {
+                this.resetClassical();
+                this.bohr.currentN = 1;
+                this.bohr.angle = 0;
+                this.bohr.excitedTimer = 0;
+                this.bohr.incomingPhoton = null;
+                this.bohr.emittedPhoton = null;
+                this.bohr.statusText = 'Stato fondamentale (n = 1)';
+            },
+            resetClassical() {
+                this.classical.running = true;
+                this.classical.radiusNorm = 1.0;
+                this.classical.angle = 0;
+                this.classical.elapsedPs = 0;
+                this.classical.collapsed = false;
+                this.classical.trail = [];
+                this.classical.ripples = [];
+                this.classical.rippleTimer = 0;
+            },
+            sendPhoton(presetId) {
+                const tr = BOHR_TRANSITIONS.find(t => t.id === presetId);
+                if (!tr) return;
+
+                this.bohr.emittedPhoton = null;
+                this.bohr.incomingPhoton = {
+                    progress: 0,
+                    preset: tr,
+                    absorbed: false,
+                    passedThrough: false
+                };
+            },
+            update(dt) {
+                // --- Aggiornamento Lato Sinistro (Collasso Classico) ---
+                const cl = this.classical;
+                if (cl.running && !cl.collapsed) {
+                    cl.elapsedPs += dt * 2.8; // ~3.5 secondi per simulare 10 picosecondi (10^-11 s)
+                    const progress = Math.min(1, cl.elapsedPs / 10.0);
+                    // Decadimento accelerato del raggio: r(t) ~ (1 - t/T)^(1/3)
+                    cl.radiusNorm = Math.max(0.06, Math.pow(Math.max(0, 1 - progress), 0.42));
+
+                    // Velocità angolare aumenta man mano che l'orbita si stringe (legge di Keplero)
+                    const omega = 4.2 / Math.pow(cl.radiusNorm, 1.15);
+                    cl.angle += omega * dt;
+
+                    cl.trail.push({ r: cl.radiusNorm, a: cl.angle });
+                    if (cl.trail.length > 140) cl.trail.shift();
+
+                    cl.rippleTimer += dt;
+                    if (cl.rippleTimer >= 0.24) {
+                        cl.rippleTimer = 0;
+                        cl.ripples.push({ r: 10, alpha: 0.75 });
+                    }
+
+                    if (progress >= 1) {
+                        cl.collapsed = true;
+                        cl.running = false;
+                        cl.elapsedPs = 10.0;
+                    }
+                }
+
+                for (let i = cl.ripples.length - 1; i >= 0; i--) {
+                    cl.ripples[i].r += dt * 75;
+                    cl.ripples[i].alpha -= dt * 0.48;
+                    if (cl.ripples[i].alpha <= 0) cl.ripples.splice(i, 1);
+                }
+
+                // --- Aggiornamento Lato Destro (Atomo di Bohr) ---
+                const bh = this.bohr;
+                bh.angle += (3.4 / bh.currentN) * dt;
+
+                if (bh.incomingPhoton) {
+                    bh.incomingPhoton.progress += dt * 1.35;
+                    const p = bh.incomingPhoton;
+
+                    if (!p.absorbed && !p.passedThrough && p.progress >= 0.48) {
+                        if (p.preset.targetN !== null) {
+                            // Fotone con energia quantizzata esatta: assorbito!
+                            p.absorbed = true;
+                            bh.currentN = p.preset.targetN;
+                            bh.excitedTimer = 1.6;
+                            bh.statusText = `Assorbito! Salto al livello n = ${bh.currentN}`;
+                            bh.incomingPhoton = null;
+                        } else {
+                            // Fotone sbagliato: non corrisponde a nessun salto permesso, prosegue indisturbato!
+                            p.passedThrough = true;
+                            bh.statusText = 'Fotone ignorato: energia non quantizzata!';
+                        }
+                    } else if (p.progress >= 1.05) {
+                        bh.incomingPhoton = null;
+                    }
+                }
+
+                // Diseccitazione spontanea con emissione di un fotone visibile
+                if (bh.excitedTimer > 0) {
+                    bh.excitedTimer -= dt;
+                    if (bh.excitedTimer <= 0) {
+                        const prevN = bh.currentN;
+                        bh.currentN = 1;
+                        const emitColor = prevN === 4 ? '#38bdf8' : (prevN === 3 ? '#fb7185' : '#a78bfa');
+                        const emitNm = prevN === 4 ? 486 : (prevN === 3 ? 656 : 122);
+                        bh.emittedPhoton = {
+                            progress: 0,
+                            color: emitColor,
+                            lambdaNm: emitNm
+                        };
+                        bh.statusText = `Ritorno a n = 1 · Emesso fotone ${emitNm} nm`;
+                    }
+                }
+
+                if (bh.emittedPhoton) {
+                    bh.emittedPhoton.progress += dt * 1.1;
+                    if (bh.emittedPhoton.progress >= 1.1) {
+                        bh.emittedPhoton = null;
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const midX = w * 0.50;
+
+                // Linea divisoria verticale
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(midX, h * 0.08);
+                ctx.lineTo(midX, h * 0.92);
+                ctx.stroke();
+
+                // =========================================================
+                // LATO SINISTRO: MODELLO PLANETARIO CLASSICO (INSTABILE)
+                // =========================================================
+                const leftCX = w * 0.25;
+                const leftCY = h * 0.49;
+                const maxRLeft = Math.min(w * 0.19, h * 0.32);
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fb7185';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText('1. Modello Planetario Classico', leftCX, h * 0.10);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText('Irra­gia energia e collassa nel nucleo', leftCX, h * 0.145);
+
+                // Onde elettromagnetiche irradiate verso l'esterno (Maxwell)
+                const cl = this.classical;
+                for (const rip of cl.ripples) {
+                    ctx.strokeStyle = `rgba(251, 113, 133, ${Math.max(0, rip.alpha * 0.55)})`;
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.arc(leftCX, leftCY, rip.r, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                // Scia a spirale dell'elettrone che precipita
+                if (cl.trail.length > 1) {
+                    ctx.beginPath();
+                    for (let i = 0; i < cl.trail.length; i++) {
+                        const pt = cl.trail[i];
+                        const px = leftCX + Math.cos(pt.a) * (pt.r * maxRLeft);
+                        const py = leftCY + Math.sin(pt.a) * (pt.r * maxRLeft);
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+                    ctx.lineWidth = 1.6;
+                    ctx.stroke();
+                }
+
+                // Nucleo sinistro
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(leftCX, leftCY, 8, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Elettrone classico
+                const ex = leftCX + Math.cos(cl.angle) * (cl.radiusNorm * maxRLeft);
+                const ey = leftCY + Math.sin(cl.angle) * (cl.radiusNorm * maxRLeft);
+                ctx.fillStyle = cl.collapsed ? '#fb7185' : '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(ex, ey, 5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Timer picosecondi e avviso collasso
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.fillStyle = cl.collapsed ? '#fb7185' : '#cbd5e1';
+                const timerTxt = cl.collapsed
+                    ? 'COLLASSO ATOMICO! (t = 10⁻¹¹ s)'
+                    : `Tempo trascorso: ${cl.elapsedPs.toFixed(1)} × 10⁻¹² s`;
+                ctx.fillText(timerTxt, leftCX, h - 18);
+
+                // =========================================================
+                // LATO DESTRO: LIVELLI QUANTIZZATI DI BOHR (STABILI)
+                // =========================================================
+                const rightCX = w * 0.75;
+                const rightCY = h * 0.49;
+                const maxRRight = Math.min(w * 0.20, h * 0.34);
+
+                ctx.fillStyle = '#34d399';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText('2. Livelli Quantizzati di Bohr', rightCX, h * 0.10);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText('Orbite discrete: stabile senza irradiare', rightCX, h * 0.145);
+
+                // Disegna i 4 livelli energetici discreti n = 1, 2, 3, 4
+                const bh = this.bohr;
+                for (let n = 1; n <= 4; n++) {
+                    const r = (n / 4) * maxRRight;
+                    const isCurrent = (bh.currentN === n);
+                    ctx.strokeStyle = isCurrent ? 'rgba(52, 211, 153, 0.8)' : 'rgba(148, 163, 184, 0.24)';
+                    ctx.setLineDash(isCurrent ? [] : [3, 4]);
+                    ctx.lineWidth = isCurrent ? 2 : 1.2;
+                    ctx.beginPath();
+                    ctx.arc(rightCX, rightCY, r, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.fillStyle = isCurrent ? '#34d399' : '#64748b';
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.fillText(`n=${n}`, rightCX, rightCY - r - 4);
+                }
+
+                // Nucleo destro
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(rightCX, rightCY, 8, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Elettrone quantizzato sul livello n corrente
+                const currR = (bh.currentN / 4) * maxRRight;
+                const bx = rightCX + Math.cos(bh.angle) * currR;
+                const by = rightCY + Math.sin(bh.angle) * currR;
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(bx, by, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Fotone in arrivo (pacchetto d'onda sinusoidale)
+                if (bh.incomingPhoton) {
+                    const p = bh.incomingPhoton;
+                    const startX = midX + 14;
+                    const endX = w - 14;
+                    const px = startX + p.progress * (endX - startX);
+                    const py = rightCY;
+                    this.drawWavePacket(px, py, p.preset.color, 1);
+                }
+
+                // Fotone emesso durante la diseccitazione
+                if (bh.emittedPhoton) {
+                    const ep = bh.emittedPhoton;
+                    const px = bx + ep.progress * (w * 0.22);
+                    const py = by - ep.progress * (h * 0.16);
+                    this.drawWavePacket(px, py, ep.color, 1);
+
+                    ctx.fillStyle = ep.color;
+                    ctx.font = '600 10px "JetBrains Mono", monospace';
+                    ctx.fillText(`hν (${ep.lambdaNm} nm)`, px, py - 12);
+                }
+
+                // Stato livello attivo in basso a destra
+                ctx.fillStyle = '#34d399';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.fillText(bh.statusText, rightCX, h - 18);
+            },
+            drawWavePacket(cx, cy, color, dir) {
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                for (let i = -14; i <= 14; i++) {
+                    const x = cx + i * dir;
+                    const env = Math.exp(-(i * i) / 90);
+                    const y = cy + Math.sin(i * 0.85) * 6 * env;
+                    if (i === -14) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+
+                // Punta freccia
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.arc(cx + 14 * dir, cy, 3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        };
+
+        // =========================================================================
+        // 5. LABORATORIO 3: NUVOLE DI PROBABILITÀ (MODELLO QUANTISTICO)
+        // =========================================================================
+        const ORBITALS_INFO = {
+            '1s': {
+                name: 'Orbitale 1s (Sferico)',
+                energyLevel: 'n = 1, l = 0',
+                desc: 'Simmetria sferica perfetta attorno al nucleo. La densità di probabilità è massima vicino al centro e sfuma gradualmente verso l\'esterno senza mai seguire un anello fisso.'
+            },
+            '2s': {
+                name: 'Orbitale 2s (Sferico con Nodo Radiale)',
+                energyLevel: 'n = 2, l = 0',
+                desc: 'Formato da un guscio interno e un guscio esterno separati da una superficie sferica bianca chiamata "nodo radiale", dove la probabilità di trovare l\'elettrone è esattamente zero!'
+            },
+            '2p': {
+                name: 'Orbitale 2p (Bilobato / A Manubrio)',
+                energyLevel: 'n = 2, l = 1',
+                desc: 'L\'elettrone occupa due lobi simmetrici ai lati del nucleo, separati da un piano nodale centrale dove la probabilità è nulla. È l\'opposto di un\'orbita circolare.'
+            },
+            '3d': {
+                name: 'Orbitale 3d (A Quadrifoglio)',
+                energyLevel: 'n = 3, l = 2',
+                desc: 'Forma complessa a quattro lobi orientati nello spazio. Mostra come le soluzioni dell\'equazione di Schrödinger generino architetture tridimensionali ricchissime.'
+            }
+        };
+
+        const simOrbitals = {
+            selectedOrbital: '1s',  // '1s' | '2s' | '2p' | '3d'
+            showFalseOrbit: true,   // Sovrapposizione didattica della falsa orbita planetaria
+            dots: [],               // Campioni Monte Carlo della posizione (x, y in [-1, 1])
+            planetAngle: 0,
+            init() {
+                this.dots = [];
+                this.sampleDots(380);
+            },
+            setOrbital(orb) {
+                this.selectedOrbital = orb;
+                this.dots = [];
+                this.sampleDots(380);
+            },
+            // Densità di probabilità |psi(x, y)|^2 normalizzata in [-1, 1]^2
+            evalDensity(x, y) {
+                const r = Math.sqrt(x * x + y * y);
+                if (r > 0.98) return 0;
+
+                if (this.selectedOrbital === '1s') {
+                    // |psi_1s|^2 ~ exp(-2 r / a0)
+                    return Math.exp(-4.2 * r);
+                } else if (this.selectedOrbital === '2s') {
+                    // |psi_2s|^2 ~ (2 - r)^2 * exp(-r) -> nodo radiale a r = 0.36
+                    const rho = r * 5.5;
+                    const val = Math.pow(2 - rho, 2) * Math.exp(-rho * 0.85);
+                    return Math.min(1, val * 0.42);
+                } else if (this.selectedOrbital === '2p') {
+                    // |psi_2px|^2 ~ x^2 * exp(-r) -> due lobi orizzontali, piano nodale x = 0
+                    const rho = r * 5.2;
+                    const cosTheta = r > 0.001 ? (x / r) : 0;
+                    const val = (rho * rho) * (cosTheta * cosTheta) * Math.exp(-rho);
+                    return Math.min(1, val * 1.85);
+                } else {
+                    // 3d_xy: 4 lobi a quadrifoglio -> sin^2(2*theta) * r^4 * exp(-r)
+                    const rho = r * 6.0;
+                    const theta = Math.atan2(y, x);
+                    const angular = Math.sin(2 * theta);
+                    const val = Math.pow(rho, 3) * (angular * angular) * Math.exp(-rho * 0.95);
+                    return Math.min(1, val * 0.85);
+                }
+            },
+            sampleDots(count) {
+                let added = 0;
+                let guard = 0;
+                while (added < count && guard < count * 60) {
+                    guard++;
+                    const x = (Math.random() - 0.5) * 2;
+                    const y = (Math.random() - 0.5) * 2;
+                    const prob = this.evalDensity(x, y);
+                    if (Math.random() < prob) {
+                        this.dots.push({ x, y });
+                        added++;
+                        if (this.dots.length > 1800) {
+                            this.dots.shift();
+                        }
+                    }
+                }
+            },
+            update(dt) {
+                this.planetAngle += dt * 3.0;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const cx = w * 0.50;
+                const cy = h * 0.50;
+                const scaleR = Math.min(w, h) * 0.40;
+
+                // 1. Griglia polare di riferimento molto tenue
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.10)';
+                ctx.lineWidth = 1;
+                for (let f = 0.25; f <= 1.0; f += 0.25) {
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, scaleR * f, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                ctx.beginPath();
+                ctx.moveTo(cx - scaleR, cy);
+                ctx.lineTo(cx + scaleR, cy);
+                ctx.moveTo(cx, cy - scaleR);
+                ctx.lineTo(cx, cy + scaleR);
+                ctx.stroke();
+
+                // 2. Alone continuo della densità di probabilità |psi|^2
+                const orbColor = this.selectedOrbital === '1s' ? '56, 189, 248'
+                    : this.selectedOrbital === '2s' ? '52, 211, 153'
+                    : this.selectedOrbital === '2p' ? '167, 139, 250'
+                    : '251, 191, 36';
+
+                // 3. Puntini delle singole misure di posizione (Nube Quantistica)
+                ctx.fillStyle = `rgba(${orbColor}, 0.85)`;
+                for (const d of this.dots) {
+                    const px = cx + d.x * scaleR;
+                    const py = cy + d.y * scaleR;
+                    ctx.beginPath();
+                    ctx.arc(px, py, 2.0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Evidenzia l'ultima misura singola effettuata con un mirino
+                if (this.dots.length > 0) {
+                    const last = this.dots[this.dots.length - 1];
+                    const lx = cx + last.x * scaleR;
+                    const ly = cy + last.y * scaleR;
+                    ctx.strokeStyle = '#f8fafc';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.arc(lx, ly, 6, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                // 4. Sovrapposizione opzionale della FALSA traiettoria planetaria
+                if (this.showFalseOrbit) {
+                    const fakeR = scaleR * 0.56;
+                    ctx.strokeStyle = 'rgba(251, 113, 133, 0.55)';
+                    ctx.setLineDash([5, 5]);
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, fakeR, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    const fx = cx + Math.cos(this.planetAngle) * fakeR;
+                    const fy = cy + Math.sin(this.planetAngle) * fakeR;
+                    ctx.fillStyle = '#fb7185';
+                    ctx.beginPath();
+                    ctx.arc(fx, fy, 4.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#fda4af';
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'left';
+                    ctx.fillText('✕ Falsa orbita planetaria (binario fisso)', 16, h - 14);
+                }
+
+                // 5. Nucleo atomico al centro
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Intestazione orbitale attivo nel canvas
+                const info = ORBITALS_INFO[this.selectedOrbital];
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(info.name, 16, 24);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.fillText(`Numeri quantici: ${info.energyLevel}`, 16, 40);
+            }
+        };
+
+        // =========================================================================
+        // 6. LABORATORIO 4: COSTRUISCI UN ATOMO (Z = 1 .. 10)
+        // =========================================================================
+        const ELEMENTS_DATA = {
+            1: { symbol: 'H', name: 'Idrogeno', stableN: [0, 1] },
+            2: { symbol: 'He', name: 'Elio', stableN: [1, 2] },
+            3: { symbol: 'Li', name: 'Litio', stableN: [3, 4] },
+            4: { symbol: 'Be', name: 'Berillio', stableN: [5] },
+            5: { symbol: 'B', name: 'Boro', stableN: [5, 6] },
+            6: { symbol: 'C', name: 'Carbonio', stableN: [6, 7] },
+            7: { symbol: 'N', name: 'Azoto', stableN: [7, 8] },
+            8: { symbol: 'O', name: 'Ossigeno', stableN: [8, 9, 10] },
+            9: { symbol: 'F', name: 'Fluoro', stableN: [10] },
+            10: { symbol: 'Ne', name: 'Neon', stableN: [10, 11, 12] }
+        };
+
+        const simBuilder = {
+            protons: 6,    // 1 .. 10
+            neutrons: 6,   // 0 .. 14
+            electrons: 6,  // 0 .. 10
+            phase: 0,
+            init() {
+                this.protons = 6;
+                this.neutrons = 6;
+                this.electrons = 6;
+            },
+            setPreset(z, n, e) {
+                this.protons = z;
+                this.neutrons = n;
+                this.electrons = e;
+            },
+            isNucleusStable() {
+                const el = ELEMENTS_DATA[this.protons];
+                if (!el) return false;
+                return el.stableN.includes(this.neutrons);
+            },
+            getChargeInfo() {
+                const net = this.protons - this.electrons;
+                if (net === 0) return { net: 0, label: 'Atomo Neutro', color: '#34d399', badge: '0' };
+                if (net > 0) return { net, label: `Ione Positivo (Catione +${net})`, color: '#fbbf24', badge: `+${net}` };
+                return { net, label: `Ione Negativo (Anione ${net})`, color: '#38bdf8', badge: `${net}` };
+            },
+            getElectronConfig() {
+                const e = this.electrons;
+                if (e === 0) return 'Nessun elettrone (Nucleo nudo)';
+                const s1 = Math.min(2, e);
+                const s2 = Math.max(0, Math.min(2, e - 2));
+                const p2 = Math.max(0, Math.min(6, e - 4));
+                const parts = [];
+                if (s1 > 0) parts.push(`1s${this.toSuperscript(s1)}`);
+                if (s2 > 0) parts.push(`2s${this.toSuperscript(s2)}`);
+                if (p2 > 0) parts.push(`2p${this.toSuperscript(p2)}`);
+                return parts.join(' ');
+            },
+            toSuperscript(num) {
+                const map = { '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶' };
+                return map[String(num)] || String(num);
+            },
+            update(dt) {
+                this.phase += dt * 1.4;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const cx = w * 0.42;
+                const cy = h * 0.50;
+                const maxR = Math.min(w * 0.34, h * 0.42);
+
+                const isStable = this.isNucleusStable();
+                const jitterX = isStable ? 0 : Math.sin(this.phase * 22) * 1.8;
+                const jitterY = isStable ? 0 : Math.cos(this.phase * 19) * 1.8;
+
+                // 1. Disegna gli Orbitali / Gusci Elettronici Quantizzati (1s e 2s/2p)
+                const e = this.electrons;
+                const s1Count = Math.min(2, e);
+                const outerCount = Math.max(0, e - 2);
+
+                // Guscio n = 2 (2s + 2p)
+                if (outerCount > 0) {
+                    const r2 = maxR * 0.92;
+                    const grad2 = ctx.createRadialGradient(cx, cy, r2 * 0.45, cx, cy, r2);
+                    grad2.addColorStop(0, 'rgba(167, 139, 250, 0.02)');
+                    grad2.addColorStop(0.75, `rgba(167, 139, 250, ${0.08 + outerCount * 0.018})`);
+                    grad2.addColorStop(1, 'rgba(167, 139, 250, 0)');
+                    ctx.fillStyle = grad2;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, r2, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.strokeStyle = 'rgba(167, 139, 250, 0.32)';
+                    ctx.setLineDash([4, 4]);
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, r2 * 0.85, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                // Guscio n = 1 (1s)
+                if (s1Count > 0) {
+                    const r1 = maxR * 0.46;
+                    const grad1 = ctx.createRadialGradient(cx, cy, 8, cx, cy, r1);
+                    grad1.addColorStop(0, 'rgba(56, 189, 248, 0.22)');
+                    grad1.addColorStop(1, 'rgba(56, 189, 248, 0)');
+                    ctx.fillStyle = grad1;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, r1, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+                    ctx.setLineDash([3, 3]);
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, r1 * 0.82, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                // 2. Disegna gli Elettroni distribuiti negli orbitali
+                for (let i = 0; i < s1Count; i++) {
+                    const ang = this.phase + i * Math.PI;
+                    const r = maxR * 0.38;
+                    const ex = cx + Math.cos(ang) * r;
+                    const ey = cy + Math.sin(ang) * r;
+                    this.drawElectronDot(ex, ey, '#38bdf8');
+                }
+                for (let i = 0; i < outerCount; i++) {
+                    const ang = -this.phase * 0.7 + (i / outerCount) * Math.PI * 2;
+                    const r = maxR * 0.78;
+                    const ex = cx + Math.cos(ang) * r;
+                    const ey = cy + Math.sin(ang) * r;
+                    this.drawElectronDot(ex, ey, '#a78bfa');
+                }
+
+                // 3. Disegna il Nucleo (Cluster compatto di Protoni e Neutroni con fillotassi)
+                const nucleons = [];
+                const totalNuc = this.protons + this.neutrons;
+                for (let i = 0; i < this.protons; i++) nucleons.push('p');
+                for (let i = 0; i < this.neutrons; i++) nucleons.push('n');
+
+                // Mescola deterministicamente protoni e neutroni per una disposizione realistica
+                nucleons.sort((a, b) => (a === b ? 0 : (Math.sin(nucleons.length * 7) > 0 ? 1 : -1)));
+
+                const nucCenterX = cx + jitterX;
+                const nucCenterY = cy + jitterY;
+
+                for (let idx = 0; idx < totalNuc; idx++) {
+                    const angle = idx * 2.39996; // Angolo aureo
+                    const radius = idx === 0 ? 0 : Math.sqrt(idx) * 5.2;
+                    const nx = nucCenterX + Math.cos(angle) * radius;
+                    const ny = nucCenterY + Math.sin(angle) * radius;
+
+                    const isProton = idx < this.protons;
+                    ctx.fillStyle = isProton ? '#fb7185' : '#94a3b8';
+                    ctx.strokeStyle = '#070b14';
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.arc(nx, ny, 5.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+
+                // 4. Riquadro Simbolo Chimico (stile Tavola Periodica) in alto a destra del canvas
+                const el = ELEMENTS_DATA[this.protons];
+                const charge = this.getChargeInfo();
+                const cardW = 128;
+                const cardH = 136;
+                const cardX = w - cardW - 18;
+                const cardY = 18;
+
+                ctx.fillStyle = 'rgba(13, 20, 34, 0.92)';
+                ctx.strokeStyle = isStable ? '#32466e' : '#fb7185';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.roundRect(cardX, cardY, cardW, cardH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                // Numero Atomico Z in alto a sinistra
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#fb7185';
+                ctx.font = '600 13px "JetBrains Mono", monospace';
+                ctx.fillText(`Z = ${this.protons}`, cardX + 12, cardY + 22);
+
+                // Carica netta in alto a destra
+                ctx.textAlign = 'right';
+                ctx.fillStyle = charge.color;
+                ctx.font = '600 12px "JetBrains Mono", monospace';
+                ctx.fillText(charge.badge, cardX + cardW - 12, cardY + 22);
+
+                // Simbolo Chimico grande al centro
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '700 42px Inter, sans-serif';
+                ctx.fillText(el.symbol, cardX + cardW / 2, cardY + 72);
+
+                // Nome Elemento e Numero di Massa A
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(el.name, cardX + cardW / 2, cardY + 95);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.fillText(`Massa A = ${this.protons + this.neutrons}`, cardX + cardW / 2, cardY + 116);
+
+                // 5. Legenda particelle in basso a sinistra
+                ctx.textAlign = 'left';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillStyle = '#fb7185';
+                ctx.fillText(`● Protoni (+1): ${this.protons}`, 16, h - 42);
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillText(`● Neutroni (0): ${this.neutrons}`, 16, h - 26);
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText(`● Elettroni (-1): ${this.electrons}`, 16, h - 10);
+            },
+            drawElectronDot(x, y, color) {
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#070b14';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            }
+        };
+
+        // =========================================================================
+        // 7. CONTROLLI DINAMICI E PANNELLO METRICHE PER CIASCUNA SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'rutherford') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Scala di Osservazione</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="ru-view-atomic" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simRutherford.viewMode === 'atomic' ? 'bg-sky-500/20 border-atom-cyan text-sky-200' : 'bg-lab-800 border-lab-600 text-slate-300'}">
+                                Scala Atomica (1 Nucleo)
+                            </button>
+                            <button id="ru-view-macro" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simRutherford.viewMode === 'macro' ? 'bg-sky-500/20 border-atom-cyan text-sky-200' : 'bg-lab-800 border-lab-600 text-slate-300'}">
+                                Lamina Metallica (Reticolo)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Materiale della Lamina (Carica Nucleare Z)</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button data-z="6" class="ru-z-btn px-2 py-2 rounded-lg text-xs font-medium border transition ${simRutherford.nuclearZ === 6 ? 'bg-amber-500/20 border-atom-amber text-amber-200' : 'bg-lab-800 border-lab-600 text-slate-300'}">
+                                Carbonio (Z=6)
+                            </button>
+                            <button data-z="47" class="ru-z-btn px-2 py-2 rounded-lg text-xs font-medium border transition ${simRutherford.nuclearZ === 47 ? 'bg-amber-500/20 border-atom-amber text-amber-200' : 'bg-lab-800 border-lab-600 text-slate-300'}">
+                                Argento (Z=47)
+                            </button>
+                            <button data-z="79" class="ru-z-btn px-2 py-2 rounded-lg text-xs font-medium border transition ${simRutherford.nuclearZ === 79 ? 'bg-amber-500/20 border-atom-amber text-amber-200' : 'bg-lab-800 border-lab-600 text-slate-300'}">
+                                Oro (Z=79)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button id="ru-fire-one" class="px-3 py-2.5 rounded-lg text-xs font-medium bg-lab-800 hover:bg-lab-700 text-slate-200 border border-lab-600 transition">
+                            Spara 1 Particella α
+                        </button>
+                        <button id="ru-beam-toggle" class="px-3 py-2.5 rounded-lg text-xs font-semibold border transition ${simRutherford.continuousBeam ? 'bg-emerald-500/20 border-atom-emerald text-emerald-200' : 'bg-lab-800 border-lab-600 text-slate-300'}">
+                            Fascio Continuo: ${simRutherford.continuousBeam ? 'ON' : 'OFF'}
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('ru-view-atomic').addEventListener('click', () => {
+                    simRutherford.viewMode = 'atomic';
+                    simRutherford.alphas = [];
+                    renderControlsForTab('rutherford');
+                });
+                document.getElementById('ru-view-macro').addEventListener('click', () => {
+                    simRutherford.viewMode = 'macro';
+                    simRutherford.alphas = [];
+                    renderControlsForTab('rutherford');
+                });
+                document.querySelectorAll('.ru-z-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simRutherford.nuclearZ = Number(btn.dataset.z);
+                        simRutherford.resetStats();
+                        renderControlsForTab('rutherford');
+                        updateMetricsPanel();
+                    });
+                });
+                document.getElementById('ru-fire-one').addEventListener('click', () => {
+                    simRutherford.fireSingleAlpha();
+                });
+                document.getElementById('ru-beam-toggle').addEventListener('click', () => {
+                    simRutherford.continuousBeam = !simRutherford.continuousBeam;
+                    renderControlsForTab('rutherford');
+                });
+            }
+
+            if (tab === 'solarcrisis') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">1. Modello Planetario Classico (Sinistra)</label>
+                        <button id="sc-restart-classical" class="w-full px-3.5 py-2 rounded-lg text-xs font-medium bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-atom-rose transition">
+                            Riavvia Spirale di Collasso Classico
+                        </button>
+                    </div>
+
+                    <div class="pt-1">
+                        <label class="block text-xs font-medium text-slate-300 mb-2">2. Atomo di Bohr (Destra) — Spara un Fotone</label>
+                        <div class="grid grid-cols-1 gap-2">
+                            ${BOHR_TRANSITIONS.map(t => `
+                                <button data-photon="${t.id}" class="sc-photon-btn px-3 py-2 rounded-lg text-xs font-medium border text-left flex items-center justify-between bg-lab-800 hover:bg-lab-700 border-lab-600 text-slate-200 transition">
+                                    <span>${t.label}</span>
+                                    <span class="font-mono text-[11px]" style="color: ${t.color}">λ = ${t.lambdaNm} nm</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('sc-restart-classical').addEventListener('click', () => {
+                    simSolarCrisis.resetClassical();
+                });
+
+                document.querySelectorAll('.sc-photon-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simSolarCrisis.sendPhoton(btn.dataset.photon);
+                    });
+                });
+            }
+
+            if (tab === 'orbitals') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Forma dell'Orbitale Quantistico</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button data-orb="1s" class="orb-select-btn px-3 py-2 rounded-lg text-xs font-medium border transition ${simOrbitals.selectedOrbital === '1s' ? 'bg-sky-500/20 border-atom-cyan text-sky-200' : 'bg-lab-800 border-lab-600 text-slate-300'}">
+                                1s (Sferico)
+                            </button>
+                            <button data-orb="2s" class="orb-select-btn px-3 py-2 rounded-lg text-xs font-medium border transition ${simOrbitals.selectedOrbital === '2s' ? 'bg-emerald-500/20 border-atom-emerald text-emerald-200' : 'bg-lab-800 border-lab-600 text-slate-300'}">
+                                2s (Con Nodo)
+                            </button>
+                            <button data-orb="2p" class="orb-select-btn px-3 py-2 rounded-lg text-xs font-medium border transition ${simOrbitals.selectedOrbital === '2p' ? 'bg-violet-500/20 border-atom-violet text-violet-200' : 'bg-lab-800 border-lab-600 text-slate-300'}">
+                                2p (A Manubrio)
+                            </button>
+                            <button data-orb="3d" class="orb-select-btn px-3 py-2 rounded-lg text-xs font-medium border transition ${simOrbitals.selectedOrbital === '3d' ? 'bg-amber-500/20 border-atom-amber text-amber-200' : 'bg-lab-800 border-lab-600 text-slate-300'}">
+                                3d (Quadrifoglio)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Misura la Posizione dell'Elettrone</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="orb-sample-1" class="px-3 py-2 rounded-lg text-xs font-medium bg-lab-800 hover:bg-lab-700 text-slate-200 border border-lab-600 transition">
+                                +1 Misura Singola
+                            </button>
+                            <button id="orb-sample-500" class="px-3 py-2 rounded-lg text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-atom-cyan transition">
+                                +500 Misure (Nuvola)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button id="orb-toggle-false" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simOrbitals.showFalseOrbit ? 'bg-rose-500/20 border-atom-rose text-rose-200' : 'bg-lab-800 border-lab-600 text-slate-300'}">
+                            Falsa Orbita: ${simOrbitals.showFalseOrbit ? 'ON' : 'OFF'}
+                        </button>
+                        <button id="orb-clear-dots" class="px-3 py-2 rounded-lg text-xs font-medium bg-lab-800 hover:bg-lab-700 text-slate-300 border border-lab-600 transition">
+                            Azzera Punti
+                        </button>
+                    </div>
+                `;
+
+                document.querySelectorAll('.orb-select-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simOrbitals.setOrbital(btn.dataset.orb);
+                        renderControlsForTab('orbitals');
+                        updateMetricsPanel();
+                    });
+                });
+
+                document.getElementById('orb-sample-1').addEventListener('click', () => {
+                    simOrbitals.sampleDots(1);
+                    updateMetricsPanel();
+                });
+
+                document.getElementById('orb-sample-500').addEventListener('click', () => {
+                    simOrbitals.sampleDots(500);
+                    updateMetricsPanel();
+                });
+
+                document.getElementById('orb-toggle-false').addEventListener('click', () => {
+                    simOrbitals.showFalseOrbit = !simOrbitals.showFalseOrbit;
+                    renderControlsForTab('orbitals');
+                });
+
+                document.getElementById('orb-clear-dots').addEventListener('click', () => {
+                    simOrbitals.dots = [];
+                    updateMetricsPanel();
+                });
+            }
+
+            if (tab === 'builder') {
+                ui.controlsContainer.innerHTML = `
+                    <div class="space-y-2.5">
+                        <!-- Protoni -->
+                        <div class="flex items-center justify-between bg-lab-800/80 px-3 py-2 rounded-lg border border-lab-700">
+                            <div>
+                                <div class="text-xs font-semibold text-rose-300">Protoni (+1)</div>
+                                <div class="text-[11px] text-slate-400">Definisce l'elemento (Z)</div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button id="bld-p-minus" class="w-8 h-8 rounded-lg bg-lab-900 hover:bg-lab-700 border border-lab-600 font-mono text-sm font-bold">−</button>
+                                <span class="w-6 text-center font-mono font-semibold text-sm">${simBuilder.protons}</span>
+                                <button id="bld-p-plus" class="w-8 h-8 rounded-lg bg-lab-900 hover:bg-lab-700 border border-lab-600 font-mono text-sm font-bold">+</button>
+                            </div>
+                        </div>
+
+                        <!-- Neutroni -->
+                        <div class="flex items-center justify-between bg-lab-800/80 px-3 py-2 rounded-lg border border-lab-700">
+                            <div>
+                                <div class="text-xs font-semibold text-slate-200">Neutroni (0)</div>
+                                <div class="text-[11px] text-slate-400">Stabilizza il nucleo (N)</div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button id="bld-n-minus" class="w-8 h-8 rounded-lg bg-lab-900 hover:bg-lab-700 border border-lab-600 font-mono text-sm font-bold">−</button>
+                                <span class="w-6 text-center font-mono font-semibold text-sm">${simBuilder.neutrons}</span>
+                                <button id="bld-n-plus" class="w-8 h-8 rounded-lg bg-lab-900 hover:bg-lab-700 border border-lab-600 font-mono text-sm font-bold">+</button>
+                            </div>
+                        </div>
+
+                        <!-- Elettroni -->
+                        <div class="flex items-center justify-between bg-lab-800/80 px-3 py-2 rounded-lg border border-lab-700">
+                            <div>
+                                <div class="text-xs font-semibold text-sky-300">Elettroni (−1)</div>
+                                <div class="text-[11px] text-slate-400">Determina la carica netta</div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button id="bld-e-minus" class="w-8 h-8 rounded-lg bg-lab-900 hover:bg-lab-700 border border-lab-600 font-mono text-sm font-bold">−</button>
+                                <span class="w-6 text-center font-mono font-semibold text-sm">${simBuilder.electrons}</span>
+                                <button id="bld-e-plus" class="w-8 h-8 rounded-lg bg-lab-900 hover:bg-lab-700 border border-lab-600 font-mono text-sm font-bold">+</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-1">
+                        <label class="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">Preset Rapidi</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button id="preset-h1" class="px-2 py-1.5 rounded-lg text-xs bg-lab-800 hover:bg-lab-700 border border-lab-600">Idrogeno-1</button>
+                            <button id="preset-c12" class="px-2 py-1.5 rounded-lg text-xs bg-lab-800 hover:bg-lab-700 border border-lab-600">Carbonio-12</button>
+                            <button id="preset-c14" class="px-2 py-1.5 rounded-lg text-xs bg-lab-800 hover:bg-lab-700 border border-lab-600">Carbonio-14</button>
+                        </div>
+                    </div>
+                `;
+
+                const refreshBuilder = () => {
+                    renderControlsForTab('builder');
+                    updateMetricsPanel();
+                };
+
+                document.getElementById('bld-p-minus').addEventListener('click', () => {
+                    if (simBuilder.protons > 1) { simBuilder.protons--; refreshBuilder(); }
+                });
+                document.getElementById('bld-p-plus').addEventListener('click', () => {
+                    if (simBuilder.protons < 10) { simBuilder.protons++; refreshBuilder(); }
+                });
+                document.getElementById('bld-n-minus').addEventListener('click', () => {
+                    if (simBuilder.neutrons > 0) { simBuilder.neutrons--; refreshBuilder(); }
+                });
+                document.getElementById('bld-n-plus').addEventListener('click', () => {
+                    if (simBuilder.neutrons < 14) { simBuilder.neutrons++; refreshBuilder(); }
+                });
+                document.getElementById('bld-e-minus').addEventListener('click', () => {
+                    if (simBuilder.electrons > 0) { simBuilder.electrons--; refreshBuilder(); }
+                });
+                document.getElementById('bld-e-plus').addEventListener('click', () => {
+                    if (simBuilder.electrons < 10) { simBuilder.electrons++; refreshBuilder(); }
+                });
+
+                document.getElementById('preset-h1').addEventListener('click', () => { simBuilder.setPreset(1, 0, 1); refreshBuilder(); });
+                document.getElementById('preset-c12').addEventListener('click', () => { simBuilder.setPreset(6, 6, 6); refreshBuilder(); });
+                document.getElementById('preset-c14').addEventListener('click', () => { simBuilder.setPreset(6, 8, 6); refreshBuilder(); });
+            }
+        }
+
+        function updateMetricsPanel() {
+            const tab = appState.activeTab;
+
+            if (tab === 'rutherford') {
+                const st = simRutherford.stats;
+                const tot = Math.max(1, st.total);
+                const pUndef = ((st.undeflected / tot) * 100).toFixed(1);
+                const pDef = ((st.deflected / tot) * 100).toFixed(1);
+                const pBounced = ((st.bounced / tot) * 100).toFixed(1);
+
+                ui.metricsPanel.innerHTML = `
+                    <div class="flex items-center justify-between mb-2.5">
+                        <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400">Contatore Particelle Alfa</h3>
+                        <button id="ru-reset-stats" class="text-[11px] font-mono text-atom-cyan hover:underline">Azzera</button>
+                    </div>
+                    <div class="space-y-2 text-xs font-mono">
+                        <div class="flex justify-between bg-lab-800/80 px-3 py-1.5 rounded-lg border border-lab-700">
+                            <span class="text-slate-300">Totale registrate:</span>
+                            <span class="font-semibold text-slate-100">${st.total}</span>
+                        </div>
+                        <div class="flex justify-between bg-lab-800/80 px-3 py-1.5 rounded-lg border border-lab-700">
+                            <span class="text-sky-300">Passate dritte:</span>
+                            <span>${st.undeflected} (${st.total > 0 ? pUndef : '0.0'}%)</span>
+                        </div>
+                        <div class="flex justify-between bg-lab-800/80 px-3 py-1.5 rounded-lg border border-lab-700">
+                            <span class="text-amber-300">Deviate:</span>
+                            <span>${st.deflected} (${st.total > 0 ? pDef : '0.0'}%)</span>
+                        </div>
+                        <div class="flex justify-between bg-lab-800/80 px-3 py-1.5 rounded-lg border border-lab-700">
+                            <span class="text-rose-300">Rimbalzate indietro:</span>
+                            <span>${st.bounced} (${st.total > 0 ? pBounced : '0.0'}%)</span>
+                        </div>
+                    </div>
+                `;
+                const btnZero = document.getElementById('ru-reset-stats');
+                if (btnZero) {
+                    btnZero.addEventListener('click', () => {
+                        simRutherford.resetStats();
+                        updateMetricsPanel();
+                    });
+                }
+            } else if (tab === 'solarcrisis') {
+                ui.metricsPanel.innerHTML = `
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2.5">
+                        Livelli Energetici Idrogeno (Bohr)
+                    </h3>
+                    <div class="space-y-1.5 text-xs font-mono">
+                        <div class="flex justify-between bg-lab-800/80 px-3 py-1.5 rounded border border-lab-700">
+                            <span class="text-slate-300">Livello n = 4 (Eccitato)</span>
+                            <span class="text-sky-300">E₄ = −0,85 eV</span>
+                        </div>
+                        <div class="flex justify-between bg-lab-800/80 px-3 py-1.5 rounded border border-lab-700">
+                            <span class="text-slate-300">Livello n = 3 (Eccitato)</span>
+                            <span class="text-rose-300">E₃ = −1,51 eV</span>
+                        </div>
+                        <div class="flex justify-between bg-lab-800/80 px-3 py-1.5 rounded border border-lab-700">
+                            <span class="text-slate-300">Livello n = 2</span>
+                            <span class="text-amber-300">E₂ = −3,40 eV</span>
+                        </div>
+                        <div class="flex justify-between bg-lab-800/80 px-3 py-1.5 rounded border border-lab-700">
+                            <span class="text-emerald-300 font-semibold">Livello n = 1 (Stabile)</span>
+                            <span class="text-emerald-300 font-semibold">E₁ = −13,60 eV</span>
+                        </div>
+                    </div>
+                `;
+            } else if (tab === 'orbitals') {
+                const info = ORBITALS_INFO[simOrbitals.selectedOrbital];
+                ui.metricsPanel.innerHTML = `
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-1.5">
+                        Analisi Orbitale: ${info.name}
+                    </h3>
+                    <p class="text-xs text-slate-300 leading-relaxed mb-2.5">${info.desc}</p>
+                    <div class="flex justify-between items-center bg-lab-800/80 px-3 py-2 rounded-lg border border-lab-700 text-xs font-mono">
+                        <span class="text-slate-400">Misure campionate:</span>
+                        <span class="font-semibold text-atom-cyan">${simOrbitals.dots.length} punti</span>
+                    </div>
+                `;
+            } else if (tab === 'builder') {
+                const el = ELEMENTS_DATA[simBuilder.protons];
+                const massNumber = simBuilder.protons + simBuilder.neutrons;
+                const charge = simBuilder.getChargeInfo();
+                const isStable = simBuilder.isNucleusStable();
+                const config = simBuilder.getElectronConfig();
+
+                ui.metricsPanel.innerHTML = `
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2.5">
+                        Scheda Identità dell'Atomo
+                    </h3>
+                    <div class="space-y-2 text-xs">
+                        <div class="flex justify-between items-center bg-lab-800/80 px-3 py-2 rounded-lg border border-lab-700">
+                            <span class="text-slate-400">Elemento e Isotopo:</span>
+                            <span class="font-semibold text-slate-100">${el.name}-${massNumber} (${el.symbol})</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-lab-800/80 px-3 py-2 rounded-lg border border-lab-700">
+                            <span class="text-slate-400">Stabilità Nucleare:</span>
+                            <span class="font-mono font-semibold ${isStable ? 'text-emerald-300' : 'text-rose-400'}">
+                                ${isStable ? 'NUCLEO STABILE' : 'INSTABILE (Radioattivo)'}
+                            </span>
+                        </div>
+                        <div class="flex justify-between items-center bg-lab-800/80 px-3 py-2 rounded-lg border border-lab-700">
+                            <span class="text-slate-400">Stato Elettrico:</span>
+                            <span class="font-semibold" style="color: ${charge.color}">${charge.label}</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-lab-800/80 px-3 py-2 rounded-lg border border-lab-700">
+                            <span class="text-slate-400">Configurazione:</span>
+                            <span class="font-mono font-semibold text-violet-300">${config}</span>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+
+            if (tab === 'rutherford') {
+                ui.telemetryBar.innerHTML = `
+                    <span>Bersaglio: <strong class="text-atom-amber">${simRutherford.getElementLabel()}</strong></span>
+                    <span>Particelle α rilevate: <strong class="text-atom-cyan">${simRutherford.stats.total}</strong></span>
+                `;
+            } else if (tab === 'solarcrisis') {
+                ui.telemetryBar.innerHTML = `
+                    <span>Modello Classico: <strong class="text-atom-rose">Instabile (collassa in 10⁻¹¹ s)</strong></span>
+                    <span>Modello di Bohr: <strong class="text-atom-emerald">Livello attivo n = ${simSolarCrisis.bohr.currentN}</strong></span>
+                `;
+            } else if (tab === 'orbitals') {
+                const info = ORBITALS_INFO[simOrbitals.selectedOrbital];
+                ui.telemetryBar.innerHTML = `
+                    <span>Orbitale: <strong class="text-atom-cyan">${info.name}</strong></span>
+                    <span>Densità: <strong class="text-atom-violet">|ψ|² (Nuvola di probabilità)</strong></span>
+                `;
+            } else if (tab === 'builder') {
+                const el = ELEMENTS_DATA[simBuilder.protons];
+                const massNumber = simBuilder.protons + simBuilder.neutrons;
+                ui.telemetryBar.innerHTML = `
+                    <span>Atomo: <strong class="text-slate-100">${el.name}-${massNumber}</strong> (Z = ${simBuilder.protons}, A = ${massNumber})</span>
+                    <span>Orbitali: <strong class="text-atom-violet">${simBuilder.getElectronConfig()}</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-atom-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-lab-800/60 border-lab-700 text-slate-400 hover:text-slate-200 hover:bg-lab-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.expHeading;
+            ui.expBody.innerHTML = content.expBody;
+            ui.solarDiffBody.innerHTML = content.solarDiff;
+            ui.lawTitle.textContent = content.lawTitle;
+            ui.lawBody.textContent = content.lawBody;
+
+            renderControlsForTab(tabName);
+            updateMetricsPanel();
+            updateTelemetry();
+        }
+
+        function resetActiveModule() {
+            if (appState.activeTab === 'rutherford') {
+                simRutherford.nuclearZ = 79;
+                simRutherford.viewMode = 'atomic';
+                simRutherford.continuousBeam = true;
+                simRutherford.init();
+            }
+            if (appState.activeTab === 'solarcrisis') simSolarCrisis.init();
+            if (appState.activeTab === 'orbitals') {
+                simOrbitals.showFalseOrbit = true;
+                simOrbitals.setOrbital('1s');
+            }
+            if (appState.activeTab === 'builder') simBuilder.init();
+
+            renderControlsForTab(appState.activeTab);
+            updateMetricsPanel();
+            updateTelemetry();
+        }
+
+        // =========================================================================
+        // 8. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE A 60 FPS
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveModule);
+        });
+
+        function drawLabBackground() {
+            ctx.fillStyle = '#070b14';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (appState.activeTab === 'rutherford') {
+                simRutherford.update(dt);
+                updateMetricsPanel();
+            }
+            if (appState.activeTab === 'solarcrisis') simSolarCrisis.update(dt);
+            if (appState.activeTab === 'orbitals') simOrbitals.update(dt);
+            if (appState.activeTab === 'builder') simBuilder.update(dt);
+
+            drawLabBackground();
+
+            if (appState.activeTab === 'rutherford') simRutherford.draw();
+            if (appState.activeTab === 'solarcrisis') simSolarCrisis.draw();
+            if (appState.activeTab === 'orbitals') simOrbitals.draw();
+            if (appState.activeTab === 'builder') simBuilder.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simRutherford.init();
+            simSolarCrisis.init();
+            simOrbitals.init();
+            simBuilder.init();
+            switchTab('rutherford');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>```

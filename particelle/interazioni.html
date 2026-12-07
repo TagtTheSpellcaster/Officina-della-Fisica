@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio delle Quattro Interazioni Fondamentali</title>
+    <!-- Caricamento di Tailwind CSS per la struttura responsive e il design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Stili essenziali per slider, scrollbar e canvas senza sbavature */
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        /* Scrollbar sobria per il pannello laterale */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Le Quattro Interazioni Fondamentali
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Esplora le quattro forze che governano la materia, gli atomi e l'intero universo
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (visibili su mobile in alto) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Esperimenti -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="emgrav" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Gravità ed Elettromagnetismo
+                </button>
+                <button data-tab="strong" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Interazione Nucleare Forte
+                </button>
+                <button data-tab="weak" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Interazione Nucleare Debole
+                </button>
+                <button data-tab="unification" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Confronto e Unificazione
+                </button>
+            </nav>
+
+            <!-- Controlli globali Desktop -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Spiegazioni -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7/8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Gravità ed Elettromagnetismo</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[60%] text-right">
+                        Confronta intensità, segno e scala delle due forze a lungo raggio
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[340px] sm:h-[430px] lg:h-[510px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS per ciascun modulo -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (5/4 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente per il modulo attivo -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa succede" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa succede?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico chiaro -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Collegamento alla realtà -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LABORATORIO DELLE QUATTRO INTERAZIONI FONDAMENTALI
+     * Applicazione educativa interattiva a file singolo.
+     * Gestisce 4 simulazioni fisiche su Canvas HTML5 con supporto mouse e touch.
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. STATO GLOBALE E RIFERIMENTI DOM
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'emgrav', // 'emgrav' | 'strong' | 'weak' | 'unification'
+            paused: false,
+            width: 800,
+            height: 500,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            pointer: {
+                isDown: false,
+                startX: 0,
+                startY: 0,
+                currX: 0,
+                currY: 0
+            }
+        };
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO MODULI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            emgrav: {
+                title: '1. Gravità ed Elettromagnetismo',
+                hint: 'Cambia scala e carica per confrontare attrazione, repulsione e intensità',
+                heading: 'Cosa succede? Due forze a raggio infinito ma con caratteri opposti',
+                body: `
+                    <p><strong>Gravità</strong> ed <strong>Elettromagnetismo</strong> sono le uniche due forze che agiscono a distanza infinita e che percepiamo nella vita quotidiana, ma hanno regole molto diverse.</p>
+                    <p>La gravità è <strong>sempre attrattiva</strong> e agisce su qualunque cosa abbia massa o energia, ma è incredibilmente debole: tra due protoni è circa 10³⁶ volte più debole della repulsione elettrica. L'elettromagnetismo, mediato dai <em>fotoni</em>, può invece <strong>attrarre</strong> (cariche opposte) o <strong>respingere</strong> (cariche uguali): su scala cosmica le cariche positive e negative si bilanciano rendendo i pianeti neutri, mentre la gravità si somma senza mai annullarsi.</p>
+                `,
+                didYouKnow: 'Quando sollevi una graffetta metallica con una piccola calamita tascabile, la forza magnetica di pochi grammi di metallo sta vincendo l\'attrazione gravitazionale esercitata dall\'intera massa del pianeta Terra (circa 6 × 10²⁴ kg) sotto i tuoi piedi.'
+            },
+            strong: {
+                title: '2. Interazione Nucleare Forte',
+                hint: 'Avvicina i nucleoni sotto i 2 femtometri per attivare lo scambio di gluoni',
+                heading: 'Cosa succede? La colla che impedisce ai nuclei di esplodere',
+                body: `
+                    <p>Il nucleo di ogni atomo (tranne l'idrogeno) contiene più protoni stipati in uno spazio minuscolo. Poiché hanno tutti carica positiva, la forza elettromagnetica tende a farli <strong>respingere con violenza</strong>.</p>
+                    <p>A tenere uniti protoni e neutroni interviene l'<strong>interazione nucleare forte</strong>, la più intensa della natura (circa 137 volte più forte dell'elettromagnetismo). All'interno dei nucleoni, i <em>gluoni</em> legano insieme i quark; tra nucleoni vicini, questa forza residua agisce come una colla potentissima, ma <strong>solo entro un raggio di circa 1-2 femtometri (10⁻¹⁵ m)</strong>: oltre tale soglia cade quasi a zero.</p>
+                `,
+                didYouKnow: 'I neutroni svolgono un ruolo indispensabile di "spaziatori nucleari": aggiungono interazione forte attrattiva senza aggiungere repulsione elettrica. Nei nuclei molto pesanti (come l\'uranio) servono molti più neutroni che protoni per evitare che la repulsione elettrica spezzi il nucleo.'
+            },
+            weak: {
+                title: '3. Interazione Nucleare Debole',
+                hint: 'Avvia la reazione per osservare il bosone W trasformare i quark',
+                heading: 'Cosa succede? La forza che trasforma l\'identità delle particelle',
+                body: `
+                    <p>A differenza delle altre forze che si limitano ad attrarre o respingere, l'<strong>interazione nucleare debole</strong> è l'unica capace di <strong>cambiare il "sapore" (l'identità) dei quark</strong>, trasformando un neutrone in un protone o viceversa.</p>
+                    <p>Nel <em>decadimento beta</em> di un neutrone libero (composto da quark up-down-down), un quark down emette un <strong>bosone W⁻</strong> molto massiccio e si trasforma in un quark up: il neutrone diventa così un protone (up-up-down), mentre il bosone W⁻ decade subito in un elettrone e un antineutrino. Un processo speculare (protone → neutrone tramite bosone W⁺) permette al Sole di fondere l'idrogeno in elio.</p>
+                `,
+                didYouKnow: 'L\'interazione debole ha un raggio d\'azione cortissimo (circa 10⁻¹⁸ m, mille volte più piccolo di un protone) perché i suoi bosoni mediatori (W⁺, W⁻ e Z⁰) sono estremamente pesanti, circa 80-90 volte la massa di un protone. Proprio questa sua "debolezza" fa sì che il Sole bruci il proprio combustibile lentamente, permettendo alla vita di evolversi per miliardi di anni.'
+            },
+            unification: {
+                title: '4. Confronto e Unificazione',
+                hint: 'Esplora la scala delle distanze e l\'energia dell\'universo primordiale',
+                heading: 'Cosa succede? Quattro forze oggi, una sola origine ad alte energie',
+                body: `
+                    <p>Nell'universo freddo di oggi le quattro interazioni appaiono ben distinte per intensità, portata e bosone mediatore: <strong>Forte</strong> (gluoni), <strong>Elettromagnetica</strong> (fotoni), <strong>Debole</strong> (bosoni W e Z) e <strong>Gravitazionale</strong> (ipotetico gravitone).</p>
+                    <p>Tuttavia, la fisica moderna ha dimostrato che queste differenze dipendono dalla temperatura dell'universo. Aumentando l'energia delle collisioni (come negli acceleratori di particelle o nei primi istanti dopo il Big Bang), <strong>l'interazione elettromagnetica e quella debole si fondono</strong> in un'unica forza chiamata <em>interazione elettrodebole</em>.</p>
+                `,
+                didYouKnow: 'La teoria dell\'unificazione elettrodebole, formulata da Sheldon Glashow, Abdus Salam e Steven Weinberg, è stata confermata sperimentalmente al CERN di Ginevra nel 1983 con la scoperta dei bosoni W e Z, e completata nel 2012 con la scoperta del bosone di Higgs, responsabile della differenza di massa tra fotoni e bosoni deboli.'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO MODULI DI SIMULAZIONE
+        // =========================================================================
+
+        // --- Modulo 1: Gravità ed Elettromagnetismo ---
+        const simEmGrav = {
+            scaleMode: 'subatomic', // 'subatomic' (2 protoni) | 'macro' (magnete vs Terra)
+            chargeSign: 1,          // +1 (repulsiva / uguale) | -1 (attrattiva / opposta)
+            chargeMag: 65,          // 20 .. 100%
+            particleOffset: 0,      // Spostamento dinamico durante impulso di test
+            particleVel: 0,
+            pulseTimer: 0,
+            wavePhase: 0,
+            init() {
+                this.particleOffset = 0;
+                this.particleVel = 0;
+                this.pulseTimer = 0;
+            },
+            triggerPulse() {
+                this.particleOffset = 0;
+                // In scala subatomica: cariche uguali si respingono (+), opposte si attraggono (-)
+                // In scala macroscopica: il magnete solleva la graffetta verso l'alto (-) contro la gravità terrestre
+                if (this.scaleMode === 'subatomic') {
+                    this.particleVel = this.chargeSign > 0 ? 145 : -135;
+                } else {
+                    this.particleVel = this.chargeMag >= 35 ? -130 : 85;
+                }
+                this.pulseTimer = 1.6;
+            },
+            update(dt) {
+                this.wavePhase += dt * 3;
+                if (this.pulseTimer > 0) {
+                    this.pulseTimer -= dt;
+                    this.particleOffset += this.particleVel * dt;
+                    // Limita corsa dentro lo schermo
+                    this.particleOffset = Math.max(-95, Math.min(115, this.particleOffset));
+                    this.particleVel *= Math.pow(0.25, dt);
+                } else {
+                    // Ritorno morbido alla posizione di equilibrio
+                    this.particleOffset += (0 - this.particleOffset) * Math.min(1, dt * 3.5);
+                }
+            },
+            drawArrow(x1, y1, x2, y2, color, label, labelOffsetY) {
+                const dx = x2 - x1;
+                const dy = y2 - y1;
+                const len = Math.hypot(dx, dy);
+                if (len < 6) return;
+                const ang = Math.atan2(dy, dx);
+
+                ctx.strokeStyle = color;
+                ctx.fillStyle = color;
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+
+                const head = 8;
+                ctx.beginPath();
+                ctx.moveTo(x2, y2);
+                ctx.lineTo(x2 - head * Math.cos(ang - 0.42), y2 - head * Math.sin(ang - 0.42));
+                ctx.lineTo(x2 - head * Math.cos(ang + 0.42), y2 - head * Math.sin(ang + 0.42));
+                ctx.closePath();
+                ctx.fill();
+
+                if (label) {
+                    ctx.font = '600 11px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(label, (x1 + x2) * 0.5, (y1 + y2) * 0.5 + (labelOffsetY || -10));
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const cx = w * 0.5;
+                const cy = h * 0.5;
+
+                if (this.scaleMode === 'subatomic') {
+                    // SCALA SUBATOMICA: Protone 1 fisso a sinistra, Protone/Particella 2 a destra
+                    const leftX = w * 0.34;
+                    const rightX = Math.max(leftX + 75, Math.min(w * 0.84, w * 0.64 + this.particleOffset));
+                    const r = 24;
+
+                    // Linee di campo elettrico radiali attorno alla particella 1
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+                    ctx.lineWidth = 1;
+                    for (let i = 0; i < 12; i++) {
+                        const a = (i / 12) * Math.PI * 2;
+                        ctx.beginPath();
+                        ctx.moveTo(leftX + Math.cos(a) * (r + 4), cy + Math.sin(a) * (r + 4));
+                        ctx.lineTo(leftX + Math.cos(a) * 145, cy + Math.sin(a) * 145);
+                        ctx.stroke();
+                    }
+
+                    // Fotoni virtuali scambiati lungo l'asse tra le due cariche
+                    const waveSteps = 32;
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    for (let s = 0; s <= waveSteps; s++) {
+                        const u = s / waveSteps;
+                        const wx = leftX + r + u * (rightX - leftX - r * 2);
+                        const wy = cy + Math.sin(u * Math.PI * 5 - this.wavePhase * 2) * 5;
+                        if (s === 0) ctx.moveTo(wx, wy);
+                        else ctx.lineTo(wx, wy);
+                    }
+                    ctx.stroke();
+
+                    // Particella 1 (Protone +)
+                    ctx.fillStyle = '#0d111a';
+                    ctx.strokeStyle = '#fb7185';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.arc(leftX, cy, r, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#fb7185';
+                    ctx.font = '700 15px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('+', leftX, cy + 5);
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '11px Inter, sans-serif';
+                    ctx.fillText('Protone 1 (+e)', leftX, cy + r + 18);
+
+                    // Particella 2 (+ oppure -)
+                    const isPos = this.chargeSign > 0;
+                    const p2Color = isPos ? '#fb7185' : '#38bdf8';
+                    ctx.fillStyle = '#0d111a';
+                    ctx.strokeStyle = p2Color;
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.arc(rightX, cy, r, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = p2Color;
+                    ctx.font = '700 15px "JetBrains Mono", monospace';
+                    ctx.fillText(isPos ? '+' : '−', rightX, cy + 5);
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '11px Inter, sans-serif';
+                    ctx.fillText(isPos ? 'Protone 2 (+e)' : 'Elettrone (−e)', rightX, cy + r + 18);
+
+                    // Vettori forza sulla Particella 2
+                    const emLen = 36 + (this.chargeMag / 100) * 64;
+                    const emDir = isPos ? 1 : -1;
+                    this.drawArrow(
+                        rightX + emDir * (r + 6),
+                        cy - 12,
+                        rightX + emDir * (r + 6 + emLen),
+                        cy - 12,
+                        '#38bdf8',
+                        isPos ? 'F_em (Repulsiva)' : 'F_em (Attrattiva)',
+                        -10
+                    );
+
+                    // Vettore gravità (sempre attrattivo, micro-freccia simbolica perché 10^36 volte più piccolo)
+                    this.drawArrow(
+                        rightX - r - 6,
+                        cy + 14,
+                        rightX - r - 22,
+                        cy + 14,
+                        '#fbbf24',
+                        'F_grav (10⁻³⁶)',
+                        18
+                    );
+
+                } else {
+                    // SCALA MACROSCOPICA: Calamita in alto vs Pianeta Terra in basso, graffetta al centro
+                    const magnetY = h * 0.22;
+                    const earthY = h * 0.84;
+                    const clipY = Math.max(magnetY + 52, Math.min(earthY - 34, h * 0.52 + this.particleOffset * 0.75));
+
+                    // Superficie terrestre in basso
+                    ctx.fillStyle = 'rgba(251, 191, 36, 0.12)';
+                    ctx.fillRect(w * 0.15, earthY, w * 0.7, h - earthY);
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(w * 0.15, earthY);
+                    ctx.lineTo(w * 0.85, earthY);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = '600 12px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Massa della Terra (M = 5,97 × 10²⁴ kg · Neutra)', cx, earthY + 22);
+
+                    // Calamita sospesa in alto
+                    const magW = 92;
+                    const magH = 34;
+                    ctx.fillStyle = '#151c2a';
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.roundRect(cx - magW * 0.5, magnetY - magH * 0.5, magW, magH, 6);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = '600 11px Inter, sans-serif';
+                    ctx.fillText(`Magnete (${this.chargeMag}%)`, cx, magnetY + 4);
+
+                    // Linee di campo magnetico tra calamita e graffetta
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+                    ctx.setLineDash([3, 3]);
+                    ctx.beginPath();
+                    ctx.moveTo(cx - 22, magnetY + magH * 0.5);
+                    ctx.quadraticCurveTo(cx - 34, (magnetY + clipY) * 0.5, cx - 8, clipY - 12);
+                    ctx.moveTo(cx + 22, magnetY + magH * 0.5);
+                    ctx.quadraticCurveTo(cx + 34, (magnetY + clipY) * 0.5, cx + 8, clipY - 12);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // Corpo di prova (Graffetta metallica)
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.beginPath();
+                    ctx.arc(cx, clipY, 11, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '11px Inter, sans-serif';
+                    ctx.textAlign = 'left';
+                    ctx.fillText('Graffetta (1 g)', cx + 18, clipY + 4);
+
+                    // Vettore Forza Magnetica verso l'alto
+                    const magForceLen = 22 + (this.chargeMag / 100) * 65;
+                    this.drawArrow(cx - 28, clipY, cx - 28, clipY - magForceLen, '#38bdf8', 'F_mag', -8);
+
+                    // Vettore Forza Peso (Gravità terrestre) verso il basso (costante)
+                    this.drawArrow(cx + 28, clipY, cx + 28, clipY + 46, '#fbbf24', 'F_grav', 14);
+                }
+            }
+        };
+
+        // --- Modulo 2: Interazione Nucleare Forte ---
+        const simStrong = {
+            distanceFm: 1.3,     // 0.6 .. 3.8 femtometri (fm)
+            nucleusMode: 'pair', // 'pair' (2 nucleoni regolabili) | 'heavy' (nucleo stabile vs instabile)
+            heavyProtons: 6,     // 2 .. 12 protoni nel nucleo comparativo
+            gluons: [],
+            phase: 0,
+            init() {
+                this.distanceFm = 1.3;
+                this.gluons = [];
+                this.spawnGluonBurst();
+            },
+            spawnGluonBurst() {
+                for (let i = 0; i < 6; i++) {
+                    this.gluons.push({
+                        progress: i / 6,
+                        dir: i % 2 === 0 ? 1 : -1,
+                        offsetY: ((i % 3) - 1) * 14
+                    });
+                }
+            },
+            // Calcola intensità relativa forza forte attrattiva vs repulsione coulombiana
+            getForcesAtDistance(d) {
+                // Curva tipo Yukawa / potenziale nucleare:
+                // sotto 0.7 fm c'è repulsione di nocciolo duro; tra 0.8 e 1.8 fm forte attrazione; oltre 2.2 fm crolla
+                let strongAttr = 0;
+                if (d < 0.75) {
+                    strongAttr = -60 * (0.75 - d) * 4; // Nocciolo repulsivo
+                } else {
+                    strongAttr = 100 * Math.exp(-Math.pow((d - 1.15) / 0.68, 2));
+                }
+                const emRepulsion = Math.min(85, 28 / (d * d));
+                return { strongAttr, emRepulsion, net: strongAttr - emRepulsion };
+            },
+            update(dt) {
+                this.phase += dt * 3.2;
+                for (const g of this.gluons) {
+                    g.progress += dt * 1.4;
+                    if (g.progress > 1) g.progress -= 1;
+                }
+            },
+            drawNucleon(x, y, radius, isProton, label) {
+                // Alone del nucleone
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = isProton ? '#fb7185' : '#38bdf8';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(x, y, radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Disegna i 3 quark interni (uud per Protone, udd per Neutrone)
+                const quarks = isProton
+                    ? [{ t: 'u', c: '#fbbf24' }, { t: 'u', c: '#fbbf24' }, { t: 'd', c: '#34d399' }]
+                    : [{ t: 'u', c: '#fbbf24' }, { t: 'd', c: '#34d399' }, { t: 'd', c: '#34d399' }];
+
+                const qCoords = [];
+                for (let i = 0; i < 3; i++) {
+                    const ang = this.phase * 0.7 + (i * Math.PI * 2) / 3;
+                    const qx = x + Math.cos(ang) * (radius * 0.44);
+                    const qy = y + Math.sin(ang) * (radius * 0.44);
+                    qCoords.push({ x: qx, y: qy, ...quarks[i] });
+                }
+
+                // Molle di gluoni interni tra i 3 quark
+                ctx.strokeStyle = 'rgba(167, 139, 250, 0.65)';
+                ctx.lineWidth = 1.6;
+                for (let i = 0; i < 3; i++) {
+                    const a = qCoords[i];
+                    const b = qCoords[(i + 1) % 3];
+                    ctx.beginPath();
+                    ctx.moveTo(a.x, a.y);
+                    ctx.lineTo(b.x, b.y);
+                    ctx.stroke();
+                }
+
+                // Sfere dei quark
+                for (const q of qCoords) {
+                    ctx.fillStyle = q.c;
+                    ctx.beginPath();
+                    ctx.arc(q.x, q.y, 7, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#07090e';
+                    ctx.font = '700 9px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(q.t, q.x, q.y + 3);
+                }
+
+                if (label) {
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '600 11px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(label, x, y + radius + 18);
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                if (this.nucleusMode === 'pair') {
+                    // Parte superiore: due protoni a distanza regolabile (in femtometri)
+                    const topCy = h * 0.34;
+                    const nucR = 32;
+                    const pixelSep = 70 + (this.distanceFm - 0.6) * 85;
+                    const leftX = w * 0.5 - pixelSep * 0.5;
+                    const rightX = w * 0.5 + pixelSep * 0.5;
+
+                    const forces = this.getForcesAtDistance(this.distanceFm);
+                    const inStrongRange = this.distanceFm <= 2.1;
+
+                    // Scambio di gluoni/pioni tra i due nucleoni se entro il raggio d'azione (~2 fm)
+                    if (inStrongRange) {
+                        const alpha = Math.max(0.15, 1 - (this.distanceFm - 1.1) / 1.1);
+                        for (const g of this.gluons) {
+                            const u = g.dir > 0 ? g.progress : 1 - g.progress;
+                            const gx = (leftX + nucR) + u * (rightX - leftX - nucR * 2);
+                            const gy = topCy + g.offsetY + Math.sin(u * Math.PI * 4) * 4;
+
+                            ctx.fillStyle = `rgba(167, 139, 250, ${alpha})`;
+                            ctx.beginPath();
+                            ctx.arc(gx, gy, 3.8, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+
+                        // Fascio legante violetto
+                        ctx.strokeStyle = `rgba(167, 139, 250, ${alpha * 0.5})`;
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(leftX + nucR, topCy);
+                        ctx.lineTo(rightX - nucR, topCy);
+                        ctx.stroke();
+                    }
+
+                    this.drawNucleon(leftX, topCy, nucR, true, 'Protone 1 (+e)');
+                    this.drawNucleon(rightX, topCy, nucR, true, 'Protone 2 (+e)');
+
+                    // Quota distanza in femtometri
+                    ctx.strokeStyle = '#94a3b8';
+                    ctx.setLineDash([3, 3]);
+                    ctx.beginPath();
+                    ctx.moveTo(leftX, topCy - nucR - 14);
+                    ctx.lineTo(rightX, topCy - nucR - 14);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.fillStyle = inStrongRange ? '#34d399' : '#fb7185';
+                    ctx.font = '600 12px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`Distanza: ${this.distanceFm.toFixed(2)} fm`, w * 0.5, topCy - nucR - 22);
+
+                    // Parte inferiore: Grafico comparativo delle due forze in funzione della distanza
+                    const graphX = w * 0.14;
+                    const graphW = w * 0.72;
+                    const graphY = h * 0.78;
+                    const graphH = h * 0.22;
+
+                    // Asse zero orizzontale
+                    ctx.strokeStyle = '#33415c';
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.moveTo(graphX, graphY);
+                    ctx.lineTo(graphX + graphW, graphY);
+                    ctx.stroke();
+
+                    // Zona di azione della forza forte (0.8 - 2.0 fm)
+                    const xStartStrong = graphX + ((0.8 - 0.6) / 3.2) * graphW;
+                    const xEndStrong = graphX + ((2.0 - 0.6) / 3.2) * graphW;
+                    ctx.fillStyle = 'rgba(167, 139, 250, 0.10)';
+                    ctx.fillRect(xStartStrong, graphY - graphH, xEndStrong - xStartStrong, graphH * 1.4);
+
+                    // Curva Forza Forte Attrattiva (verso l'alto)
+                    ctx.strokeStyle = '#a78bfa';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    for (let i = 0; i <= 60; i++) {
+                        const d = 0.6 + (i / 60) * 3.2;
+                        const f = this.getForcesAtDistance(d);
+                        const px = graphX + (i / 60) * graphW;
+                        const py = graphY - (f.strongAttr / 100) * graphH;
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+
+                    // Curva Repulsione Elettromagnetica (verso il basso, negativa/repulsiva)
+                    ctx.strokeStyle = '#fb7185';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    for (let i = 0; i <= 60; i++) {
+                        const d = 0.6 + (i / 60) * 3.2;
+                        const f = this.getForcesAtDistance(d);
+                        const px = graphX + (i / 60) * graphW;
+                        const py = graphY + (f.emRepulsion / 100) * graphH;
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+
+                    // Cursore verticale alla distanza corrente
+                    const curX = graphX + ((this.distanceFm - 0.6) / 3.2) * graphW;
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(curX, graphY - graphH);
+                    ctx.lineTo(curX, graphY + graphH * 0.75);
+                    ctx.stroke();
+
+                    ctx.font = '10px Inter, sans-serif';
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = '#a78bfa';
+                    ctx.fillText('Forza Forte (Attrattiva, max ~1.2 fm)', graphX, graphY - graphH - 6);
+                    ctx.fillStyle = '#fb7185';
+                    ctx.fillText('Repulsione Elettrica (Lungo raggio)', graphX, graphY + graphH * 0.88);
+                } else {
+                    // MODALITÀ NUCLEO COMPLESSO: Equilibrio tra Protoni (repulsione) e Neutroni (colla forte)
+                    const cx = w * 0.5;
+                    const cy = h * 0.48;
+                    const fixedNeutrons = 6;
+                    const total = this.heavyProtons + fixedNeutrons;
+                    const isUnstable = this.heavyProtons > 8;
+                    const jitter = isUnstable ? Math.sin(this.phase * 5) * 4.5 : 0;
+
+                    // Disegna legami di forza forte tra nucleoni vicini
+                    const nodes = [];
+                    for (let i = 0; i < total; i++) {
+                        const isProton = i < this.heavyProtons;
+                        const ang = i * 2.39996 + this.phase * 0.12;
+                        const spread = isUnstable ? 1.28 : 1.0;
+                        const rad = Math.sqrt(i / total) * 58 * spread + (isProton && isUnstable ? Math.abs(jitter) * 2.5 : 0);
+                        nodes.push({
+                            x: cx + Math.cos(ang) * rad,
+                            y: cy + Math.sin(ang) * rad,
+                            isProton
+                        });
+                    }
+
+                    // Legami forti a corto raggio
+                    ctx.strokeStyle = isUnstable ? 'rgba(251, 113, 133, 0.35)' : 'rgba(167, 139, 250, 0.55)';
+                    ctx.lineWidth = 2;
+                    for (let i = 0; i < nodes.length; i++) {
+                        for (let j = i + 1; j < nodes.length; j++) {
+                            const dist = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y);
+                            if (dist < 54) {
+                                ctx.beginPath();
+                                ctx.moveTo(nodes[i].x, nodes[i].y);
+                                ctx.lineTo(nodes[j].x, nodes[j].y);
+                                ctx.stroke();
+                            }
+                        }
+                    }
+
+                    // Disegna sfere protoni e neutroni
+                    for (const n of nodes) {
+                        ctx.fillStyle = n.isProton ? '#fb7185' : '#38bdf8';
+                        ctx.beginPath();
+                        ctx.arc(n.x, n.y, 13, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.strokeStyle = '#07090e';
+                        ctx.lineWidth = 1.5;
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#07090e';
+                        ctx.font = '700 10px "JetBrains Mono", monospace';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(n.isProton ? 'p+' : 'n', n.x, n.y + 3.5);
+                    }
+
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = isUnstable ? '#fb7185' : '#34d399';
+                    ctx.font = '600 13px Inter, sans-serif';
+                    ctx.fillText(
+                        isUnstable
+                            ? 'Nucleo Instabile: troppi protoni, la repulsione elettrica supera la forza forte'
+                            : 'Nucleo Stabile: i neutroni forniscono abbastanza forza forte da legare i protoni',
+                        cx,
+                        h * 0.86
+                    );
+                }
+            }
+        };
+
+        // --- Modulo 3: Interazione Nucleare Debole ---
+        const simWeak = {
+            processMode: 'beta', // 'beta' (Neutrone -> Protone + e- + anti-nu) | 'solar' (Protone -> Neutrone + e+ + nu)
+            timeScale: 0.7,      // Velocità animazione (rallentatore)
+            progress: 0,         // 0 .. 1
+            running: false,
+            init() {
+                this.progress = 0;
+                this.running = true;
+            },
+            triggerReaction() {
+                this.progress = 0;
+                this.running = true;
+            },
+            update(dt) {
+                if (!this.running) return;
+                this.progress += dt * 0.28 * this.timeScale;
+                if (this.progress >= 1) {
+                    this.progress = 1;
+                    this.running = false;
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const p = this.progress;
+
+                const isBeta = this.processMode === 'beta';
+
+                // Posizione del nucleone principale a sinistra/centro
+                const nucX = w * 0.34;
+                const nucY = h * 0.50;
+                const nucR = 46;
+
+                // Fase 1 (0 .. 0.35): Particella iniziale (Neutrone udd oppure Protone uud)
+                // Fase 2 (0.35 .. 0.65): Emissione del bosone W- (o W+) dal quark che cambia sapore
+                // Fase 3 (0.65 .. 1.0): Il nucleone è diventato Protone (o Neutrone) e W decade in leptoni
+                const transformed = p >= 0.45;
+
+                // Cerchio nucleone
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = transformed
+                    ? (isBeta ? '#fb7185' : '#38bdf8')
+                    : (isBeta ? '#38bdf8' : '#fb7185');
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(nucX, nucY, nucR, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // I tre quark dentro il nucleone
+                // Quark 1 (in alto a sinistra): sempre 'u'
+                // Quark 2 (in basso a sinistra): 'd' nel neutrone, 'u' nel protone
+                // Quark 3 (a destra, quello che subisce l'interazione debole):
+                //   - Beta: passa da 'd' a 'u'
+                //   - Solare: passa da 'u' a 'd'
+                const q1 = { x: nucX - 16, y: nucY - 16, label: 'u', color: '#fbbf24' };
+                const q2 = {
+                    x: nucX - 16,
+                    y: nucY + 16,
+                    label: isBeta ? 'd' : 'u',
+                    color: isBeta ? '#34d399' : '#fbbf24'
+                };
+                const q3Label = isBeta ? (transformed ? 'u' : 'd') : (transformed ? 'd' : 'u');
+                const q3Color = q3Label === 'u' ? '#fbbf24' : '#34d399';
+                const q3 = { x: nucX + 18, y: nucY, label: q3Label, color: q3Color };
+
+                // Linee gluoni tra i quark
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(q1.x, q1.y);
+                ctx.lineTo(q2.x, q2.y);
+                ctx.lineTo(q3.x, q3.y);
+                ctx.closePath();
+                ctx.stroke();
+
+                // Disegna i 3 quark
+                for (const q of [q1, q2, q3]) {
+                    ctx.fillStyle = q.color;
+                    ctx.beginPath();
+                    ctx.arc(q.x, q.y, 10, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#07090e';
+                    ctx.font = '700 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(q.label, q.x, q.y + 4);
+                }
+
+                // Etichetta nucleone
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 13px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                const nucTitle = isBeta
+                    ? (transformed ? 'Protone (uud)' : 'Neutrone (udd)')
+                    : (transformed ? 'Neutrone (udd)' : 'Protone (uud)');
+                ctx.fillText(nucTitle, nucX, nucY + nucR + 24);
+
+                // --- EMISSIONE E DECADIMENTO DEL BOSONE W ---
+                if (p > 0.25) {
+                    const wTravel = Math.min(1, (p - 0.25) / 0.35);
+                    const decayX = nucX + 135;
+                    const decayY = nucY;
+                    const curWX = q3.x + wTravel * (decayX - q3.x);
+
+                    // Traiettoria ondulata del bosone W
+                    ctx.strokeStyle = '#a78bfa';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    const steps = 24;
+                    const maxS = Math.floor(steps * wTravel);
+                    for (let i = 0; i <= maxS; i++) {
+                        const u = i / steps;
+                        const bx = q3.x + u * (decayX - q3.x);
+                        const by = nucY + Math.sin(u * Math.PI * 6) * 5;
+                        if (i === 0) ctx.moveTo(bx, by);
+                        else ctx.lineTo(bx, by);
+                    }
+                    ctx.stroke();
+
+                    // Particella Bosone W mentre viaggia
+                    if (wTravel < 1) {
+                        ctx.fillStyle = '#a78bfa';
+                        ctx.beginPath();
+                        ctx.arc(curWX, decayY, 9, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    ctx.fillStyle = '#c4b5fd';
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(isBeta ? 'Bosone W⁻' : 'Bosone W⁺', (q3.x + decayX) * 0.5, nucY - 18);
+
+                    // --- DECADIMENTO DEL BOSONE W IN ELETTRONE/POSITRONE E NEUTRINO ---
+                    if (p > 0.60) {
+                        const lepT = (p - 0.60) / 0.40;
+                        const endX = Math.min(w - 65, decayX + lepT * (w * 0.34));
+                        const elecY = decayY - lepT * 75;
+                        const neutY = decayY + lepT * 75;
+
+                        // Traccia Elettrone / Positrone
+                        ctx.strokeStyle = '#38bdf8';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(decayX, decayY);
+                        ctx.lineTo(endX, elecY);
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#38bdf8';
+                        ctx.beginPath();
+                        ctx.arc(endX, elecY, 7, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.fillStyle = '#e2e8f0';
+                        ctx.font = '600 11px Inter, sans-serif';
+                        ctx.textAlign = 'left';
+                        ctx.fillText(isBeta ? 'Elettrone (e⁻)' : 'Positrone (e⁺)', endX + 12, elecY + 4);
+
+                        // Traccia Antineutrino / Neutrino
+                        ctx.strokeStyle = '#34d399';
+                        ctx.setLineDash([4, 4]);
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(decayX, decayY);
+                        ctx.lineTo(endX, neutY);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+
+                        ctx.fillStyle = '#34d399';
+                        ctx.beginPath();
+                        ctx.arc(endX, neutY, 5.5, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.fillStyle = '#e2e8f0';
+                        ctx.fillText(isBeta ? 'Antineutrino (ν̄ₑ)' : 'Neutrino (νₑ)', endX + 12, neutY + 4);
+                    }
+                }
+            }
+        };
+
+        // --- Modulo 4: Confronto e Unificazione ---
+        const simUnification = {
+            logDistance: -15, // Da -18 (10^-18 m) a +24 (10^24 m)
+            energySlider: 10, // 0 (Universo freddo oggi ~0.0002 eV) .. 100 (Scala elettrodebole ~100 GeV)
+            selectedForce: 'all', // 'all' | 'strong' | 'em' | 'weak' | 'gravity'
+            init() {
+                this.logDistance = -15;
+                this.energySlider = 10;
+                this.selectedForce = 'all';
+            },
+            // Restituisce l'intensità relativa normalizzata [0..100] delle 4 forze in base a distanza ed energia
+            getForceProfiles() {
+                const d = this.logDistance;
+                const e = this.energySlider / 100; // 0 = oggi, 1 = alta energia elettrodebole
+
+                // 1. Interazione Forte: domina sotto 10^-15 m, crolla rapidamente oltre 10^-14.5 m
+                const strong = d <= -15
+                    ? 98 - e * 18
+                    : Math.max(0, 98 * Math.exp(-Math.pow((d + 15) / 0.55, 2)));
+
+                // 2. Elettromagnetica: lungo raggio, intensità base ~72, cresce leggermente con l'energia
+                // Su scale astronomiche (> 10^6 m) i corpi sono elettricamente neutri, quindi l'effetto netto cala
+                const macroNeutrality = d > 6 ? Math.max(0.08, 1 - (d - 6) / 18) : 1;
+                const emBase = (72 + e * 8) * macroNeutrality;
+
+                // 3. Interazione Debole: oggi (e=0) cortissimo raggio (< 10^-17 m) e debole;
+                // ad alte energie (e -> 1) il bosone W/Z si comporta come il fotone e la forza debole converge con EM!
+                const weakRangeBoost = e * 22; // Estende la portata efectiva ad alte energie
+                const weakRaw = d <= (-17.5 + weakRangeBoost)
+                    ? (34 + e * 44) * macroNeutrality
+                    : Math.max(0, (34 + e * 44) * Math.exp(-Math.pow((d + 17.5 - weakRangeBoost) / 0.65, 2)));
+
+                // Se e > 0.75, EM e Debole convergono nell'interazione Elettrodebole
+                const unifyBlend = Math.max(0, (e - 0.65) / 0.35);
+                const ewShared = (emBase + weakRaw) * 0.5;
+                const em = emBase * (1 - unifyBlend) + ewShared * unifyBlend;
+                const weak = weakRaw * (1 - unifyBlend) + ewShared * unifyBlend;
+
+                // 4. Gravità: raggio infinito, bassissima intensità intrinseca su scala quantistica,
+                // ma su scala macroscopica/astronomica (> 10^6 m) si accumula con la massa dei corpi celesti
+                const gravity = d < 6
+                    ? 14 + ((d + 18) / 24) * 18
+                    : Math.min(94, 32 + ((d - 6) / 18) * 62);
+
+                return { strong, em, weak, gravity, unified: unifyBlend > 0.75 };
+            },
+            getScaleLabel(logD) {
+                if (logD <= -17) return 'Quark e Bosoni W/Z (10⁻¹⁸ m)';
+                if (logD <= -14) return 'Nucleo Atomico (10⁻¹⁵ m)';
+                if (logD <= -9) return 'Atomo e Molecole (10⁻¹⁰ m)';
+                if (logD <= 2) return 'Scala Umana (1 m)';
+                if (logD <= 10) return 'Pianeti e Stelle (10⁸ m)';
+                return 'Galassie e Cosmo (10²² m)';
+            },
+            update() {
+                // Stato guidato direttamente dagli slider
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const profiles = this.getForceProfiles();
+
+                const forces = [
+                    {
+                        id: 'strong',
+                        name: 'Interazione Forte',
+                        boson: 'Gluoni (g)',
+                        range: '~10⁻¹⁵ m',
+                        value: profiles.strong,
+                        color: '#a78bfa'
+                    },
+                    {
+                        id: 'em',
+                        name: profiles.unified ? 'Elettrodebole (EM)' : 'Elettromagnetica',
+                        boson: profiles.unified ? 'Fotone + W/Z' : 'Fotone (γ)',
+                        range: 'Infinito',
+                        value: profiles.em,
+                        color: '#38bdf8'
+                    },
+                    {
+                        id: 'weak',
+                        name: profiles.unified ? 'Elettrodebole (Debole)' : 'Interazione Debole',
+                        boson: 'Bosoni W⁺, W⁻, Z⁰',
+                        range: profiles.unified ? 'Unificata' : '~10⁻¹⁸ m',
+                        value: profiles.weak,
+                        color: '#34d399'
+                    },
+                    {
+                        id: 'gravity',
+                        name: 'Gravità',
+                        boson: 'Gravitone (ipotetico)',
+                        range: 'Infinito',
+                        value: profiles.gravity,
+                        color: '#fbbf24'
+                    }
+                ];
+
+                // Intestazione interna sul canvas con scala corrente e stato unificazione
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 13px Inter, sans-serif';
+                ctx.fillText(`Scala osservata: ${this.getScaleLabel(this.logDistance)}`, w * 0.5, 28);
+
+                if (profiles.unified) {
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.fillText('REGIME ELETTRODEBOLE: Elettromagnetismo e Forza Debole unificati', w * 0.5, 46);
+                } else {
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '11px "JetBrains Mono", monospace';
+                    ctx.fillText(`Temperatura cosmica: ${this.energySlider < 25 ? 'Universo attuale (2,7 K)' : 'Alta energia (Acceleratori / Big Bang)'}`, w * 0.5, 46);
+                }
+
+                // Disegna le 4 colonne comparative
+                const marginX = w * 0.08;
+                const availW = w - marginX * 2;
+                const colW = availW / 4;
+                const barMaxH = h * 0.48;
+                const baseLineY = h * 0.72;
+
+                forces.forEach((f, idx) => {
+                    const cx = marginX + colW * (idx + 0.5);
+                    const isDimmed = this.selectedForce !== 'all' && this.selectedForce !== f.id;
+                    const alpha = isDimmed ? 0.25 : 1.0;
+
+                    ctx.save();
+                    ctx.globalAlpha = alpha;
+
+                    // Binario di sfondo della barra
+                    const barW = Math.min(48, colW * 0.48);
+                    ctx.fillStyle = '#0d111a';
+                    ctx.strokeStyle = '#212b40';
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.roundRect(cx - barW * 0.5, baseLineY - barMaxH, barW, barMaxH, 6);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Riempimento barra intensità effettiva
+                    const fillH = Math.max(4, (f.value / 100) * barMaxH);
+                    ctx.fillStyle = f.color;
+                    ctx.beginPath();
+                    ctx.roundRect(cx - barW * 0.5, baseLineY - fillH, barW, fillH, 6);
+                    ctx.fill();
+
+                    // Percentuale numerica sopra la barra
+                    ctx.fillStyle = f.color;
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`${Math.round(f.value)}%`, cx, baseLineY - fillH - 8);
+
+                    // Nome forza, bosone mediatore e portata sotto la barra
+                    ctx.fillStyle = '#f1f5f9';
+                    ctx.font = '600 11px Inter, sans-serif';
+                    ctx.fillText(f.name, cx, baseLineY + 20);
+
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.fillText(f.boson, cx, baseLineY + 36);
+                    ctx.fillText(`Raggio: ${f.range}`, cx, baseLineY + 51);
+
+                    ctx.restore();
+                });
+
+                // Se unificate, disegna un arco di connessione tra Elettromagnetica e Debole
+                if (profiles.unified) {
+                    const xEm = marginX + colW * 1.5;
+                    const xWeak = marginX + colW * 2.5;
+                    const arcY = baseLineY - (profiles.em / 100) * barMaxH - 22;
+
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(xEm, arcY);
+                    ctx.quadraticCurveTo((xEm + xWeak) * 0.5, arcY - 22, xWeak, arcY);
+                    ctx.stroke();
+                }
+            }
+        };
+
+        // =========================================================================
+        // 4. GESTIONE INTERFACCIA E CONTROLLI DINAMICI PER SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'emgrav') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Scala di Osservazione</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="em-scale-sub" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simEmGrav.scaleMode === 'subatomic' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Subatomica (Protoni)
+                            </button>
+                            <button id="em-scale-macro" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simEmGrav.scaleMode === 'macro' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Macroscopica (Calamita)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="em-charge-slider" class="font-medium text-slate-300">
+                                ${simEmGrav.scaleMode === 'subatomic' ? 'Intensità Carica Elettrica' : 'Potenza del Magnete'}
+                            </label>
+                            <span id="em-charge-val" class="font-mono text-accent-cyan">${simEmGrav.chargeMag}%</span>
+                        </div>
+                        <input id="em-charge-slider" type="range" min="20" max="100" value="${simEmGrav.chargeMag}" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                        <button id="btn-invert-charge" ${simEmGrav.scaleMode === 'macro' ? 'disabled' : ''} class="px-3 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 disabled:opacity-40 text-slate-200 border border-space-600 transition">
+                            ${simEmGrav.chargeSign > 0 ? 'Inverti Carica (−e)' : 'Ripristina Carica (+e)'}
+                        </button>
+                        <button id="btn-em-pulse" class="px-3 py-2 rounded-lg text-xs font-medium bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-accent-cyan transition">
+                            Impulso di Test
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('em-scale-sub').addEventListener('click', () => {
+                    simEmGrav.scaleMode = 'subatomic';
+                    simEmGrav.init();
+                    renderControlsForTab('emgrav');
+                });
+                document.getElementById('em-scale-macro').addEventListener('click', () => {
+                    simEmGrav.scaleMode = 'macro';
+                    simEmGrav.init();
+                    renderControlsForTab('emgrav');
+                });
+                document.getElementById('em-charge-slider').addEventListener('input', (e) => {
+                    simEmGrav.chargeMag = Number(e.target.value);
+                    document.getElementById('em-charge-val').textContent = `${simEmGrav.chargeMag}%`;
+                });
+                document.getElementById('btn-invert-charge').addEventListener('click', () => {
+                    simEmGrav.chargeSign *= -1;
+                    simEmGrav.triggerPulse();
+                    renderControlsForTab('emgrav');
+                });
+                document.getElementById('btn-em-pulse').addEventListener('click', () => {
+                    simEmGrav.triggerPulse();
+                });
+            }
+
+            if (tab === 'strong') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Sistema Nucleare</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="st-mode-pair" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simStrong.nucleusMode === 'pair' ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Coppia di Protoni
+                            </button>
+                            <button id="st-mode-heavy" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simStrong.nucleusMode === 'heavy' ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Stabilità del Nucleo
+                            </button>
+                        </div>
+                    </div>
+
+                    ${simStrong.nucleusMode === 'pair' ? `
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="strong-dist-slider" class="font-medium text-slate-300">Distanza tra i Protoni (fm)</label>
+                                <span id="strong-dist-val" class="font-mono text-accent-violet">${simStrong.distanceFm.toFixed(2)} fm</span>
+                            </div>
+                            <input id="strong-dist-slider" type="range" min="60" max="360" value="${Math.round(simStrong.distanceFm * 100)}" class="w-full">
+                            <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                                <span>0.6 fm (Legati)</span>
+                                <span>Soglia: 2.0 fm</span>
+                                <span>3.6 fm (Respinti)</span>
+                            </div>
+                        </div>
+                    ` : `
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="heavy-protons-slider" class="font-medium text-slate-300">Numero di Protoni (con 6 Neutroni)</label>
+                                <span id="heavy-protons-val" class="font-mono text-accent-rose">${simStrong.heavyProtons} Protoni</span>
+                            </div>
+                            <input id="heavy-protons-slider" type="range" min="3" max="12" step="1" value="${simStrong.heavyProtons}" class="w-full">
+                        </div>
+                    `}
+
+                    <div class="pt-1">
+                        <button id="btn-gluon-burst" class="w-full px-3 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                            Impulso Scambio Gluoni
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('st-mode-pair').addEventListener('click', () => {
+                    simStrong.nucleusMode = 'pair';
+                    renderControlsForTab('strong');
+                });
+                document.getElementById('st-mode-heavy').addEventListener('click', () => {
+                    simStrong.nucleusMode = 'heavy';
+                    renderControlsForTab('strong');
+                });
+                const distSlider = document.getElementById('strong-dist-slider');
+                if (distSlider) {
+                    distSlider.addEventListener('input', (e) => {
+                        simStrong.distanceFm = Number(e.target.value) / 100;
+                        document.getElementById('strong-dist-val').textContent = `${simStrong.distanceFm.toFixed(2)} fm`;
+                    });
+                }
+                const heavySlider = document.getElementById('heavy-protons-slider');
+                if (heavySlider) {
+                    heavySlider.addEventListener('input', (e) => {
+                        simStrong.heavyProtons = Number(e.target.value);
+                        document.getElementById('heavy-protons-val').textContent = `${simStrong.heavyProtons} Protoni`;
+                    });
+                }
+                document.getElementById('btn-gluon-burst').addEventListener('click', () => {
+                    simStrong.gluons = [];
+                    simStrong.spawnGluonBurst();
+                });
+            }
+
+            if (tab === 'weak') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Processo Nucleare Debole</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="wk-mode-beta" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simWeak.processMode === 'beta' ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Decadimento Beta⁻
+                            </button>
+                            <button id="wk-mode-solar" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simWeak.processMode === 'solar' ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Fusione nel Sole (Beta⁺)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="weak-speed-slider" class="font-medium text-slate-300">Velocità Rallentatore</label>
+                            <span id="weak-speed-val" class="font-mono text-accent-cyan">${simWeak.timeScale.toFixed(1)}x</span>
+                        </div>
+                        <input id="weak-speed-slider" type="range" min="2" max="15" value="${Math.round(simWeak.timeScale * 10)}" class="w-full">
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="btn-trigger-weak" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-medium bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-accent-emerald transition">
+                            Avvia Trasformazione Quark (Emetti Bosone W)
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('wk-mode-beta').addEventListener('click', () => {
+                    simWeak.processMode = 'beta';
+                    simWeak.triggerReaction();
+                    renderControlsForTab('weak');
+                });
+                document.getElementById('wk-mode-solar').addEventListener('click', () => {
+                    simWeak.processMode = 'solar';
+                    simWeak.triggerReaction();
+                    renderControlsForTab('weak');
+                });
+                document.getElementById('weak-speed-slider').addEventListener('input', (e) => {
+                    simWeak.timeScale = Number(e.target.value) / 10;
+                    document.getElementById('weak-speed-val').textContent = `${simWeak.timeScale.toFixed(1)}x`;
+                });
+                document.getElementById('btn-trigger-weak').addEventListener('click', () => {
+                    simWeak.triggerReaction();
+                });
+            }
+
+            if (tab === 'unification') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="uni-dist-slider" class="font-medium text-slate-300">Scala di Distanza</label>
+                            <span id="uni-dist-val" class="font-mono text-accent-amber">10${simUnification.logDistance >= 0 ? '+' : ''}${simUnification.logDistance} m</span>
+                        </div>
+                        <input id="uni-dist-slider" type="range" min="-18" max="24" step="1" value="${simUnification.logDistance}" class="w-full">
+                        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                            <span>Quark (10⁻¹⁸ m)</span>
+                            <span>Atomo</span>
+                            <span>Galassie (10²⁴ m)</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="uni-energy-slider" class="font-medium text-slate-300">Energia / Temperatura dell'Universo</label>
+                            <span id="uni-energy-val" class="font-mono text-accent-cyan">${simUnification.energySlider}%</span>
+                        </div>
+                        <input id="uni-energy-slider" type="range" min="0" max="100" value="${simUnification.energySlider}" class="w-full">
+                        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                            <span>Oggi (Universo freddo)</span>
+                            <span>100 GeV (Unificazione)</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Evidenzia Interazione</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button data-f="all" class="uni-f-btn px-2 py-1.5 rounded-lg text-xs font-medium border transition ${simUnification.selectedForce === 'all' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Tutte</button>
+                            <button data-f="strong" class="uni-f-btn px-2 py-1.5 rounded-lg text-xs font-medium border transition ${simUnification.selectedForce === 'strong' ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 border-space-600 text-slate-300'}">Forte</button>
+                            <button data-f="gravity" class="uni-f-btn px-2 py-1.5 rounded-lg text-xs font-medium border transition ${simUnification.selectedForce === 'gravity' ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 border-space-600 text-slate-300'}">Gravità</button>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('uni-dist-slider').addEventListener('input', (e) => {
+                    simUnification.logDistance = Number(e.target.value);
+                    const sign = simUnification.logDistance >= 0 ? '+' : '';
+                    document.getElementById('uni-dist-val').textContent = `10${sign}${simUnification.logDistance} m`;
+                });
+                document.getElementById('uni-energy-slider').addEventListener('input', (e) => {
+                    simUnification.energySlider = Number(e.target.value);
+                    document.getElementById('uni-energy-val').textContent = `${simUnification.energySlider}%`;
+                });
+                document.querySelectorAll('.uni-f-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simUnification.selectedForce = btn.dataset.f;
+                        renderControlsForTab('unification');
+                    });
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+            if (tab === 'emgrav') {
+                if (simEmGrav.scaleMode === 'subatomic') {
+                    const effect = simEmGrav.chargeSign > 0 ? 'Repulsione netta' : 'Attrazione netta';
+                    ui.telemetryBar.innerHTML = `
+                        <span>Rapporto F_em / F_grav: <strong class="text-sky-300">~10³⁶</strong></span>
+                        <span>Esito: <strong class="text-rose-300">${effect}</strong></span>
+                        <span class="text-slate-400 hidden sm:inline">Mediatore EM: Fotone</span>
+                    `;
+                } else {
+                    const wins = simEmGrav.chargeMag >= 35 ? 'Il Magnete solleva la graffetta' : 'Prevale la Gravità terrestre';
+                    ui.telemetryBar.innerHTML = `
+                        <span>Forza magnete: <strong class="text-sky-300">${simEmGrav.chargeMag}%</strong></span>
+                        <span>Esito: <strong class="text-amber-300">${wins}</strong></span>
+                    `;
+                }
+            } else if (tab === 'strong') {
+                if (simStrong.nucleusMode === 'pair') {
+                    const f = simStrong.getForcesAtDistance(simStrong.distanceFm);
+                    const bound = f.net > 0 ? 'Nucleoni Legati (Stabile)' : 'Nucleoni Respinti';
+                    ui.telemetryBar.innerHTML = `
+                        <span>Distanza: <strong class="text-violet-300">${simStrong.distanceFm.toFixed(2)} fm</strong></span>
+                        <span>Stato: <strong class="${f.net > 0 ? 'text-emerald-300' : 'text-rose-300'}">${bound}</strong></span>
+                        <span class="text-slate-400 hidden sm:inline">Mediatore: Gluoni</span>
+                    `;
+                } else {
+                    const stable = simStrong.heavyProtons <= 8;
+                    ui.telemetryBar.innerHTML = `
+                        <span>Composizione: <strong class="text-rose-300">${simStrong.heavyProtons}p</strong> + <strong class="text-sky-300">6n</strong></span>
+                        <span>Stato nucleo: <strong class="${stable ? 'text-emerald-300' : 'text-rose-300'}">${stable ? 'Equilibrio Stabile' : 'Fissione / Decadimento'}</strong></span>
+                    `;
+                }
+            } else if (tab === 'weak') {
+                const eq = simWeak.processMode === 'beta'
+                    ? 'n (udd) → p⁺ (uud) + e⁻ + ν̄ₑ'
+                    : 'p⁺ (uud) → n (udd) + e⁺ + νₑ';
+                ui.telemetryBar.innerHTML = `
+                    <span>Reazione: <strong class="text-emerald-300">${eq}</strong></span>
+                    <span>Mediatore: <strong class="text-violet-300">${simWeak.processMode === 'beta' ? 'Bosone W⁻' : 'Bosone W⁺'}</strong></span>
+                `;
+            } else if (tab === 'unification') {
+                const p = simUnification.getForceProfiles();
+                const sign = simUnification.logDistance >= 0 ? '+' : '';
+                ui.telemetryBar.innerHTML = `
+                    <span>Scala: <strong class="text-amber-300">10${sign}${simUnification.logDistance} m</strong></span>
+                    <span>Regime: <strong class="text-sky-300">${p.unified ? 'Elettrodebole Unificato' : 'Quattro Forze Distinte'}</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            if (tabName === 'weak') {
+                simWeak.triggerReaction();
+            }
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+            if (appState.activeTab === 'emgrav') {
+                simEmGrav.scaleMode = 'subatomic';
+                simEmGrav.chargeSign = 1;
+                simEmGrav.chargeMag = 65;
+                simEmGrav.init();
+            }
+            if (appState.activeTab === 'strong') {
+                simStrong.nucleusMode = 'pair';
+                simStrong.heavyProtons = 6;
+                simStrong.init();
+            }
+            if (appState.activeTab === 'weak') {
+                simWeak.processMode = 'beta';
+                simWeak.timeScale = 0.7;
+                simWeak.init();
+            }
+            if (appState.activeTab === 'unification') {
+                simUnification.init();
+            }
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. GESTIONE INTERAZIONI MOUSE / TOUCH SUL CANVAS
+        // =========================================================================
+        function getCanvasCoords(evt) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function onPointerDown(evt) {
+            const pos = getCanvasCoords(evt);
+            appState.pointer.isDown = true;
+            appState.pointer.startX = pos.x;
+            appState.pointer.startY = pos.y;
+            appState.pointer.currX = pos.x;
+            appState.pointer.currY = pos.y;
+
+            if (appState.activeTab === 'emgrav') {
+                simEmGrav.triggerPulse();
+            } else if (appState.activeTab === 'weak' && !simWeak.running) {
+                simWeak.triggerReaction();
+            }
+        }
+
+        function onPointerMove(evt) {
+            if (!appState.pointer.isDown) return;
+            const pos = getCanvasCoords(evt);
+            appState.pointer.currX = pos.x;
+            appState.pointer.currY = pos.y;
+
+            // Nel modulo 2 (Interazione Forte, modalità coppia), trascinare orizzontalmente regola la distanza in fm
+            if (appState.activeTab === 'strong' && simStrong.nucleusMode === 'pair') {
+                const dx = Math.abs(pos.x - appState.width * 0.5);
+                const newFm = Math.max(0.6, Math.min(3.6, 0.6 + ((dx - 35) / 85)));
+                simStrong.distanceFm = newFm;
+                const slider = document.getElementById('strong-dist-slider');
+                const valEl = document.getElementById('strong-dist-val');
+                if (slider && valEl) {
+                    slider.value = Math.round(newFm * 100);
+                    valEl.textContent = `${newFm.toFixed(2)} fm`;
+                }
+            }
+        }
+
+        function onPointerUp() {
+            appState.pointer.isDown = false;
+        }
+
+        canvas.addEventListener('mousedown', onPointerDown);
+        window.addEventListener('mousemove', onPointerMove);
+        window.addEventListener('mouseup', onPointerUp);
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.target === canvas) e.preventDefault();
+            onPointerDown(e);
+        }, { passive: false });
+        window.addEventListener('touchmove', (e) => {
+            if (appState.pointer.isDown) onPointerMove(e);
+        }, { passive: false });
+        window.addEventListener('touchend', onPointerUp);
+
+        // =========================================================================
+        // 6. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawStarfieldBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            ctx.fillStyle = 'rgba(226, 232, 240, 0.22)';
+            for (let i = 0; i < 45; i++) {
+                const sx = ((i * 197) % 1000) / 1000 * appState.width;
+                const sy = ((i * 313) % 1000) / 1000 * appState.height;
+                const sr = (i % 3 === 0) ? 1.3 : 0.8;
+                ctx.beginPath();
+                ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                if (appState.activeTab === 'emgrav') simEmGrav.update(dt);
+                if (appState.activeTab === 'strong') simStrong.update(dt);
+                if (appState.activeTab === 'weak') simWeak.update(dt);
+                if (appState.activeTab === 'unification') simUnification.update(dt);
+            }
+
+            drawStarfieldBackground();
+
+            if (appState.activeTab === 'emgrav') simEmGrav.draw();
+            if (appState.activeTab === 'strong') simStrong.draw();
+            if (appState.activeTab === 'weak') simWeak.draw();
+            if (appState.activeTab === 'unification') simUnification.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simEmGrav.init();
+            simStrong.init();
+            simWeak.init();
+            simUnification.init();
+            switchTab('emgrav');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

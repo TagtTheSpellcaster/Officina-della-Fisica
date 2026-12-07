@@ -1,0 +1,2629 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio di Corrente Elettrica e Circuiti</title>
+    <!-- Caricamento di Tailwind CSS per il layout responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Laboratorio di Corrente Elettrica e Circuiti
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Legge di Ohm, effetto Joule, circuiti in serie e parallelo, banco di costruzione e leggi di Kirchhoff
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (Mobile) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Esperimenti -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="ohm" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Legge di Ohm e Potenza
+                </button>
+                <button data-tab="seriesparallel" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Serie vs Parallelo
+                </button>
+                <button data-tab="builder" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Banco di Costruzione Circuiti
+                </button>
+                <button data-tab="kirchhoff" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Leggi di Kirchhoff
+                </button>
+            </nav>
+
+            <!-- Controlli globali (Desktop) -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Spiegazioni -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Legge di Ohm e Potenza</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[58%] text-right">
+                        Clicca sull'interruttore sul canvas o regola tensione V e resistenza R
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[380px] sm:h-[470px] lg:h-[540px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa sta succedendo?" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa sta succedendo?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Curiosità scientifica reale -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LABORATORIO DI CORRENTE ELETTRICA E CIRCUITI
+     * Applicazione didattica interattiva a file singolo in italiano.
+     * Calcoli fisici accurati nelle unità del Sistema Internazionale (V, A, mA, Ohm, W, J).
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. RIFERIMENTI DOM E FUNZIONI DI UTILITÀ
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'ohm', // 'ohm' | 'seriesparallel' | 'builder' | 'kirchhoff'
+            paused: false,
+            width: 800,
+            height: 540,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0
+        };
+
+        // Formattazione numerica italiana con virgola decimale
+        function fmtIt(num, decimals = 2, showPlus = false) {
+            if (!Number.isFinite(num)) return '0';
+            const clean = Math.abs(num) < Math.pow(10, -decimals - 1) ? 0 : num;
+            const prefix = showPlus && clean > 0 ? '+' : '';
+            return prefix + clean.toFixed(decimals).replace('.', ',');
+        }
+
+        // Formatta automaticamente corrente in A o mA
+        function fmtCurrent(amp) {
+            if (!Number.isFinite(amp)) return '∞ A';
+            const absI = Math.abs(amp);
+            if (absI < 0.0005) return '0,0 mA';
+            if (absI < 1.0) {
+                return `${fmtIt(amp * 1000, 1)} mA`;
+            }
+            return `${fmtIt(amp, 2)} A`;
+        }
+
+        // Disegna un vettore con punta a freccia ed etichetta
+        function drawVector(x1, y1, x2, y2, color, label, labelOffset = { x: 0, y: -11 }, dashed = false) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            if (len < 3) return;
+
+            const angle = Math.atan2(dy, dx);
+            const headLen = Math.min(10, Math.max(6, len * 0.24));
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = dashed ? 2.0 : 2.3;
+            if (dashed) ctx.setLineDash([4, 4]);
+
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2 - Math.cos(angle) * (headLen * 0.65), y2 - Math.sin(angle) * (headLen * 0.65));
+            ctx.stroke();
+
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(
+                x2 - headLen * Math.cos(angle - Math.PI / 6),
+                y2 - headLen * Math.sin(angle - Math.PI / 6)
+            );
+            ctx.lineTo(
+                x2 - headLen * Math.cos(angle + Math.PI / 6),
+                y2 - headLen * Math.sin(angle + Math.PI / 6)
+            );
+            ctx.closePath();
+            ctx.fill();
+
+            if (label) {
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                const mx = (x1 + x2) / 2 + labelOffset.x;
+                const my = (y1 + y2) / 2 + labelOffset.y;
+                ctx.fillText(label, mx, my);
+            }
+            ctx.restore();
+        }
+
+        // Disegna il simbolo circuitale di un resistore a zig-zag lungo un segmento
+        function drawResistorSymbol(x1, y1, x2, y2, color = '#38bdf8', label = '', subLabel = '') {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            if (len < 12) return;
+            const ux = dx / len;
+            const uy = dy / len;
+            const nx = -uy;
+            const ny = ux;
+
+            const bodyLen = Math.min(46, len * 0.62);
+            const lead = (len - bodyLen) * 0.5;
+            const amp = 7.5;
+            const peaks = 6;
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2.2;
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x1 + ux * lead, y1 + uy * lead);
+
+            for (let i = 1; i <= peaks; i++) {
+                const frac = (i - 0.5) / peaks;
+                const along = lead + frac * bodyLen;
+                const side = (i % 2 === 1 ? 1 : -1) * amp;
+                ctx.lineTo(x1 + ux * along + nx * side, y1 + uy * along + ny * side);
+            }
+
+            ctx.lineTo(x1 + ux * (lead + bodyLen), y1 + uy * (lead + bodyLen));
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            if (label || subLabel) {
+                const mx = (x1 + x2) * 0.5;
+                const my = (y1 + y2) * 0.5;
+                const isHorizontal = Math.abs(dx) >= Math.abs(dy);
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.fillStyle = color;
+                ctx.textAlign = 'center';
+                if (isHorizontal) {
+                    if (label) ctx.fillText(label, mx, my - 15);
+                    if (subLabel) {
+                        ctx.fillStyle = '#94a3b8';
+                        ctx.font = '9.5px "JetBrains Mono", monospace';
+                        ctx.fillText(subLabel, mx, my + 18);
+                    }
+                } else {
+                    ctx.textAlign = 'left';
+                    if (label) ctx.fillText(label, mx + 13, my - 4);
+                    if (subLabel) {
+                        ctx.fillStyle = '#94a3b8';
+                        ctx.font = '9.5px "JetBrains Mono", monospace';
+                        ctx.fillText(subLabel, mx + 13, my + 9);
+                    }
+                }
+            }
+            ctx.restore();
+        }
+
+        // Disegna il simbolo circuitale di una batteria (polo + lungo rosa, polo - corto ciano)
+        function drawBatterySymbol(x1, y1, x2, y2, label = '') {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            if (len < 12) return;
+            const ux = dx / len;
+            const uy = dy / len;
+            const nx = -uy;
+            const ny = ux;
+
+            const gap = 10;
+            const mid1 = len * 0.5 - gap * 0.5;
+            const mid2 = len * 0.5 + gap * 0.5;
+
+            ctx.save();
+            // Conduttore verso polo negativo (x1, y1)
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x1 + ux * mid1, y1 + uy * mid1);
+            ctx.stroke();
+
+            // Piastra corta negativa (-)
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 3.2;
+            ctx.beginPath();
+            ctx.moveTo(x1 + ux * mid1 - nx * 9, y1 + uy * mid1 - ny * 9);
+            ctx.lineTo(x1 + ux * mid1 + nx * 9, y1 + uy * mid1 + ny * 9);
+            ctx.stroke();
+
+            // Piastra lunga positiva (+)
+            ctx.strokeStyle = '#fb7185';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.moveTo(x1 + ux * mid2 - nx * 16, y1 + uy * mid2 - ny * 16);
+            ctx.lineTo(x1 + ux * mid2 + nx * 16, y1 + uy * mid2 + ny * 16);
+            ctx.stroke();
+
+            // Conduttore dal polo positivo (x2, y2)
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(x1 + ux * mid2, y1 + uy * mid2);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            // Simboli + e -
+            ctx.font = '700 11px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#fb7185';
+            ctx.fillText('+', x1 + ux * (mid2 + 9) + nx * 12, y1 + uy * (mid2 + 9) + ny * 12);
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillText('−', x1 + ux * (mid1 - 9) + nx * 12, y1 + uy * (mid1 - 9) + ny * 12);
+
+            if (label) {
+                const mx = (x1 + x2) * 0.5 - nx * 24;
+                const my = (y1 + y2) * 0.5 - ny * 24;
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.fillText(label, mx, my);
+            }
+            ctx.restore();
+        }
+
+        // Disegna il simbolo di una lampadina con alone luminoso proporzionale alla potenza
+        function drawBulbSymbol(x1, y1, x2, y2, powerW, maxRefPowerW = 10, label = '', subLabel = '') {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            const mx = (x1 + x2) * 0.5;
+            const my = (y1 + y2) * 0.5;
+            const ux = dx / len;
+            const uy = dy / len;
+            const rBulb = 15;
+
+            const brightness = Math.max(0, Math.min(1, powerW / maxRefPowerW));
+
+            ctx.save();
+            // Conduttori di collegamento
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(mx - ux * rBulb, my - uy * rBulb);
+            ctx.moveTo(mx + ux * rBulb, my + uy * rBulb);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            // Alone luminoso (glow)
+            if (brightness > 0.01) {
+                const glowR = rBulb + 10 + brightness * 34;
+                const grad = ctx.createRadialGradient(mx, my, rBulb * 0.2, mx, my, glowR);
+                grad.addColorStop(0, `rgba(254, 240, 138, ${(0.35 + brightness * 0.55).toFixed(2)})`);
+                grad.addColorStop(0.5, `rgba(251, 191, 36, ${(brightness * 0.42).toFixed(2)})`);
+                grad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(mx, my, glowR, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Bulbo in vetro
+            ctx.fillStyle = brightness > 0.02
+                ? `rgba(251, 191, 36, ${(0.15 + brightness * 0.65).toFixed(2)})`
+                : '#151c2a';
+            ctx.strokeStyle = brightness > 0.02 ? '#fbbf24' : '#64748b';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(mx, my, rBulb, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Filamento interno a X / spira
+            ctx.strokeStyle = brightness > 0.02 ? '#fef9c3' : '#475569';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(mx - 6, my + 6);
+            ctx.lineTo(mx - 3, my - 4);
+            ctx.lineTo(mx, my + 2);
+            ctx.lineTo(mx + 3, my - 4);
+            ctx.lineTo(mx + 6, my + 6);
+            ctx.stroke();
+
+            // Etichette
+            const isHorizontal = Math.abs(dx) >= Math.abs(dy);
+            ctx.font = '600 10px "JetBrains Mono", monospace';
+            ctx.fillStyle = brightness > 0.02 ? '#fde047' : '#94a3b8';
+            if (isHorizontal) {
+                ctx.textAlign = 'center';
+                if (label) ctx.fillText(label, mx, my - rBulb - 8);
+                if (subLabel) ctx.fillText(subLabel, mx, my + rBulb + 14);
+            } else {
+                ctx.textAlign = 'left';
+                if (label) ctx.fillText(label, mx + rBulb + 8, my - 4);
+                if (subLabel) ctx.fillText(subLabel, mx + rBulb + 8, my + 9);
+            }
+            ctx.restore();
+        }
+
+        // Disegna un interruttore meccanico tra (x1, y1) e (x2, y2)
+        function drawSwitchSymbol(x1, y1, x2, y2, isClosed, label = '') {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            const ux = dx / len;
+            const uy = dy / len;
+            const nx = -uy;
+            const ny = ux;
+
+            const span = Math.min(34, len * 0.52);
+            const p1x = x1 + ux * ((len - span) * 0.5);
+            const p1y = y1 + uy * ((len - span) * 0.5);
+            const p2x = p1x + ux * span;
+            const p2y = p1y + uy * span;
+
+            ctx.save();
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(p1x, p1y);
+            ctx.moveTo(p2x, p2y);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            // Leva mobile
+            ctx.strokeStyle = isClosed ? '#34d399' : '#fb7185';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.moveTo(p1x, p1y);
+            if (isClosed) {
+                ctx.lineTo(p2x, p2y);
+            } else {
+                ctx.lineTo(p1x + ux * (span * 0.85) + nx * 14, p1y + uy * (span * 0.85) + ny * 14);
+            }
+            ctx.stroke();
+
+            // Contatti circolari
+            [ [p1x, p1y], [p2x, p2y] ].forEach(([cx, cy]) => {
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = isClosed ? '#34d399' : '#fb7185';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            });
+
+            if (label) {
+                const mx = (x1 + x2) * 0.5 - nx * 16;
+                const my = (y1 + y2) * 0.5 - ny * 16;
+                ctx.fillStyle = isClosed ? '#34d399' : '#fb7185';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(label, mx, my);
+            }
+            ctx.restore();
+        }
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO LABORATORI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            ohm: {
+                title: '1. Legge di Ohm e Potenza',
+                hint: 'Clicca sull\'interruttore sul canvas o regola tensione V e resistenza R',
+                heading: 'Cosa sta succedendo? Conduzione microscopica, Legge di Ohm ed Effetto Joule',
+                body: `
+                    <p>La <strong>Prima Legge di Ohm</strong> afferma che in un conduttore metallico a temperatura costante l'intensità di corrente elettrica <strong>I</strong> è direttamente proporzionale alla differenza di potenziale <strong>V</strong> applicata ai suoi capi: <strong>I = V / R</strong> (misurata in <strong>Ampere, A</strong>).</p>
+                    <p>A livello microscopico, il campo elettrico spinge gli <strong>elettroni di conduzione (−)</strong> verso il polo positivo (verso opposto alla <strong>corrente convenzionale I</strong>). Nel loro moto di deriva gli elettroni urtano continuamente gli ioni del reticolo cristallino, cedendo energia cinetica che si trasforma in calore per <strong>Effetto Joule</strong> con potenza dissipata <strong>P = V · I = R · I²</strong>.</p>
+                `,
+                didYouKnow: 'La velocità media di deriva degli elettroni in un normale filo di rame percorso da corrente domestica è sorprendentemente lenta: appena 0,1 – 1 millimetro al secondo! Eppure la lampadina si accende istantaneamente perché il segnale del campo elettrico si propaga lungo il filo a velocità prossima a quella della luce.'
+            },
+            seriesparallel: {
+                title: '2. Serie vs Parallelo',
+                hint: 'Regola V, R₁, R₂ e clicca sugli interruttori S₁/S₂ per aprire singoli rami',
+                heading: 'Cosa sta succedendo? Ripartizione di tensione e corrente in serie e in parallelo',
+                body: `
+                    <p><strong>Collegamento in Serie:</strong> i due utilizzatori sono attraversati dalla <strong>stessa corrente I = V / (R₁ + R₂)</strong>, mentre la tensione si suddivide (<strong>V = V₁ + V₂</strong>). La resistenza equivalente aumenta (<strong>R_eq = R₁ + R₂</strong>) e dissipa più potenza la resistenza <strong>maggiore</strong> (<strong>P_i = R_i · I²</strong>). Se una lampadina si brucia (interruttore aperto), il circuito si interrompe e <strong>si spegne tutto</strong>.</p>
+                    <p><strong>Collegamento in Parallelo:</strong> entrambi i rami sono sottoposti alla <strong>stessa tensione V</strong>, mentre la corrente si suddivide (<strong>I_tot = I₁ + I₂</strong>). La resistenza equivalente diminuisce (<strong>1/R_eq = 1/R₁ + 1/R₂</strong>) e dissipa più potenza la resistenza <strong>minore</strong> (<strong>P_i = V² / R_i</strong>). Se un ramo si apre, l'altra lampadina <strong>resta accesa invariata</strong>.</p>
+                `,
+                didYouKnow: 'Tutti gli impianti elettrici domestici e le prese di casa sono collegati rigorosamente in parallelo a 230 V: in questo modo ogni elettrodomestico riceve la piena tensione nominale di funzionamento e, se si fulmina una lampadina in cucina, il frigorifero e il computer continuano a funzionare senza alcuna interruzione.'
+            },
+            builder: {
+                title: '3. Banco di Costruzione Circuiti',
+                hint: 'Seleziona un componente e trascina tra due nodi della griglia; sposta Voltmetro e Amperometro',
+                heading: 'Cosa sta succedendo? Analisi nodale del circuito e misure di tensione e corrente',
+                body: `
+                    <p>Ogni circuito chiuso è governato simultaneamente dalla conservazione della carica nei nodi e dalla conservazione dell'energia lungo le maglie. Il motore fisico del banco calcola in tempo reale i potenziali elettrici di tutti i nodi della griglia mediante analisi nodale.</p>
+                    <p>Per misurare una <strong>differenza di potenziale ΔV</strong>, il <strong>Voltmetro</strong> va collegato <strong>in parallelo</strong> tra due nodi (appoggiando il puntale rosso V+ e quello nero COM). Per misurare l'<strong>intensità di corrente I</strong>, l'<strong>Amperometro</strong> va posizionato direttamente <strong>lungo il ramo</strong> attraversato dalla corrente.</p>
+                `,
+                didYouKnow: 'Un voltmetro ideale ha una resistenza interna infinita (così non assorbe corrente dal circuito durante la misura), mentre un amperometro ideale ha una resistenza interna nulla (così non introduce cadute di tensione aggiuntive nel ramo in cui viene inserito in serie).'
+            },
+            kirchhoff: {
+                title: '4. Leggi di Kirchhoff',
+                hint: 'Regola V₁, V₂, R₁, R₂, R₃ e alterna tra 1ª Legge (Nodi) e 2ª Legge (Maglie)',
+                heading: 'Cosa sta succedendo? Conservazione della carica (KCL) e conservazione dell\'energia (KVL)',
+                body: `
+                    <p>Quando un circuito contiene più generatori su rami diversi, non è riducibile a semplici serie e paralleli e si risolve con le <strong>due Leggi di Kirchhoff</strong>:</p>
+                    <p><strong>1ª Legge (Legge dei Nodi - KCL):</strong> la somma delle correnti entranti in un nodo è uguale alla somma delle correnti uscenti (<strong>I₁ + I₂ = I₃</strong>), conseguenza diretta della <strong>conservazione della carica elettrica</strong>.<br>
+                    <strong>2ª Legge (Legge delle Maglie - KVL):</strong> la somma algebrica delle variazioni di potenziale lungo qualsiasi percorso chiuso (maglia) è nulla (<strong>Σ ΔV = 0</strong>), conseguenza del carattere <strong>conservativo</strong> del campo elettrostatico.</p>
+                `,
+                didYouKnow: 'Gustav Robert Kirchhoff formulò le sue due celebri leggi sui circuiti elettrici nel 1845, quando era ancora uno studente universitario di appena 21 anni a Königsberg!'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO LABORATORI
+        // =========================================================================
+
+        // --- LABORATORIO 1: LEGGE DI OHM E POTENZA ---
+        const simOhm = {
+            voltageV: 12.0,      // Tensione generatore (V) [0 .. 24]
+            resistanceOhm: 40,   // Resistenza (Ohm) [10 .. 200]
+            switchClosed: true,  // Interruttore chiuso/aperto
+            nonOhmicMode: false, // Confronto opzionale con filamento non ohmico I ~ V^0.65
+            energyJ: 0,          // Energia elettrica dissipata accumulata (J)
+            driftPhase: 0,       // Fase scorrimento elettroni di conduzione
+            latticePhase: 0,     // Fase vibrazione termica ioni del reticolo
+            electrons: [],
+            init() {
+                this.voltageV = 12.0;
+                this.resistanceOhm = 40;
+                this.switchClosed = true;
+                this.nonOhmicMode = false;
+                this.energyJ = 0;
+                this.driftPhase = 0;
+                this.latticePhase = 0;
+                this.electrons = [];
+                for (let i = 0; i < 24; i++) {
+                    this.electrons.push({
+                        u: (i / 24),
+                        vRow: (i % 3) - 1,
+                        jitter: (i * 1.7) % (Math.PI * 2)
+                    });
+                }
+            },
+            getMetrics() {
+                let currentA = 0;
+                let rEff = this.resistanceOhm;
+                if (this.switchClosed && this.voltageV > 0) {
+                    if (!this.nonOhmicMode) {
+                        currentA = this.voltageV / this.resistanceOhm;
+                    } else {
+                        // Modello filamento lampadina: R(V) aumenta con la temperatura (I = (V / R0) * (12 / max(4, V))^0.35)
+                        const tempFactor = Math.pow(Math.max(0.25, this.voltageV / 8.0), 0.38);
+                        rEff = this.resistanceOhm * tempFactor;
+                        currentA = this.voltageV / rEff;
+                    }
+                }
+                const powerW = this.voltageV * currentA;
+                return { currentA, powerW, rEff };
+            },
+            update(dt) {
+                const m = this.getMetrics();
+                this.energyJ += m.powerW * dt;
+                // Velocità di deriva proporzionale alla corrente I
+                this.driftPhase = (this.driftPhase + m.currentA * dt * 0.55) % 1;
+                // Frequenza e ampiezza vibrazione termica del reticolo proporzionali alla potenza dissipata P
+                const thermalIntensity = Math.min(1, m.powerW / 14.4);
+                this.latticePhase += dt * (8 + thermalIntensity * 28);
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const m = this.getMetrics();
+
+                // Sezione sinistra (52%): Circuito schematico + Sezione microscopica ingrandita del resistore
+                const leftW = w * 0.52;
+                const cLeft = w * 0.06;
+                const cRight = leftW - 14;
+                const cTop = 36;
+                const cBot = h - 22;
+
+                // Titolo sezione sinistra
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Circuito e Vista Microscopica del Conduttore', cLeft, 20);
+
+                // Rettangolo circuitale esterno
+                const wireX1 = cLeft + 26;
+                const wireX2 = cRight - 22;
+                const wireY1 = cTop + 22;
+                const wireY2 = cBot - 22;
+
+                // Collegamenti conduttori
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                // Lato sinistro (batteria al centro)
+                ctx.moveTo(wireX1, wireY1);
+                ctx.lineTo(wireX1, (wireY1 + wireY2) * 0.5 - 32);
+                ctx.moveTo(wireX1, (wireY1 + wireY2) * 0.5 + 32);
+                ctx.lineTo(wireX1, wireY2);
+                // Lato inferiore (amperometro A)
+                ctx.lineTo((wireX1 + wireX2) * 0.5 - 18, wireY2);
+                ctx.moveTo((wireX1 + wireX2) * 0.5 + 18, wireY2);
+                ctx.lineTo(wireX2, wireY2);
+                // Lato destro (collegamento al tubo microscopico centrale)
+                ctx.lineTo(wireX2, wireY1);
+                // Lato superiore (interruttore S)
+                ctx.lineTo((wireX1 + wireX2) * 0.5 + 24, wireY1);
+                ctx.moveTo((wireX1 + wireX2) * 0.5 - 24, wireY1);
+                ctx.lineTo(wireX1, wireY1);
+                ctx.stroke();
+
+                // Batteria V a sinistra
+                drawBatterySymbol(
+                    wireX1,
+                    (wireY1 + wireY2) * 0.5 + 32,
+                    wireX1,
+                    (wireY1 + wireY2) * 0.5 - 32,
+                    `${fmtIt(this.voltageV, 1)} V`
+                );
+
+                // Interruttore S in alto (cliccabile)
+                drawSwitchSymbol(
+                    (wireX1 + wireX2) * 0.5 - 24,
+                    wireY1,
+                    (wireX1 + wireX2) * 0.5 + 24,
+                    wireY1,
+                    this.switchClosed,
+                    this.switchClosed ? 'S (Chiuso)' : 'S (Aperto)'
+                );
+
+                // Amperometro analogico/digitale in basso
+                const ampX = (wireX1 + wireX2) * 0.5;
+                const ampY = wireY2;
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(ampX, ampY, 17, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#34d399';
+                ctx.font = '700 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('A', ampX, ampY + 0.5);
+
+                // Frecce corrente convenzionale I (orario: alto -> destra, basso -> sinistra)
+                if (m.currentA > 0.002) {
+                    drawVector(wireX1 + 26, wireY1 - 12, wireX1 + 72, wireY1 - 12, '#fbbf24', `I = ${fmtCurrent(m.currentA)}`, { x: 0, y: -10 });
+                }
+
+                // --- CAMERA MICROSCOPICA DEL RESISTORE AL CENTRO DEL CIRCUITO ---
+                const tubeW = (wireX2 - wireX1) - 44;
+                const tubeH = 128;
+                const tubeX = wireX1 + 22;
+                const tubeY = (wireY1 + wireY2) * 0.5 - tubeH * 0.5;
+
+                // Bagliore termico Joule пропорzionale a P
+                const heatRatio = Math.min(1, m.powerW / 14.4);
+                ctx.fillStyle = heatRatio > 0.01
+                    ? `rgba(251, 113, 133, ${(0.06 + heatRatio * 0.24).toFixed(2)})`
+                    : '#151c2a';
+                ctx.strokeStyle = heatRatio > 0.35 ? '#fb7185' : '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(tubeX, tubeY, tubeW, tubeH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                // Raccordi del tubo microscopico al filo destro
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(tubeX, tubeY + tubeH * 0.5);
+                ctx.lineTo(wireX1 + 10, tubeY + tubeH * 0.5);
+                ctx.moveTo(tubeX + tubeW, tubeY + tubeH * 0.5);
+                ctx.lineTo(wireX2, tubeY + tubeH * 0.5);
+                ctx.stroke();
+
+                // Ioni del reticolo cristallino (+) che vibrano per effetto Joule
+                const ionCols = 6;
+                const ionRows = 3;
+                const vibAmp = heatRatio * 3.8;
+                for (let r = 0; r < ionRows; r++) {
+                    for (let c = 0; c < ionCols; c++) {
+                        const baseIx = tubeX + 24 + (c / (ionCols - 1)) * (tubeW - 48);
+                        const baseIy = tubeY + 26 + (r / (ionRows - 1)) * (tubeH - 52);
+                        const vibX = Math.sin(this.latticePhase + c * 1.3 + r) * vibAmp;
+                        const vibY = Math.cos(this.latticePhase * 1.1 + r * 1.7) * vibAmp;
+
+                        ctx.fillStyle = heatRatio > 0.2 ? 'rgba(251, 113, 133, 0.28)' : 'rgba(148, 163, 184, 0.18)';
+                        ctx.strokeStyle = heatRatio > 0.2 ? '#fb7185' : '#64748b';
+                        ctx.lineWidth = 1.3;
+                        ctx.beginPath();
+                        ctx.arc(baseIx + vibX, baseIy + vibY, 7.5, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#fecdd3';
+                        ctx.font = '700 10px "JetBrains Mono", monospace';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText('+', baseIx + vibX, baseIy + vibY + 0.5);
+                    }
+                }
+
+                // Elettroni di conduzione (-) che derivano da destra verso sinistra (verso opposto a I!)
+                this.electrons.forEach(el => {
+                    const posFrac = (1 - ((el.u + this.driftPhase) % 1));
+                    const ex = tubeX + 12 + posFrac * (tubeW - 24);
+                    const jitterY = m.currentA > 0.001 ? Math.sin(this.latticePhase * 1.6 + el.jitter) * 3.5 : 0;
+                    const ey = tubeY + tubeH * 0.5 + el.vRow * 28 + jitterY;
+
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.beginPath();
+                    ctx.arc(ex, ey, 3.6, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('← Moto elettroni e⁻ (opposto a I)  |  Reticolo Joule →', tubeX + tubeW * 0.5, tubeY + tubeH + 14);
+
+                // --- SEZIONE DESTRA: GRAFICO CARATTERISTICA TENSIONE-CORRENTE (I-V) ---
+                const gLeft = leftW + 8;
+                const gRight = w - 16;
+                const gTop = 36;
+                const gBot = h - 22;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(gLeft, gTop, gRight - gLeft, gBot - gTop, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Caratteristica Volt-Amperometrica I(V)', gLeft + 14, gTop + 20);
+
+                const pLeft = gLeft + 44;
+                const pRight = gRight - 18;
+                const pTop = gTop + 38;
+                const pBot = gBot - 34;
+                const pW = pRight - pLeft;
+                const pH = pBot - pTop;
+
+                // Assi cartesiani V (orizzontale 0..24V) e I (verticale 0..1.2A)
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(pLeft, pTop);
+                ctx.lineTo(pLeft, pBot);
+                ctx.lineTo(pRight, pBot);
+                ctx.stroke();
+
+                const maxVPlot = 24;
+                const maxIPlot = 1.2; // A (1200 mA)
+
+                // Tacche griglia I-V
+                ctx.fillStyle = '#64748b';
+                ctx.font = '9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                [0, 6, 12, 18, 24].forEach(vTick => {
+                    const px = pLeft + (vTick / maxVPlot) * pW;
+                    ctx.fillText(`${vTick}V`, px, pBot + 14);
+                });
+                ctx.textAlign = 'right';
+                [0.3, 0.6, 0.9, 1.2].forEach(iTick => {
+                    const py = pBot - (iTick / maxIPlot) * pH;
+                    ctx.fillText(`${fmtIt(iTick, 1)}A`, pLeft - 6, py + 3);
+                });
+
+                // Retta ohmica ideale I = V / R (pendenza 1/R)
+                ctx.strokeStyle = this.nonOhmicMode ? 'rgba(56, 189, 248, 0.35)' : '#38bdf8';
+                ctx.lineWidth = this.nonOhmicMode ? 1.5 : 2.3;
+                if (this.nonOhmicMode) ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(pLeft, pBot);
+                const endIOhmic = maxVPlot / this.resistanceOhm;
+                const endXOhmic = endIOhmic <= maxIPlot ? pRight : pLeft + ((maxIPlot * this.resistanceOhm) / maxVPlot) * pW;
+                const endYOhmic = endIOhmic <= maxIPlot ? pBot - (endIOhmic / maxIPlot) * pH : pTop;
+                ctx.lineTo(endXOhmic, endYOhmic);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Se attiva la modalità filamento non ohmico, traccia la curva non lineare
+                if (this.nonOhmicMode) {
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 2.3;
+                    ctx.beginPath();
+                    const steps = 48;
+                    for (let i = 0; i <= steps; i++) {
+                        const vVal = (i / steps) * maxVPlot;
+                        const tFac = Math.pow(Math.max(0.25, vVal / 8.0), 0.38);
+                        const iVal = vVal / (this.resistanceOhm * tFac);
+                        const px = pLeft + (vVal / maxVPlot) * pW;
+                        const py = pBot - Math.min(1, iVal / maxIPlot) * pH;
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+                }
+
+                // Punto operativo corrente (V, I)
+                const curPx = pLeft + (this.voltageV / maxVPlot) * pW;
+                const curPy = pBot - Math.min(1, m.currentA / maxIPlot) * pH;
+
+                // Area rettangolare V * I = Potenza P
+                if (m.currentA > 0.002 && m.currentA <= maxIPlot) {
+                    ctx.fillStyle = 'rgba(251, 191, 36, 0.14)';
+                    ctx.fillRect(pLeft, curPy, curPx - pLeft, pBot - curPy);
+                }
+
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(curPx, pBot);
+                ctx.lineTo(curPx, curPy);
+                ctx.lineTo(pLeft, curPy);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(curPx, curPy, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Pendenza = 1/R = ${fmtIt(1000 / m.rEff, 1)} mS`, pLeft + 6, pTop + 14);
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillText(`Area V·I = P = ${fmtIt(m.powerW, 2)} W`, pLeft + 6, pTop + 28);
+            },
+            handlePointer(clientX, clientY, isDown) {
+                if (appState.activeTab !== 'ohm' || !isDown) return;
+                const rect = canvas.getBoundingClientRect();
+                const px = clientX - rect.left;
+                const py = clientY - rect.top;
+
+                const leftW = appState.width * 0.52;
+                const wireX1 = appState.width * 0.06 + 26;
+                const wireX2 = leftW - 36;
+                const wireY1 = 58;
+                const swMidX = (wireX1 + wireX2) * 0.5;
+
+                // Click sull'interruttore in alto
+                if (Math.abs(px - swMidX) < 36 && Math.abs(py - wireY1) < 28) {
+                    this.switchClosed = !this.switchClosed;
+                    renderControlsForTab('ohm');
+                }
+            }
+        };
+
+        // --- LABORATORIO 2: SERIE VS PARALLELO ---
+        const simSeriesParallel = {
+            voltageV: 12.0,     // Tensione generatore (V) [3 .. 24]
+            r1Ohm: 20,          // Resistenza lampadina 1 (Ohm) [10 .. 100]
+            r2Ohm: 60,          // Resistenza lampadina 2 (Ohm) [10 .. 100]
+            s1Closed: true,     // Interruttore lampadina 1
+            s2Closed: true,     // Interruttore lampadina 2
+            flowPhaseSeries: 0,
+            flowPhasePar1: 0,
+            flowPhasePar2: 0,
+            init() {
+                this.voltageV = 12.0;
+                this.r1Ohm = 20;
+                this.r2Ohm = 60;
+                this.s1Closed = true;
+                this.s2Closed = true;
+                this.flowPhaseSeries = 0;
+                this.flowPhasePar1 = 0;
+                this.flowPhasePar2 = 0;
+            },
+            getMetrics() {
+                const V = this.voltageV;
+                // 1) Analisi SERIE (entrambi gli interruttori devono essere chiusi)
+                const seriesClosed = this.s1Closed && this.s2Closed;
+                const rEqSeries = seriesClosed ? (this.r1Ohm + this.r2Ohm) : Infinity;
+                const iSeries = seriesClosed ? (V / rEqSeries) : 0;
+                const v1Series = seriesClosed ? (iSeries * this.r1Ohm) : (this.s1Closed ? 0 : V);
+                const v2Series = seriesClosed ? (iSeries * this.r2Ohm) : (this.s2Closed ? 0 : V);
+                const p1Series = seriesClosed ? (v1Series * iSeries) : 0;
+                const p2Series = seriesClosed ? (v2Series * iSeries) : 0;
+
+                // 2) Analisi PARALLELO (ciascun ramo è indipendente)
+                const i1Par = this.s1Closed ? (V / this.r1Ohm) : 0;
+                const i2Par = this.s2Closed ? (V / this.r2Ohm) : 0;
+                const iTotPar = i1Par + i2Par;
+                const rEqPar = iTotPar > 0 ? (V / iTotPar) : Infinity;
+                const p1Par = V * i1Par;
+                const p2Par = V * i2Par;
+
+                return {
+                    seriesClosed, rEqSeries, iSeries, v1Series, v2Series, p1Series, p2Series,
+                    rEqPar, i1Par, i2Par, iTotPar, p1Par, p2Par
+                };
+            },
+            update(dt) {
+                const m = this.getMetrics();
+                this.flowPhaseSeries = (this.flowPhaseSeries + m.iSeries * dt * 0.45) % 1;
+                this.flowPhasePar1 = (this.flowPhasePar1 + m.i1Par * dt * 0.45) % 1;
+                this.flowPhasePar2 = (this.flowPhasePar2 + m.i2Par * dt * 0.45) % 1;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const m = this.getMetrics();
+
+                const pad = 14;
+                const colW = (w - pad * 3) * 0.5;
+                const topY = 14;
+                const botY = h - 14;
+
+                // Pannello sinistro: SERIE
+                this.drawSeriesCard(pad, topY, colW, botY - topY, m);
+                // Pannello destro: PARALLELO
+                this.drawParallelCard(pad * 2 + colW, topY, colW, botY - topY, m);
+            },
+            drawSeriesCard(bx, by, bw, bh, m) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, bw, bh, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '700 12px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('CIRCUITO IN SERIE', bx + bw * 0.5, by + 22);
+
+                const x1 = bx + 36;
+                const x2 = bx + bw - 32;
+                const y1 = by + 56;
+                const y2 = by + bh * 0.62;
+
+                // Fili del circuito in serie
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x1, (y1 + y2) * 0.5 - 24);
+                ctx.moveTo(x1, (y1 + y2) * 0.5 + 24);
+                ctx.lineTo(x1, y2);
+                ctx.lineTo(x2, y2);
+                ctx.lineTo(x2, y1);
+                ctx.lineTo(x1, y1);
+                ctx.stroke();
+
+                // Batteria V a sinistra
+                drawBatterySymbol(x1, (y1 + y2) * 0.5 + 24, x1, (y1 + y2) * 0.5 - 24, `${fmtIt(this.voltageV, 0)}V`);
+
+                // Interruttore S1 e Lampadina L1 (R1) in alto
+                drawSwitchSymbol(x1 + 14, y1, x1 + 48, y1, this.s1Closed, 'S₁');
+                drawBulbSymbol(
+                    x1 + 52, y1, x2 - 12, y1,
+                    m.p1Series, 8.0,
+                    `L₁ (${this.r1Ohm}Ω)`,
+                    `V₁=${fmtIt(m.v1Series, 1)}V · P₁=${fmtIt(m.p1Series, 2)}W`
+                );
+
+                // Interruttore S2 e Lampadina L2 (R2) in basso
+                drawSwitchSymbol(x1 + 14, y2, x1 + 48, y2, this.s2Closed, 'S₂');
+                drawBulbSymbol(
+                    x1 + 52, y2, x2 - 12, y2,
+                    m.p2Series, 8.0,
+                    `L₂ (${this.r2Ohm}Ω)`,
+                    `V₂=${fmtIt(m.v2Series, 1)}V · P₂=${fmtIt(m.p2Series, 2)}W`
+                );
+
+                // Portatori di carica animati lungo il percorso chiuso
+                if (m.iSeries > 0.002) {
+                    this.drawLoopDots([
+                        { x: x1, y: y1 }, { x: x2, y: y1 }, { x: x2, y: y2 }, { x: x1, y: y2 }
+                    ], this.flowPhaseSeries, 10, '#fbbf24');
+                }
+
+                // Riquadro riepilogo misure Serie
+                const boxY = by + bh * 0.72;
+                const boxH = bh - (boxY - by) - 12;
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = '#33415c';
+                ctx.beginPath();
+                ctx.roundRect(bx + 12, boxY, bw - 24, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                const rEqTxt = Number.isFinite(m.rEqSeries) ? `${fmtIt(m.rEqSeries, 1)} Ω` : '∞ (Aperto)';
+                ctx.fillText(`R_eq = R₁ + R₂ = ${rEqTxt}`, bx + 22, boxY + 20);
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillText(`Corrente unica I = ${fmtCurrent(m.iSeries)}`, bx + 22, boxY + 38);
+                ctx.fillStyle = '#34d399';
+                ctx.fillText(`Potenza totale P = ${fmtIt(m.p1Series + m.p2Series, 2)} W`, bx + 22, boxY + 56);
+            },
+            drawParallelCard(bx, by, bw, bh, m) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, bw, bh, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#34d399';
+                ctx.font = '700 12px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('CIRCUITO IN PARALLELO', bx + bw * 0.5, by + 22);
+
+                const xBat = bx + 34;
+                const xBus1 = bx + bw * 0.46;
+                const xBus2 = bx + bw - 34;
+                const yTop = by + 56;
+                const yBot = by + bh * 0.62;
+
+                // Fili principali e due rami paralleli
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.moveTo(xBat, yTop);
+                ctx.lineTo(xBat, (yTop + yBot) * 0.5 - 24);
+                ctx.moveTo(xBat, (yTop + yBot) * 0.5 + 24);
+                ctx.lineTo(xBat, yBot);
+                ctx.lineTo(xBus2, yBot);
+                ctx.moveTo(xBat, yTop);
+                ctx.lineTo(xBus2, yTop);
+                // Ramo 1 verticale
+                ctx.moveTo(xBus1, yTop);
+                ctx.lineTo(xBus1, yBot);
+                // Ramo 2 verticale
+                ctx.moveTo(xBus2, yTop);
+                ctx.lineTo(xBus2, yBot);
+                ctx.stroke();
+
+                // Nodi di diramazione
+                [[xBus1, yTop], [xBus1, yBot]].forEach(([nx, ny]) => {
+                    ctx.fillStyle = '#34d399';
+                    ctx.beginPath();
+                    ctx.arc(nx, ny, 3.8, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                // Batteria V
+                drawBatterySymbol(xBat, (yTop + yBot) * 0.5 + 24, xBat, (yTop + yBot) * 0.5 - 24, `${fmtIt(this.voltageV, 0)}V`);
+
+                // Ramo 1: Interruttore S1 + Lampadina L1
+                drawSwitchSymbol(xBus1, yTop + 10, xBus1, yTop + 42, this.s1Closed, 'S₁');
+                drawBulbSymbol(
+                    xBus1, yTop + 44, xBus1, yBot - 10,
+                    m.p1Par, 8.0,
+                    `L₁ (${this.r1Ohm}Ω)`,
+                    `I₁=${fmtCurrent(m.i1Par)} · P₁=${fmtIt(m.p1Par, 2)}W`
+                );
+
+                // Ramo 2: Interruttore S2 + Lampadina L2
+                drawSwitchSymbol(xBus2, yTop + 10, xBus2, yTop + 42, this.s2Closed, 'S₂');
+                drawBulbSymbol(
+                    xBus2, yTop + 44, xBus2, yBot - 10,
+                    m.p2Par, 8.0,
+                    `L₂ (${this.r2Ohm}Ω)`,
+                    `I₂=${fmtCurrent(m.i2Par)} · P₂=${fmtIt(m.p2Par, 2)}W`
+                );
+
+                // Portatori di carica animati sui due rami indipendenti
+                if (m.i1Par > 0.002) {
+                    this.drawLoopDots([
+                        { x: xBat, y: yTop }, { x: xBus1, y: yTop }, { x: xBus1, y: yBot }, { x: xBat, y: yBot }
+                    ], this.flowPhasePar1, 7, '#38bdf8');
+                }
+                if (m.i2Par > 0.002) {
+                    this.drawLoopDots([
+                        { x: xBus1, y: yTop }, { x: xBus2, y: yTop }, { x: xBus2, y: yBot }, { x: xBus1, y: yBot }
+                    ], this.flowPhasePar2, 7, '#fbbf24');
+                }
+
+                // Riquadro riepilogo misure Parallelo
+                const boxY = by + bh * 0.72;
+                const boxH = bh - (boxY - by) - 12;
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = '#33415c';
+                ctx.beginPath();
+                ctx.roundRect(bx + 12, boxY, bw - 24, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                const rEqTxt = Number.isFinite(m.rEqPar) ? `${fmtIt(m.rEqPar, 1)} Ω` : '∞ (Aperto)';
+                ctx.fillText(`R_eq = (R₁·R₂)/(R₁+R₂) = ${rEqTxt}`, bx + 22, boxY + 20);
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillText(`I_tot = I₁ + I₂ = ${fmtCurrent(m.iTotPar)}`, bx + 22, boxY + 38);
+                ctx.fillStyle = '#34d399';
+                ctx.fillText(`Potenza totale P = ${fmtIt(m.p1Par + m.p2Par, 2)} W`, bx + 22, boxY + 56);
+            },
+            drawLoopDots(vertices, phase, count, color) {
+                const segs = [];
+                let totalLen = 0;
+                for (let i = 0; i < vertices.length; i++) {
+                    const p1 = vertices[i];
+                    const p2 = vertices[(i + 1) % vertices.length];
+                    const len = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+                    segs.push({ p1, p2, len });
+                    totalLen += len;
+                }
+                ctx.save();
+                ctx.fillStyle = color;
+                for (let k = 0; k < count; k++) {
+                    const dist = ((k / count + phase) % 1) * totalLen;
+                    let acc = 0;
+                    for (let s = 0; s < segs.length; s++) {
+                        if (acc + segs[s].len >= dist) {
+                            const f = (dist - acc) / segs[s].len;
+                            const px = segs[s].p1.x + (segs[s].p2.x - segs[s].p1.x) * f;
+                            const py = segs[s].p1.y + (segs[s].p2.y - segs[s].p1.y) * f;
+                            ctx.beginPath();
+                            ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+                            ctx.fill();
+                            break;
+                        }
+                        acc += segs[s].len;
+                    }
+                }
+                ctx.restore();
+            },
+            handlePointer(clientX, clientY, isDown) {
+                if (appState.activeTab !== 'seriesparallel' || !isDown) return;
+                const rect = canvas.getBoundingClientRect();
+                const px = clientX - rect.left;
+                const py = clientY - rect.top;
+
+                const w = appState.width;
+                const h = appState.height;
+                const pad = 14;
+                const colW = (w - pad * 3) * 0.5;
+                const y1 = 14 + 56;
+                const y2 = 14 + (h - 28) * 0.62;
+
+                // Click su interruttori della scheda Serie
+                const sx1 = pad + 36 + 31;
+                if (Math.abs(px - sx1) < 26 && Math.abs(py - y1) < 24) {
+                    this.s1Closed = !this.s1Closed;
+                    renderControlsForTab('seriesparallel');
+                    return;
+                }
+                if (Math.abs(px - sx1) < 26 && Math.abs(py - y2) < 24) {
+                    this.s2Closed = !this.s2Closed;
+                    renderControlsForTab('seriesparallel');
+                    return;
+                }
+
+                // Click su interruttori della scheda Parallelo
+                const bxPar = pad * 2 + colW;
+                const xBus1 = bxPar + colW * 0.46;
+                const xBus2 = bxPar + colW - 34;
+                if (Math.abs(px - xBus1) < 24 && Math.abs(py - (y1 + 26)) < 24) {
+                    this.s1Closed = !this.s1Closed;
+                    renderControlsForTab('seriesparallel');
+                    return;
+                }
+                if (Math.abs(px - xBus2) < 24 && Math.abs(py - (y1 + 26)) < 24) {
+                    this.s2Closed = !this.s2Closed;
+                    renderControlsForTab('seriesparallel');
+                }
+            }
+        };
+
+        // --- LABORATORIO 3: BANCO DI COSTRUZIONE CIRCUITI (SOLUTORE NODALE MNA) ---
+        const simBuilder = {
+            cols: 5,
+            rows: 4,
+            selectedTool: 'wire', // 'battery' | 'resistor' | 'bulb' | 'switch' | 'wire' | 'delete'
+            components: [],       // { id, type, n1: {c,r}, n2: {c,r}, value, closed }
+            dragStartNode: null,
+            dragCurrentPx: null,
+            // Strumenti di misura trascinabili (coordinate normalizzate sul canvas)
+            probeRed: { xNorm: 0.72, yNorm: 0.25 },
+            probeBlack: { xNorm: 0.72, yNorm: 0.75 },
+            ammeter: { xNorm: 0.50, yNorm: 0.25 },
+            draggingInstrument: null, // 'red' | 'black' | 'ammeter'
+            flowPhase: 0,
+            shortCircuitDetected: false,
+            lastSolution: { nodeVoltages: {}, branchCurrents: {} },
+            init() {
+                this.selectedTool = 'wire';
+                this.dragStartNode = null;
+                this.dragCurrentPx = null;
+                this.draggingInstrument = null;
+                this.flowPhase = 0;
+                this.applyPreset('simple');
+            },
+            applyPreset(name) {
+                this.components = [];
+                this.dragStartNode = null;
+                if (name === 'simple') {
+                    // Anello rettangolare semplice: Batteria 12V a sinistra, Interruttore in alto, Lampadina a destra, Filo in basso
+                    this.components = [
+                        { id: 1, type: 'battery',  n1: { c: 1, r: 2 }, n2: { c: 1, r: 1 }, value: 12, closed: true },
+                        { id: 2, type: 'switch',   n1: { c: 1, r: 1 }, n2: { c: 2, r: 1 }, value: 0,  closed: true },
+                        { id: 3, type: 'wire',     n1: { c: 2, r: 1 }, n2: { c: 3, r: 1 }, value: 0,  closed: true },
+                        { id: 4, type: 'bulb',     n1: { c: 3, r: 1 }, n2: { c: 3, r: 2 }, value: 30, closed: true },
+                        { id: 5, type: 'wire',     n1: { c: 3, r: 2 }, n2: { c: 2, r: 2 }, value: 0,  closed: true },
+                        { id: 6, type: 'wire',     n1: { c: 2, r: 2 }, n2: { c: 1, r: 2 }, value: 0,  closed: true }
+                    ];
+                    this.probeRed = { xNorm: 0.70, yNorm: 0.375 };
+                    this.probeBlack = { xNorm: 0.70, yNorm: 0.625 };
+                    this.ammeter = { xNorm: 0.60, yNorm: 0.375 };
+                } else if (name === 'divider') {
+                    // Partitore di tensione: Batteria 12V a sinistra, due resistori 40 Ohm e 40 Ohm in serie a destra
+                    this.components = [
+                        { id: 1, type: 'battery',  n1: { c: 1, r: 3 }, n2: { c: 1, r: 1 }, value: 12, closed: true },
+                        { id: 2, type: 'wire',     n1: { c: 1, r: 1 }, n2: { c: 3, r: 1 }, value: 0,  closed: true },
+                        { id: 3, type: 'resistor', n1: { c: 3, r: 1 }, n2: { c: 3, r: 2 }, value: 40, closed: true },
+                        { id: 4, type: 'resistor', n1: { c: 3, r: 2 }, n2: { c: 3, r: 3 }, value: 40, closed: true },
+                        { id: 5, type: 'wire',     n1: { c: 3, r: 3 }, n2: { c: 1, r: 3 }, value: 0,  closed: true }
+                    ];
+                    this.probeRed = { xNorm: 0.70, yNorm: 0.625 }; // Nodo intermedio = +6.0 V
+                    this.probeBlack = { xNorm: 0.70, yNorm: 0.875 }; // Massa = 0 V
+                    this.ammeter = { xNorm: 0.50, yNorm: 0.375 };
+                } else if (name === 'mixed') {
+                    // Circuito misto: R1 (40 Ohm) in serie con il parallelo tra due lampadine (30 Ohm)
+                    this.components = [
+                        { id: 1, type: 'battery',  n1: { c: 1, r: 2 }, n2: { c: 1, r: 1 }, value: 12, closed: true },
+                        { id: 2, type: 'resistor', n1: { c: 1, r: 1 }, n2: { c: 2, r: 1 }, value: 40, closed: true },
+                        { id: 3, type: 'bulb',     n1: { c: 2, r: 1 }, n2: { c: 2, r: 2 }, value: 30, closed: true },
+                        { id: 4, type: 'wire',     n1: { c: 2, r: 1 }, n2: { c: 3, r: 1 }, value: 0,  closed: true },
+                        { id: 5, type: 'bulb',     n1: { c: 3, r: 1 }, n2: { c: 3, r: 2 }, value: 30, closed: true },
+                        { id: 6, type: 'wire',     n1: { c: 3, r: 2 }, n2: { c: 2, r: 2 }, value: 0,  closed: true },
+                        { id: 7, type: 'wire',     n1: { c: 2, r: 2 }, n2: { c: 1, r: 2 }, value: 0,  closed: true }
+                    ];
+                    this.probeRed = { xNorm: 0.50, yNorm: 0.375 };
+                    this.probeBlack = { xNorm: 0.50, yNorm: 0.625 };
+                    this.ammeter = { xNorm: 0.40, yNorm: 0.375 };
+                }
+                this.solveCircuit();
+            },
+            getGridTransform() {
+                const w = appState.width;
+                const h = appState.height;
+                const padX = w * 0.10;
+                const padY = h * 0.14;
+                const stepX = (w - 2 * padX) / (this.cols - 1);
+                const stepY = (h - 2 * padY - 26) / (this.rows - 1);
+                return {
+                    padX, padY, stepX, stepY,
+                    toPx: (c, r) => ({ x: padX + c * stepX, y: padY + r * stepY }),
+                    nearestNode: (px, py) => {
+                        const c = Math.max(0, Math.min(this.cols - 1, Math.round((px - padX) / stepX)));
+                        const r = Math.max(0, Math.min(this.rows - 1, Math.round((py - padY) / stepY)));
+                        const pos = { x: padX + c * stepX, y: padY + r * stepY };
+                        return { c, r, dist: Math.hypot(px - pos.x, py - pos.y) };
+                    }
+                };
+            },
+            nodeKey(n) {
+                return `${n.c},${n.r}`;
+            },
+            // Risolutore nodale lineare MNA (Modified Nodal Analysis) con eliminazione di Gauss
+            solveCircuit() {
+                this.shortCircuitDetected = false;
+                const activeNodeSet = new Set();
+                const voltageSources = [];
+                const resistors = [];
+
+                this.components.forEach(comp => {
+                    activeNodeSet.add(this.nodeKey(comp.n1));
+                    activeNodeSet.add(this.nodeKey(comp.n2));
+
+                    if (comp.type === 'battery') {
+                        voltageSources.push(comp);
+                    } else if (comp.type === 'wire') {
+                        // Filo conduttore quasi ideale (0.05 Ohm)
+                        resistors.push({ comp, r: 0.05 });
+                    } else if (comp.type === 'switch') {
+                        if (comp.closed) resistors.push({ comp, r: 0.05 });
+                    } else if (comp.type === 'resistor' || comp.type === 'bulb') {
+                        resistors.push({ comp, r: Math.max(1, comp.value) });
+                    }
+                });
+
+                const nodeList = Array.from(activeNodeSet);
+                const nodeVoltages = {};
+                const branchCurrents = {};
+                this.components.forEach(c => { branchCurrents[c.id] = 0; });
+
+                if (nodeList.length === 0 || voltageSources.length === 0) {
+                    nodeList.forEach(k => { nodeVoltages[k] = 0; });
+                    this.lastSolution = { nodeVoltages, branchCurrents };
+                    return;
+                }
+
+                // Riferimento a massa (0 V): polo negativo della prima batteria
+                const gndKey = this.nodeKey(voltageSources[0].n1);
+                const unknownNodes = nodeList.filter(k => k !== gndKey);
+                const nodeIndexMap = {};
+                unknownNodes.forEach((k, idx) => { nodeIndexMap[k] = idx; });
+
+                const N = unknownNodes.length;
+                const M = voltageSources.length;
+                const dim = N + M;
+
+                // Costruzione matrice MNA [G B; C D] * [V; I_vs] = [0; E]
+                const A = Array.from({ length: dim }, () => new Float64Array(dim));
+                const z = new Float64Array(dim);
+
+                // Debole conduttanza verso massa (gmin) per evitare singolarità su sottografi isolati
+                for (let i = 0; i < N; i++) {
+                    A[i][i] += 1e-9;
+                }
+
+                // Contributi dei resistori / fili
+                resistors.forEach(({ comp, r }) => {
+                    const g = 1 / r;
+                    const k1 = this.nodeKey(comp.n1);
+                    const k2 = this.nodeKey(comp.n2);
+                    const i1 = nodeIndexMap[k1];
+                    const i2 = nodeIndexMap[k2];
+
+                    if (i1 !== undefined) A[i1][i1] += g;
+                    if (i2 !== undefined) A[i2][i2] += g;
+                    if (i1 !== undefined && i2 !== undefined) {
+                        A[i1][i2] -= g;
+                        A[i2][i1] -= g;
+                    }
+                });
+
+                // Contributi dei generatori di tensione (n2 = polo +, n1 = polo -)
+                voltageSources.forEach((vs, mIdx) => {
+                    const row = N + mIdx;
+                    const kNeg = this.nodeKey(vs.n1);
+                    const kPos = this.nodeKey(vs.n2);
+                    const iNeg = nodeIndexMap[kNeg];
+                    const iPos = nodeIndexMap[kPos];
+
+                    if (iPos !== undefined) {
+                        A[iPos][row] += 1;
+                        A[row][iPos] += 1;
+                    }
+                    if (iNeg !== undefined) {
+                        A[iNeg][row] -= 1;
+                        A[row][iNeg] -= 1;
+                    }
+                    z[row] = vs.value;
+                });
+
+                // Eliminazione di Gauss con pivoting parziale
+                for (let col = 0; col < dim; col++) {
+                    let pivotRow = col;
+                    for (let r = col + 1; r < dim; r++) {
+                        if (Math.abs(A[r][col]) > Math.abs(A[pivotRow][col])) pivotRow = r;
+                    }
+                    if (Math.abs(A[pivotRow][col]) < 1e-12) continue;
+                    [A[col], A[pivotRow]] = [A[pivotRow], A[col]];
+                    [z[col], z[pivotRow]] = [z[pivotRow], z[col]];
+
+                    for (let r = col + 1; r < dim; r++) {
+                        const factor = A[r][col] / A[col][col];
+                        for (let c = col; c < dim; c++) {
+                            A[r][c] -= factor * A[col][c];
+                        }
+                        z[r] -= factor * z[col];
+                    }
+                }
+
+                const sol = new Float64Array(dim);
+                for (let r = dim - 1; r >= 0; r--) {
+                    if (Math.abs(A[r][r]) < 1e-12) continue;
+                    let sum = z[r];
+                    for (let c = r + 1; c < dim; c++) {
+                        sum -= A[r][c] * sol[c];
+                    }
+                    sol[r] = sum / A[r][r];
+                }
+
+                nodeVoltages[gndKey] = 0;
+                unknownNodes.forEach((k, idx) => {
+                    nodeVoltages[k] = sol[idx];
+                });
+
+                // Calcolo correnti su ogni componente
+                resistors.forEach(({ comp, r }) => {
+                    const v1 = nodeVoltages[this.nodeKey(comp.n1)] || 0;
+                    const v2 = nodeVoltages[this.nodeKey(comp.n2)] || 0;
+                    const curr = (v1 - v2) / r;
+                    branchCurrents[comp.id] = curr;
+                    if (Math.abs(curr) > 15) {
+                        this.shortCircuitDetected = true;
+                    }
+                });
+
+                voltageSources.forEach((vs, mIdx) => {
+                    // Corrente erogata dal polo + (n2) verso il circuito esterno
+                    const iFromPos = -sol[N + mIdx];
+                    branchCurrents[vs.id] = -iFromPos; // convenzione da n1 a n2
+                    if (Math.abs(iFromPos) > 15) {
+                        this.shortCircuitDetected = true;
+                    }
+                });
+
+                this.lastSolution = { nodeVoltages, branchCurrents };
+            },
+            getMeasurements() {
+                const tr = this.getGridTransform();
+                const redNode = tr.nearestNode(this.probeRed.xNorm * appState.width, this.probeRed.yNorm * appState.height);
+                const blkNode = tr.nearestNode(this.probeBlack.xNorm * appState.width, this.probeBlack.yNorm * appState.height);
+
+                const vRed = this.lastSolution.nodeVoltages[this.nodeKey(redNode)];
+                const vBlk = this.lastSolution.nodeVoltages[this.nodeKey(blkNode)];
+                const deltaV = (vRed !== undefined && vBlk !== undefined) ? (vRed - vBlk) : null;
+
+                // Amperometro: trova il componente più vicino al sensore
+                const ax = this.ammeter.xNorm * appState.width;
+                const ay = this.ammeter.yNorm * appState.height;
+                let closestComp = null;
+                let minDist = 36;
+
+                this.components.forEach(comp => {
+                    const p1 = tr.toPx(comp.n1.c, comp.n1.r);
+                    const p2 = tr.toPx(comp.n2.c, comp.n2.r);
+                    const d = this.pointToSegmentDist(ax, ay, p1.x, p1.y, p2.x, p2.y);
+                    if (d < minDist) {
+                        minDist = d;
+                        closestComp = comp;
+                    }
+                });
+
+                const measuredCurrentA = closestComp ? Math.abs(this.lastSolution.branchCurrents[closestComp.id] || 0) : null;
+                return { deltaV, measuredCurrentA, closestComp, redNode, blkNode };
+            },
+            pointToSegmentDist(px, py, x1, y1, x2, y2) {
+                const dx = x2 - x1;
+                const dy = y2 - y1;
+                const l2 = dx * dx + dy * dy;
+                if (l2 === 0) return Math.hypot(px - x1, py - y1);
+                const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / l2));
+                return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+            },
+            update(dt) {
+                this.flowPhase = (this.flowPhase + dt * 0.45) % 1;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const tr = this.getGridTransform();
+                const meas = this.getMeasurements();
+
+                // Avviso cortocircuito se R_totale quasi nulla su una batteria
+                if (this.shortCircuitDetected) {
+                    ctx.fillStyle = 'rgba(251, 113, 133, 0.18)';
+                    ctx.strokeStyle = '#fb7185';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(w * 0.5 - 190, 10, 380, 28, 7);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#fecdd3';
+                    ctx.font = '700 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('ATTENZIONE: CORTOCIRCUITO RILEVATO (R ≈ 0 Ω)', w * 0.5, 28);
+                }
+
+                // Griglia di nodi di connessione
+                for (let r = 0; r < this.rows; r++) {
+                    for (let c = 0; c < this.cols; c++) {
+                        const pt = tr.toPx(c, r);
+                        const k = `${c},${r}`;
+                        const hasVolt = this.lastSolution.nodeVoltages[k] !== undefined;
+                        ctx.fillStyle = hasVolt ? '#38bdf8' : '#33415c';
+                        ctx.beginPath();
+                        ctx.arc(pt.x, pt.y, hasVolt ? 4.5 : 3.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                // Disegno dei componenti posizionati
+                this.components.forEach(comp => {
+                    const p1 = tr.toPx(comp.n1.c, comp.n1.r);
+                    const p2 = tr.toPx(comp.n2.c, comp.n2.r);
+                    const curr = this.lastSolution.branchCurrents[comp.id] || 0;
+
+                    if (comp.type === 'wire') {
+                        ctx.strokeStyle = '#64748b';
+                        ctx.lineWidth = 2.6;
+                        ctx.beginPath();
+                        ctx.moveTo(p1.x, p1.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        ctx.stroke();
+                    } else if (comp.type === 'battery') {
+                        drawBatterySymbol(p1.x, p1.y, p2.x, p2.y, `${comp.value}V`);
+                    } else if (comp.type === 'resistor') {
+                        drawResistorSymbol(p1.x, p1.y, p2.x, p2.y, '#38bdf8', `${comp.value}Ω`);
+                    } else if (comp.type === 'bulb') {
+                        const powerW = curr * curr * comp.value;
+                        drawBulbSymbol(p1.x, p1.y, p2.x, p2.y, powerW, 5.0, `${comp.value}Ω`, `${fmtIt(powerW, 2)}W`);
+                    } else if (comp.type === 'switch') {
+                        drawSwitchSymbol(p1.x, p1.y, p2.x, p2.y, comp.closed, comp.closed ? 'Chiuso' : 'Aperto');
+                    }
+
+                    // Portatori di carica animati lungo i rami percorsi da corrente
+                    if (Math.abs(curr) > 0.005 && !this.shortCircuitDetected) {
+                        const dir = Math.sign(curr);
+                        const speedFactor = Math.min(3.5, Math.abs(curr) / 0.25);
+                        const phase = (this.flowPhase * speedFactor * dir + 10) % 1;
+                        ctx.fillStyle = '#fbbf24';
+                        [0, 0.5].forEach(off => {
+                            const f = (phase + off) % 1;
+                            const dx = p1.x + (p2.x - p1.x) * f;
+                            const dy = p1.y + (p2.y - p1.y) * f;
+                            ctx.beginPath();
+                            ctx.arc(dx, dy, 3.2, 0, Math.PI * 2);
+                            ctx.fill();
+                        });
+                    }
+                });
+
+                // Anteprima trascinamento nuovo componente tra due nodi
+                if (this.dragStartNode && this.dragCurrentPx) {
+                    const pStart = tr.toPx(this.dragStartNode.c, this.dragStartNode.r);
+                    ctx.save();
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.setLineDash([5, 4]);
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    ctx.moveTo(pStart.x, pStart.y);
+                    ctx.lineTo(this.dragCurrentPx.x, this.dragCurrentPx.y);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // --- STRUMENTI VIRTUALI TRASCINABILI: VOLTMETRO E AMPEROMETRO ---
+                // 1) Puntali del Voltmetro (Rosso V+ e Nero COM)
+                const rx = this.probeRed.xNorm * w;
+                const ry = this.probeRed.yNorm * h;
+                const bx = this.probeBlack.xNorm * w;
+                const by = this.probeBlack.yNorm * h;
+
+                // Cavi sottili verso il display del Voltmetro in basso a sinistra
+                const vBoxX = 16;
+                const vBoxY = h - 46;
+                ctx.save();
+                ctx.strokeStyle = 'rgba(251, 113, 133, 0.35)';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.moveTo(vBoxX + 40, vBoxY);
+                ctx.lineTo(rx, ry);
+                ctx.stroke();
+
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.beginPath();
+                ctx.moveTo(vBoxX + 120, vBoxY);
+                ctx.lineTo(bx, by);
+                ctx.stroke();
+                ctx.restore();
+
+                this.drawProbeTip(rx, ry, '#fb7185', 'V+');
+                this.drawProbeTip(bx, by, '#94a3b8', 'COM');
+
+                // Display digitale Voltmetro
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.94)';
+                ctx.strokeStyle = '#fb7185';
+                ctx.lineWidth = 1.3;
+                ctx.beginPath();
+                ctx.roundRect(vBoxX, vBoxY, 225, 34, 7);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#fecdd3';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(
+                    `VOLTMETRO: ${meas.deltaV !== null ? `${fmtIt(meas.deltaV, 2, true)} V` : '--- V'}`,
+                    vBoxX + 10,
+                    vBoxY + 21
+                );
+
+                // 2) Sensore Amperometro trascinabile
+                const ax = this.ammeter.xNorm * w;
+                const ay = this.ammeter.yNorm * h;
+                ctx.save();
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = meas.closestComp ? '#34d399' : '#64748b';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.arc(ax, ay, 14, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = meas.closestComp ? '#34d399' : '#94a3b8';
+                ctx.font = '700 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('A', ax, ay + 0.5);
+                ctx.restore();
+
+                // Display digitale Amperometro in basso a destra
+                const aBoxW = 225;
+                const aBoxX = w - aBoxW - 16;
+                const aBoxY = h - 46;
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.94)';
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 1.3;
+                ctx.beginPath();
+                ctx.roundRect(aBoxX, aBoxY, aBoxW, 34, 7);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#a7f3d0';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                const ampTxt = this.shortCircuitDetected ? 'OVERLOAD!' : (meas.measuredCurrentA !== null ? fmtCurrent(meas.measuredCurrentA) : '--- mA');
+                ctx.fillText(`AMPEROMETRO: ${ampTxt}`, aBoxX + 10, aBoxY + 21);
+            },
+            drawProbeTip(px, py, color, label) {
+                ctx.save();
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.arc(px, py, 11, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = color;
+                ctx.font = '700 9px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(label, px, py + 0.5);
+                ctx.restore();
+            },
+            handlePointer(clientX, clientY, isDown) {
+                if (appState.activeTab !== 'builder') return;
+                const rect = canvas.getBoundingClientRect();
+                const px = clientX - rect.left;
+                const py = clientY - rect.top;
+                const w = appState.width;
+                const h = appState.height;
+                const tr = this.getGridTransform();
+
+                if (isDown) {
+                    // 1) Controlla trascinamento strumenti di misura
+                    if (Math.hypot(px - this.probeRed.xNorm * w, py - this.probeRed.yNorm * h) < 22) {
+                        this.draggingInstrument = 'red';
+                        return;
+                    }
+                    if (Math.hypot(px - this.probeBlack.xNorm * w, py - this.probeBlack.yNorm * h) < 22) {
+                        this.draggingInstrument = 'black';
+                        return;
+                    }
+                    if (Math.hypot(px - this.ammeter.xNorm * w, py - this.ammeter.yNorm * h) < 22) {
+                        this.draggingInstrument = 'ammeter';
+                        return;
+                    }
+
+                    // 2) Se strumento 'delete' o click su un interruttore esistente
+                    let hitCompIdx = -1;
+                    this.components.forEach((comp, idx) => {
+                        const p1 = tr.toPx(comp.n1.c, comp.n1.r);
+                        const p2 = tr.toPx(comp.n2.c, comp.n2.r);
+                        if (this.pointToSegmentDist(px, py, p1.x, p1.y, p2.x, p2.y) < 16) {
+                            hitCompIdx = idx;
+                        }
+                    });
+
+                    if (this.selectedTool === 'delete' && hitCompIdx >= 0) {
+                        this.components.splice(hitCompIdx, 1);
+                        this.solveCircuit();
+                        return;
+                    }
+
+                    if (hitCompIdx >= 0 && this.components[hitCompIdx].type === 'switch') {
+                        const nearNode = tr.nearestNode(px, py);
+                        if (nearNode.dist > 16) {
+                            this.components[hitCompIdx].closed = !this.components[hitCompIdx].closed;
+                            this.solveCircuit();
+                            return;
+                        }
+                    }
+
+                    // 3) Altrimenti inizia collegamento tra nodi della griglia
+                    const startNode = tr.nearestNode(px, py);
+                    if (startNode.dist < 26) {
+                        this.dragStartNode = { c: startNode.c, r: startNode.r };
+                        this.dragCurrentPx = { x: px, y: py };
+                    }
+                } else {
+                    if (this.draggingInstrument) {
+                        const nx = Math.max(0.05, Math.min(0.95, px / w));
+                        const ny = Math.max(0.08, Math.min(0.88, py / h));
+                        if (this.draggingInstrument === 'red') {
+                            this.probeRed = { xNorm: nx, yNorm: ny };
+                        } else if (this.draggingInstrument === 'black') {
+                            this.probeBlack = { xNorm: nx, yNorm: ny };
+                        } else if (this.draggingInstrument === 'ammeter') {
+                            this.ammeter = { xNorm: nx, yNorm: ny };
+                        }
+                    } else if (this.dragStartNode) {
+                        this.dragCurrentPx = { x: px, y: py };
+                    }
+                }
+            },
+            handlePointerUp(clientX, clientY) {
+                if (this.draggingInstrument) {
+                    this.draggingInstrument = null;
+                    return;
+                }
+                if (this.dragStartNode) {
+                    const rect = canvas.getBoundingClientRect();
+                    const px = clientX - rect.left;
+                    const py = clientY - rect.top;
+                    const tr = this.getGridTransform();
+                    const endNode = tr.nearestNode(px, py);
+
+                    if (endNode.dist < 28 && (endNode.c !== this.dragStartNode.c || endNode.r !== this.dragStartNode.r)) {
+                        // Consente collegamenti ortogonali tra nodi adiacenti
+                        const dc = Math.abs(endNode.c - this.dragStartNode.c);
+                        const dr = Math.abs(endNode.r - this.dragStartNode.r);
+                        if (dc + dr === 1) {
+                            // Rimuove eventuale componente già presente sullo stesso segmento
+                            this.components = this.components.filter(c => {
+                                const sameFwd = c.n1.c === this.dragStartNode.c && c.n1.r === this.dragStartNode.r && c.n2.c === endNode.c && c.n2.r === endNode.r;
+                                const sameRev = c.n2.c === this.dragStartNode.c && c.n2.r === this.dragStartNode.r && c.n1.c === endNode.c && c.n1.r === endNode.r;
+                                return !(sameFwd || sameRev);
+                            });
+
+                            const defaultVal = this.selectedTool === 'battery' ? 12 : (this.selectedTool === 'resistor' ? 40 : (this.selectedTool === 'bulb' ? 30 : 0));
+                            this.components.push({
+                                id: Date.now() + Math.random(),
+                                type: this.selectedTool,
+                                n1: { c: this.dragStartNode.c, r: this.dragStartNode.r },
+                                n2: { c: endNode.c, r: endNode.r },
+                                value: defaultVal,
+                                closed: true
+                            });
+                            this.solveCircuit();
+                        }
+                    }
+                    this.dragStartNode = null;
+                    this.dragCurrentPx = null;
+                }
+            }
+        };
+
+        // --- LABORATORIO 4: LEGGI DI KIRCHHOFF (CIRCUITO A DUE MAGLIE) ---
+        const simKirchhoff = {
+            v1: 12.0,            // Generatore Maglia 1 (V) [0 .. 24]
+            v2: 6.0,             // Generatore Maglia 2 (V) [0 .. 24]
+            r1: 20,              // Resistore ramo sinistro (Ohm) [10 .. 100]
+            r2: 30,              // Resistore ramo destro (Ohm) [10 .. 100]
+            r3: 40,              // Resistore ramo centrale (Ohm) [10 .. 100]
+            viewLaw: 'kcl',      // 'kcl' (1a Legge Nodi) | 'kvl' (2a Legge Maglie)
+            selectedLoop: 1,     // 1 (Maglia Sinistra) | 2 (Maglia Destra)
+            flowPhase1: 0,
+            flowPhase2: 0,
+            flowPhase3: 0,
+            init() {
+                this.v1 = 12.0;
+                this.v2 = 6.0;
+                this.r1 = 20;
+                this.r2 = 30;
+                this.r3 = 40;
+                this.viewLaw = 'kcl';
+                this.selectedLoop = 1;
+                this.flowPhase1 = 0;
+                this.flowPhase2 = 0;
+                this.flowPhase3 = 0;
+            },
+            // Risoluzione analitica esatta del circuito a due maglie con nodo inferiore M a 0 V:
+            // I1 = (V1 - V_N) / R1 (entrante in N da sinistra)
+            // I2 = (V2 - V_N) / R2 (entrante in N da destra)
+            // I3 = V_N / R3 (uscente da N verso il basso)
+            // KCL nel nodo N: I1 + I2 = I3  =>  V_N * (1/R1 + 1/R2 + 1/R3) = V1/R1 + V2/R2
+            getMetrics() {
+                const gSum = (1 / this.r1) + (1 / this.r2) + (1 / this.r3);
+                const vNodeN = ((this.v1 / this.r1) + (this.v2 / this.r2)) / gSum;
+                const i1 = (this.v1 - vNodeN) / this.r1; // Positiva = entrante in N da sinistra
+                const i2 = (this.v2 - vNodeN) / this.r2; // Positiva = entrante in N da destra
+                const i3 = vNodeN / this.r3;             // Positiva = uscente da N verso il basso
+
+                // Bilancio KVL Maglia 1 (senso orario M -> A -> N -> M): +V1 - I1*R1 - I3*R3 = 0
+                const kvl1Sum = this.v1 - i1 * this.r1 - i3 * this.r3;
+                // Bilancio KVL Maglia 2 (senso antiorario M -> B -> N -> M): +V2 - I2*R2 - I3*R3 = 0
+                const kvl2Sum = this.v2 - i2 * this.r2 - i3 * this.r3;
+
+                return { vNodeN, i1, i2, i3, kvl1Sum, kvl2Sum };
+            },
+            update(dt) {
+                const m = this.getMetrics();
+                this.flowPhase1 = (this.flowPhase1 + m.i1 * dt * 0.55 + 10) % 1;
+                this.flowPhase2 = (this.flowPhase2 + m.i2 * dt * 0.55 + 10) % 1;
+                this.flowPhase3 = (this.flowPhase3 + m.i3 * dt * 0.55 + 10) % 1;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const m = this.getMetrics();
+
+                // Sezione superiore (58%): Circuito a due maglie (A-N-B in alto, M in basso)
+                const xLeft = w * 0.14;
+                const xMid = w * 0.50;
+                const xRight = w * 0.86;
+                const yTop = 44;
+                const yBot = h * 0.55;
+
+                // Evidenziazione Maglia 1 o Maglia 2 in modalità KVL
+                if (this.viewLaw === 'kvl') {
+                    ctx.save();
+                    ctx.fillStyle = 'rgba(251, 191, 36, 0.08)';
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+                    ctx.setLineDash([5, 4]);
+                    ctx.lineWidth = 2;
+                    if (this.selectedLoop === 1) {
+                        ctx.beginPath();
+                        ctx.roundRect(xLeft + 10, yTop + 10, (xMid - xLeft) - 20, (yBot - yTop) - 20, 12);
+                        ctx.fill();
+                        ctx.stroke();
+                    } else {
+                        ctx.beginPath();
+                        ctx.roundRect(xMid + 10, yTop + 10, (xRight - xMid) - 20, (yBot - yTop) - 20, 12);
+                        ctx.fill();
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                }
+
+                // Conduttori della rete a due maglie
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                // Ramo sinistro (Batteria V1)
+                ctx.moveTo(xLeft, yTop);
+                ctx.lineTo(xLeft, (yTop + yBot) * 0.5 - 24);
+                ctx.moveTo(xLeft, (yTop + yBot) * 0.5 + 24);
+                ctx.lineTo(xLeft, yBot);
+                // Ramo inferiore M
+                ctx.lineTo(xRight, yBot);
+                // Ramo destro (Batteria V2)
+                ctx.lineTo(xRight, (yTop + yBot) * 0.5 + 24);
+                ctx.moveTo(xRight, (yTop + yBot) * 0.5 - 24);
+                ctx.lineTo(xRight, yTop);
+                // Ramo superiore sinistro (R1) e destro (R2)
+                ctx.moveTo(xLeft, yTop);
+                ctx.lineTo(xMid, yTop);
+                ctx.lineTo(xRight, yTop);
+                // Ramo centrale verticale (R3)
+                ctx.moveTo(xMid, yTop);
+                ctx.lineTo(xMid, yBot);
+                ctx.stroke();
+
+                // Batteria V1 a sinistra e Batteria V2 a destra
+                drawBatterySymbol(xLeft, (yTop + yBot) * 0.5 + 24, xLeft, (yTop + yBot) * 0.5 - 24, `V₁ = ${fmtIt(this.v1, 0)}V`);
+                drawBatterySymbol(xRight, (yTop + yBot) * 0.5 + 24, xRight, (yTop + yBot) * 0.5 - 24, `V₂ = ${fmtIt(this.v2, 0)}V`);
+
+                // Resistori R1, R2, R3
+                drawResistorSymbol(xLeft + 18, yTop, xMid - 18, yTop, '#38bdf8', `R₁ = ${this.r1}Ω`);
+                drawResistorSymbol(xRight - 18, yTop, xMid + 18, yTop, '#a78bfa', `R₂ = ${this.r2}Ω`);
+                drawResistorSymbol(xMid, yTop + 18, xMid, yBot - 18, '#34d399', `R₃ = ${this.r3}Ω`);
+
+                // Frecce delle 3 correnti I1, I2, I3 attorno al Nodo N
+                const arrowColor1 = '#38bdf8';
+                const arrowColor2 = '#a78bfa';
+                const arrowColor3 = '#34d399';
+
+                // I1 (sinistra -> N se i1 >= 0, altrimenti N -> sinistra)
+                if (Math.abs(m.i1) > 0.002) {
+                    if (m.i1 >= 0) drawVector(xMid - 64, yTop - 16, xMid - 22, yTop - 16, arrowColor1, `I₁ = ${fmtCurrent(m.i1)}`, { x: 0, y: -11 });
+                    else drawVector(xMid - 22, yTop - 16, xMid - 64, yTop - 16, arrowColor1, `I₁ = ${fmtCurrent(m.i1)}`, { x: 0, y: -11 });
+                }
+                // I2 (destra -> N se i2 >= 0, altrimenti N -> destra)
+                if (Math.abs(m.i2) > 0.002) {
+                    if (m.i2 >= 0) drawVector(xMid + 64, yTop - 16, xMid + 22, yTop - 16, arrowColor2, `I₂ = ${fmtCurrent(m.i2)}`, { x: 0, y: -11 });
+                    else drawVector(xMid + 22, yTop - 16, xMid + 64, yTop - 16, arrowColor2, `I₂ = ${fmtCurrent(m.i2)}`, { x: 0, y: -11 });
+                }
+                // I3 (N -> basso)
+                if (Math.abs(m.i3) > 0.002) {
+                    drawVector(xMid - 16, yTop + 22, xMid - 16, yTop + 62, arrowColor3, `I₃ = ${fmtCurrent(m.i3)}`, { x: -34, y: 0 });
+                }
+
+                // Nodo N (in alto al centro) e Nodo M (in basso a 0 V)
+                ctx.save();
+                if (this.viewLaw === 'kcl') {
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(xMid, yTop, 16, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(xMid, yTop, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.font = '700 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`Nodo N (${fmtIt(m.vNodeN, 2)} V)`, xMid, yTop - 32);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.beginPath();
+                ctx.arc(xMid, yBot, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillText('Nodo M (0,00 V)', xMid, yBot + 16);
+                ctx.restore();
+
+                // --- SEZIONE INFERIORE: BILANCIO NUMERICO KCL O PROFILO POTENZIALI KVL ---
+                const boxLeft = w * 0.08;
+                const boxRight = w * 0.92;
+                const boxTop = h * 0.62;
+                const boxBot = h - 14;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(boxLeft, boxTop, boxRight - boxLeft, boxBot - boxTop, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                if (this.viewLaw === 'kcl') {
+                    this.drawKclPanel(boxLeft, boxTop, boxRight - boxLeft, boxBot - boxTop, m);
+                } else {
+                    this.drawKvlPanel(boxLeft, boxTop, boxRight - boxLeft, boxBot - boxTop, m);
+                }
+            },
+            drawKclPanel(bx, by, bw, bh, m) {
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '700 11.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('1ª Legge di Kirchhoff (Legge dei Nodi - KCL) applicata al Nodo N', bx + 16, by + 22);
+
+                const midY = by + bh * 0.56;
+                ctx.font = '600 12px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillText(
+                    `Correnti Entranti (I₁ + I₂) = Correnti Uscenti (I₃)`,
+                    bx + bw * 0.5,
+                    midY - 12
+                );
+
+                ctx.font = '700 13px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#34d399';
+                ctx.fillText(
+                    `${fmtCurrent(m.i1)} + ${fmtCurrent(m.i2)} = ${fmtCurrent(m.i1 + m.i2)}   ≡   I₃ = ${fmtCurrent(m.i3)}`,
+                    bx + bw * 0.5,
+                    midY + 14
+                );
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10.5px Inter, sans-serif';
+                ctx.fillText(
+                    'Somma algebrica al nodo: I₁ + I₂ − I₃ = 0,00 mA (Conservazione della carica elettrica)',
+                    bx + bw * 0.5,
+                    by + bh - 14
+                );
+            },
+            drawKvlPanel(bx, by, bw, bh, m) {
+                const isLoop1 = this.selectedLoop === 1;
+                const vSource = isLoop1 ? this.v1 : this.v2;
+                const dropResBranch = isLoop1 ? (m.i1 * this.r1) : (m.i2 * this.r2);
+                const dropResCenter = m.i3 * this.r3;
+                const loopName = isLoop1 ? 'Maglia 1 (Sinistra: M → A → N → M)' : 'Maglia 2 (Destra: M → B → N → M)';
+                const resLabel = isLoop1 ? '−I₁·R₁' : '−I₂·R₂';
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '700 11.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`2ª Legge di Kirchhoff (KVL) — ${loopName}`, bx + 16, by + 20);
+
+                // Diagramma a gradini del potenziale elettrico lungo il giro chiuso della maglia
+                const pLeft = bx + 36;
+                const pRight = bx + bw - 24;
+                const pTop = by + 34;
+                const pBot = by + bh - 26;
+                const pW = pRight - pLeft;
+                const pH = pBot - pTop;
+                const maxV = 24;
+
+                const yZero = pBot;
+                const yAfterBat = pBot - (vSource / maxV) * pH;
+                const yAfterRBranch = pBot - (m.vNodeN / maxV) * pH;
+
+                const x0 = pLeft;
+                const x1 = pLeft + pW * 0.25;
+                const x2 = pLeft + pW * 0.55;
+                const x3 = pLeft + pW * 0.85;
+                const x4 = pRight;
+
+                // Linea zero di riferimento
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.3)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(pLeft, yZero);
+                ctx.lineTo(pRight, yZero);
+                ctx.stroke();
+
+                // Profilo potenziale a gradini: 0V -> +V_gen -> V_N -> 0V
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(x0, yZero);
+                ctx.lineTo(x1, yZero);
+                ctx.lineTo(x1, yAfterBat);     // Salita +V1 o +V2
+                ctx.lineTo(x2, yAfterBat);
+                ctx.lineTo(x2, yAfterRBranch); // Caduta -I1*R1 o -I2*R2
+                ctx.lineTo(x3, yAfterRBranch);
+                ctx.lineTo(x3, yZero);         // Caduta -I3*R3
+                ctx.lineTo(x4, yZero);
+                ctx.stroke();
+
+                // Etichette dei salti di potenziale
+                ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#34d399';
+                ctx.fillText(`+${fmtIt(vSource, 1)}V`, x1 + 26, yAfterBat - 7);
+                ctx.fillStyle = '#fb7185';
+                ctx.fillText(`${resLabel} (${fmtIt(-dropResBranch, 2, true)}V)`, x2 + 44, yAfterRBranch - 7);
+                ctx.fillText(`−I₃·R₃ (${fmtIt(-dropResCenter, 2, true)}V)`, x3 + 22, yZero - 8);
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillText(
+                    `Bilancio chiuso: +${fmtIt(vSource, 2)} V ${fmtIt(-dropResBranch, 2, true)} V ${fmtIt(-dropResCenter, 2, true)} V = 0,00 V`,
+                    bx + bw * 0.5,
+                    by + bh - 8
+                );
+            }
+        };
+
+        // =========================================================================
+        // 4. CONTROLLI DINAMICI E TELEMETRIA PER CIASCUNA SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'ohm') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="ohm-v" class="font-medium text-slate-300">Tensione generatore (V)</label>
+                            <span id="ohm-v-val" class="font-mono text-accent-amber">${fmtIt(simOhm.voltageV, 1)} V</span>
+                        </div>
+                        <input id="ohm-v" type="range" min="0" max="24" step="0.5" value="${simOhm.voltageV}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="ohm-r" class="font-medium text-slate-300">Resistenza elettrica (R)</label>
+                            <span id="ohm-r-val" class="font-mono text-accent-cyan">${simOhm.resistanceOhm} Ω</span>
+                        </div>
+                        <input id="ohm-r" type="range" min="10" max="200" step="5" value="${simOhm.resistanceOhm}" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="ohm-sw-btn" class="px-3 py-2.5 rounded-lg text-xs font-semibold border transition ${simOhm.switchClosed ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-rose-500/20 border-accent-rose text-rose-200'}">
+                            Interruttore: ${simOhm.switchClosed ? 'Chiuso' : 'Aperto'}
+                        </button>
+                        <button id="ohm-reset-e" class="px-3 py-2.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                            Azzera Energia (J)
+                        </button>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-1 border-t border-space-800">
+                        <label for="ohm-nonohmic" class="text-xs font-medium text-slate-300 cursor-pointer">Confronta con filamento non ohmico</label>
+                        <input id="ohm-nonohmic" type="checkbox" ${simOhm.nonOhmicMode ? 'checked' : ''} class="w-4 h-4 rounded accent-amber-400 cursor-pointer">
+                    </div>
+                `;
+
+                document.getElementById('ohm-v').addEventListener('input', (e) => {
+                    simOhm.voltageV = Number(e.target.value);
+                    document.getElementById('ohm-v-val').textContent = `${fmtIt(simOhm.voltageV, 1)} V`;
+                });
+                document.getElementById('ohm-r').addEventListener('input', (e) => {
+                    simOhm.resistanceOhm = Number(e.target.value);
+                    document.getElementById('ohm-r-val').textContent = `${simOhm.resistanceOhm} Ω`;
+                });
+                document.getElementById('ohm-sw-btn').addEventListener('click', () => {
+                    simOhm.switchClosed = !simOhm.switchClosed;
+                    renderControlsForTab('ohm');
+                });
+                document.getElementById('ohm-reset-e').addEventListener('click', () => {
+                    simOhm.energyJ = 0;
+                });
+                document.getElementById('ohm-nonohmic').addEventListener('change', (e) => {
+                    simOhm.nonOhmicMode = e.target.checked;
+                });
+            }
+
+            if (tab === 'seriesparallel') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="sp-v" class="font-medium text-slate-300">Tensione di alimentazione (V)</label>
+                            <span id="sp-v-val" class="font-mono text-accent-amber">${fmtIt(simSeriesParallel.voltageV, 1)} V</span>
+                        </div>
+                        <input id="sp-v" type="range" min="3" max="24" step="1" value="${simSeriesParallel.voltageV}" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="sp-r1" class="font-medium text-slate-300">Lampadina L₁</label>
+                                <span id="sp-r1-val" class="font-mono text-accent-cyan">${simSeriesParallel.r1Ohm} Ω</span>
+                            </div>
+                            <input id="sp-r1" type="range" min="10" max="100" step="5" value="${simSeriesParallel.r1Ohm}" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="sp-r2" class="font-medium text-slate-300">Lampadina L₂</label>
+                                <span id="sp-r2-val" class="font-mono text-accent-violet">${simSeriesParallel.r2Ohm} Ω</span>
+                            </div>
+                            <input id="sp-r2" type="range" min="10" max="100" step="5" value="${simSeriesParallel.r2Ohm}" class="w-full">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Simula guasto / apertura singolo ramo</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="sp-s1-btn" class="px-3 py-2 rounded-lg text-xs font-semibold border transition ${simSeriesParallel.s1Closed ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-rose-500/20 border-accent-rose text-rose-200'}">
+                                Ramo 1 (S₁): ${simSeriesParallel.s1Closed ? 'Chiuso' : 'Aperto'}
+                            </button>
+                            <button id="sp-s2-btn" class="px-3 py-2 rounded-lg text-xs font-semibold border transition ${simSeriesParallel.s2Closed ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-rose-500/20 border-accent-rose text-rose-200'}">
+                                Ramo 2 (S₂): ${simSeriesParallel.s2Closed ? 'Chiuso' : 'Aperto'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('sp-v').addEventListener('input', (e) => {
+                    simSeriesParallel.voltageV = Number(e.target.value);
+                    document.getElementById('sp-v-val').textContent = `${fmtIt(simSeriesParallel.voltageV, 1)} V`;
+                });
+                document.getElementById('sp-r1').addEventListener('input', (e) => {
+                    simSeriesParallel.r1Ohm = Number(e.target.value);
+                    document.getElementById('sp-r1-val').textContent = `${simSeriesParallel.r1Ohm} Ω`;
+                });
+                document.getElementById('sp-r2').addEventListener('input', (e) => {
+                    simSeriesParallel.r2Ohm = Number(e.target.value);
+                    document.getElementById('sp-r2-val').textContent = `${simSeriesParallel.r2Ohm} Ω`;
+                });
+                document.getElementById('sp-s1-btn').addEventListener('click', () => {
+                    simSeriesParallel.s1Closed = !simSeriesParallel.s1Closed;
+                    renderControlsForTab('seriesparallel');
+                });
+                document.getElementById('sp-s2-btn').addEventListener('click', () => {
+                    simSeriesParallel.s2Closed = !simSeriesParallel.s2Closed;
+                    renderControlsForTab('seriesparallel');
+                });
+            }
+
+            if (tab === 'builder') {
+                const tools = [
+                    { id: 'battery',  label: 'Batteria (12V)' },
+                    { id: 'resistor', label: 'Resistore (40Ω)' },
+                    { id: 'bulb',     label: 'Lampadina (30Ω)' },
+                    { id: 'switch',   label: 'Interruttore' },
+                    { id: 'wire',     label: 'Filo Conduttore' },
+                    { id: 'delete',   label: 'Elimina Ramo' }
+                ];
+
+                const toolsHtml = tools.map(t => `
+                    <button data-btool="${t.id}" class="bld-tool px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simBuilder.selectedTool === t.id ? (t.id === 'delete' ? 'bg-rose-500/20 border-accent-rose text-rose-200' : 'bg-sky-500/20 border-accent-cyan text-sky-200') : 'bg-space-800 border-space-600 text-slate-300'}">
+                        ${t.label}
+                    </button>
+                `).join('');
+
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Strumento (Trascina tra due nodi adiacenti)</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            ${toolsHtml}
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Circuiti Preconfigurati</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button data-bpreset="simple" class="bld-preset px-2 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-sky-300 border border-space-600 transition">Semplice</button>
+                            <button data-bpreset="divider" class="bld-preset px-2 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-amber-300 border border-space-600 transition">Partitore</button>
+                            <button data-bpreset="mixed" class="bld-preset px-2 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-emerald-300 border border-space-600 transition">Misto</button>
+                        </div>
+                    </div>
+
+                    <button id="bld-clear" class="w-full px-4 py-2 rounded-lg text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-accent-rose transition">
+                        Svuota Banco di Prova
+                    </button>
+                `;
+
+                document.querySelectorAll('.bld-tool').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simBuilder.selectedTool = btn.dataset.btool;
+                        renderControlsForTab('builder');
+                    });
+                });
+                document.querySelectorAll('.bld-preset').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simBuilder.applyPreset(btn.dataset.bpreset);
+                    });
+                });
+                document.getElementById('bld-clear').addEventListener('click', () => {
+                    simBuilder.components = [];
+                    simBuilder.solveCircuit();
+                });
+            }
+
+            if (tab === 'kirchhoff') {
+                const loopSelectHtml = simKirchhoff.viewLaw === 'kvl' ? `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Maglia da ispezionare (KVL)</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button data-kloop="1" class="krc-loop px-3 py-1.5 rounded-lg text-xs font-medium border transition ${simKirchhoff.selectedLoop === 1 ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 border-space-600 text-slate-300'}">Maglia 1 (Sinistra)</button>
+                            <button data-kloop="2" class="krc-loop px-3 py-1.5 rounded-lg text-xs font-medium border transition ${simKirchhoff.selectedLoop === 2 ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 border-space-600 text-slate-300'}">Maglia 2 (Destra)</button>
+                        </div>
+                    </div>
+                ` : '';
+
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Legge di Kirchhoff Visualizzata</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button data-klaw="kcl" class="krc-law px-2.5 py-2 rounded-lg text-xs font-semibold border transition ${simKirchhoff.viewLaw === 'kcl' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">1ª Legge (Nodi - KCL)</button>
+                            <button data-klaw="kvl" class="krc-law px-2.5 py-2 rounded-lg text-xs font-semibold border transition ${simKirchhoff.viewLaw === 'kvl' ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 border-space-600 text-slate-300'}">2ª Legge (Maglie - KVL)</button>
+                        </div>
+                    </div>
+
+                    ${loopSelectHtml}
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="krc-v1" class="font-medium text-slate-300">Generatore V₁</label>
+                                <span id="krc-v1-val" class="font-mono text-accent-amber">${simKirchhoff.v1} V</span>
+                            </div>
+                            <input id="krc-v1" type="range" min="0" max="24" step="1" value="${simKirchhoff.v1}" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="krc-v2" class="font-medium text-slate-300">Generatore V₂</label>
+                                <span id="krc-v2-val" class="font-mono text-accent-amber">${simKirchhoff.v2} V</span>
+                            </div>
+                            <input id="krc-v2" type="range" min="0" max="24" step="1" value="${simKirchhoff.v2}" class="w-full">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <div class="flex justify-between text-[11px] mb-1">
+                                <label for="krc-r1" class="text-slate-300">R₁</label>
+                                <span id="krc-r1-val" class="font-mono text-accent-cyan">${simKirchhoff.r1}Ω</span>
+                            </div>
+                            <input id="krc-r1" type="range" min="10" max="100" step="5" value="${simKirchhoff.r1}" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px] mb-1">
+                                <label for="krc-r2" class="text-slate-300">R₂</label>
+                                <span id="krc-r2-val" class="font-mono text-accent-violet">${simKirchhoff.r2}Ω</span>
+                            </div>
+                            <input id="krc-r2" type="range" min="10" max="100" step="5" value="${simKirchhoff.r2}" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px] mb-1">
+                                <label for="krc-r3" class="text-slate-300">R₃</label>
+                                <span id="krc-r3-val" class="font-mono text-accent-emerald">${simKirchhoff.r3}Ω</span>
+                            </div>
+                            <input id="krc-r3" type="range" min="10" max="100" step="5" value="${simKirchhoff.r3}" class="w-full">
+                        </div>
+                    </div>
+                `;
+
+                document.querySelectorAll('.krc-law').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simKirchhoff.viewLaw = btn.dataset.klaw;
+                        renderControlsForTab('kirchhoff');
+                    });
+                });
+                document.querySelectorAll('.krc-loop').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simKirchhoff.selectedLoop = Number(btn.dataset.kloop);
+                        renderControlsForTab('kirchhoff');
+                    });
+                });
+                document.getElementById('krc-v1').addEventListener('input', (e) => {
+                    simKirchhoff.v1 = Number(e.target.value);
+                    document.getElementById('krc-v1-val').textContent = `${simKirchhoff.v1} V`;
+                });
+                document.getElementById('krc-v2').addEventListener('input', (e) => {
+                    simKirchhoff.v2 = Number(e.target.value);
+                    document.getElementById('krc-v2-val').textContent = `${simKirchhoff.v2} V`;
+                });
+                document.getElementById('krc-r1').addEventListener('input', (e) => {
+                    simKirchhoff.r1 = Number(e.target.value);
+                    document.getElementById('krc-r1-val').textContent = `${simKirchhoff.r1}Ω`;
+                });
+                document.getElementById('krc-r2').addEventListener('input', (e) => {
+                    simKirchhoff.r2 = Number(e.target.value);
+                    document.getElementById('krc-r2-val').textContent = `${simKirchhoff.r2}Ω`;
+                });
+                document.getElementById('krc-r3').addEventListener('input', (e) => {
+                    simKirchhoff.r3 = Number(e.target.value);
+                    document.getElementById('krc-r3-val').textContent = `${simKirchhoff.r3}Ω`;
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+
+            if (tab === 'ohm') {
+                const m = simOhm.getMetrics();
+                ui.telemetryBar.innerHTML = `
+                    <span>V = <strong class="text-amber-300">${fmtIt(simOhm.voltageV, 1)} V</strong></span>
+                    <span>I = <strong class="text-sky-300">${fmtCurrent(m.currentA)}</strong></span>
+                    <span>P = <strong class="text-rose-300">${fmtIt(m.powerW, 2)} W</strong></span>
+                    <span>Energia E = <strong class="text-emerald-300">${fmtIt(simOhm.energyJ, 1)} J</strong></span>
+                `;
+            } else if (tab === 'seriesparallel') {
+                const m = simSeriesParallel.getMetrics();
+                ui.telemetryBar.innerHTML = `
+                    <span>I_serie = <strong class="text-sky-300">${fmtCurrent(m.iSeries)}</strong></span>
+                    <span>I_par = <strong class="text-emerald-300">${fmtCurrent(m.iTotPar)}</strong></span>
+                    <span>P_serie = <strong class="text-amber-300">${fmtIt(m.p1Series + m.p2Series, 2)} W</strong></span>
+                    <span>P_par = <strong class="text-violet-300">${fmtIt(m.p1Par + m.p2Par, 2)} W</strong></span>
+                `;
+            } else if (tab === 'builder') {
+                const meas = simBuilder.getMeasurements();
+                const dvStr = meas.deltaV !== null ? `${fmtIt(meas.deltaV, 2, true)} V` : '--- V';
+                const ampStr = simBuilder.shortCircuitDetected ? 'CORTOCIRCUITO' : (meas.measuredCurrentA !== null ? fmtCurrent(meas.measuredCurrentA) : '--- mA');
+                ui.telemetryBar.innerHTML = `
+                    <span>Componenti: <strong class="text-slate-200">${simBuilder.components.length}</strong></span>
+                    <span>Voltmetro ΔV: <strong class="text-rose-300">${dvStr}</strong></span>
+                    <span>Amperometro I: <strong class="text-emerald-300">${ampStr}</strong></span>
+                `;
+            } else if (tab === 'kirchhoff') {
+                const m = simKirchhoff.getMetrics();
+                ui.telemetryBar.innerHTML = `
+                    <span>I₁ = <strong class="text-sky-300">${fmtCurrent(m.i1)}</strong></span>
+                    <span>I₂ = <strong class="text-violet-300">${fmtCurrent(m.i2)}</strong></span>
+                    <span>I₃ = <strong class="text-emerald-300">${fmtCurrent(m.i3)}</strong></span>
+                    <span>V_N = <strong class="text-amber-300">${fmtIt(m.vNodeN, 2)} V</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            if (tabName === 'ohm') simOhm.init();
+            if (tabName === 'seriesparallel') simSeriesParallel.init();
+            if (tabName === 'builder') simBuilder.init();
+            if (tabName === 'kirchhoff') simKirchhoff.init();
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+            if (appState.activeTab === 'ohm') simOhm.init();
+            if (appState.activeTab === 'seriesparallel') simSeriesParallel.init();
+            if (appState.activeTab === 'builder') simBuilder.init();
+            if (appState.activeTab === 'kirchhoff') simKirchhoff.init();
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. EVENTI TOUCH/MOUSE SU CANVAS E CICLO DI ANIMAZIONE
+        // =========================================================================
+        canvas.addEventListener('pointerdown', (e) => {
+            simOhm.handlePointer(e.clientX, e.clientY, true);
+            simSeriesParallel.handlePointer(e.clientX, e.clientY, true);
+            simBuilder.handlePointer(e.clientX, e.clientY, true);
+        });
+        window.addEventListener('pointermove', (e) => {
+            simBuilder.handlePointer(e.clientX, e.clientY, false);
+        });
+        window.addEventListener('pointerup', (e) => {
+            if (appState.activeTab === 'builder') {
+                simBuilder.handlePointerUp(e.clientX, e.clientY);
+            }
+        });
+
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawLabGridBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            ctx.strokeStyle = 'rgba(33, 43, 64, 0.35)';
+            ctx.lineWidth = 1;
+            const step = 36;
+            for (let x = 0; x < appState.width; x += step) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, appState.height);
+                ctx.stroke();
+            }
+            for (let y = 0; y < appState.height; y += step) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(appState.width, y);
+                ctx.stroke();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                if (appState.activeTab === 'ohm') simOhm.update(dt);
+                if (appState.activeTab === 'seriesparallel') simSeriesParallel.update(dt);
+                if (appState.activeTab === 'builder') simBuilder.update(dt);
+                if (appState.activeTab === 'kirchhoff') simKirchhoff.update(dt);
+            }
+
+            drawLabGridBackground();
+
+            if (appState.activeTab === 'ohm') simOhm.draw();
+            if (appState.activeTab === 'seriesparallel') simSeriesParallel.draw();
+            if (appState.activeTab === 'builder') simBuilder.draw();
+            if (appState.activeTab === 'kirchhoff') simKirchhoff.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simOhm.init();
+            simSeriesParallel.init();
+            simBuilder.init();
+            simKirchhoff.init();
+            switchTab('ohm');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

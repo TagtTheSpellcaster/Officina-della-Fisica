@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supersimmetria — Laboratorio Interattivo</title>
+    <!-- Caricamento di Tailwind CSS per la struttura responsive e il design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Stili essenziali per slider, scrollbar e canvas senza sbavature */
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        /* Scrollbar sobria per il pannello laterale */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Supersimmetria — Laboratorio Interattivo
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Simulatore SUSY
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Esplora la simmetria tra materia e forze, la stabilità del bosone di Higgs, il Neutralino e la caccia al CERN
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (visibili su mobile in alto) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Esperimenti -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="mirror" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Lo Specchio Fermioni-Bosoni
+                </button>
+                <button data-tab="hierarchy" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Il Problema della Gerarchia
+                </button>
+                <button data-tab="neutralino" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Il Neutralino e la Materia Oscura
+                </button>
+                <button data-tab="lhc" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. La Caccia al LHC (Energia Missing)
+                </button>
+            </nav>
+
+            <!-- Controlli globali Desktop -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo (7/8 colonne) + Pannello Controlli e Spiegazioni (5/4 colonne) -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7/8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Lo Specchio Fermioni-Bosoni</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[60%] text-right">
+                        Applica l'operatore Q o trascina la particella attraverso lo specchio SUSY
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[360px] sm:h-[450px] lg:h-[530px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300 tabular-nums">
+                    <!-- Popolato dinamicamente da JS per ciascun modulo -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (5/4 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente per il modulo attivo -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa succede" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa succede?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico chiaro -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Collegamento alla realtà -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * SUPERSIMMETRIA — LABORATORIO INTERATTIVO
+     * Applicazione educativa interattiva a file singolo.
+     * Gestisce 4 simulazioni fisiche su Canvas HTML5 con supporto mouse e touch.
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. STATO GLOBALE E RIFERIMENTI DOM
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'mirror', // 'mirror' | 'hierarchy' | 'neutralino' | 'lhc'
+            paused: false,
+            width: 800,
+            height: 500,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            pointer: {
+                isDown: false,
+                startX: 0,
+                startY: 0,
+                currX: 0,
+                currY: 0
+            }
+        };
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO MODULI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            mirror: {
+                title: '1. Lo Specchio Fermioni-Bosoni — L\'Operatore Q e i Superpartner',
+                hint: 'Applica l\'operatore Q o trascina la particella attraverso lo specchio SUSY',
+                heading: 'Cosa succede? La simmetria che collega materia e forze',
+                body: `
+                    <p>Nel Modello Standard le particelle si dividono in due famiglie con regole opposte. I <strong>Fermioni</strong> (elettroni, quark, neutrini) hanno <strong>spin semi-intero (1/2)</strong> e obbediscono al <em>Principio di Esclusione di Pauli</em>: non possono mai occupare lo stesso stato quantistico, costruendo così la struttura solida degli atomi. I <strong>Bosoni</strong> (fotone, gluone, W, Z, Higgs) hanno <strong>spin intero (0 o 1)</strong> e tendono ad ammassarsi nello stesso stato, trasmettendo le forze.</p>
+                    <p>La <strong>Supersimmetria (SUSY)</strong> introduce un operatore matematico <strong>Q</strong> che trasforma un fermione in un bosone e viceversa, cambiando lo spin di <strong>1/2</strong> ma lasciando identiche carica elettrica e carica di colore. I superpartner dei fermioni prendono il prefisso <strong>"s-"</strong> (es. <em>Selettrone, Squark</em>), mentre quelli dei bosoni prendono il suffisso <strong>"-ino"</strong> (es. <em>Fotino, Gluino, Wino, Higgsino</em>).</p>
+                `,
+                didYouKnow: 'Se la Supersimmetria fosse una simmetria esatta alla nostra temperatura, il selettrone avrebbe esattamente la stessa massa dell\'elettrone (0,511 MeV/c²) e lo avremmo già scoperto decenni fa. Poiché non è stato osservato a basse energie, la SUSY deve essere una "simmetria rotta", in cui i superpartner sono molto più pesanti delle particelle ordinarie.'
+            },
+            hierarchy: {
+                title: '2. Il Problema della Gerarchia — La Stabilità del Bosone di Higgs',
+                hint: 'Regola la massa dello Stop e attiva/disattiva la Supersimmetria',
+                heading: 'Cosa succede? Come i superpartner cancellano gli infiniti quantistici',
+                body: `
+                    <p>Nel vuoto quantistico, il <strong>Bosone di Higgs (125 GeV)</strong> interagisce continuamente con coppie di particelle virtuali che appaiono e scompaiono. Secondo le equazioni del Modello Standard, i loop virtuali dei fermioni pesanti — in particolare il <strong>quark Top (173 GeV)</strong> — aggiungono correzioni enormi alla massa dell'Higgs, spingendola naturalmente verso la <strong>Scala di Planck (10¹⁹ GeV)</strong>.</p>
+                    <p>Per mantenere l'Higgs leggero a 125 GeV senza SUSY servirebbe una cancellazione casuale tra numeri a 34 cifre (<em>fine-tuning</em> innaturale). La Supersimmetria risolve il problema automaticamente: per ogni loop del quark Top (che contribuisce con segno <strong>negativo</strong>), esiste un loop del suo superpartner scalare <strong>Stop</strong> con segno <strong>positivo</strong>. I due contributi si elidono lasciando l'Higgs stabilmente leggero.</p>
+                `,
+                didYouKnow: 'Il parametro di "naturalness" misura quanto fine-tuning è necessario: se lo squark Stop ha una massa intorno a 400 GeV – 1 TeV, la cancellazione è naturale; se invece lo Stop fosse molto più pesante (ad esempio 10 TeV), ricomparirebbe una correzione residua proporzionale alla differenza di massa tra Top e Stop.'
+            },
+            neutralino: {
+                title: '3. Il Neutralino e la Materia Oscura — R-Parità e LSP',
+                hint: 'Confronta R-parità conservata/violata e regola la densità dell\'alone galattico',
+                heading: 'Cosa succede? Perché la particella supersimmetrica più leggera non può decadere',
+                body: `
+                    <p>Per evitare che i superpartner provochino un rapido decadimento del protone, le teorie supersimmetriche introducono una simmetria discreta chiamata <strong>R-parità</strong>: tutte le particelle ordinarie del Modello Standard hanno <strong>R = +1</strong>, mentre tutti i superpartner hanno <strong>R = −1</strong>.</p>
+                    <p>Poiché il prodotto della R-parità deve conservarsi in ogni vertice, un superpartner pesante (es. uno <em>Squark</em>) può decadere solo in particelle ordinarie più un altro superpartner più leggero, fino a raggiungere la <strong>Particella Supersimmetrica Più Leggera (LSP)</strong>, tipicamente il <strong>Neutralino (χ̃₁⁰)</strong>. Non potendo decadere ulteriormente ed essendo elettricamente neutro, il Neutralino sopravvive dal Big Bang formando l'<strong>alone di Materia Oscura</strong> che tiene unite le galassie.</p>
+                `,
+                didYouKnow: 'Il Neutralino più leggero non è una singola particella elementare pura, ma una miscela quantistica dei superpartner neutri dei bosoni elettrodeboli e di Higgs: il Fotino, lo Zino e i due Higgsini neutri. Le sue proprietà di WIMP (Weakly Interacting Massive Particle) producono esattamente la densità di materia oscura osservata dai satelliti cosmologici.'
+            },
+            lhc: {
+                title: '4. La Caccia al LHC — Rivelatori ed Energia Trasversa Mancante (MET)',
+                hint: 'Regola l\'energia del fascio e la massa degli squark o lancia nuove collisioni',
+                heading: 'Cosa succede? Come si scova una particella invisibile al CERN',
+                body: `
+                    <p>Al <strong>Large Hadron Collider (LHC)</strong> del CERN due fasci di protoni collidono frontalmente con impulso trasverso iniziale nullo. Se l'energia è sufficiente a creare una coppia di superpartner pesanti (es. due <em>Squark</em> o <em>Gluini</em>), questi decadono in meno di 10⁻²³ secondi in <strong>getti di quark visibili (jet)</strong> e due <strong>Neutralini (χ̃₁⁰)</strong>.</p>
+                    <p>I jet rilasciano tutta la loro energia nei calorimetri del rivelatore, mentre i due Neutralini sono neutri e debolmente interagenti: attraversano tutti gli strati d'acciaio e silicio <strong>senza lasciare alcun segnale</strong>. Sommando vettorialmente gli impulsi di tutte le particelle visibili, i fisici misurano un grande sbilanciamento netto chiamato <strong>Energia Trasversa Mancante (MET)</strong>, che tradisce la fuga dei due Neutralini.</p>
+                `,
+                didYouKnow: 'In un evento protone-protone al LHC non si conosce l\'esatta frazione di impulso longitudinale trasportata dai singoli quark dentro i protoni, ma nel piano perpendicolare ai fasci (piano trasverso) l\'impulso totale iniziale è rigorosamente zero. Per questo motivo la conservazione dell\'impulso nel piano trasverso è lo strumento più potente per scoprire particelle invisibili.'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO MODULI DI SIMULAZIONE
+        // =========================================================================
+
+        // --- Modulo 1: Lo Specchio Fermioni-Bosoni (Operatore Q) ---
+        const simMirror = {
+            selectedIdx: 0,
+            susyState: 0,        // 0 = Particella SM (sinistra), 1 = Superpartner SUSY (destra)
+            targetState: 0,
+            isDragging: false,
+            phase: 0,
+            particles: [
+                {
+                    smName: 'Elettrone (e⁻)',
+                    susyName: 'Selettrone (ẽ⁻)',
+                    smType: 'Fermione (Materia)',
+                    susyType: 'Sfermione (Bosone Scalare)',
+                    smSpin: '1/2',
+                    susySpin: '0',
+                    charge: '−1',
+                    colorCharge: 'Neutro',
+                    smMass: '0,511 MeV/c²',
+                    susyMass: '> 107 GeV/c²',
+                    smIsBoson: false,
+                    susyIsBoson: true,
+                    color: '#38bdf8'
+                },
+                {
+                    smName: 'Quark Up (u)',
+                    susyName: 'Squark Up (ũ)',
+                    smType: 'Fermione (Materia)',
+                    susyType: 'Sfermione (Bosone Scalare)',
+                    smSpin: '1/2',
+                    susySpin: '0',
+                    charge: '+2/3',
+                    colorCharge: 'R / G / B',
+                    smMass: '2,2 MeV/c²',
+                    susyMass: '> 1,8 TeV/c²',
+                    smIsBoson: false,
+                    susyIsBoson: true,
+                    color: '#34d399'
+                },
+                {
+                    smName: 'Fotone (γ)',
+                    susyName: 'Fotino (γ̃)',
+                    smType: 'Bosone di Gauge (Forza EM)',
+                    susyType: 'Gaugino (Fermione)',
+                    smSpin: '1',
+                    susySpin: '1/2',
+                    charge: '0',
+                    colorCharge: 'Neutro',
+                    smMass: '0 eV/c²',
+                    susyMass: 'Componente χ̃₁⁰',
+                    smIsBoson: true,
+                    susyIsBoson: false,
+                    color: '#fbbf24'
+                },
+                {
+                    smName: 'Gluone (g)',
+                    susyName: 'Gluino (g̃)',
+                    smType: 'Bosone di Gauge (Forza Forte)',
+                    susyType: 'Gaugino (Fermione)',
+                    smSpin: '1',
+                    susySpin: '1/2',
+                    charge: '0',
+                    colorCharge: 'Ottetto Colore',
+                    smMass: '0 eV/c²',
+                    susyMass: '> 2,3 TeV/c²',
+                    smIsBoson: true,
+                    susyIsBoson: false,
+                    color: '#fb7185'
+                },
+                {
+                    smName: 'Bosoni W± / Z⁰',
+                    susyName: 'Wino (W̃±) / Zino (Z̃⁰)',
+                    smType: 'Bosoni di Gauge (Forza Debole)',
+                    susyType: 'Gaugini (Fermioni)',
+                    smSpin: '1',
+                    susySpin: '1/2',
+                    charge: '±1 / 0',
+                    colorCharge: 'Neutro',
+                    smMass: '80,4 / 91,2 GeV/c²',
+                    susyMass: 'Chargini / Neutralini',
+                    smIsBoson: true,
+                    susyIsBoson: false,
+                    color: '#a78bfa'
+                },
+                {
+                    smName: 'Bosone di Higgs (H⁰)',
+                    susyName: 'Higgsino (H̃⁰)',
+                    smType: 'Bosone Scalare (Massa)',
+                    susyType: 'Higgsino (Fermione)',
+                    smSpin: '0',
+                    susySpin: '1/2',
+                    charge: '0 / ±1',
+                    colorCharge: 'Neutro',
+                    smMass: '125,1 GeV/c²',
+                    susyMass: 'Componente χ̃₁⁰',
+                    smIsBoson: true,
+                    susyIsBoson: false,
+                    color: '#38bdf8'
+                }
+            ],
+            init() {
+                this.selectedIdx = 0;
+                this.susyState = 0;
+                this.targetState = 0;
+                this.isDragging = false;
+            },
+            toggleOperatorQ() {
+                this.targetState = this.targetState < 0.5 ? 1 : 0;
+            },
+            update(dt) {
+                this.phase += dt * 3.5;
+                if (!this.isDragging) {
+                    const diff = this.targetState - this.susyState;
+                    if (Math.abs(diff) > 0.004) {
+                        this.susyState += diff * Math.min(1, dt * 7.5);
+                    } else {
+                        this.susyState = this.targetState;
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const p = this.particles[this.selectedIdx];
+                const t = this.susyState; // 0 = SM (sinistra), 1 = SUSY (destra)
+                const isSusySide = t >= 0.5;
+
+                // Layout superiore: Camera dello Specchio SUSY (66% altezza), inferiore: Mappa Superpartner (34%)
+                const chamberBot = h * 0.65;
+                const mirrorX = w * 0.50;
+                const leftCx = w * 0.25;
+                const rightCx = w * 0.75;
+                const orbY = chamberBot * 0.44;
+
+                // Etichette dei due domini
+                ctx.textAlign = 'center';
+                ctx.fillStyle = !isSusySide ? '#38bdf8' : '#64748b';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText('Modello Standard (R = +1)', leftCx, 26);
+
+                ctx.fillStyle = isSusySide ? '#a78bfa' : '#64748b';
+                ctx.fillText('Settore Supersimmetrico (R = −1)', rightCx, 26);
+
+                // Lo "Specchio SUSY" verticale centrale (Operatore Q)
+                const mirrorGrad = ctx.createLinearGradient(mirrorX - 18, 0, mirrorX + 18, 0);
+                mirrorGrad.addColorStop(0, 'rgba(167, 139, 250, 0)');
+                mirrorGrad.addColorStop(0.5, 'rgba(167, 139, 250, 0.24)');
+                mirrorGrad.addColorStop(1, 'rgba(167, 139, 250, 0)');
+                ctx.fillStyle = mirrorGrad;
+                ctx.fillRect(mirrorX - 18, 16, 36, chamberBot - 24);
+
+                ctx.strokeStyle = '#a78bfa';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 4]);
+                ctx.beginPath();
+                ctx.moveTo(mirrorX, 18);
+                ctx.lineTo(mirrorX, chamberBot - 10);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#c4b5fd';
+                ctx.font = '700 11px "JetBrains Mono", monospace';
+                ctx.fillText('Operatore Q', mirrorX, chamberBot - 14);
+
+                // Posizione corrente della particella in transito attraverso lo specchio
+                const curX = leftCx + t * (rightCx - leftCx);
+                const curIsBoson = isSusySide ? p.susyIsBoson : p.smIsBoson;
+                const curSpin = isSusySide ? p.susySpin : p.smSpin;
+                const curName = isSusySide ? p.susyName : p.smName;
+                const curType = isSusySide ? p.susyType : p.smType;
+
+                // Scia di trasformazione al passaggio nello specchio
+                ctx.strokeStyle = 'rgba(167, 139, 250, 0.35)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(leftCx, orbY);
+                ctx.lineTo(curX, orbY);
+                ctx.stroke();
+
+                // Alone esterno (onda per bosoni, guscio di esclusione per fermioni)
+                const baseR = 26;
+                if (curIsBoson) {
+                    // Bosone: onde concentriche coerenti
+                    for (let k = 0; k < 3; k++) {
+                        const waveR = baseR + 6 + ((this.phase * 8 + k * 9) % 24);
+                        const alpha = Math.max(0, 0.45 - (waveR - baseR) / 48);
+                        ctx.strokeStyle = `rgba(251, 191, 36, ${alpha})`;
+                        ctx.lineWidth = 1.6;
+                        ctx.beginPath();
+                        ctx.arc(curX, orbY, waveR, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
+                } else {
+                    // Fermione: anello rigido di esclusione di Pauli
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(curX, orbY, baseR + 8, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                // Nucleo particella + vettore di spin rotante
+                ctx.fillStyle = isSusySide ? '#a78bfa' : p.color;
+                ctx.beginPath();
+                ctx.arc(curX, orbY, baseR, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#07090e';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // Freccia di spin interna
+                const spinSpeed = curIsBoson ? 2.4 : 1.2;
+                const spinAng = this.phase * spinSpeed;
+                ctx.strokeStyle = '#07090e';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.moveTo(curX - Math.cos(spinAng) * 14, orbY - Math.sin(spinAng) * 14);
+                ctx.lineTo(curX + Math.cos(spinAng) * 14, orbY + Math.sin(spinAng) * 14);
+                ctx.stroke();
+
+                // Etichetta nome e spin sotto la particella
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '700 13px Inter, sans-serif';
+                ctx.fillText(curName, curX, orbY + 52);
+
+                ctx.fillStyle = isSusySide ? '#c4b5fd' : '#7dd3fc';
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.fillText(`Spin s = ${curSpin} · ${curType}`, curX, orbY + 68);
+
+                // --- MINI-VISUALIZZAZIONE DELLA STATISTICA QUANTISTICA (PAULI VS BOSE-EINSTEIN) ---
+                const statBoxW = Math.min(w * 0.40, 240);
+                const statBoxH = 54;
+                const statX = (isSusySide ? rightCx : leftCx) - statBoxW * 0.5;
+                const statY = chamberBot - statBoxH - 22;
+
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = curIsBoson ? '#fbbf24' : '#38bdf8';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(statX, statY, statBoxW, statBoxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = curIsBoson ? '#fbbf24' : '#38bdf8';
+                ctx.font = '600 10px Inter, sans-serif';
+                ctx.fillText(
+                    curIsBoson ? 'Statistica di Bose-Einstein (Spin intero)' : 'Principio di Esclusione di Pauli (Spin 1/2)',
+                    statX + statBoxW * 0.5,
+                    statY + 15
+                );
+
+                // Disegna i livelli energetici occupati
+                const lvlY1 = statY + 42;
+                const lvlY2 = statY + 30;
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(statX + 24, lvlY1);
+                ctx.lineTo(statX + statBoxW - 24, lvlY1);
+                if (!curIsBoson) {
+                    ctx.moveTo(statX + 24, lvlY2);
+                    ctx.lineTo(statX + statBoxW - 24, lvlY2);
+                }
+                ctx.stroke();
+
+                if (curIsBoson) {
+                    // Bosoni impilati tutti nello stesso stato fondamentale
+                    for (let b = 0; b < 4; b++) {
+                        ctx.fillStyle = '#fbbf24';
+                        ctx.beginPath();
+                        ctx.arc(statX + statBoxW * 0.5 + (b - 1.5) * 14, lvlY1 - 5, 4, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                } else {
+                    // Fermioni costretti su livelli separati
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.beginPath();
+                    ctx.arc(statX + statBoxW * 0.5 - 12, lvlY1 - 5, 4, 0, Math.PI * 2);
+                    ctx.arc(statX + statBoxW * 0.5 + 12, lvlY2 - 5, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // --- PARTE INFERIORE: MAPPA COMPARATIVA DEI SUPERPARTNER ("s-" e "-ino") ---
+                const mapTop = chamberBot + 4;
+                const mapH = h - mapTop - 10;
+                const padX = 16;
+                const mapW = w - padX * 2;
+
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(padX, mapTop, mapW, mapH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.fillText('MAPPA RAPIDA SUPERPARTNER: Prefisso "s-" (Fermioni → Sfermioni) · Suffisso "-ino" (Bosoni → Bosini)', padX + 12, mapTop + 17);
+
+                const cols = 3;
+                const rows = 2;
+                const cellW = (mapW - 24) / cols;
+                const cellH = (mapH - 28) / rows;
+
+                this.particles.forEach((item, idx) => {
+                    const col = idx % cols;
+                    const row = Math.floor(idx / cols);
+                    const cxCell = padX + 12 + col * cellW;
+                    const cyCell = mapTop + 24 + row * cellH;
+                    const active = idx === this.selectedIdx;
+
+                    ctx.fillStyle = active ? 'rgba(56, 189, 248, 0.14)' : 'rgba(21, 28, 42, 0.65)';
+                    ctx.strokeStyle = active ? '#38bdf8' : '#212b40';
+                    ctx.lineWidth = active ? 1.4 : 1;
+                    ctx.beginPath();
+                    ctx.roundRect(cxCell + 2, cyCell + 2, cellW - 4, cellH - 4, 6);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = active ? '#f8fafc' : '#cbd5e1';
+                    ctx.font = '600 10px Inter, sans-serif';
+                    ctx.fillText(`${item.smName.split(' ')[0]} ↔ ${item.susyName.split(' ')[0]}`, cxCell + 8, cyCell + 16);
+
+                    ctx.fillStyle = active ? '#7dd3fc' : '#64748b';
+                    ctx.font = '9px "JetBrains Mono", monospace';
+                    ctx.fillText(`Spin ${item.smSpin} ↔ ${item.susySpin} · Q=${item.charge}`, cxCell + 8, cyCell + 29);
+                });
+            }
+        };
+
+        // --- Modulo 2: Il Problema della Gerarchia (Bosone di Higgs 125 GeV) ---
+        const simHierarchy = {
+            susyEnabled: true,
+            stopMassGeV: 500,   // Massa dello squark Stop in GeV (da 200 GeV a 5000 GeV)
+            phase: 0,
+            init() {
+                this.susyEnabled = true;
+                this.stopMassGeV = 500;
+            },
+            getMetrics() {
+                const mTop = 173; // GeV
+                const mHiggsObs = 125; // GeV
+                if (!this.susyEnabled) {
+                    return {
+                        effectiveHiggsLabel: '> 10¹⁸ GeV (Esplosione verso Planck)',
+                        cancellationPct: 0,
+                        naturalnessLabel: '1 su 10³⁴ (Fine-tuning estremo)',
+                        isStable: false,
+                        barRatio: 1.0
+                    };
+                }
+                // Con SUSY la divergenza quadratica si cancella; resta una correzione logaritmica proporzionale a (m_Stop^2 - m_Top^2)
+                const diffRatio = Math.max(0, (this.stopMassGeV - mTop) / (5000 - mTop));
+                const cancellationPct = Math.max(72, Math.round(100 - diffRatio * 26));
+                const residualShift = Math.round(Math.pow(this.stopMassGeV / 400, 1.4) * 18);
+                const tuningDenom = Math.max(1, Math.round(Math.pow(this.stopMassGeV / 350, 2)));
+
+                return {
+                    effectiveHiggsLabel: `${mHiggsObs} GeV (Δm² residuo ≈ +${residualShift} GeV)`,
+                    cancellationPct,
+                    naturalnessLabel: tuningDenom <= 4
+                        ? `Naturale (~${Math.round(100 / tuningDenom)}%)`
+                        : `1 su ${tuningDenom} (Fine-tuning moderato)`,
+                    isStable: this.stopMassGeV <= 1500,
+                    barRatio: 0.12 + diffRatio * 0.55
+                };
+            },
+            update(dt) {
+                this.phase += dt * 3.8;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const met = this.getMetrics();
+
+                // Layout superiore: Diagrammi dei Loop Quantistici (56% altezza), inferiore: Bilancia della Massa dell'Higgs (44%)
+                const splitY = h * 0.54;
+                const leftCx = w * 0.27;
+                const rightCx = w * 0.73;
+                const loopY = splitY * 0.52;
+
+                // Separatore orizzontale
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.5)';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(24, splitY);
+                ctx.lineTo(w - 24, splitY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // --- LOOP SINISTRO: QUARK TOP VIRTUALE (SEGNO NEGATIVO -Δm_H^2) ---
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fb7185';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText('Loop Fermionico: Quark Top (t)', leftCx, 26);
+
+                const loopR = Math.min(w * 0.11, splitY * 0.27);
+                // Linee esterne dell'Higgs (tratteggiate)
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2.4;
+                ctx.setLineDash([5, 4]);
+                ctx.beginPath();
+                ctx.moveTo(leftCx - loopR - 36, loopY);
+                ctx.lineTo(leftCx - loopR, loopY);
+                ctx.moveTo(leftCx + loopR, loopY);
+                ctx.lineTo(leftCx + loopR + 36, loopY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Anello del quark Top virtuale
+                ctx.strokeStyle = '#fb7185';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(leftCx, loopY, loopR, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Particella virtuale in circolazione
+                const topX = leftCx + Math.cos(this.phase) * loopR;
+                const topY = loopY + Math.sin(this.phase) * loopR;
+                ctx.fillStyle = '#fb7185';
+                ctx.beginPath();
+                ctx.arc(topX, topY, 5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#fda4af';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.fillText('Contributo: −Λ²_Planck', leftCx, loopY + loopR + 22);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px Inter, sans-serif';
+                ctx.fillText('m_Top = 173 GeV (Spin 1/2)', leftCx, loopY + loopR + 36);
+
+                // --- LOOP DESTRO: SUPERPARTNER STOP VIRTUALE (SEGNO POSITIVO +Δm_H^2) ---
+                ctx.fillStyle = this.susyEnabled ? '#34d399' : '#64748b';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(
+                    this.susyEnabled ? 'Loop Bosonico: Squark Stop (t̃)' : 'Superpartner Stop: ASSENTE (Modello Standard)',
+                    rightCx,
+                    26
+                );
+
+                ctx.strokeStyle = this.susyEnabled ? '#38bdf8' : 'rgba(56, 189, 248, 0.25)';
+                ctx.lineWidth = 2.4;
+                ctx.setLineDash([5, 4]);
+                ctx.beginPath();
+                ctx.moveTo(rightCx - loopR - 36, loopY);
+                ctx.lineTo(rightCx - loopR, loopY);
+                ctx.moveTo(rightCx + loopR, loopY);
+                ctx.lineTo(rightCx + loopR + 36, loopY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                if (this.susyEnabled) {
+                    ctx.strokeStyle = '#34d399';
+                    ctx.lineWidth = 3;
+                    ctx.setLineDash([4, 3]);
+                    ctx.beginPath();
+                    ctx.arc(rightCx, loopY, loopR, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    const stopX = rightCx + Math.cos(-this.phase) * loopR;
+                    const stopY = loopY + Math.sin(-this.phase) * loopR;
+                    ctx.fillStyle = '#34d399';
+                    ctx.beginPath();
+                    ctx.arc(stopX, stopY, 5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#6ee7b7';
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.fillText('Contributo: +Λ²_Planck', rightCx, loopY + loopR + 22);
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '10px Inter, sans-serif';
+                    ctx.fillText(`m_Stop = ${this.stopMassGeV} GeV (Spin 0)`, rightCx, loopY + loopR + 36);
+                } else {
+                    ctx.strokeStyle = 'rgba(100, 116, 139, 0.35)';
+                    ctx.setLineDash([3, 4]);
+                    ctx.beginPath();
+                    ctx.arc(rightCx, loopY, loopR, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.fillStyle = '#fb7185';
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.fillText('Nessuna cancellazione (+0)', rightCx, loopY + loopR + 22);
+                }
+
+                // --- PARTE INFERIORE: BILANCIA ENERGETICA E BARRA DI CANCELLAZIONE ---
+                const barLeft = w * 0.12;
+                const barRight = w * 0.88;
+                const barW = barRight - barLeft;
+                const barY = splitY + 52;
+                const barH = 22;
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText('Massa Risultante del Bosone di Higgs (m_H = m₀² + Δm_Top² + Δm_Stop²)', w * 0.5, splitY + 26);
+
+                // Contenitore barra
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.roundRect(barLeft, barY, barW, barH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                // Tacca obiettivo 125 GeV
+                const targetX = barLeft + barW * 0.14;
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(targetX, barY - 6);
+                ctx.lineTo(targetX, barY + barH + 6);
+                ctx.stroke();
+
+                // Riempimento massa calcolata
+                const fillW = Math.max(14, barW * met.barRatio);
+                ctx.fillStyle = !this.susyEnabled ? '#fb7185' : (met.isStable ? '#34d399' : '#fbbf24');
+                ctx.beginPath();
+                ctx.roundRect(barLeft + 2, barY + 2, fillW - 4, barH - 4, 6);
+                ctx.fill();
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.fillText('125 GeV (Osservata)', targetX + 36, barY - 10);
+
+                // Scheda riassuntiva inferiori metriche
+                const cardW = Math.min(w - 36, 580);
+                const cardH = 58;
+                const cardX = (w - cardW) * 0.5;
+                const cardY = h - cardH - 12;
+
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = !this.susyEnabled ? '#fb7185' : (met.isStable ? '#34d399' : '#fbbf24');
+                ctx.lineWidth = 1.3;
+                ctx.beginPath();
+                ctx.roundRect(cardX, cardY, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText(`Massa Higgs teorica: ${met.effectiveHiggsLabel}`, w * 0.5, cardY + 22);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.fillText(`Cancellazione loop: ${met.cancellationPct}% · Grado di Naturalness: ${met.naturalnessLabel}`, w * 0.5, cardY + 42);
+            }
+        };
+
+        // --- Modulo 3: Il Neutralino e la Materia Oscura (R-Parità + Curva Galattica) ---
+        const simNeutralino = {
+            rParityConserved: true, // true = LSP stabile (Materia Oscura), false = R-parità violata (LSP decade)
+            haloDensity: 0.85,      // 0.0 (Solo materia visibile) .. 1.0 (Alone WIMP standard)
+            cascadeProgress: 1.0,
+            phase: 0,
+            init() {
+                this.rParityConserved = true;
+                this.haloDensity = 0.85;
+                this.cascadeProgress = 1.0;
+            },
+            triggerCascade() {
+                this.cascadeProgress = 0.0;
+            },
+            update(dt) {
+                this.phase += dt * 2.2;
+                if (this.cascadeProgress < 1.0) {
+                    this.cascadeProgress = Math.min(1.0, this.cascadeProgress + dt * 0.85);
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                // Doppio pannello: Sinistra Cascata di Decadimento R-Parità (48%), Destra Alone Galattico & Rotazione (52%)
+                const splitX = w * 0.48;
+                const leftCx = splitX * 0.5;
+                const rightCx = splitX + (w - splitX) * 0.5;
+
+                // Separatore centrale
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.5)';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(splitX, 24);
+                ctx.lineTo(splitX, h - 24);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // =============================================================
+                // LATO SINISTRO: CASCATA DI DECADIMENTO E R-PARITÀ
+                // =============================================================
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText('a) Cascata SUSY e R-Parità', leftCx, 28);
+
+                const topNodeY = 68;
+                const midNodeY = h * 0.38;
+                const lspNodeY = h * 0.64;
+                const t = this.cascadeProgress;
+
+                // Nodo 1: Squark pesante (R = -1)
+                ctx.fillStyle = '#fb7185';
+                ctx.beginPath();
+                ctx.arc(leftCx - 36, topNodeY, 16, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#07090e';
+                ctx.font = '700 11px "JetBrains Mono", monospace';
+                ctx.fillText('q̃', leftCx - 36, topNodeY + 4);
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#fda4af';
+                ctx.font = '600 10px Inter, sans-serif';
+                ctx.fillText('Squark (R = −1)', leftCx - 14, topNodeY - 2);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9px "JetBrains Mono", monospace';
+                ctx.fillText('~1,5 TeV (Instabile)', leftCx - 14, topNodeY + 10);
+
+                // Passo 1: Squark -> Quark (R=+1) + Chargino/Neutralino2 (R=-1)
+                const p1 = Math.min(1, t / 0.45);
+                if (p1 > 0) {
+                    const mX = leftCx - 36;
+                    const mY = topNodeY + (midNodeY - topNodeY) * p1;
+                    ctx.strokeStyle = '#a78bfa';
+                    ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    ctx.moveTo(leftCx - 36, topNodeY + 16);
+                    ctx.lineTo(mX, mY);
+                    ctx.stroke();
+
+                    // Emissione quark ordinario (R = +1)
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 1.8;
+                    ctx.beginPath();
+                    ctx.moveTo(leftCx - 36, topNodeY + 16);
+                    ctx.lineTo(leftCx + 42 * p1, topNodeY + 44 * p1);
+                    ctx.stroke();
+                    if (p1 > 0.8) {
+                        ctx.fillStyle = '#38bdf8';
+                        ctx.font = '10px "JetBrains Mono", monospace';
+                        ctx.fillText('q (R=+1)', leftCx + 46, topNodeY + 48);
+                    }
+                }
+
+                // Nodo 2: Neutralino pesante χ̃₂⁰ (R = -1)
+                if (t >= 0.45) {
+                    ctx.fillStyle = '#a78bfa';
+                    ctx.beginPath();
+                    ctx.arc(leftCx - 36, midNodeY, 15, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#07090e';
+                    ctx.font = '700 10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('χ̃₂⁰', leftCx - 36, midNodeY + 3.5);
+
+                    const p2 = Math.min(1, (t - 0.45) / 0.45);
+                    const lY = midNodeY + (lspNodeY - midNodeY) * p2;
+                    ctx.strokeStyle = '#34d399';
+                    ctx.lineWidth = 2.6;
+                    ctx.beginPath();
+                    ctx.moveTo(leftCx - 36, midNodeY + 15);
+                    ctx.lineTo(leftCx - 36, lY);
+                    ctx.stroke();
+
+                    // Emissione bosone Z / coppia leptoni (R = +1)
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 1.8;
+                    ctx.beginPath();
+                    ctx.moveTo(leftCx - 36, midNodeY + 15);
+                    ctx.lineTo(leftCx + 42 * p2, midNodeY + 42 * p2);
+                    ctx.stroke();
+                    if (p2 > 0.8) {
+                        ctx.textAlign = 'left';
+                        ctx.fillStyle = '#fbbf24';
+                        ctx.font = '10px "JetBrains Mono", monospace';
+                        ctx.fillText('e⁺e⁻ (R=+1)', leftCx + 46, midNodeY + 46);
+                    }
+                }
+
+                // Nodo 3: Neutralino più leggero LSP χ̃₁⁰ (R = -1)
+                if (t >= 0.9) {
+                    ctx.fillStyle = this.rParityConserved ? '#34d399' : '#fb7185';
+                    ctx.beginPath();
+                    ctx.arc(leftCx - 36, lspNodeY, 18, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#07090e';
+                    ctx.font = '700 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('χ̃₁⁰', leftCx - 36, lspNodeY + 4);
+
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = this.rParityConserved ? '#6ee7b7' : '#fda4af';
+                    ctx.font = '600 10px Inter, sans-serif';
+                    ctx.fillText('Neutralino LSP (R = −1)', leftCx - 12, lspNodeY - 2);
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '9px "JetBrains Mono", monospace';
+                    ctx.fillText(
+                        this.rParityConserved ? 'STABILE · Non può decadere!' : 'INSTABILE · Decade in SM!',
+                        leftCx - 12,
+                        lspNodeY + 11
+                    );
+
+                    if (!this.rParityConserved) {
+                        // Se R-parità violata, l'LSP si disintegra in 3 quark ordinari
+                        ctx.strokeStyle = '#fb7185';
+                        ctx.setLineDash([3, 3]);
+                        ctx.lineWidth = 1.6;
+                        [-28, 0, 28].forEach(dx => {
+                            ctx.beginPath();
+                            ctx.moveTo(leftCx - 36, lspNodeY + 18);
+                            ctx.lineTo(leftCx - 36 + dx, lspNodeY + 52);
+                            ctx.stroke();
+                        });
+                        ctx.setLineDash([]);
+                    }
+                }
+
+                // Riquadro stato R-Parità in basso a sinistra
+                const boxW = splitX - 28;
+                const boxH = 44;
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = this.rParityConserved ? '#34d399' : '#fb7185';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(14, h - boxH - 14, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = this.rParityConserved ? '#6ee7b7' : '#fda4af';
+                ctx.font = '600 10px Inter, sans-serif';
+                ctx.fillText(
+                    this.rParityConserved
+                        ? 'R-Parità Conservata: χ̃₁⁰ è eterno (Candidato Materia Oscura)'
+                        : 'R-Parità Violata: χ̃₁⁰ decade in particelle ordinarie (Nessuna DM)',
+                    leftCx,
+                    h - 32
+                );
+
+                // =============================================================
+                // LATO DESTRO: ALONE DI NEUTRALINI E CURVA DI ROTAZIONE GALATTICA
+                // =============================================================
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText('b) Alone Galattico di Neutralini e Rotazione', rightCx, 28);
+
+                const galCy = h * 0.33;
+                const galR = Math.min((w - splitX) * 0.34, h * 0.21);
+
+                // Alone sferico di Materia Oscura (Neutralini WIMP)
+                if (this.haloDensity > 0.02) {
+                    const haloGrad = ctx.createRadialGradient(rightCx, galCy, 8, rightCx, galCy, galR * 1.45);
+                    haloGrad.addColorStop(0, `rgba(52, 211, 153, ${0.32 * this.haloDensity})`);
+                    haloGrad.addColorStop(1, 'rgba(52, 211, 153, 0)');
+                    ctx.fillStyle = haloGrad;
+                    ctx.beginPath();
+                    ctx.arc(rightCx, galCy, galR * 1.45, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Nucleo galattico e 3 orbite stellari
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(rightCx, galCy, 10, 0, Math.PI * 2);
+                ctx.fill();
+
+                [0.38, 0.68, 0.98].forEach((frac, idx) => {
+                    const r = galR * frac;
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.arc(rightCx, galCy, r, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    // Velocità orbitale v(r): kepleriana 1/sqrt(r) senza alone, piatta con alone WIMP!
+                    const vKepler = 1.0 / Math.sqrt(frac);
+                    const vHalo = 1.25;
+                    const vEff = (1 - this.haloDensity) * vKepler + this.haloDensity * vHalo;
+                    const omega = vEff / frac;
+                    const ang = this.phase * omega * 0.45 + idx * 2.1;
+
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.beginPath();
+                    ctx.arc(rightCx + Math.cos(ang) * r, galCy + Math.sin(ang) * r, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                // Grafico compatto della curva di rotazione v(r) sotto la galassia
+                const plotLeft = splitX + 36;
+                const plotRight = w - 24;
+                const plotTop = h * 0.62;
+                const plotBot = h - 32;
+                const plotW = plotRight - plotLeft;
+                const plotH = plotBot - plotTop;
+
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(plotLeft, plotTop);
+                ctx.lineTo(plotLeft, plotBot);
+                ctx.lineTo(plotRight, plotBot);
+                ctx.stroke();
+
+                // Curva teorica solo materia visibile (tratteggiata)
+                ctx.strokeStyle = 'rgba(251, 113, 133, 0.6)';
+                ctx.setLineDash([3, 3]);
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                for (let i = 0; i <= 30; i++) {
+                    const u = i / 30;
+                    const v = u < 0.2 ? (u / 0.2) * 0.85 : 0.85 / Math.sqrt(u / 0.2);
+                    const px = plotLeft + u * plotW;
+                    const py = plotBot - v * plotH * 0.85;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Curva risultante con alone di Neutralini
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                for (let i = 0; i <= 30; i++) {
+                    const u = i / 30;
+                    const vKep = u < 0.2 ? (u / 0.2) * 0.85 : 0.85 / Math.sqrt(u / 0.2);
+                    const vFlat = u < 0.2 ? (u / 0.2) * 0.85 : 0.85;
+                    const v = (1 - this.haloDensity) * vKep + this.haloDensity * vFlat;
+                    const px = plotLeft + u * plotW;
+                    const py = plotBot - v * plotH * 0.85;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillText('Curva v(r): Verde = Con Neutralini · Rosso = Solo Visibile', (plotLeft + plotRight) * 0.5, plotBot + 16);
+            }
+        };
+
+        // --- Modulo 4: La Caccia al LHC (Energia Trasversa Mancante - MET) ---
+        const simLhc = {
+            beamEnergyTeV: 13.6,     // 8 .. 14 TeV
+            squarkMassGeV: 1400,     // 600 .. 2600 GeV
+            showMomentumVec: true,   // Mostra vettori di impulso trasverso e MET
+            event: null,
+            animProgress: 1.0,
+            init() {
+                this.beamEnergyTeV = 13.6;
+                this.squarkMassGeV = 1400;
+                this.showMomentumVec = true;
+                this.generateCollision();
+            },
+            generateCollision() {
+                // Genera un evento protone-protone: due squark decadono in 2 jet adronici visibili + 2 neutralini invisibili
+                // La somma vettoriale di tutti e 4 gli impulsi trasversi è rigorosamente zero (pT_tot = 0)!
+                const scale = (this.squarkMassGeV / 1400) * (this.beamEnergyTeV / 13.6);
+                const baseAngle = Math.random() * Math.PI * 2;
+
+                // Due jet adronici emessi principalmente verso un emisfero del rivelatore
+                const j1Ang = baseAngle - 0.42 + (Math.random() - 0.5) * 0.25;
+                const j2Ang = baseAngle + 0.48 + (Math.random() - 0.5) * 0.25;
+                const j1Pt = Math.round((280 + Math.random() * 140) * scale);
+                const j2Pt = Math.round((240 + Math.random() * 130) * scale);
+
+                // Somma impulso trasverso visibile
+                const visPx = j1Pt * Math.cos(j1Ang) + j2Pt * Math.cos(j2Ang);
+                const visPy = j1Pt * Math.sin(j1Ang) + j2Pt * Math.sin(j2Ang);
+
+                // I due neutralini invisibili bilanciano esattamente l'impulso trasverso (-visPx, -visPy)
+                const metMag = Math.round(Math.hypot(visPx, visPy));
+                const metAng = Math.atan2(-visPy, -visPx);
+
+                const n1Ang = metAng - 0.32;
+                const n2Ang = metAng + 0.32;
+                const nPt = Math.round(metMag / (2 * Math.cos(0.32)));
+
+                // Significatività statistica stimata rispetto al fondo SM (Z -> nu nu + jets)
+                const reachRatio = (this.beamEnergyTeV * 1000) / (this.squarkMassGeV * 5.2);
+                const sigma = Math.min(6.2, Math.max(1.1, reachRatio * 2.8)).toFixed(1);
+
+                this.event = {
+                    jets: [
+                        { angle: j1Ang, pt: j1Pt, spread: 0.16, color: '#38bdf8', label: `Jet 1 (${j1Pt} GeV)` },
+                        { angle: j2Ang, pt: j2Pt, spread: 0.14, color: '#34d399', label: `Jet 2 (${j2Pt} GeV)` }
+                    ],
+                    neutralinos: [
+                        { angle: n1Ang, pt: nPt, label: 'χ̃₁⁰' },
+                        { angle: n2Ang, pt: nPt, label: 'χ̃₁⁰' }
+                    ],
+                    metMag,
+                    metAng,
+                    sigma
+                };
+                this.animProgress = 0.0;
+            },
+            update(dt) {
+                if (this.animProgress < 1.0) {
+                    this.animProgress = Math.min(1.0, this.animProgress + dt * 1.4);
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const ev = this.event;
+                if (!ev) return;
+
+                const cx = w * 0.50;
+                const cy = h * 0.45;
+                const maxR = Math.min(w * 0.36, h * 0.33);
+                const t = this.animProgress;
+
+                // Titolo sezione trasversale rivelatore
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText('Sezione Trasversale Rivelatore Cilindrico LHC (Piano xy)', cx, 26);
+
+                // Disegna i 4 strati concentrici del rivelatore (ATLAS / CMS)
+                const layers = [
+                    { r: maxR * 1.00, fill: 'rgba(13, 17, 26, 0.95)', stroke: '#33415c', name: 'Camere a Muoni' },
+                    { r: maxR * 0.76, fill: 'rgba(21, 28, 42, 0.90)', stroke: '#475569', name: 'Calorimetro Adronico (HCAL)' },
+                    { r: maxR * 0.52, fill: 'rgba(15, 23, 42, 0.90)', stroke: '#38bdf8', name: 'Calorimetro EM (ECAL)' },
+                    { r: maxR * 0.30, fill: 'rgba(7, 9, 14, 0.95)',   stroke: '#64748b', name: 'Tracciatore Interno' }
+                ];
+
+                layers.forEach(ly => {
+                    ctx.fillStyle = ly.fill;
+                    ctx.strokeStyle = ly.stroke;
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, ly.r, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                });
+
+                // 1. Disegna i due Getti Adronici Visibili (si fermano nel Calorimetro Adronico)
+                ev.jets.forEach(jet => {
+                    const reach = maxR * 0.74 * Math.min(1, t * 1.3);
+                    ctx.fillStyle = jet.color === '#38bdf8' ? 'rgba(56, 189, 248, 0.22)' : 'rgba(52, 211, 153, 0.22)';
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.arc(cx, cy, reach, jet.angle - jet.spread, jet.angle + jet.spread);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Tracce curve delle particelle cariche dentro il cono del jet
+                    for (let k = -2; k <= 2; k++) {
+                        const a = jet.angle + k * (jet.spread * 0.42);
+                        ctx.strokeStyle = jet.color;
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath();
+                        ctx.moveTo(cx, cy);
+                        const midR = reach * 0.55;
+                        const bend = k * 0.08;
+                        ctx.quadraticCurveTo(
+                            cx + Math.cos(a + bend) * midR,
+                            cy + Math.sin(a + bend) * midR,
+                            cx + Math.cos(a) * reach,
+                            cy + Math.sin(a) * reach
+                        );
+                        ctx.stroke();
+                    }
+
+                    // Deposito energetico sul bordo del calorimetro adronico
+                    if (t > 0.65) {
+                        const depX = cx + Math.cos(jet.angle) * (maxR * 0.76);
+                        const depY = cy + Math.sin(jet.angle) * (maxR * 0.76);
+                        ctx.fillStyle = jet.color;
+                        ctx.beginPath();
+                        ctx.arc(depX, depY, 6, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.font = '600 10px "JetBrains Mono", monospace';
+                        ctx.textAlign = Math.cos(jet.angle) >= 0 ? 'left' : 'right';
+                        const lblX = cx + Math.cos(jet.angle) * (maxR * 1.07);
+                        const lblY = cy + Math.sin(jet.angle) * (maxR * 1.07);
+                        ctx.fillText(jet.label, lblX, lblY);
+                    }
+                });
+
+                // 2. Disegna i due Neutralini Invisibili (linee tratteggiate che attraversano tutto senza deposito)
+                ev.neutralinos.forEach(neut => {
+                    const nReach = maxR * 1.12 * t;
+                    const nx = cx + Math.cos(neut.angle) * nReach;
+                    const ny = cy + Math.sin(neut.angle) * nReach;
+
+                    ctx.strokeStyle = 'rgba(167, 139, 250, 0.65)';
+                    ctx.setLineDash([4, 4]);
+                    ctx.lineWidth = 1.8;
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.lineTo(nx, ny);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    if (t > 0.85) {
+                        ctx.fillStyle = '#c4b5fd';
+                        ctx.font = '600 10px "JetBrains Mono", monospace';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(`${neut.label} (invisibile)`, nx, ny + (Math.sin(neut.angle) >= 0 ? 12 : -6));
+                    }
+                });
+
+                // 3. Vettore risultante dell'Energia Trasversa Mancante (MET)
+                if (this.showMomentumVec && t > 0.5) {
+                    const vecLen = Math.min(maxR * 0.92, (ev.metMag / 650) * maxR * 0.85);
+                    const vx = cx + Math.cos(ev.metAng) * vecLen;
+                    const vy = cy + Math.sin(ev.metAng) * vecLen;
+
+                    ctx.strokeStyle = '#fb7185';
+                    ctx.lineWidth = 3.2;
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.lineTo(vx, vy);
+                    ctx.stroke();
+
+                    // Punta della freccia MET
+                    const headLen = 10;
+                    ctx.fillStyle = '#fb7185';
+                    ctx.beginPath();
+                    ctx.moveTo(vx, vy);
+                    ctx.lineTo(vx - headLen * Math.cos(ev.metAng - 0.35), vy - headLen * Math.sin(ev.metAng - 0.35));
+                    ctx.lineTo(vx - headLen * Math.cos(ev.metAng + 0.35), vy - headLen * Math.sin(ev.metAng + 0.35));
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.fillStyle = '#fda4af';
+                    ctx.font = '700 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`MET = ${ev.metMag} GeV`, vx, vy - 12);
+                }
+
+                // Punto di collisione centrale (Vertice primario)
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Scheda riassuntiva inferiore
+                const cardW = Math.min(w - 36, 600);
+                const cardH = 44;
+                const cardX = (w - cardW) * 0.5;
+                const cardY = h - cardH - 10;
+
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = '#fb7185';
+                ctx.lineWidth = 1.3;
+                ctx.beginPath();
+                ctx.roundRect(cardX, cardY, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText(
+                    `Energia Trasversa Mancante (MET): ${ev.metMag} GeV · Sensibilità stimata: ${ev.sigma} σ (m_q̃ = ${this.squarkMassGeV} GeV)`,
+                    w * 0.5,
+                    cardY + 26
+                );
+            }
+        };
+
+        // =========================================================================
+        // 4. GESTIONE INTERFACCIA E CONTROLLI DINAMICI PER SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'mirror') {
+                const isSusy = simMirror.targetState >= 0.5;
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Seleziona Particella del Modello Standard</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            ${simMirror.particles.map((item, idx) => `
+                                <button data-pidx="${idx}" class="mir-part-btn text-left px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simMirror.selectedIdx === idx ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                    ${item.smName}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="btn-mir-q" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-medium border transition ${isSusy ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-amber-500/20 hover:bg-amber-500/30 border-accent-amber text-amber-200'}">
+                            ${isSusy ? 'Applica Operatore Q⁻¹ (Torna al Modello Standard)' : 'Applica Operatore Q (Trasforma in Superpartner)'}
+                        </button>
+                    </div>
+                `;
+
+                document.querySelectorAll('.mir-part-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simMirror.selectedIdx = Number(btn.dataset.pidx);
+                        renderControlsForTab('mirror');
+                    });
+                });
+                document.getElementById('btn-mir-q').addEventListener('click', () => {
+                    simMirror.toggleOperatorQ();
+                    renderControlsForTab('mirror');
+                });
+            }
+
+            if (tab === 'hierarchy') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <button id="btn-hier-susy" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-medium border transition ${simHierarchy.susyEnabled ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-rose-500/20 border-accent-rose text-rose-200'}">
+                            ${simHierarchy.susyEnabled ? 'Supersimmetria: ATTIVA (Cancellazione Loop Stop)' : 'Supersimmetria: DISATTIVA (Modello Standard Puro)'}
+                        </button>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="hier-stop-slider" class="font-medium text-slate-300">Massa Superpartner Stop (m_t̃)</label>
+                            <span id="hier-stop-val" class="font-mono text-accent-cyan">${simHierarchy.stopMassGeV} GeV</span>
+                        </div>
+                        <input id="hier-stop-slider" type="range" min="200" max="5000" step="50" value="${simHierarchy.stopMassGeV}" class="w-full" ${!simHierarchy.susyEnabled ? 'disabled' : ''}>
+                        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                            <span>200 GeV (Naturale)</span>
+                            <span>1.500 GeV</span>
+                            <span>5.000 GeV (Pesante)</span>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('btn-hier-susy').addEventListener('click', () => {
+                    simHierarchy.susyEnabled = !simHierarchy.susyEnabled;
+                    renderControlsForTab('hierarchy');
+                });
+                document.getElementById('hier-stop-slider').addEventListener('input', (e) => {
+                    simHierarchy.stopMassGeV = Number(e.target.value);
+                    document.getElementById('hier-stop-val').textContent = `${simHierarchy.stopMassGeV} GeV`;
+                });
+            }
+
+            if (tab === 'neutralino') {
+                const pct = Math.round(simNeutralino.haloDensity * 100);
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Simmetria R-Parità</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="btn-rp-on" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simNeutralino.rParityConserved ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                R-Parità Conservata
+                            </button>
+                            <button id="btn-rp-off" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${!simNeutralino.rParityConserved ? 'bg-rose-500/20 border-accent-rose text-rose-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                R-Parità Violata
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="neut-halo-slider" class="font-medium text-slate-300">Densità Alone di Neutralini (WIMP)</label>
+                            <span id="neut-halo-val" class="font-mono text-accent-emerald">${pct}%</span>
+                        </div>
+                        <input id="neut-halo-slider" type="range" min="0" max="100" step="5" value="${pct}" class="w-full">
+                        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                            <span>0% (Solo materia visibile)</span>
+                            <span>100% (Alone Materia Oscura)</span>
+                        </div>
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="btn-neut-replay" class="w-full px-3.5 py-2 rounded-lg text-xs font-medium bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-accent-cyan transition">
+                            Ripeti Cascata di Decadimento
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('btn-rp-on').addEventListener('click', () => {
+                    simNeutralino.rParityConserved = true;
+                    simNeutralino.haloDensity = 0.85;
+                    simNeutralino.triggerCascade();
+                    renderControlsForTab('neutralino');
+                });
+                document.getElementById('btn-rp-off').addEventListener('click', () => {
+                    simNeutralino.rParityConserved = false;
+                    simNeutralino.haloDensity = 0.0;
+                    simNeutralino.triggerCascade();
+                    renderControlsForTab('neutralino');
+                });
+                document.getElementById('neut-halo-slider').addEventListener('input', (e) => {
+                    simNeutralino.haloDensity = Number(e.target.value) / 100;
+                    document.getElementById('neut-halo-val').textContent = `${e.target.value}%`;
+                });
+                document.getElementById('btn-neut-replay').addEventListener('click', () => {
+                    simNeutralino.triggerCascade();
+                });
+            }
+
+            if (tab === 'lhc') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="lhc-beam-slider" class="font-medium text-slate-300">Energia Collisione LHC (√s)</label>
+                            <span id="lhc-beam-val" class="font-mono text-accent-cyan">${simLhc.beamEnergyTeV.toFixed(1)} TeV</span>
+                        </div>
+                        <input id="lhc-beam-slider" type="range" min="8" max="14" step="0.2" value="${simLhc.beamEnergyTeV}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="lhc-mass-slider" class="font-medium text-slate-300">Massa Presunta Squark (m_q̃)</label>
+                            <span id="lhc-mass-val" class="font-mono text-accent-amber">${simLhc.squarkMassGeV} GeV</span>
+                        </div>
+                        <input id="lhc-mass-slider" type="range" min="600" max="2600" step="100" value="${simLhc.squarkMassGeV}" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button id="btn-lhc-collide" class="px-3 py-2.5 rounded-lg text-xs font-medium bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-accent-cyan transition">
+                            Nuova Collisione p-p
+                        </button>
+                        <button id="btn-lhc-vec" class="px-3 py-2.5 rounded-lg text-xs font-medium border transition ${simLhc.showMomentumVec ? 'bg-rose-500/20 border-accent-rose text-rose-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                            ${simLhc.showMomentumVec ? 'Vettore MET: ON' : 'Vettore MET: OFF'}
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('lhc-beam-slider').addEventListener('input', (e) => {
+                    simLhc.beamEnergyTeV = Number(e.target.value);
+                    document.getElementById('lhc-beam-val').textContent = `${simLhc.beamEnergyTeV.toFixed(1)} TeV`;
+                    simLhc.generateCollision();
+                });
+                document.getElementById('lhc-mass-slider').addEventListener('input', (e) => {
+                    simLhc.squarkMassGeV = Number(e.target.value);
+                    document.getElementById('lhc-mass-val').textContent = `${simLhc.squarkMassGeV} GeV`;
+                    simLhc.generateCollision();
+                });
+                document.getElementById('btn-lhc-collide').addEventListener('click', () => {
+                    simLhc.generateCollision();
+                });
+                document.getElementById('btn-lhc-vec').addEventListener('click', () => {
+                    simLhc.showMomentumVec = !simLhc.showMomentumVec;
+                    renderControlsForTab('lhc');
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+            if (tab === 'mirror') {
+                const p = simMirror.particles[simMirror.selectedIdx];
+                const isSusy = simMirror.susyState >= 0.5;
+                ui.telemetryBar.innerHTML = `
+                    <span>Particella: <strong class="${isSusy ? 'text-violet-300' : 'text-sky-300'}">${isSusy ? p.susyName : p.smName}</strong></span>
+                    <span>Spin: <strong class="text-amber-300">${isSusy ? p.susySpin : p.smSpin}</strong> · Carica Q: <strong class="text-emerald-300">${p.charge}</strong></span>
+                `;
+            } else if (tab === 'hierarchy') {
+                const met = simHierarchy.getMetrics();
+                ui.telemetryBar.innerHTML = `
+                    <span>Bosone di Higgs: <strong class="text-sky-300">125 GeV</strong></span>
+                    <span>Cancellazione loop: <strong class="${simHierarchy.susyEnabled ? 'text-emerald-300' : 'text-rose-400'}">${met.cancellationPct}%</strong></span>
+                `;
+            } else if (tab === 'neutralino') {
+                ui.telemetryBar.innerHTML = `
+                    <span>LSP: <strong class="text-emerald-300">Neutralino (χ̃₁⁰)</strong></span>
+                    <span>R-Parità: <strong class="${simNeutralino.rParityConserved ? 'text-emerald-300' : 'text-rose-400'}">${simNeutralino.rParityConserved ? 'Conservata (R = −1 stabile)' : 'Violata (Instabile)'}</strong></span>
+                `;
+            } else if (tab === 'lhc') {
+                const ev = simLhc.event;
+                ui.telemetryBar.innerHTML = `
+                    <span>√s: <strong class="text-sky-300">${simLhc.beamEnergyTeV.toFixed(1)} TeV</strong></span>
+                    <span>Energia Mancante (MET): <strong class="text-rose-300">${ev ? ev.metMag : 0} GeV</strong></span>
+                    <span>Significatività: <strong class="text-amber-300">${ev ? ev.sigma : '0.0'} σ</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+            if (appState.activeTab === 'mirror') simMirror.init();
+            if (appState.activeTab === 'hierarchy') simHierarchy.init();
+            if (appState.activeTab === 'neutralino') simNeutralino.init();
+            if (appState.activeTab === 'lhc') simLhc.init();
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. GESTIONE INTERAZIONI MOUSE / TOUCH SUL CANVAS
+        // =========================================================================
+        function getCanvasCoords(evt) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function updateMirrorFromPointer(px) {
+            const leftCx = appState.width * 0.25;
+            const rightCx = appState.width * 0.75;
+            const frac = Math.max(0, Math.min(1, (px - leftCx) / (rightCx - leftCx)));
+            simMirror.susyState = frac;
+            simMirror.targetState = frac >= 0.5 ? 1 : 0;
+        }
+
+        function onPointerDown(evt) {
+            const pos = getCanvasCoords(evt);
+            appState.pointer.isDown = true;
+            appState.pointer.startX = pos.x;
+            appState.pointer.startY = pos.y;
+            appState.pointer.currX = pos.x;
+            appState.pointer.currY = pos.y;
+
+            if (appState.activeTab === 'mirror') {
+                const chamberBot = appState.height * 0.65;
+                if (pos.y <= chamberBot) {
+                    simMirror.isDragging = true;
+                    updateMirrorFromPointer(pos.x);
+                } else {
+                    // Clic sulla mappa superpartner in basso seleziona la particella
+                    const padX = 16;
+                    const mapW = appState.width - padX * 2;
+                    const mapTop = chamberBot + 28;
+                    const mapH = appState.height - mapTop - 10;
+                    const col = Math.floor((pos.x - padX - 12) / ((mapW - 24) / 3));
+                    const row = Math.floor((pos.y - mapTop) / (mapH / 2));
+                    const idx = row * 3 + col;
+                    if (idx >= 0 && idx < simMirror.particles.length) {
+                        simMirror.selectedIdx = idx;
+                        renderControlsForTab('mirror');
+                    }
+                }
+            }
+        }
+
+        function onPointerMove(evt) {
+            if (!appState.pointer.isDown) return;
+            const pos = getCanvasCoords(evt);
+            appState.pointer.currX = pos.x;
+            appState.pointer.currY = pos.y;
+
+            if (appState.activeTab === 'mirror' && simMirror.isDragging) {
+                updateMirrorFromPointer(pos.x);
+            }
+        }
+
+        function onPointerUp() {
+            if (appState.activeTab === 'mirror' && simMirror.isDragging) {
+                simMirror.isDragging = false;
+                renderControlsForTab('mirror');
+            }
+            appState.pointer.isDown = false;
+        }
+
+        canvas.addEventListener('mousedown', onPointerDown);
+        window.addEventListener('mousemove', onPointerMove);
+        window.addEventListener('mouseup', onPointerUp);
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.target === canvas) e.preventDefault();
+            onPointerDown(e);
+        }, { passive: false });
+        window.addEventListener('touchmove', (e) => {
+            if (appState.pointer.isDown) onPointerMove(e);
+        }, { passive: false });
+        window.addEventListener('touchend', onPointerUp);
+
+        // =========================================================================
+        // 6. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawStarfieldBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            ctx.fillStyle = 'rgba(226, 232, 240, 0.22)';
+            for (let i = 0; i < 45; i++) {
+                const sx = ((i * 197) % 1000) / 1000 * appState.width;
+                const sy = ((i * 313) % 1000) / 1000 * appState.height;
+                const sr = (i % 3 === 0) ? 1.3 : 0.8;
+                ctx.beginPath();
+                ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                if (appState.activeTab === 'mirror') simMirror.update(dt);
+                if (appState.activeTab === 'hierarchy') simHierarchy.update(dt);
+                if (appState.activeTab === 'neutralino') simNeutralino.update(dt);
+                if (appState.activeTab === 'lhc') simLhc.update(dt);
+            }
+
+            drawStarfieldBackground();
+
+            if (appState.activeTab === 'mirror') simMirror.draw();
+            if (appState.activeTab === 'hierarchy') simHierarchy.draw();
+            if (appState.activeTab === 'neutralino') simNeutralino.draw();
+            if (appState.activeTab === 'lhc') simLhc.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simMirror.init();
+            simHierarchy.init();
+            simNeutralino.init();
+            simLhc.init();
+            switchTab('mirror');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

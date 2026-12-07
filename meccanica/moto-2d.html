@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio del Moto in Due Dimensioni</title>
+    <!-- Caricamento di Tailwind CSS per la struttura responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Laboratorio del Moto in Due Dimensioni
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Composizione dei moti, lancio orizzontale, moto parabolico e moto circolare uniforme
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (Mobile) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Esperimenti -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="composition" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Composizione dei Moti
+                </button>
+                <button data-tab="horizontal" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Lancio Orizzontale
+                </button>
+                <button data-tab="parabolic" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Moto Parabolico (Obliquo)
+                </button>
+                <button data-tab="circular" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Moto Circolare Uniforme
+                </button>
+            </nav>
+
+            <!-- Controlli globali (Desktop) -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Spiegazioni -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Composizione dei Moti</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[55%] text-right">
+                        Regola corrente, velocità e angolo di prua della barca
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[390px] sm:h-[470px] lg:h-[540px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa sta succedendo?" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa sta succedendo?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Curiosità scientifica reale -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LABORATORIO DEL MOTO IN DUE DIMENSIONI
+     * Applicazione educativa interattiva a file singolo in italiano.
+     * Calcoli cinematici bidimensionali accurati con g = 9,81 m/s^2.
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. COSTANTI FISICHE E RIFERIMENTI DOM
+        // =========================================================================
+        const G = 9.81; // Accelerazione di gravità terrestre (m/s^2)
+
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'composition', // 'composition' | 'horizontal' | 'parabolic' | 'circular'
+            paused: false,
+            width: 800,
+            height: 530,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0
+        };
+
+        // Funzione di utilità per disegnare vettori con punta a freccia ed etichetta
+        function drawVector(x1, y1, x2, y2, color, label, labelOffset = { x: 0, y: -11 }, dashed = false) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            if (len < 3) return;
+
+            const angle = Math.atan2(dy, dx);
+            const headLen = Math.min(11, Math.max(7, len * 0.24));
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = dashed ? 2.4 : 2.2;
+            if (dashed) ctx.setLineDash([5, 4]);
+
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2 - Math.cos(angle) * (headLen * 0.65), y2 - Math.sin(angle) * (headLen * 0.65));
+            ctx.stroke();
+
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(
+                x2 - headLen * Math.cos(angle - Math.PI / 6),
+                y2 - headLen * Math.sin(angle - Math.PI / 6)
+            );
+            ctx.lineTo(
+                x2 - headLen * Math.cos(angle + Math.PI / 6),
+                y2 - headLen * Math.sin(angle + Math.PI / 6)
+            );
+            ctx.closePath();
+            ctx.fill();
+
+            if (label) {
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                const mx = (x1 + x2) / 2 + labelOffset.x;
+                const my = (y1 + y2) / 2 + labelOffset.y;
+                ctx.fillText(label, mx, my);
+            }
+            ctx.restore();
+        }
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO LABORATORI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            composition: {
+                title: '1. Composizione dei Moti (Attraversamento di un Fiume)',
+                hint: 'Regola corrente, velocità barca e angolo di prua per osservare la risultante',
+                heading: 'Cosa sta succedendo? Principio di indipendenza dei moti simultanei',
+                body: `
+                    <p>Secondo il <strong>principio di composizione dei moti</strong> di Galileo, quando un corpo è soggetto contemporaneamente a due spostamenti, il moto risultante è la somma vettoriale dei singoli moti, che agiscono in modo indipendente lungo ciascun asse.</p>
+                    <p>La velocità reale della barca rispetto alla riva è <strong>v_ris = v_barca + v_corrente</strong>. La componente perpendicolare alla riva (<strong>v_y = v_barca · cos α</strong>) determina esclusivamente il <strong>tempo di attraversamento t = L / v_y</strong>, mentre la componente lungo il fiume (<strong>v_x = v_corrente + v_barca · sin α</strong>) determina la deriva laterale <strong>Δx = v_x · t</strong>.</p>
+                `,
+                didYouKnow: 'Per attraversare il fiume in linea retta perpendicolare alla riva (deriva Δx = 0) occorre puntare la prua controcorrente di un angolo α tale che sin(α) = −v_corrente / v_barca. Questo è possibile solo se la barca è più veloce della corrente (v_barca > v_corrente): in caso contrario nessuna direzione di prua potrà evitare lo scarroccio verso valle!'
+            },
+            horizontal: {
+                title: '2. Lancio Orizzontale (Indipendenza tra MRU e Caduta Libera)',
+                hint: 'Confronta il proiettile lanciato orizzontalmente con una sfera lasciata cadere',
+                heading: 'Cosa sta succedendo? La velocità orizzontale non rallenta la caduta',
+                body: `
+                    <p>Un corpo lanciato orizzontalmente da un'altezza <strong>h₀</strong> con velocità iniziale <strong>v₀x</strong> compie simultaneamente due moti indipendenti: lungo l'asse orizzontale un <strong>Moto Rettilineo Uniforme</strong> (<strong>x(t) = v₀x · t</strong>, poiché non agiscono forze orizzontali), e lungo l'asse verticale una <strong>caduta libera</strong> con accelerazione <strong>g = 9,81 m/s²</strong> (<strong>y(t) = h₀ − ½ g t²</strong>).</p>
+                    <p>Attiva il confronto con la sfera lasciata cadere da ferma: i trattini orizzontali mostrano che in ogni singolo istante <strong>entrambe le sfere si trovano alla medesima quota</strong> e toccano il suolo esattamente nello stesso momento <strong>t_volo = √(2 h₀ / g)</strong>.</p>
+                `,
+                didYouKnow: 'La traiettoria di un proiettile lanciato orizzontalmente è sempre un arco di parabola con vertice nel punto di lancio: eliminando il tempo t tra x = v₀x · t e y = h₀ − ½ g t², si ottiene l\'equazione cartesiana y = h₀ − (g / 2 v₀x²) · x².'
+            },
+            parabolic: {
+                title: '3. Moto Parabolico (Lancio Obliquo e Angoli Complementari)',
+                hint: 'Varia v₀ e θ, poi confronta due lanci con angoli complementari θ e 90° − θ',
+                heading: 'Cosa sta succedendo? Scomposizione della velocità e simmetria della parabola',
+                body: `
+                    <p>In un lancio obliquo da terra con velocità <strong>v₀</strong> e angolo <strong>θ</strong>, il vettore velocità si scompone in <strong>v₀x = v₀ cos θ</strong> (costante per tutto il volo) e <strong>v₀y = v₀ sin θ</strong> (che diminuisce al ritmo di 9,81 m/s ogni secondo).</p>
+                    <p>Nel <strong>vertice della parabola</strong> la componente verticale <strong>v_y si annulla</strong> istantaneamente e il proiettile possiede solo la velocità orizzontale v₀x. Attivando il confronto con l'<strong>angolo complementare (90° − θ)</strong> osservi che due lanci con angoli la cui somma è 90° (es. 30° e 60°) raggiungono la <strong>stessa identica gittata R</strong>, con massima distanza assoluta a <strong>θ = 45°</strong>.</p>
+                `,
+                didYouKnow: 'La gittata orizzontale vale R = (v₀² · sin 2θ) / g. Poiché sin(2 · (90° − θ)) = sin(180° − 2θ) = sin(2θ), gli angoli complementari producono esattamente lo stesso valore del seno: un tiro teso a 25° e un tiro a campanile a 65° atterrano nello stesso punto!'
+            },
+            circular: {
+                title: '4. Moto Circolare Uniforme e Accelerazione Centripeta',
+                hint: 'Regola raggio R e velocità angolare ω, poi osserva la costruzione vettoriale Δv',
+                heading: 'Cosa sta succedendo? Modulo costante, direzione che cambia continuamente',
+                body: `
+                    <p>Nel <strong>Moto Circolare Uniforme (MCU)</strong> il corpo percorre una circonferenza di raggio <strong>R</strong> con velocità scalare costante <strong>v = ω · R = 2πR / T</strong>. Tuttavia il moto è <strong>accelerato</strong> perché il vettore velocità <strong>v</strong> (sempre tangente alla traiettoria) cambia continuamente direzione.</p>
+                    <p>La variazione vettoriale <strong>Δv = v₂ − v₁</strong> punta sempre verso il centro della circonferenza. Ne deriva l'<strong>accelerazione centripeta a_c</strong>, perpendicolare alla velocità e diretta verso il centro, di modulo <strong>a_c = v² / R = ω² · R</strong>.</p>
+                `,
+                didYouKnow: 'Nelle centrifughe di addestramento per astronauti e piloti di caccia, la cabina ruota su un braccio lungo circa 8-10 metri generando accelerazioni centripete fino a 9 g (quasi 90 m/s²). All\'interno della cabina, per inerzia, il pilota avverte una spinta verso l\'esterno che simula la gravità.'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO LABORATORI
+        // =========================================================================
+
+        // --- LABORATORIO 1: COMPOSIZIONE DEI MOTI (ATTRAVERSAMENTO DI UN FIUME) ---
+        const simComposition = {
+            riverWidth: 100,    // Larghezza fiume L (m)
+            vCurrent: 3.0,      // Velocità corrente verso destra (m/s) [0 .. 6]
+            vBoat: 5.0,         // Velocità propria barca rispetto all'acqua (m/s) [2 .. 10]
+            headingDeg: 0,      // Angolo di prua rispetto alla perpendicolare (-45° controcorrente .. +45° a favore)
+            x: 0,               // Deriva lungo riva (m)
+            y: 0,               // Avanzamento trasversale (m) [0 .. riverWidth]
+            t: 0,               // Tempo trascorso (s)
+            running: true,
+            trail: [],          // Scia punti { x, y }
+            init() {
+                this.x = 0;
+                this.y = 0;
+                this.t = 0;
+                this.running = true;
+                this.trail = [{ x: 0, y: 0 }];
+            },
+            getComponents() {
+                const rad = (this.headingDeg * Math.PI) / 180;
+                const vBoatX = this.vBoat * Math.sin(rad);
+                const vBoatY = this.vBoat * Math.cos(rad);
+                const vResX = this.vCurrent + vBoatX;
+                const vResY = vBoatY;
+                const vResMag = Math.hypot(vResX, vResY);
+                const resAngleDeg = (Math.atan2(vResX, vResY) * 180) / Math.PI;
+                const crossTime = this.riverWidth / vResY;
+                const drift = vResX * crossTime;
+                return { rad, vBoatX, vBoatY, vResX, vResY, vResMag, resAngleDeg, crossTime, drift };
+            },
+            setPerpendicularHeading() {
+                if (this.vBoat > this.vCurrent) {
+                    const sinAlpha = -this.vCurrent / this.vBoat;
+                    const deg = (Math.asin(sinAlpha) * 180) / Math.PI;
+                    this.headingDeg = Math.max(-60, Math.min(60, Number(deg.toFixed(1))));
+                    this.init();
+                }
+            },
+            update(dt) {
+                if (!this.running) return;
+                const c = this.getComponents();
+                // Fattore scala temporale visiva per una traversata fluida (~4-7 secondi reali)
+                const simSpeed = 3.2;
+                const stepDt = dt * simSpeed;
+
+                this.t += stepDt;
+                this.x += c.vResX * stepDt;
+                this.y += c.vResY * stepDt;
+
+                if (this.y >= this.riverWidth) {
+                    this.y = this.riverWidth;
+                    this.t = c.crossTime;
+                    this.x = c.drift;
+                    this.running = false;
+                }
+                this.trail.push({ x: this.x, y: this.y });
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const comp = this.getComponents();
+
+                // Geometria delle due rive (Sud = partenza in basso, Nord = arrivo in alto)
+                const topBankY = h * 0.20;
+                const botBankY = h * 0.80;
+                const riverPxH = botBankY - topBankY;
+                const pxPerMeter = riverPxH / this.riverWidth;
+
+                // Punto di partenza O sulla riva inferiore (leggermente a sinistra per lasciare spazio alla deriva a destra)
+                const originX = w * 0.36;
+                const originY = botBankY;
+
+                // Sfondo acqua del fiume
+                const waterGrad = ctx.createLinearGradient(0, topBankY, 0, botBankY);
+                waterGrad.addColorStop(0, 'rgba(14, 116, 144, 0.16)');
+                waterGrad.addColorStop(0.5, 'rgba(2, 132, 199, 0.22)');
+                waterGrad.addColorStop(1, 'rgba(14, 116, 144, 0.16)');
+                ctx.fillStyle = waterGrad;
+                ctx.fillRect(0, topBankY, w, riverPxH);
+
+                // Linee di flusso animato della corrente nel fiume
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.18)';
+                ctx.lineWidth = 1.5;
+                const flowOffset = (this.t * this.vCurrent * pxPerMeter) % 90;
+                for (let row = 1; row <= 4; row++) {
+                    const fy = topBankY + (row / 5) * riverPxH;
+                    for (let fx = -90 + flowOffset; fx < w; fx += 90) {
+                        ctx.beginPath();
+                        ctx.moveTo(fx, fy);
+                        ctx.lineTo(fx + 28, fy);
+                        ctx.lineTo(fx + 22, fy - 4);
+                        ctx.stroke();
+                    }
+                }
+
+                // Riva Nord (Superiore) e Riva Sud (Inferiore)
+                ctx.fillStyle = '#0d111a';
+                ctx.fillRect(0, 0, w, topBankY);
+                ctx.fillRect(0, botBankY, w, h - botBankY);
+
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(0, topBankY);
+                ctx.lineTo(w, topBankY);
+                ctx.moveTo(0, botBankY);
+                ctx.lineTo(w, botBankY);
+                ctx.stroke();
+
+                // Asse Y perpendicolare di riferimento (tratteggiato)
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(originX, topBankY - 12);
+                ctx.lineTo(originX, botBankY + 12);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Etichette rive e larghezza fiume L = 100 m
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('RIVA DI ARRIVO (Nord)', 16, topBankY - 10);
+                ctx.fillText('RIVA DI PARTENZA (Sud)', 16, botBankY + 20);
+
+                // Quota larghezza L a sinistra
+                const dimX = 28;
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(dimX, topBankY);
+                ctx.lineTo(dimX, botBankY);
+                ctx.stroke();
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.fillText(`L = ${this.riverWidth} m`, dimX + 8, (topBankY + botBankY) / 2);
+
+                // Scia della traiettoria reale della barca
+                if (this.trail.length > 1) {
+                    ctx.strokeStyle = '#34d399';
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    this.trail.forEach((pt, idx) => {
+                        const px = originX + pt.x * pxPerMeter;
+                        const py = originY - pt.y * pxPerMeter;
+                        if (idx === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    });
+                    ctx.stroke();
+                }
+
+                // Proiezione della deriva Δx sulla riva superiore
+                const boatPxX = originX + this.x * pxPerMeter;
+                const boatPxY = originY - this.y * pxPerMeter;
+
+                // Proiezione orizzontale (asse X) sulla riva inferiore e superiore
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.4)';
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(boatPxX, boatPxY);
+                ctx.lineTo(boatPxX, topBankY);
+                ctx.moveTo(boatPxX, boatPxY);
+                ctx.lineTo(originX, boatPxY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Segnaposto deriva lungo la riva superiore
+                if (Math.abs(this.x) > 0.5) {
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(originX, topBankY - 6);
+                    ctx.lineTo(boatPxX, topBankY - 6);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`Deriva Δx = ${this.x.toFixed(1)} m`, (originX + boatPxX) / 2, topBankY - 14);
+                }
+
+                // Disegno dello scafo della barca orientato secondo l'angolo di prua headingDeg
+                ctx.save();
+                ctx.translate(boatPxX, boatPxY);
+                ctx.rotate(comp.rad);
+
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(0, -18);
+                ctx.quadraticCurveTo(11, -4, 9, 14);
+                ctx.lineTo(-9, 14);
+                ctx.quadraticCurveTo(-11, -4, 0, -18);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+
+                // --- COSTRUZIONE VETTORIALE DEL PARALLELOGRAMMA APPLICATA ALLA BARCA ---
+                const vScale = 12.5; // pixel per m/s
+                const bx2 = boatPxX + comp.vBoatX * vScale;
+                const by2 = boatPxY - comp.vBoatY * vScale;
+
+                const cx2 = boatPxX + this.vCurrent * vScale;
+                const cy2 = boatPxY;
+
+                const rx2 = boatPxX + comp.vResX * vScale;
+                const ry2 = boatPxY - comp.vResY * vScale;
+
+                // Lati tratteggiati del parallelogramma
+                ctx.strokeStyle = 'rgba(226, 232, 240, 0.35)';
+                ctx.setLineDash([3, 3]);
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(bx2, by2);
+                ctx.lineTo(rx2, ry2);
+                ctx.moveTo(cx2, cy2);
+                ctx.lineTo(rx2, ry2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // 1. Vettore v_barca (Ciano)
+                drawVector(boatPxX, boatPxY, bx2, by2, '#38bdf8', `v_barca`, { x: -28, y: 0 });
+
+                // 2. Vettore v_corrente (Ambra)
+                if (this.vCurrent > 0.05) {
+                    drawVector(boatPxX, boatPxY, cx2, cy2, '#fbbf24', `v_corr`, { x: 0, y: 14 });
+                }
+
+                // 3. Vettore risultante v_ris (Verde smeraldo)
+                drawVector(boatPxX, boatPxY, rx2, ry2, '#34d399', `v_ris = ${comp.vResMag.toFixed(1)} m/s`, { x: 34, y: -12 });
+
+                // Riquadro previsione analitica in basso a destra
+                const cardW = Math.min(265, w * 0.56);
+                const cardH = 54;
+                const cardX = w - cardW - 14;
+                const cardY = h - cardH - 10;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(cardX, cardY, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText(`Tempo traversata: t = ${comp.crossTime.toFixed(1)} s`, cardX + 12, cardY + 21);
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillText(`Deriva totale: Δx = ${comp.drift.toFixed(1)} m`, cardX + 12, cardY + 40);
+            }
+        };
+
+        // --- LABORATORIO 2: LANCIO ORIZZONTALE ---
+        const simHorizontal = {
+            h0: 45,              // Altezza piattaforma (m) [10 .. 80]
+            v0x: 18,             // Velocità orizzontale iniziale (m/s) [5 .. 35]
+            compareFreeFall: true, // Confronto con caduta libera verticale (v0x = 0)
+            t: 0,
+            x: 0,
+            y: 45,
+            vy: 0,
+            running: true,
+            strobePoints: [],    // Marcatori ogni 0.5 s: { t, x, y }
+            nextStrobeT: 0.5,
+            init() {
+                this.t = 0;
+                this.x = 0;
+                this.y = this.h0;
+                this.vy = 0;
+                this.running = true;
+                this.strobePoints = [{ t: 0, x: 0, y: this.h0 }];
+                this.nextStrobeT = 0.5;
+            },
+            getFlightMetrics() {
+                const tFlight = Math.sqrt((2 * this.h0) / G);
+                const range = this.v0x * tFlight;
+                const vyImpact = G * tFlight;
+                const vImpact = Math.hypot(this.v0x, vyImpact);
+                return { tFlight, range, vyImpact, vImpact };
+            },
+            update(dt) {
+                if (!this.running) return;
+                const m = this.getFlightMetrics();
+                this.t += dt;
+
+                while (this.t >= this.nextStrobeT && this.nextStrobeT < m.tFlight) {
+                    const st = this.nextStrobeT;
+                    this.strobePoints.push({
+                        t: st,
+                        x: this.v0x * st,
+                        y: this.h0 - 0.5 * G * st * st
+                    });
+                    this.nextStrobeT += 0.5;
+                }
+
+                if (this.t >= m.tFlight) {
+                    this.t = m.tFlight;
+                    this.x = m.range;
+                    this.y = 0;
+                    this.vy = -m.vyImpact;
+                    this.running = false;
+                } else {
+                    this.x = this.v0x * this.t;
+                    this.y = this.h0 - 0.5 * G * this.t * this.t;
+                    this.vy = -G * this.t;
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const metrics = this.getFlightMetrics();
+
+                const groundY = h * 0.86;
+                const topMargin = h * 0.14;
+                const originX = w * 0.14;
+                const rightMargin = w * 0.93;
+
+                // Scala fisica dinamica per contenere sempre 85 m in verticale e 150 m in orizzontale
+                const maxMetersY = 85;
+                const maxMetersX = Math.max(145, metrics.range * 1.12);
+                const pxPerMeterY = (groundY - topMargin) / maxMetersY;
+                const pxPerMeterX = (rightMargin - originX) / maxMetersX;
+
+                const toPxX = (xm) => originX + xm * pxPerMeterX;
+                const toPxY = (ym) => groundY - ym * pxPerMeterY;
+
+                // Terreno
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(w * 0.04, groundY);
+                ctx.lineTo(w * 0.96, groundY);
+                ctx.stroke();
+
+                // Tacche metriche sul terreno ogni 20 m
+                for (let xm = 0; xm <= maxMetersX; xm += 20) {
+                    const px = toPxX(xm);
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(px, groundY);
+                    ctx.lineTo(px, groundY + 7);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#64748b';
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`${xm}m`, px, groundY + 20);
+                }
+
+                // Torre / Piattaforma di lancio di altezza h0
+                const platY = toPxY(this.h0);
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 2;
+                ctx.fillRect(originX - 44, platY, 44, groundY - platY);
+                ctx.strokeRect(originX - 44, platY, 44, groundY - platY);
+
+                // Quota altezza h0 a sinistra della torre
+                ctx.strokeStyle = '#a78bfa';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(originX - 54, platY);
+                ctx.lineTo(originX - 54, groundY);
+                ctx.stroke();
+                ctx.fillStyle = '#a78bfa';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                ctx.fillText(`h₀=${this.h0}m`, originX - 60, (platY + groundY) / 2);
+
+                // Parabola teorica tratteggiata
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                const steps = 40;
+                for (let i = 0; i <= steps; i++) {
+                    const st = (i / steps) * metrics.tFlight;
+                    const sx = toPxX(this.v0x * st);
+                    const sy = toPxY(this.h0 - 0.5 * G * st * st);
+                    if (i === 0) ctx.moveTo(sx, sy);
+                    else ctx.lineTo(sx, sy);
+                }
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Marcatori stroboscopici ogni 0,5 s + linee orizzontali di isocronia
+                this.strobePoints.forEach((pt, idx) => {
+                    if (idx === 0) return;
+                    const sx = toPxX(pt.x);
+                    const sy = toPxY(pt.y);
+
+                    if (this.compareFreeFall) {
+                        ctx.strokeStyle = 'rgba(167, 139, 250, 0.25)';
+                        ctx.setLineDash([3, 3]);
+                        ctx.beginPath();
+                        ctx.moveTo(originX, sy);
+                        ctx.lineTo(sx, sy);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+
+                        // Pallino stroboscopico sfera in caduta verticale
+                        ctx.fillStyle = 'rgba(167, 139, 250, 0.55)';
+                        ctx.beginPath();
+                        ctx.arc(originX, sy, 3.8, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    // Pallino stroboscopico proiettile lanciato
+                    ctx.fillStyle = 'rgba(56, 189, 248, 0.55)';
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, 3.8, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '9.5px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(`${pt.t.toFixed(1)}s`, sx + 7, sy - 3);
+                });
+
+                // Posizioni istantanee delle due sfere
+                const ballX = toPxX(this.x);
+                const ballY = toPxY(this.y);
+
+                // Sfera 2: Caduta libera verticale da ferma (v0x = 0)
+                if (this.compareFreeFall) {
+                    ctx.strokeStyle = 'rgba(167, 139, 250, 0.55)';
+                    ctx.setLineDash([4, 3]);
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.moveTo(originX, ballY);
+                    ctx.lineTo(ballX, ballY);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.fillStyle = '#a78bfa';
+                    ctx.beginPath();
+                    ctx.arc(originX, ballY, 7, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#ddd6fe';
+                    ctx.font = '10.5px Inter, sans-serif';
+                    ctx.textAlign = 'right';
+                    ctx.fillText('Caduta (v₀x=0)', originX - 12, ballY + 4);
+                }
+
+                // Sfera 1: Proiettile lanciato orizzontalmente
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(ballX, ballY, 7.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Vettori velocità istantanea: vx (costante, ciano), vy (crescente, viola), v (risultante, ambra)
+                const vScale = 1.9;
+                const vxPx = this.v0x * vScale;
+                const vyPx = Math.abs(this.vy) * vScale;
+
+                // Componente orizzontale vx
+                drawVector(ballX, ballY, ballX + vxPx, ballY, '#38bdf8', `v_x=${this.v0x.toFixed(0)}`, { x: 0, y: -12 });
+
+                // Componente verticale vy
+                if (vyPx > 3) {
+                    drawVector(ballX, ballY, ballX, ballY + vyPx, '#a78bfa', `v_y=${Math.abs(this.vy).toFixed(1)}`, { x: -34, y: 0 });
+                    // Vettore velocità risultante v
+                    drawVector(ballX, ballY, ballX + vxPx, ballY + vyPx, '#fbbf24', 'v', { x: 14, y: 8 }, true);
+                }
+
+                // Punto di impatto / gittata x_max
+                const impactPxX = toPxX(metrics.range);
+                ctx.fillStyle = '#34d399';
+                ctx.beginPath();
+                ctx.arc(impactPxX, groundY, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`Gittata: ${metrics.range.toFixed(1)} m`, impactPxX, groundY - 12);
+            }
+        };
+
+        // --- LABORATORIO 3: MOTO PARABOLICO (LANCIO OBLIQUO) ---
+        const simParabolic = {
+            v0: 28,              // Velocità iniziale (m/s) [10 .. 45]
+            angleDeg: 35,        // Angolo di lancio theta (gradi) [10 .. 85]
+            compareComp: true,   // Confronta angolo complementare (90° - theta)
+            t: 0,
+            running: true,
+            trail1: [],
+            trail2: [],
+            init() {
+                this.t = 0;
+                this.running = true;
+                this.trail1 = [{ x: 0, y: 0 }];
+                this.trail2 = [{ x: 0, y: 0 }];
+            },
+            calcTrajectoryParams(deg) {
+                const rad = (deg * Math.PI) / 180;
+                const v0x = this.v0 * Math.cos(rad);
+                const v0y = this.v0 * Math.sin(rad);
+                const tFlight = (2 * v0y) / G;
+                const hMax = (v0y * v0y) / (2 * G);
+                const range = v0x * tFlight;
+                return { deg, rad, v0x, v0y, tFlight, hMax, range };
+            },
+            update(dt) {
+                if (!this.running) return;
+                const p1 = this.calcTrajectoryParams(this.angleDeg);
+                const p2 = this.calcTrajectoryParams(90 - this.angleDeg);
+                const maxTFlight = this.compareComp ? Math.max(p1.tFlight, p2.tFlight) : p1.tFlight;
+
+                this.t += dt;
+
+                // Aggiorna scia proiettile principale
+                const t1 = Math.min(this.t, p1.tFlight);
+                this.trail1.push({
+                    x: p1.v0x * t1,
+                    y: Math.max(0, p1.v0y * t1 - 0.5 * G * t1 * t1)
+                });
+
+                // Aggiorna scia angolo complementare
+                if (this.compareComp) {
+                    const t2 = Math.min(this.t, p2.tFlight);
+                    this.trail2.push({
+                        x: p2.v0x * t2,
+                        y: Math.max(0, p2.v0y * t2 - 0.5 * G * t2 * t2)
+                    });
+                }
+
+                if (this.t >= maxTFlight) {
+                    this.t = maxTFlight;
+                    this.running = false;
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                const p1 = this.calcTrajectoryParams(this.angleDeg);
+                const compDeg = 90 - this.angleDeg;
+                const p2 = this.calcTrajectoryParams(compDeg);
+
+                const groundY = h * 0.85;
+                const topMargin = h * 0.14;
+                const originX = w * 0.09;
+                const rightMargin = w * 0.94;
+
+                // Scala fissa calibrata sulla gittata massima possibile con v0 = 45 m/s (~207 m) e H_max (~103 m)
+                const maxMetersX = Math.max(115, p1.range * 1.15);
+                const maxH = this.compareComp ? Math.max(p1.hMax, p2.hMax) : p1.hMax;
+                const maxMetersY = Math.max(58, maxH * 1.24);
+
+                const pxPerMeterX = (rightMargin - originX) / maxMetersX;
+                const pxPerMeterY = (groundY - topMargin) / maxMetersY;
+
+                const toPxX = (xm) => originX + xm * pxPerMeterX;
+                const toPxY = (ym) => groundY - ym * pxPerMeterY;
+
+                // Terreno
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(w * 0.04, groundY);
+                ctx.lineTo(w * 0.96, groundY);
+                ctx.stroke();
+
+                // Tacche metriche sul suolo
+                const stepX = maxMetersX > 150 ? 30 : 20;
+                for (let xm = 0; xm <= maxMetersX; xm += stepX) {
+                    const px = toPxX(xm);
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(px, groundY);
+                    ctx.lineTo(px, groundY + 7);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#64748b';
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`${xm}m`, px, groundY + 20);
+                }
+
+                // Disegna parabola teorica e scia del proiettile complementare (se attivo e diverso da 45°)
+                if (this.compareComp && this.angleDeg !== 45) {
+                    this.drawParabolaPreview(p2, toPxX, toPxY, 'rgba(167, 139, 250, 0.28)');
+
+                    if (this.trail2.length > 1) {
+                        ctx.strokeStyle = '#a78bfa';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        this.trail2.forEach((pt, idx) => {
+                            const px = toPxX(pt.x);
+                            const py = toPxY(pt.y);
+                            if (idx === 0) ctx.moveTo(px, py);
+                            else ctx.lineTo(px, py);
+                        });
+                        ctx.stroke();
+                    }
+
+                    // Proiettile 2 (Complementare)
+                    const t2 = Math.min(this.t, p2.tFlight);
+                    const x2 = p2.v0x * t2;
+                    const y2 = Math.max(0, p2.v0y * t2 - 0.5 * G * t2 * t2);
+                    ctx.fillStyle = '#a78bfa';
+                    ctx.beginPath();
+                    ctx.arc(toPxX(x2), toPxY(y2), 6.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Quota H_max complementare
+                    const apex2X = toPxX(p2.range / 2);
+                    const apex2Y = toPxY(p2.hMax);
+                    ctx.fillStyle = '#c4b5fd';
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`H₂=${p2.hMax.toFixed(1)}m (${compDeg}°)`, apex2X, apex2Y - 10);
+                }
+
+                // Parabola teorica e scia del proiettile principale (theta)
+                this.drawParabolaPreview(p1, toPxX, toPxY, 'rgba(56, 189, 248, 0.3)');
+
+                if (this.trail1.length > 1) {
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    this.trail1.forEach((pt, idx) => {
+                        const px = toPxX(pt.x);
+                        const py = toPxY(pt.y);
+                        if (idx === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    });
+                    ctx.stroke();
+                }
+
+                // Vertice H_max proiettile principale
+                const apex1X = toPxX(p1.range / 2);
+                const apex1Y = toPxY(p1.hMax);
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.3)';
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(apex1X, apex1Y);
+                ctx.lineTo(apex1X, groundY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#7dd3fc';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`H_max=${p1.hMax.toFixed(1)}m (${this.angleDeg}°)`, apex1X, apex1Y - 12);
+
+                // Posizione e vettori istantanei del proiettile principale
+                const t1 = Math.min(this.t, p1.tFlight);
+                const x1 = p1.v0x * t1;
+                const y1 = Math.max(0, p1.v0y * t1 - 0.5 * G * t1 * t1);
+                const vy1 = p1.v0y - G * t1;
+
+                const ballX = toPxX(x1);
+                const ballY = toPxY(y1);
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(ballX, ballY, 7.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Vettori velocità vx (costante) e vy(t) + accelerazione di gravità g
+                const vScale = 1.65;
+                drawVector(ballX, ballY, ballX + p1.v0x * vScale, ballY, '#34d399', `v_x=${p1.v0x.toFixed(1)}`, { x: 0, y: 14 });
+                if (Math.abs(vy1) > 0.6) {
+                    drawVector(ballX, ballY, ballX, ballY - vy1 * vScale, '#fbbf24', `v_y=${vy1.toFixed(1)}`, { x: -36, y: 0 });
+                }
+                // Vettore accelerazione di gravità g costante verso il basso
+                drawVector(ballX + 14, ballY, ballX + 14, ballY + 26, '#fb7185', 'g', { x: 10, y: 4 });
+
+                // Punto di gittata condivisa R
+                const rangePx = toPxX(p1.range);
+                ctx.fillStyle = '#34d399';
+                ctx.beginPath();
+                ctx.arc(rangePx, groundY, 5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                const rangeLabel = (this.compareComp && this.angleDeg !== 45)
+                    ? `Stessa Gittata R = ${p1.range.toFixed(1)} m (${this.angleDeg}° e ${compDeg}°)`
+                    : `Gittata R = ${p1.range.toFixed(1)} m${this.angleDeg === 45 ? ' (MASSIMA)' : ''}`;
+                ctx.fillText(rangeLabel, Math.min(rangePx, w - 140), groundY - 14);
+            },
+            drawParabolaPreview(params, toPxX, toPxY, color) {
+                ctx.strokeStyle = color;
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                const steps = 48;
+                for (let i = 0; i <= steps; i++) {
+                    const st = (i / steps) * params.tFlight;
+                    const sx = toPxX(params.v0x * st);
+                    const sy = toPxY(params.v0y * st - 0.5 * G * st * st);
+                    if (i === 0) ctx.moveTo(sx, sy);
+                    else ctx.lineTo(sx, sy);
+                }
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+        };
+
+        // --- LABORATORIO 4: MOTO CIRCOLARE UNIFORME E ACCELERAZIONE CENTRIPETA ---
+        const simCircular = {
+            radius: 3.0,         // Raggio R (m) [1.0 .. 5.0]
+            omega: 2.0,          // Velocità angolare omega (rad/s) [0.5 .. 5.0]
+            showDeltaV: true,    // Mostra costruzione geometrica vettoriale Delta v = v2 - v1
+            theta: 0,            // Angolo spazzato (rad)
+            init() {
+                this.theta = 0;
+            },
+            getMetrics() {
+                const v = this.omega * this.radius;
+                const ac = this.omega * this.omega * this.radius;
+                const period = (2 * Math.PI) / this.omega;
+                const freq = 1 / period;
+                return { v, ac, period, freq };
+            },
+            update(dt) {
+                this.theta += this.omega * dt;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const metrics = this.getMetrics();
+
+                // Posizionamento circonferenza (a sinistra se showDeltaV attivo, altrimenti centrata)
+                const cx = this.showDeltaV ? w * 0.37 : w * 0.50;
+                const cy = h * 0.50;
+                const maxRadiusPx = Math.min(w * (this.showDeltaV ? 0.27 : 0.35), h * 0.36);
+                const radiusPx = (this.radius / 5.0) * maxRadiusPx;
+
+                // Assi cartesiani passanti per il centro O
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(cx - maxRadiusPx - 24, cy);
+                ctx.lineTo(cx + maxRadiusPx + 24, cy);
+                ctx.moveTo(cx, cy - maxRadiusPx - 24);
+                ctx.lineTo(cx, cy + maxRadiusPx + 24);
+                ctx.stroke();
+
+                // Traiettoria circolare
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(cx, cy, radiusPx, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Centro O
+                ctx.fillStyle = '#94a3b8';
+                ctx.beginPath();
+                ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                ctx.fillText('O', cx - 8, cy + 14);
+
+                // Posizione del punto materiale P (senso antiorario standard: y verso l'alto)
+                const px = cx + radiusPx * Math.cos(this.theta);
+                const py = cy - radiusPx * Math.sin(this.theta);
+
+                // Settore angolare spazzato theta(t) modulo 2*pi
+                const modTheta = ((this.theta % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, Math.min(34, radiusPx * 0.45), 0, -modTheta, true);
+                ctx.closePath();
+                ctx.fill();
+
+                // Vettore posizione / raggio R
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(px, py);
+                ctx.stroke();
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`R=${this.radius.toFixed(1)}m`, (cx + px) / 2, (cy + py) / 2 - 10);
+
+                // Direzioni unitarie: radiale verso l'esterno (ur) e tangenziale antioraria (ut)
+                const urX = Math.cos(this.theta);
+                const urY = -Math.sin(this.theta);
+                const utX = -Math.sin(this.theta);
+                const utY = -Math.cos(this.theta);
+
+                // Vettore Velocità Tangenziale v (Ciano, sempre tangente)
+                const vLen = Math.min(95, 24 + metrics.v * 3.2);
+                drawVector(
+                    px,
+                    py,
+                    px + utX * vLen,
+                    py + utY * vLen,
+                    '#38bdf8',
+                    `v = ${metrics.v.toFixed(1)} m/s`,
+                    { x: utX * 26, y: utY * 18 }
+                );
+
+                // Vettore Accelerazione Centripeta a_c (Rosa, sempre diretto verso il centro O)
+                const acLen = Math.min(radiusPx * 0.85, 22 + metrics.ac * 0.65);
+                drawVector(
+                    px,
+                    py,
+                    px - urX * acLen,
+                    py - urY * acLen,
+                    '#fb7185',
+                    `a_c = ${metrics.ac.toFixed(1)} m/s²`,
+                    { x: -urX * 22, y: -urY * 18 + 14 }
+                );
+
+                // Punto materiale P
+                ctx.fillStyle = '#f8fafc';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(px, py, 7, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Indicatore angolo theta in alto a sinistra
+                const degVal = Math.round((modTheta * 180) / Math.PI);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Angolo θ(t) = ${degVal}° (${modTheta.toFixed(2)} rad)`, 18, 26);
+
+                // --- RIQUADRO COSTRUZIONE VETTORIALE DELTA V = V2 - V1 ---
+                if (this.showDeltaV) {
+                    const boxW = Math.min(250, w * 0.42);
+                    const boxH = 225;
+                    const bx = w - boxW - 18;
+                    const by = cy - boxH / 2;
+
+                    ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                    ctx.strokeStyle = '#33415c';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.roundRect(bx, by, boxW, boxH, 10);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = '600 11px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Perché a_c punta al centro?', bx + boxW / 2, by + 20);
+
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.fillText('Δv = v(t+Δt) − v(t)', bx + boxW / 2, by + 36);
+
+                    // Origine comune dei due vettori velocità v1 = v(t) e v2 = v(t + dTheta)
+                    const vOrigX = bx + boxW * 0.50;
+                    const vOrigY = by + boxH * 0.57;
+                    const sampleLen = Math.min(62, boxW * 0.28);
+                    const dTheta = 0.55; // Intervallo angolare illustrativo
+
+                    const v1x = vOrigX + (-Math.sin(this.theta)) * sampleLen;
+                    const v1y = vOrigY + (-Math.cos(this.theta)) * sampleLen;
+
+                    const v2x = vOrigX + (-Math.sin(this.theta + dTheta)) * sampleLen;
+                    const v2y = vOrigY + (-Math.cos(this.theta + dTheta)) * sampleLen;
+
+                    // Vettore v1 (istante t)
+                    drawVector(vOrigX, vOrigY, v1x, v1y, 'rgba(56, 189, 248, 0.55)', 'v₁', { x: -10, y: 0 });
+                    // Vettore v2 (istante t + dt)
+                    drawVector(vOrigX, vOrigY, v2x, v2y, '#38bdf8', 'v₂', { x: 10, y: 0 });
+                    // Vettore differenza Δv = v2 - v1 (diretto verso il centro della circonferenza!)
+                    drawVector(v1x, v1y, v2x, v2y, '#fb7185', 'Δv', { x: 0, y: -12 });
+
+                    ctx.fillStyle = '#fda4af';
+                    ctx.font = '10px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Δv è parallelo ad a_c (verso O)', bx + boxW / 2, by + boxH - 14);
+                }
+            }
+        };
+
+        // =========================================================================
+        // 4. CONTROLLI DINAMICI E TELEMETRIA PER CIASCUNA SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'composition') {
+                const canPerp = simComposition.vBoat > simComposition.vCurrent;
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="comp-vcurr" class="font-medium text-slate-300">Velocità corrente (v_corrente)</label>
+                            <span id="comp-vcurr-val" class="font-mono text-accent-amber">${simComposition.vCurrent.toFixed(1)} m/s</span>
+                        </div>
+                        <input id="comp-vcurr" type="range" min="0" max="6" step="0.2" value="${simComposition.vCurrent}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="comp-vboat" class="font-medium text-slate-300">Velocità barca (v_barca)</label>
+                            <span id="comp-vboat-val" class="font-mono text-accent-cyan">${simComposition.vBoat.toFixed(1)} m/s</span>
+                        </div>
+                        <input id="comp-vboat" type="range" min="2" max="10" step="0.2" value="${simComposition.vBoat}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="comp-angle" class="font-medium text-slate-300">Angolo di prua (α)</label>
+                            <span id="comp-angle-val" class="font-mono text-accent-emerald">${simComposition.headingDeg.toFixed(1)}°</span>
+                        </div>
+                        <input id="comp-angle" type="range" min="-45" max="45" step="1" value="${simComposition.headingDeg}" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-2 pt-1">
+                        <button id="comp-perp-btn" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-semibold border transition ${canPerp ? 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border-accent-emerald' : 'bg-space-800 border-space-700 text-slate-500 cursor-not-allowed'}" ${canPerp ? '' : 'disabled'}>
+                            ${canPerp ? 'Puntamento per attraversamento perpendicolare (Δx = 0)' : 'Impossibile Δx = 0 (v_barca ≤ v_corrente)'}
+                        </button>
+                        <button id="comp-launch-btn" class="w-full px-3.5 py-2 rounded-lg text-xs font-medium bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-accent-cyan transition">
+                            Riavvia Traversata
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('comp-vcurr').addEventListener('input', (e) => {
+                    simComposition.vCurrent = Number(e.target.value);
+                    simComposition.init();
+                    renderControlsForTab('composition');
+                });
+                document.getElementById('comp-vboat').addEventListener('input', (e) => {
+                    simComposition.vBoat = Number(e.target.value);
+                    simComposition.init();
+                    renderControlsForTab('composition');
+                });
+                document.getElementById('comp-angle').addEventListener('input', (e) => {
+                    simComposition.headingDeg = Number(e.target.value);
+                    document.getElementById('comp-angle-val').textContent = `${simComposition.headingDeg.toFixed(1)}°`;
+                    simComposition.init();
+                });
+                const perpBtn = document.getElementById('comp-perp-btn');
+                if (perpBtn && canPerp) {
+                    perpBtn.addEventListener('click', () => {
+                        simComposition.setPerpendicularHeading();
+                        renderControlsForTab('composition');
+                    });
+                }
+                document.getElementById('comp-launch-btn').addEventListener('click', () => {
+                    simComposition.init();
+                });
+            }
+
+            if (tab === 'horizontal') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="hor-h0" class="font-medium text-slate-300">Altezza di lancio (h₀)</label>
+                            <span id="hor-h0-val" class="font-mono text-accent-violet">${simHorizontal.h0} m</span>
+                        </div>
+                        <input id="hor-h0" type="range" min="10" max="80" step="5" value="${simHorizontal.h0}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="hor-v0x" class="font-medium text-slate-300">Velocità orizzontale (v₀x)</label>
+                            <span id="hor-v0x-val" class="font-mono text-accent-cyan">${simHorizontal.v0x} m/s</span>
+                        </div>
+                        <input id="hor-v0x" type="range" min="5" max="35" step="1" value="${simHorizontal.v0x}" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-2 pt-1">
+                        <button id="hor-compare-btn" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-medium border transition ${simHorizontal.compareFreeFall ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                            Confronta caduta verticale (v₀x = 0): ${simHorizontal.compareFreeFall ? 'ATTIVO' : 'OFF'}
+                        </button>
+                        <button id="hor-launch-btn" class="w-full px-3.5 py-2 rounded-lg text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-accent-cyan transition">
+                            Lancia Proiettile
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('hor-h0').addEventListener('input', (e) => {
+                    simHorizontal.h0 = Number(e.target.value);
+                    document.getElementById('hor-h0-val').textContent = `${simHorizontal.h0} m`;
+                    simHorizontal.init();
+                });
+                document.getElementById('hor-v0x').addEventListener('input', (e) => {
+                    simHorizontal.v0x = Number(e.target.value);
+                    document.getElementById('hor-v0x-val').textContent = `${simHorizontal.v0x} m/s`;
+                    simHorizontal.init();
+                });
+                document.getElementById('hor-compare-btn').addEventListener('click', () => {
+                    simHorizontal.compareFreeFall = !simHorizontal.compareFreeFall;
+                    simHorizontal.init();
+                    renderControlsForTab('horizontal');
+                });
+                document.getElementById('hor-launch-btn').addEventListener('click', () => {
+                    simHorizontal.init();
+                });
+            }
+
+            if (tab === 'parabolic') {
+                const compDeg = 90 - simParabolic.angleDeg;
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="par-v0" class="font-medium text-slate-300">Velocità iniziale (v₀)</label>
+                            <span id="par-v0-val" class="font-mono text-accent-cyan">${simParabolic.v0} m/s</span>
+                        </div>
+                        <input id="par-v0" type="range" min="10" max="45" step="1" value="${simParabolic.v0}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="par-angle" class="font-medium text-slate-300">Angolo di lancio (θ)</label>
+                            <span id="par-angle-val" class="font-mono text-accent-amber">${simParabolic.angleDeg}°</span>
+                        </div>
+                        <input id="par-angle" type="range" min="10" max="85" step="1" value="${simParabolic.angleDeg}" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-2 pt-1">
+                        <button id="par-comp-btn" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-medium border transition ${simParabolic.compareComp ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                            Confronta angolo complementare (${compDeg}°): ${simParabolic.compareComp ? 'ATTIVO' : 'OFF'}
+                        </button>
+                        <button id="par-launch-btn" class="w-full px-3.5 py-2 rounded-lg text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-accent-cyan transition">
+                            Esegui Lancio Obliquo
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('par-v0').addEventListener('input', (e) => {
+                    simParabolic.v0 = Number(e.target.value);
+                    document.getElementById('par-v0-val').textContent = `${simParabolic.v0} m/s`;
+                    simParabolic.init();
+                });
+                document.getElementById('par-angle').addEventListener('input', (e) => {
+                    simParabolic.angleDeg = Number(e.target.value);
+                    simParabolic.init();
+                    renderControlsForTab('parabolic');
+                });
+                document.getElementById('par-comp-btn').addEventListener('click', () => {
+                    simParabolic.compareComp = !simParabolic.compareComp;
+                    simParabolic.init();
+                    renderControlsForTab('parabolic');
+                });
+                document.getElementById('par-launch-btn').addEventListener('click', () => {
+                    simParabolic.init();
+                });
+            }
+
+            if (tab === 'circular') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="cir-r" class="font-medium text-slate-300">Raggio circonferenza (R)</label>
+                            <span id="cir-r-val" class="font-mono text-accent-cyan">${simCircular.radius.toFixed(1)} m</span>
+                        </div>
+                        <input id="cir-r" type="range" min="1.0" max="5.0" step="0.2" value="${simCircular.radius}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="cir-omega" class="font-medium text-slate-300">Velocità angolare (ω)</label>
+                            <span id="cir-omega-val" class="font-mono text-accent-rose">${simCircular.omega.toFixed(1)} rad/s</span>
+                        </div>
+                        <input id="cir-omega" type="range" min="0.5" max="5.0" step="0.1" value="${simCircular.omega}" class="w-full">
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="cir-dv-btn" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-medium border transition ${simCircular.showDeltaV ? 'bg-rose-500/20 border-accent-rose text-rose-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                            Costruzione vettoriale Δv = v₂ − v₁: ${simCircular.showDeltaV ? 'ATTIVA' : 'OFF'}
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('cir-r').addEventListener('input', (e) => {
+                    simCircular.radius = Number(e.target.value);
+                    document.getElementById('cir-r-val').textContent = `${simCircular.radius.toFixed(1)} m`;
+                });
+                document.getElementById('cir-omega').addEventListener('input', (e) => {
+                    simCircular.omega = Number(e.target.value);
+                    document.getElementById('cir-omega-val').textContent = `${simCircular.omega.toFixed(1)} rad/s`;
+                });
+                document.getElementById('cir-dv-btn').addEventListener('click', () => {
+                    simCircular.showDeltaV = !simCircular.showDeltaV;
+                    renderControlsForTab('circular');
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+
+            if (tab === 'composition') {
+                const c = simComposition.getComponents();
+                ui.telemetryBar.innerHTML = `
+                    <span>v_ris = <strong class="text-emerald-300">${c.vResMag.toFixed(2)} m/s</strong> (${c.resAngleDeg.toFixed(1)}°)</span>
+                    <span>t_attrav = <strong class="text-sky-300">${c.crossTime.toFixed(1)} s</strong></span>
+                    <span>Deriva Δx = <strong class="text-amber-300">${c.drift.toFixed(1)} m</strong></span>
+                `;
+            } else if (tab === 'horizontal') {
+                const m = simHorizontal.getFlightMetrics();
+                ui.telemetryBar.innerHTML = `
+                    <span>t_volo = <strong class="text-violet-300">${m.tFlight.toFixed(2)} s</strong></span>
+                    <span>Gittata x_max = <strong class="text-emerald-300">${m.range.toFixed(1)} m</strong></span>
+                    <span>v_impatto = <strong class="text-amber-300">${m.vImpact.toFixed(1)} m/s</strong></span>
+                `;
+            } else if (tab === 'parabolic') {
+                const p = simParabolic.calcTrajectoryParams(simParabolic.angleDeg);
+                ui.telemetryBar.innerHTML = `
+                    <span>v₀x=${p.v0x.toFixed(1)} | v₀y=${p.v0y.toFixed(1)} m/s</span>
+                    <span>H_max = <strong class="text-sky-300">${p.hMax.toFixed(1)} m</strong></span>
+                    <span>t_volo = <strong class="text-amber-300">${p.tFlight.toFixed(2)} s</strong></span>
+                    <span>R = <strong class="text-emerald-300">${p.range.toFixed(1)} m</strong></span>
+                `;
+            } else if (tab === 'circular') {
+                const m = simCircular.getMetrics();
+                ui.telemetryBar.innerHTML = `
+                    <span>T = <strong class="text-slate-100">${m.period.toFixed(2)} s</strong> (f = ${m.freq.toFixed(2)} Hz)</span>
+                    <span>v = <strong class="text-sky-300">${m.v.toFixed(2)} m/s</strong></span>
+                    <span>a_c = <strong class="text-rose-300">${m.ac.toFixed(2)} m/s²</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            if (tabName === 'composition') simComposition.init();
+            if (tabName === 'horizontal') simHorizontal.init();
+            if (tabName === 'parabolic') simParabolic.init();
+            if (tabName === 'circular') simCircular.init();
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+            if (appState.activeTab === 'composition') simComposition.init();
+            if (appState.activeTab === 'horizontal') simHorizontal.init();
+            if (appState.activeTab === 'parabolic') simParabolic.init();
+            if (appState.activeTab === 'circular') simCircular.init();
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawLabGridBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            // Griglia cartesiana millimetrata sobria
+            ctx.strokeStyle = 'rgba(33, 43, 64, 0.35)';
+            ctx.lineWidth = 1;
+            const step = 36;
+            for (let x = 0; x < appState.width; x += step) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, appState.height);
+                ctx.stroke();
+            }
+            for (let y = 0; y < appState.height; y += step) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(appState.width, y);
+                ctx.stroke();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                if (appState.activeTab === 'composition') simComposition.update(dt);
+                if (appState.activeTab === 'horizontal') simHorizontal.update(dt);
+                if (appState.activeTab === 'parabolic') simParabolic.update(dt);
+                if (appState.activeTab === 'circular') simCircular.update(dt);
+            }
+
+            drawLabGridBackground();
+
+            if (appState.activeTab === 'composition') simComposition.draw();
+            if (appState.activeTab === 'horizontal') simHorizontal.draw();
+            if (appState.activeTab === 'parabolic') simParabolic.draw();
+            if (appState.activeTab === 'circular') simCircular.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simComposition.init();
+            simHorizontal.init();
+            simParabolic.init();
+            simCircular.init();
+            switchTab('composition');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

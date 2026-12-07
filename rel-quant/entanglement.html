@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio di Entanglement Quantistico</title>
+    <!-- Caricamento di Tailwind CSS per la struttura responsive e il design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Entanglement Quantistico
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Correlazioni quantistiche a distanza, teorema di Bell e principio di no-signaling
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (visibili su mobile in alto) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Moduli Sperimentali -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="singlet" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. La Coppia Entangled (Spin &uarr;&darr;)
+                </button>
+                <button data-tab="gloves" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Perché NON sono 'Guanti'?
+                </button>
+                <button data-tab="bell" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Il Test di Bell (Angoli e CHSH)
+                </button>
+                <button data-tab="nosignaling" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. No-Signaling (Niente Messaggi)
+                </button>
+            </nav>
+
+            <!-- Controlli globali Desktop -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Teoria -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. La Coppia Entangled — Stato di Singoletto</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[60%] text-right">
+                        Invia una coppia entangled e misura lo spin su Alice o Bob
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[380px] sm:h-[470px] lg:h-[540px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS per ciascun modulo -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente per il modulo attivo -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione Semplice -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cos'è l'Entanglement Quantistico?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo chiaro e formule accessibili -->
+                </div>
+            </div>
+
+            <!-- Riquadro Approfondimento / Lo sapevi che... -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che &amp; Applicazioni
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Collegamento applicativo -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LABORATORIO DI ENTANGLEMENT QUANTISTICO
+     * Applicazione educativa interattiva a file singolo con 4 moduli:
+     * 1. La Coppia Entangled (Stato di Singoletto |Ψ⁻⟩ = (|↑↓⟩ - |↓↑⟩)/√2)
+     * 2. Perché NON sono "Guanti in una Scatola" (Variabili nascoste locali vs Sovrapposizione)
+     * 3. Il Test di Bell (Analizzatori orientabili θ_A, θ_B, curva -cos(Δθ) e parametro CHSH S > 2)
+     * 4. No-Signaling (Impossibilità di comunicazione superluminale senza canale classico)
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. STATO GLOBALE E RIFERIMENTI DOM
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'singlet', // 'singlet' | 'gloves' | 'bell' | 'nosignaling'
+            paused: false,
+            width: 800,
+            height: 520,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            pointer: {
+                isDown: false,
+                startX: 0,
+                startY: 0,
+                currX: 0,
+                currY: 0
+            }
+        };
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO MODULI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            singlet: {
+                title: '1. La Coppia Entangled (Stato di Singoletto)',
+                hint: 'Invia una coppia entangled e clicca "Misura Alice" (o Bob) per far collassare lo stato',
+                heading: 'Due Particelle, Un Solo Stato Quantistico',
+                body: `
+                    <p>Quando due particelle interagiscono in un processo quantistico (come un cristallo non lineare che divide un fotone in due), possono fondersi in un <strong>unico stato indivisibile</strong> chiamato <em>stato di singoletto</em>:</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        |&Psi;<sup>&minus;</sup>&rangle; = ( |&uarr;&rangle;<sub>A</sub>|&darr;&rangle;<sub>B</sub> &minus; |&darr;&rangle;<sub>A</sub>|&uarr;&rangle;<sub>B</sub> ) / &radic;2
+                    </p>
+                    <p>Prima della misura <strong>nessuna delle due particelle ha uno spin definito</strong>: entrambe sono in sovrapposizione di Su (&uarr;) e Giù (&darr;). Nel momento esatto in cui Alice misura la sua particella (ottenendo &uarr; o &darr; al 50% del tutto casuale), anche la particella di Bob assume <strong>istantaneamente lo spin opposto</strong>, qualunque sia la distanza che le separa.</p>
+                `,
+                didYouKnow: 'Nel 2017 il satellite quantistico cinese Micius ha distribuito coppie di fotoni entangled tra due stazioni terrestri distanti oltre 1.200 chilometri, verificando che la correlazione istantanea rimane intatta anche su scala planetaria.'
+            },
+            gloves: {
+                title: '2. Perché NON sono "Guanti in una Scatola"?',
+                hint: 'Confronta il modello classico (guanti già decisi) con quello quantistico su assi inclinati',
+                heading: 'Variabili Nascoste Locali vs Sovrapposizione Reale',
+                body: `
+                    <p>Un dubbio naturale è: <em>"Non è forse come mettere un guanto destro e uno sinistro in due scatole chiuse? Quando apro una scatola e trovo il destro, so subito che l'altro è il sinistro, senza alcuna magia!"</em></p>
+                    <p>La fisica quantistica dimostra che <strong>no, non è così</strong>. Nel mondo classico dei guanti (<em>variabili nascoste locali</em>), ogni scatola possiede già un'istruzione fissa per qualsiasi domanda possibile. Nell'entanglement, invece, le particelle <strong>non possiedono un risultato pre-scritto</strong> prima della misura: il risultato nasce nell'istante dell'interazione con il rivelatore.</p>
+                `,
+                didYouKnow: 'Albert Einstein chiamò l’entanglement "spettrale azione a distanza" (spukhafte Fernwirkung) proprio perché sospettava esistessero "istruzioni nascoste" (come i guanti nelle scatole). Gli esperimenti hanno poi dimostrato che Einstein aveva torto su questo punto: la natura è intrinsecamente non-locale.'
+            },
+            bell: {
+                title: '3. Il Test di Bell (Angoli e Correlazioni)',
+                hint: 'Ruota gli analizzatori θ_A e θ_B e osserva quando S supera il limite classico 2',
+                heading: 'La Disuguaglianza di Bell e il Parametro CHSH',
+                body: `
+                    <p>Nel 1964 il fisico John Bell trovò un test matematico per distinguere tra "guanti nelle scatole" e vero entanglement. Se Alice e Bob ruotano i loro rivelatori di angoli <strong>&theta;<sub>A</sub></strong> e <strong>&theta;<sub>B</sub></strong>, la meccanica quantistica prevede una correlazione media curva:</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        E(&theta;<sub>A</sub>, &theta;<sub>B</sub>) = &minus;cos(&theta;<sub>A</sub> &minus; &theta;<sub>B</sub>) &nbsp;&nbsp;|&nbsp;&nbsp; S<sub>CHSH</sub> &le; 2 (Classico)
+                    </p>
+                    <p>Per particolari combinazioni di angoli (es. 0&deg;, 22.5&deg;, 45&deg;, 67.5&deg;), la correlazione quantistica è <strong>più forte di qualunque teoria classica</strong>, raggiungendo <strong>S = 2&radic;2 &approx; 2.828 &gt; 2</strong>.</p>
+                `,
+                didYouKnow: 'Il Premio Nobel per la Fisica 2022 è stato assegnato ad Alain Aspect, John Clauser e Anton Zeilinger proprio per aver eseguito gli esperimenti con fotoni entangled che hanno violato le disuguaglianze di Bell, aprendo l’era delle tecnologie quantistiche.'
+            },
+            nosignaling: {
+                title: '4. No-Signaling: Niente Messaggi Superluminali',
+                hint: 'Prova a far cambiare angolo ad Alice e osserva se la sequenza locale di Bob cambia',
+                heading: 'Perché l’Entanglement non Viola la Relatività di Einstein',
+                body: `
+                    <p>Se misurare Alice determina istantaneamente lo stato di Bob a anni luce di distanza, Alice può usare l'entanglement per inviare un messaggio in codice Morse più veloce della luce?</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        P(Bob = &uarr;) = 50% &nbsp;&nbsp;|&nbsp;&nbsp; P(Bob = &darr;) = 50% &nbsp;(Sempre!)
+                    </p>
+                    <p><strong>No (Teorema di No-Signaling):</strong> Alice non può scegliere se ottenere &uarr; o &darr;; il suo risultato è puramente casuale. Qualunque cosa faccia Alice (anche se cambia angolo o non misura affatto), Bob nel suo laboratorio vede sempre una <strong>sequenza casuale al 50% &uarr; e 50% &darr;</strong>. La correlazione emerge solo dopo, confrontando i registri tramite un normale segnale radio o fibra ottica (velocità &le; c).</p>
+                `,
+                didYouKnow: 'Pur non potendo inviare messaggi istantanei, l’entanglement è il cuore della Crittografia Quantistica (protocollo E91): se una spia intercetta una particella lungo il tragitto, rompe l’entanglement e altera le correlazioni di Bell, smascherandosi subito.'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO MODULI DI SIMULAZIONE
+        // =========================================================================
+
+        // -------------------------------------------------------------------------
+        // MODULO 1: LA COPPIA ENTANGLED (SPIN ↑↓)
+        // -------------------------------------------------------------------------
+        const simSinglet = {
+            distanceKm: 100,      // Distanza simulata tra Alice e Bob [10 .. 1000 km]
+            continuousMode: false,
+            spawnTimer: 0,
+            // Stato della coppia attiva sul banco ottico
+            pair: {
+                active: true,
+                progress: 1.0,    // 0 (sorgente al centro) -> 1 (arrivate ai rivelatori)
+                collapsed: false,
+                outcomeA: null,   // 'UP' | 'DOWN' | null
+                outcomeB: null,   // 'DOWN' | 'UP' | null
+                collapseFlash: 0, // Animazione impulso di collasso [0..1]
+                pulsePhase: 0
+            },
+            stats: {
+                total: 0,
+                upDown: 0,        // Alice ↑, Bob ↓
+                downUp: 0         // Alice ↓, Bob ↑
+            },
+
+            init() {
+                this.distanceKm = 100;
+                this.continuousMode = false;
+                this.spawnTimer = 0;
+                this.stats = { total: 0, upDown: 0, downUp: 0 };
+                this.launchNewPair(false);
+                // Imposta già in posizione pronta per la misura all'avvio
+                this.pair.progress = 1.0;
+            },
+
+            launchNewPair(autoMeasure = false) {
+                this.pair = {
+                    active: true,
+                    progress: 0.0,
+                    collapsed: false,
+                    outcomeA: null,
+                    outcomeB: null,
+                    collapseFlash: 0,
+                    pulsePhase: 0,
+                    autoMeasureOnArrival: autoMeasure
+                };
+            },
+
+            measureSide(who) {
+                if (!this.pair.active || this.pair.collapsed) return;
+                // Porta subito le particelle ai rivelatori se erano ancora in volo
+                this.pair.progress = 1.0;
+                this.pair.collapsed = true;
+                this.pair.collapseFlash = 1.0;
+
+                // Risultato casuale 50% ↑ / 50% ↓ sul primo che misura, rigorosamente opposto sull'altro
+                const isUpA = Math.random() < 0.5;
+                this.pair.outcomeA = isUpA ? 'UP' : 'DOWN';
+                this.pair.outcomeB = isUpA ? 'DOWN' : 'UP';
+
+                this.stats.total++;
+                if (isUpA) this.stats.upDown++;
+                else this.stats.downUp++;
+            },
+
+            update(dt) {
+                this.pair.pulsePhase += dt * 4.5;
+
+                if (this.pair.active && this.pair.progress < 1.0) {
+                    this.pair.progress = Math.min(1.0, this.pair.progress + dt * 1.45);
+                    if (this.pair.progress >= 1.0 && this.pair.autoMeasureOnArrival) {
+                        this.measureSide('A');
+                    }
+                }
+
+                if (this.pair.collapseFlash > 0) {
+                    this.pair.collapseFlash = Math.max(0, this.pair.collapseFlash - dt * 1.6);
+                }
+
+                if (this.continuousMode) {
+                    this.spawnTimer += dt;
+                    if (this.spawnTimer >= 1.35) {
+                        this.spawnTimer = 0;
+                        this.launchNewPair(true);
+                    }
+                }
+            },
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                const srcX = w * 0.50;
+                const centerY = h * 0.44;
+                const aliceX = w * 0.16;
+                const bobX = w * 0.84;
+
+                // 1. Guida d'onda / Fibra ottica tra Sorgente, Alice e Bob
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(aliceX, centerY);
+                ctx.lineTo(bobX, centerY);
+                ctx.stroke();
+
+                // Indicatore distanza tra Alice e Bob
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(aliceX, centerY + 68);
+                ctx.lineTo(bobX, centerY + 68);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`Distanza: ${this.distanceKm} km`, srcX, centerY + 64);
+
+                // 2. Legame di entanglement (onda quantistica condivisa finché non avviene il collasso)
+                if (this.pair.active) {
+                    const p = this.pair.progress;
+                    const ax = srcX + (aliceX - srcX) * p;
+                    const bx = srcX + (bobX - srcX) * p;
+
+                    if (!this.pair.collapsed) {
+                        // Onda sinusoidale condivisa che unisce le due particelle in sovrapposizione
+                        ctx.save();
+                        ctx.strokeStyle = 'rgba(167, 139, 250, 0.65)';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        const steps = 60;
+                        for (let i = 0; i <= steps; i++) {
+                            const u = i / steps;
+                            const x = ax + (bx - ax) * u;
+                            const env = Math.sin(u * Math.PI); // Invilluppo che si annulla sulle particelle
+                            const y = centerY + Math.sin(u * 14 - this.pair.pulsePhase * 2) * 14 * env;
+                            if (i === 0) ctx.moveTo(x, y);
+                            else ctx.lineTo(x, y);
+                        }
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#a78bfa';
+                        ctx.font = '600 11px "JetBrains Mono", monospace';
+                        ctx.fillText('Stato sovrapposto indivisibile |Ψ⁻⟩', srcX, centerY - 34);
+                        ctx.restore();
+                    } else if (this.pair.collapseFlash > 0) {
+                        // Onda d'urto luminosa del collasso istantaneo
+                        ctx.save();
+                        ctx.strokeStyle = `rgba(56, 189, 248, ${this.pair.collapseFlash * 0.85})`;
+                        ctx.lineWidth = 3 * this.pair.collapseFlash;
+                        ctx.beginPath();
+                        ctx.moveTo(ax, centerY);
+                        ctx.lineTo(bx, centerY);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                }
+
+                // 3. Sorgente centrale di coppie entangled (Cristallo BBO)
+                ctx.fillStyle = '#0f172a';
+                ctx.strokeStyle = '#a78bfa';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(srcX - 24, centerY - 24, 48, 48, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#e9d5ff';
+                ctx.font = '700 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('SORGENTE', srcX, centerY - 5);
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#a78bfa';
+                ctx.fillText('BBO', srcX, centerY + 8);
+
+                // 4. Stazioni di misura di Alice (sinistra) e Bob (destra)
+                this.drawDetectorStation(aliceX, centerY, 'ALICE (A)', '#38bdf8', this.pair.collapsed ? this.pair.outcomeA : null);
+                this.drawDetectorStation(bobX, centerY, 'BOB (B)', '#fbbf24', this.pair.collapsed ? this.pair.outcomeB : null);
+
+                // 5. Particelle in viaggio o misurate
+                if (this.pair.active) {
+                    const p = this.pair.progress;
+                    const ax = srcX + (aliceX - srcX) * p;
+                    const bx = srcX + (bobX - srcX) * p;
+                    this.drawQuantumParticle(ax, centerY, this.pair.collapsed ? this.pair.outcomeA : null, this.pair.pulsePhase);
+                    this.drawQuantumParticle(bx, centerY, this.pair.collapsed ? this.pair.outcomeB : null, this.pair.pulsePhase + Math.PI);
+                }
+
+                // 6. Pannello inferiore: Istogramma statistico delle correlazioni osservate
+                this.drawStatsBar(w, h);
+            },
+
+            drawDetectorStation(x, y, label, color, outcome) {
+                const boxW = 94;
+                const boxH = 92;
+                ctx.save();
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = outcome ? color : '#33415c';
+                ctx.lineWidth = outcome ? 2.5 : 1.5;
+                ctx.beginPath();
+                ctx.roundRect(x - boxW / 2, y - boxH / 2, boxW, boxH, 12);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = color;
+                ctx.font = '700 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(label, x, y - boxH / 2 - 12);
+
+                // Stato letto sul display del rivelatore
+                ctx.font = '600 11px Inter, sans-serif';
+                if (!outcome) {
+                    ctx.fillStyle = '#64748b';
+                    ctx.fillText('In attesa...', x, y + boxH / 2 + 16);
+                } else {
+                    const isUp = outcome === 'UP';
+                    ctx.fillStyle = isUp ? '#34d399' : '#fb7185';
+                    ctx.fillText(isUp ? 'Spin SU (↑)' : 'Spin GIÙ (↓)', x, y + boxH / 2 + 16);
+                }
+                ctx.restore();
+            },
+
+            drawQuantumParticle(x, y, outcome, phase) {
+                const r = 18;
+                ctx.save();
+                if (!outcome) {
+                    // Stato indeterminato (nuvola di probabilità sfumata con simbolo ? / ↑↓)
+                    const pulse = 1 + Math.sin(phase) * 0.12;
+                    const grad = ctx.createRadialGradient(x, y, 2, x, y, r * 1.6 * pulse);
+                    grad.addColorStop(0, 'rgba(167, 139, 250, 0.9)');
+                    grad.addColorStop(0.55, 'rgba(56, 189, 248, 0.45)');
+                    grad.addColorStop(1, 'rgba(7, 9, 14, 0)');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(x, y, r * 1.6 * pulse, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.font = '700 13px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('↑↓', x, y);
+                } else {
+                    // Stato collassato definito (freccia netta ↑ verde o ↓ rossa)
+                    const isUp = outcome === 'UP';
+                    ctx.fillStyle = isUp ? '#059669' : '#e11d48';
+                    ctx.strokeStyle = '#f8fafc';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(x, y, r, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = '700 16px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(isUp ? '↑' : '↓', x, y);
+                }
+                ctx.restore();
+            },
+
+            drawStatsBar(w, h) {
+                const boxX = 18;
+                const boxW = w - 36;
+                const boxH = 88;
+                const boxY = h - boxH - 14;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(boxX, boxY, boxW, boxH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Statistica Misure Eseguite (Totale: ${this.stats.total}) — Correlazione Opposta: 100%`, boxX + 14, boxY + 18);
+
+                const tot = Math.max(1, this.stats.total);
+                const pctUD = this.stats.total > 0 ? Math.round((this.stats.upDown / tot) * 100) : 50;
+                const pctDU = this.stats.total > 0 ? 100 - pctUD : 50;
+
+                const barX = boxX + 14;
+                const barW = boxW - 28;
+                const barY = boxY + 34;
+                const barH = 18;
+
+                // Barra proporzionale Alice ↑ / Bob ↓ vs Alice ↓ / Bob ↑
+                const wUD = this.stats.total > 0 ? (this.stats.upDown / tot) * barW : barW * 0.5;
+                ctx.fillStyle = this.stats.total > 0 ? '#10b981' : '#1e293b';
+                ctx.beginPath();
+                ctx.roundRect(barX, barY, Math.max(4, wUD), barH, [4, 0, 0, 4]);
+                ctx.fill();
+
+                ctx.fillStyle = this.stats.total > 0 ? '#f43f5e' : '#334155';
+                ctx.beginPath();
+                ctx.roundRect(barX + wUD, barY, Math.max(4, barW - wUD), barH, [0, 4, 4, 0]);
+                ctx.fill();
+
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#34d399';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Alice ↑ & Bob ↓: ${this.stats.upDown} (${this.stats.total > 0 ? pctUD : 0}%)`, barX, barY + 34);
+
+                ctx.fillStyle = '#fb7185';
+                ctx.textAlign = 'right';
+                ctx.fillText(`Alice ↓ & Bob ↑: ${this.stats.downUp} (${this.stats.total > 0 ? pctDU : 0}%)`, barX + barW, barY + 34);
+            }
+        };
+
+        // -------------------------------------------------------------------------
+        // MODULO 2: PERCHÉ NON SONO "GUANTI IN UNA SCATOLA"?
+        // -------------------------------------------------------------------------
+        const simGloves = {
+            axisAngle: 0,         // Asse scelto per la misura [0° (Verticale), 45° (Obliquo), 90° (Orizzontale)]
+            opened: false,
+            // Risultati simulati per confronto
+            gloveA: 'DESTRO',
+            gloveB: 'SINISTRO',
+            quantumA: '↑',
+            quantumB: '↓',
+            agreementRate: 100,
+
+            init() {
+                this.axisAngle = 0;
+                this.opened = false;
+                this.runTrial();
+            },
+
+            runTrial() {
+                this.opened = true;
+                // Modello classico (Guanti nelle scatole): oggetti fisici già definiti alla partenza
+                const rightInA = Math.random() < 0.5;
+                this.gloveA = rightInA ? 'DESTRO' : 'SINISTRO';
+                this.gloveB = rightInA ? 'SINISTRO' : 'DESTRO';
+
+                // Modello quantistico: qualunque sia l'asse scelto da entrambi (0°, 45°, 90°),
+                // lo stato di singoletto è rotazionalmente invariante -> sempre 100% opposti lungo lo stesso asse!
+                const upInA = Math.random() < 0.5;
+                this.quantumA = upInA ? '↑' : '↓';
+                this.quantumB = upInA ? '↓' : '↑';
+            },
+
+            update() {},
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const midX = w * 0.50;
+
+                // Linea divisoria centrale
+                ctx.strokeStyle = '#212b40';
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(midX, 14);
+                ctx.lineTo(midX, h - 14);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // --- LATO SINISTRO: MODELLO CLASSICO ("GUANTI NELLE SCATOLE") ---
+                const leftCX = w * 0.25;
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '700 13px Inter, sans-serif';
+                ctx.fillText('MODELLO CLASSICO (Variabili Nascoste)', leftCX, 26);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText('Proprietà già scritte prima di aprire le scatole', leftCX, 44);
+
+                this.drawClassicalBox(leftCX - w * 0.11, h * 0.30, 'Scatola A', this.gloveA, this.opened);
+                this.drawClassicalBox(leftCX + w * 0.11, h * 0.30, 'Scatola B', this.gloveB, this.opened);
+
+                // Spiegazione punto chiave classico
+                this.drawSummaryCard(leftCX - w * 0.21, h * 0.55, w * 0.42, h * 0.37, '#fbbf24', [
+                    '1. Alla partenza i guanti sono già Destro e Sinistro.',
+                    '2. Aprire la scatola rivela solo ciò che c’era già.',
+                    '3. Se chiedi una proprietà diversa (es. taglia/colore),',
+                    '   deve avere un’istruzione fissa pre-esistente.',
+                    '→ Impossibile violare il limite statistico di Bell!'
+                ]);
+
+                // --- LATO DESTRO: MODELLO QUANTISTICO (SOVRAPPOSIZIONE REALE) ---
+                const rightCX = w * 0.75;
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '700 13px Inter, sans-serif';
+                ctx.fillText('MODELLO QUANTISTICO (Entanglement)', rightCX, 26);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(`Misura lungo l'asse scelto: ${this.axisAngle}°`, rightCX, 44);
+
+                this.drawQuantumDetector(rightCX - w * 0.11, h * 0.30, 'Particella A', this.quantumA, this.axisAngle, this.opened);
+                this.drawQuantumDetector(rightCX + w * 0.11, h * 0.30, 'Particella B', this.quantumB, this.axisAngle, this.opened);
+
+                // Onda di connessione quantistica tra A e B
+                ctx.strokeStyle = 'rgba(167, 139, 250, 0.5)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(rightCX - w * 0.11 + 36, h * 0.30);
+                ctx.lineTo(rightCX + w * 0.11 - 36, h * 0.30);
+                ctx.stroke();
+
+                this.drawSummaryCard(rightCX - w * 0.21, h * 0.55, w * 0.42, h * 0.37, '#38bdf8', [
+                    '1. Prima della misura lo spin NON esiste ancora.',
+                    '2. Le particelle sono in sovrapposizione totale.',
+                    `3. Ruotando l'asse a ${this.axisAngle}°, la coppia si adatta`,
+                    '   istantaneamente restando sempre anti-correlata.',
+                    '→ Il risultato nasce SOLO al momento della misura!'
+                ]);
+            },
+
+            drawClassicalBox(cx, cy, title, content, isOpen) {
+                const bw = 74;
+                const bh = 74;
+                ctx.save();
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(cx - bw / 2, cy - bh / 2, bw, bh, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(title, cx, cy - bh / 2 - 10);
+
+                // Etichetta interna già determinata
+                ctx.fillStyle = content === 'DESTRO' ? '#fbbf24' : '#34d399';
+                ctx.font = '700 11px "JetBrains Mono", monospace';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(isOpen ? content : 'CHIUSO', cx, cy - 6);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px Inter, sans-serif';
+                ctx.fillText('(già deciso)', cx, cy + 12);
+                ctx.restore();
+            },
+
+            drawQuantumDetector(cx, cy, title, spin, angleDeg, isOpen) {
+                const r = 37;
+                ctx.save();
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Linea dell'asse di misura ruotato di angleDeg
+                const rad = (angleDeg * Math.PI) / 180;
+                ctx.strokeStyle = 'rgba(167, 139, 250, 0.55)';
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(cx - Math.sin(rad) * r, cy + Math.cos(rad) * r);
+                ctx.lineTo(cx + Math.sin(rad) * r, cy - Math.cos(rad) * r);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(title, cx, cy - r - 10);
+
+                // Freccia spin orientata lungo l'asse scelto
+                ctx.translate(cx, cy);
+                ctx.rotate(rad);
+                ctx.fillStyle = spin === '↑' ? '#34d399' : '#fb7185';
+                ctx.font = '700 20px "JetBrains Mono", monospace';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(isOpen ? spin : '?', 0, 0);
+                ctx.restore();
+            },
+
+            drawSummaryCard(x, y, w, h, borderColor, lines) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(x, y, w, h, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                const stepY = (h - 20) / lines.length;
+                ctx.textAlign = 'left';
+                lines.forEach((line, idx) => {
+                    const isLast = idx === lines.length - 1;
+                    ctx.fillStyle = isLast ? borderColor : '#cbd5e1';
+                    ctx.font = isLast ? '600 11px Inter, sans-serif' : '11px Inter, sans-serif';
+                    ctx.fillText(line, x + 12, y + 18 + idx * stepY);
+                });
+            }
+        };
+
+        // -------------------------------------------------------------------------
+        // MODULO 3: IL TEST DI BELL (ANGOLI E CORRELAZIONI CHSH)
+        // -------------------------------------------------------------------------
+        const simBell = {
+            thetaA: 0,            // Angolo analizzatore Alice [0 .. 180°]
+            thetaB: 45,           // Angolo analizzatore Bob [0 .. 180°]
+            // Angoli standard CHSH ottimali per la massima violazione S = 2√2 ≈ 2.828:
+            // a = 0°, a' = 45°, b = 22.5°, b' = 67.5°
+            chshPresetActive: false,
+            sampleCount: 0,
+            sameCount: 0,
+            oppCount: 0,
+            pulseTimer: 0,
+
+            init() {
+                this.thetaA = 0;
+                this.thetaB = 45;
+                this.chshPresetActive = false;
+                this.resetCounts();
+            },
+
+            resetCounts() {
+                this.sampleCount = 0;
+                this.sameCount = 0;
+                this.oppCount = 0;
+            },
+
+            // Correlazione quantistica teorica E(Δθ) = -cos(θ_A - θ_B)
+            getQuantumCorrelation() {
+                const diffRad = ((this.thetaA - this.thetaB) * Math.PI) / 180;
+                return -Math.cos(diffRad);
+            },
+
+            // Limite lineare classico (variabili nascoste) E_class(Δθ) = -1 + 2|Δθ|/180°
+            getClassicalBound(diffDeg) {
+                const d = Math.abs(((diffDeg + 180) % 360) - 180);
+                return -1 + (2 * d) / 180;
+            },
+
+            // Calcolo parametro CHSH S usando gli angoli correnti come base:
+            // a = θ_A, a' = θ_A + 45°, b = θ_B, b' = θ_B + 45°
+            getCHSHValue() {
+                const E = (a, b) => -Math.cos(((a - b) * Math.PI) / 180);
+                const a = this.thetaA;
+                const aPrime = this.thetaA + 45;
+                const b = this.thetaB;
+                const bPrime = this.thetaB + 45;
+                // S = |E(a,b) - E(a,b') + E(a',b) + E(a',b')|
+                return Math.abs(E(a, b) - E(a, bPrime) + E(aPrime, b) + E(aPrime, bPrime));
+            },
+
+            update(dt) {
+                this.pulseTimer += dt;
+                if (this.pulseTimer >= 0.08) {
+                    this.pulseTimer = 0;
+                    // Simula l'arrivo continuo di coppie di fotoni sui due polarizzatori
+                    // Probabilità di risultati opposti P_opp = cos²((θ_A - θ_B)/2) = (1 - E)/2
+                    const E = this.getQuantumCorrelation();
+                    const pOpp = (1 - E) / 2;
+                    this.sampleCount++;
+                    if (Math.random() < pOpp) this.oppCount++;
+                    else this.sameCount++;
+                }
+            },
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                const topH = h * 0.44;
+                const cy = topH * 0.54;
+                const srcX = w * 0.50;
+                const aliceX = w * 0.20;
+                const bobX = w * 0.80;
+
+                // 1. Fascio entangled dalla sorgente ai due analizzatori orientabili
+                ctx.strokeStyle = 'rgba(167, 139, 250, 0.45)';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(aliceX, cy);
+                ctx.lineTo(bobX, cy);
+                ctx.stroke();
+
+                // Sorgente centrale
+                ctx.fillStyle = '#a78bfa';
+                ctx.beginPath();
+                ctx.arc(srcX, cy, 10, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Analizzatore di Alice (angolo θ_A) e Bob (angolo θ_B)
+                this.drawPolarizer(aliceX, cy, this.thetaA, 'Analizzatore Alice', '#38bdf8');
+                this.drawPolarizer(bobX, cy, this.thetaB, 'Analizzatore Bob', '#fbbf24');
+
+                // 2. Grafico di Bell nella metà inferiore: Curva Quantistica vs Limite Classico
+                const gX = 22;
+                const gY = topH + 10;
+                const gW = w - 44;
+                const gH = h - gY - 14;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(gX, gY, gW, gH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Correlazione E(Δθ) in funzione della differenza angolare Δθ = |θ_A − θ_B|', gX + 14, gY + 18);
+
+                const plotLeft = gX + 44;
+                const plotRight = gX + gW - 22;
+                const plotW = plotRight - plotLeft;
+                const plotTop = gY + 34;
+                const plotBottom = gY + gH - 26;
+                const plotMidY = (plotTop + plotBottom) / 2;
+                const ampY = (plotBottom - plotTop) / 2;
+
+                // Assi cartesiani (0°, 90°, 180°)
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                ctx.beginPath();
+                ctx.moveTo(plotLeft, plotMidY);
+                ctx.lineTo(plotRight, plotMidY);
+                ctx.moveTo(plotLeft, plotTop);
+                ctx.lineTo(plotLeft, plotBottom);
+                ctx.stroke();
+
+                // Etichette assi
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                ctx.fillText('+1', plotLeft - 6, plotTop + 4);
+                ctx.fillText('0', plotLeft - 6, plotMidY + 3);
+                ctx.fillText('-1', plotLeft - 6, plotBottom);
+
+                ctx.textAlign = 'center';
+                ctx.fillText('0°', plotLeft, plotBottom + 14);
+                ctx.fillText('45°', plotLeft + plotW * 0.25, plotBottom + 14);
+                ctx.fillText('90°', plotLeft + plotW * 0.50, plotBottom + 14);
+                ctx.fillText('135°', plotLeft + plotW * 0.75, plotBottom + 14);
+                ctx.fillText('180°', plotRight, plotBottom + 14);
+
+                // Curva 1: Limite Classico di Bell (triangolo lineare tratteggiato)
+                ctx.strokeStyle = '#94a3b8';
+                ctx.setLineDash([5, 4]);
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                for (let deg = 0; deg <= 180; deg += 2) {
+                    const px = plotLeft + (deg / 180) * plotW;
+                    const py = plotMidY - this.getClassicalBound(deg) * ampY;
+                    if (deg === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Curva 2: Previsione Quantistica E = -cos(Δθ)
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                for (let deg = 0; deg <= 180; deg += 2) {
+                    const px = plotLeft + (deg / 180) * plotW;
+                    const val = -Math.cos((deg * Math.PI) / 180);
+                    const py = plotMidY - val * ampY;
+                    if (deg === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // Punto operativo corrente Δθ = |θ_A - θ_B|
+                const deltaDeg = Math.abs(this.thetaA - this.thetaB);
+                const curPx = plotLeft + (deltaDeg / 180) * plotW;
+                const curVal = -Math.cos((deltaDeg * Math.PI) / 180);
+                const curPy = plotMidY - curVal * ampY;
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(curPx, curPy, 6, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Legenda compatta in alto a destra nel grafico
+                ctx.textAlign = 'right';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText('— Quantistica: −cos(Δθ)', plotRight, gY + 18);
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillText('--- Limite Classico Bell', plotRight - 155, gY + 18);
+            },
+
+            drawPolarizer(cx, cy, angleDeg, title, color) {
+                const r = 42;
+                const rad = (angleDeg * Math.PI) / 180;
+
+                ctx.save();
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Fenditura / Asse orientato del polarizzatore
+                ctx.translate(cx, cy);
+                ctx.rotate(rad);
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+                ctx.moveTo(0, -r + 6);
+                ctx.lineTo(0, r - 6);
+                ctx.stroke();
+
+                // Punta freccia direzione asse
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.moveTo(0, -r + 4);
+                ctx.lineTo(-5, -r + 13);
+                ctx.lineTo(5, -r + 13);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(title, cx, cy - r - 12);
+
+                ctx.fillStyle = color;
+                ctx.font = '700 12px "JetBrains Mono", monospace';
+                ctx.fillText(`θ = ${angleDeg}°`, cx, cy + r + 16);
+            }
+        };
+
+        // -------------------------------------------------------------------------
+        // MODULO 4: NO-SIGNALING (NIENTE MESSAGGI SUPERLUMINALI)
+        // -------------------------------------------------------------------------
+        const simNoSignaling = {
+            aliceAction: 'measure0', // 'measure0' | 'measure90' | 'none'
+            classicalChannelOpen: false,
+            streamA: [],             // Ultimi 14 bit locali visti da Alice
+            streamB: [],             // Ultimi 14 bit locali visti da Bob
+            totalB: 0,
+            upB: 0,
+            timer: 0,
+
+            init() {
+                this.aliceAction = 'measure0';
+                this.classicalChannelOpen = false;
+                this.streamA = [];
+                this.streamB = [];
+                this.totalB = 0;
+                this.upB = 0;
+                this.timer = 0;
+                for (let i = 0; i < 12; i++) {
+                    this.generateSample();
+                }
+            },
+
+            generateSample() {
+                // Qualunque cosa scelga Alice ('measure0', 'measure90', o 'none'),
+                // la distribuzione marginale locale di Bob è SEMPRE 50% ↑ e 50% ↓!
+                const bobIsUp = Math.random() < 0.5;
+                let aliceBit = '—';
+
+                if (this.aliceAction === 'measure0') {
+                    // Stesso asse di Bob -> perfettamente anti-correlato
+                    aliceBit = bobIsUp ? '↓' : '↑';
+                } else if (this.aliceAction === 'measure90') {
+                    // Asse ortogonale -> scorrelato (50% uguale, 50% opposto)
+                    aliceBit = Math.random() < 0.5 ? '↑' : '↓';
+                } else {
+                    // Alice non misura affatto
+                    aliceBit = '·';
+                }
+
+                this.streamA.push(aliceBit);
+                this.streamB.push(bobIsUp ? '↑' : '↓');
+                if (this.streamA.length > 14) this.streamA.shift();
+                if (this.streamB.length > 14) this.streamB.shift();
+
+                this.totalB++;
+                if (bobIsUp) this.upB++;
+            },
+
+            update(dt) {
+                this.timer += dt;
+                if (this.timer >= 0.45) {
+                    this.timer = 0;
+                    this.generateSample();
+                }
+            },
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                const aliceX = w * 0.24;
+                const bobX = w * 0.76;
+                const topY = h * 0.28;
+
+                // 1. Box Laboratorio di Alice (Sinistra)
+                this.drawLabPanel(aliceX, topY, w * 0.38, 126, 'LABORATORIO DI ALICE', '#38bdf8',
+                    this.aliceAction === 'measure0' ? 'Misura su Asse 0°' :
+                    (this.aliceAction === 'measure90' ? 'Misura su Asse 90°' : 'Nessuna Misura (Spento)'),
+                    this.streamA
+                );
+
+                // 2. Box Laboratorio di Bob (Destra)
+                this.drawLabPanel(bobX, topY, w * 0.38, 126, 'LABORATORIO DI BOB (Asse 0°)', '#fbbf24',
+                    'Osserva solo i suoi fotoni locali',
+                    this.streamB
+                );
+
+                // 3. Canale Classico di Confronto (Chiuso vs Aperto)
+                const chanY = h * 0.56;
+                ctx.save();
+                if (!this.classicalChannelOpen) {
+                    ctx.strokeStyle = '#fb7185';
+                    ctx.setLineDash([6, 6]);
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(aliceX, chanY);
+                    ctx.lineTo(bobX, chanY);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.fillStyle = '#07090e';
+                    ctx.fillRect(w * 0.5 - 125, chanY - 14, 250, 28);
+                    ctx.fillStyle = '#fb7185';
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('CANALE CLASSICO CHIUSO (v ≤ c)', w * 0.5, chanY + 4);
+                } else {
+                    ctx.strokeStyle = '#34d399';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.moveTo(aliceX, chanY);
+                    ctx.lineTo(bobX, chanY);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#07090e';
+                    ctx.fillRect(w * 0.5 - 145, chanY - 14, 290, 28);
+                    ctx.fillStyle = '#34d399';
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('CONFRONTO REGISTRI ATTIVO (Correlazione visibile)', w * 0.5, chanY + 4);
+                }
+                ctx.restore();
+
+                // 4. Pannello inferiore: Frequenza locale di Bob (sempre ~50% ↑ / 50% ↓)
+                const statX = 20;
+                const statW = w - 40;
+                const statY = h * 0.65;
+                const statH = h - statY - 16;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(statX, statY, statW, statH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                const pctUp = Math.round((this.upB / Math.max(1, this.totalB)) * 100);
+                const pctDown = 100 - pctUp;
+
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Cosa vede Bob localmente (indipendentemente dalle scelte di Alice):  ↑ ${pctUp}%   |   ↓ ${pctDown}%`, statX + 14, statY + 20);
+
+                // Confronto riga per riga dei bit quando il canale classico è aperto
+                if (this.classicalChannelOpen) {
+                    ctx.font = '11px "JetBrains Mono", monospace';
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.fillText(`Registro A: ${this.streamA.join(' ')}`, statX + 14, statY + 46);
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.fillText(`Registro B: ${this.streamB.join(' ')}`, statX + 14, statY + 66);
+                } else {
+                    ctx.font = '11px Inter, sans-serif';
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.fillText('Senza confrontare il registro di Alice, la sequenza di Bob è indistinguibile dal lancio di una moneta.', statX + 14, statY + 48);
+                    ctx.fillStyle = '#34d399';
+                    ctx.fillText('Apri il canale classico (velocità luce) per confrontare i due registri e scoprire la correlazione!', statX + 14, statY + 68);
+                }
+            },
+
+            drawLabPanel(cx, cy, boxW, boxH, title, color, subtitle, stream) {
+                const x = cx - boxW / 2;
+                const y = cy - boxH / 2;
+
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.roundRect(x, y, boxW, boxH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = color;
+                ctx.font = '700 11px "JetBrains Mono", monospace';
+                ctx.fillText(title, cx, y + 20);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px Inter, sans-serif';
+                ctx.fillText(subtitle, cx, y + 38);
+
+                // Sequenza ultimi bit
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '700 13px "JetBrains Mono", monospace';
+                ctx.fillText(stream.slice(-10).join(' '), cx, y + 76);
+
+                ctx.fillStyle = '#64748b';
+                ctx.font = '10px Inter, sans-serif';
+                ctx.fillText('Sequenza misure locali', cx, y + 104);
+            }
+        };
+
+        // =========================================================================
+        // 4. GESTIONE INTERFACCIA E CONTROLLI DINAMICI PER SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'singlet') {
+                ui.controlsContainer.innerHTML = `
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="s-measure-a" class="px-3 py-2.5 rounded-lg text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-accent-cyan transition">
+                            Misura Alice (A)
+                        </button>
+                        <button id="s-measure-b" class="px-3 py-2.5 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-accent-amber transition">
+                            Misura Bob (B)
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="s-new-pair" class="px-3 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                            Nuova Coppia Entangled
+                        </button>
+                        <button id="s-toggle-stream" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simSinglet.continuousMode ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                            ${simSinglet.continuousMode ? 'Flusso Continuo: ON' : 'Flusso Continuo: OFF'}
+                        </button>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="s-dist-slider" class="font-medium text-slate-300">Distanza Alice – Bob</label>
+                            <span id="s-dist-val" class="font-mono text-accent-cyan">${simSinglet.distanceKm} km</span>
+                        </div>
+                        <input id="s-dist-slider" type="range" min="10" max="1000" step="10" value="${simSinglet.distanceKm}" class="w-full">
+                    </div>
+                `;
+
+                document.getElementById('s-measure-a').addEventListener('click', () => {
+                    if (simSinglet.pair.collapsed) simSinglet.launchNewPair(false);
+                    simSinglet.measureSide('A');
+                });
+                document.getElementById('s-measure-b').addEventListener('click', () => {
+                    if (simSinglet.pair.collapsed) simSinglet.launchNewPair(false);
+                    simSinglet.measureSide('B');
+                });
+                document.getElementById('s-new-pair').addEventListener('click', () => {
+                    simSinglet.continuousMode = false;
+                    simSinglet.launchNewPair(false);
+                    renderControlsForTab('singlet');
+                });
+                document.getElementById('s-toggle-stream').addEventListener('click', () => {
+                    simSinglet.continuousMode = !simSinglet.continuousMode;
+                    if (simSinglet.continuousMode) simSinglet.launchNewPair(true);
+                    renderControlsForTab('singlet');
+                });
+                document.getElementById('s-dist-slider').addEventListener('input', (e) => {
+                    simSinglet.distanceKm = Number(e.target.value);
+                    document.getElementById('s-dist-val').textContent = `${simSinglet.distanceKm} km`;
+                });
+            }
+
+            if (tab === 'gloves') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Asse di Misura Scelto da Alice e Bob</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button data-deg="0" class="gl-axis-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simGloves.axisAngle === 0 ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Asse 0&deg; (&uarr;&darr;)
+                            </button>
+                            <button data-deg="45" class="gl-axis-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simGloves.axisAngle === 45 ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Asse 45&deg; (&nearr;&swarr;)
+                            </button>
+                            <button data-deg="90" class="gl-axis-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simGloves.axisAngle === 90 ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Asse 90&deg; (&rarr;&larr;)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="gl-run-btn" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-accent-amber transition">
+                            Esegui Nuova Estrazione (Apri Scatole / Misura Spin)
+                        </button>
+                    </div>
+                `;
+
+                document.querySelectorAll('.gl-axis-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simGloves.axisAngle = Number(btn.dataset.deg);
+                        simGloves.runTrial();
+                        renderControlsForTab('gloves');
+                    });
+                });
+                document.getElementById('gl-run-btn').addEventListener('click', () => {
+                    simGloves.runTrial();
+                });
+            }
+
+            if (tab === 'bell') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="b-theta-a" class="font-medium text-slate-300">Angolo Analizzatore Alice (&theta;<sub>A</sub>)</label>
+                            <span id="b-theta-a-val" class="font-mono text-accent-cyan">${simBell.thetaA}&deg;</span>
+                        </div>
+                        <input id="b-theta-a" type="range" min="0" max="180" step="5" value="${simBell.thetaA}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="b-theta-b" class="font-medium text-slate-300">Angolo Analizzatore Bob (&theta;<sub>B</sub>)</label>
+                            <span id="b-theta-b-val" class="font-mono text-accent-amber">${simBell.thetaB}&deg;</span>
+                        </div>
+                        <input id="b-theta-b" type="range" min="0" max="180" step="5" value="${simBell.thetaB}" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button id="b-preset-chsh" class="px-3 py-2 rounded-lg text-xs font-medium bg-violet-500/20 hover:bg-violet-500/30 text-violet-200 border border-accent-violet transition">
+                            Angoli Violazione Max (S = 2.83)
+                        </button>
+                        <button id="b-preset-same" class="px-3 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                            Angoli Paralleli (&Delta;&theta; = 0&deg;)
+                        </button>
+                    </div>
+                `;
+
+                const sliderA = document.getElementById('b-theta-a');
+                const sliderB = document.getElementById('b-theta-b');
+
+                sliderA.addEventListener('input', (e) => {
+                    simBell.thetaA = Number(e.target.value);
+                    document.getElementById('b-theta-a-val').textContent = `${simBell.thetaA}°`;
+                    simBell.resetCounts();
+                });
+                sliderB.addEventListener('input', (e) => {
+                    simBell.thetaB = Number(e.target.value);
+                    document.getElementById('b-theta-b-val').textContent = `${simBell.thetaB}°`;
+                    simBell.resetCounts();
+                });
+                document.getElementById('b-preset-chsh').addEventListener('click', () => {
+                    simBell.thetaA = 0;
+                    simBell.thetaB = 22.5;
+                    sliderA.value = 0;
+                    sliderB.value = 25;
+                    document.getElementById('b-theta-a-val').textContent = '0°';
+                    document.getElementById('b-theta-b-val').textContent = '22.5°';
+                    simBell.resetCounts();
+                });
+                document.getElementById('b-preset-same').addEventListener('click', () => {
+                    simBell.thetaA = 30;
+                    simBell.thetaB = 30;
+                    sliderA.value = 30;
+                    sliderB.value = 30;
+                    document.getElementById('b-theta-a-val').textContent = '30°';
+                    document.getElementById('b-theta-b-val').textContent = '30°';
+                    simBell.resetCounts();
+                });
+            }
+
+            if (tab === 'nosignaling') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Scelta Operativa di Alice (a distanza)</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button data-act="measure0" class="ns-act-btn px-2 py-2 rounded-lg text-xs font-medium border transition ${simNoSignaling.aliceAction === 'measure0' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Misura 0&deg;
+                            </button>
+                            <button data-act="measure90" class="ns-act-btn px-2 py-2 rounded-lg text-xs font-medium border transition ${simNoSignaling.aliceAction === 'measure90' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Misura 90&deg;
+                            </button>
+                            <button data-act="none" class="ns-act-btn px-2 py-2 rounded-lg text-xs font-medium border transition ${simNoSignaling.aliceAction === 'none' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Non Misura
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="ns-toggle-channel" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-semibold border transition ${simNoSignaling.classicalChannelOpen ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-rose-500/20 border-accent-rose text-rose-200'}">
+                            ${simNoSignaling.classicalChannelOpen ? 'Canale Classico (v ≤ c): APERTO — Confronta Registri' : 'Canale Classico (v ≤ c): CHIUSO — Apri per Confrontare'}
+                        </button>
+                    </div>
+                `;
+
+                document.querySelectorAll('.ns-act-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simNoSignaling.aliceAction = btn.dataset.act;
+                        renderControlsForTab('nosignaling');
+                    });
+                });
+                document.getElementById('ns-toggle-channel').addEventListener('click', () => {
+                    simNoSignaling.classicalChannelOpen = !simNoSignaling.classicalChannelOpen;
+                    renderControlsForTab('nosignaling');
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+            if (tab === 'singlet') {
+                const stateLabel = simSinglet.pair.collapsed
+                    ? `Collassato: A=${simSinglet.pair.outcomeA === 'UP' ? '↑' : '↓'}, B=${simSinglet.pair.outcomeB === 'UP' ? '↑' : '↓'}`
+                    : 'Sovrapposizione |Ψ⁻⟩ (Non misurato)';
+                ui.telemetryBar.innerHTML = `
+                    <span>Stato coppia: <strong class="text-violet-300">${stateLabel}</strong></span>
+                    <span>Distanza: <strong class="text-sky-300">${simSinglet.distanceKm} km</strong></span>
+                `;
+            } else if (tab === 'gloves') {
+                ui.telemetryBar.innerHTML = `
+                    <span>Guanti Classici: <strong class="text-amber-300">A=${simGloves.gloveA}, B=${simGloves.gloveB}</strong></span>
+                    <span>Spin Quantistici (${simGloves.axisAngle}&deg;): <strong class="text-sky-300">A=${simGloves.quantumA}, B=${simGloves.quantumB}</strong></span>
+                `;
+            } else if (tab === 'bell') {
+                const E = simBell.getQuantumCorrelation();
+                const S = simBell.getCHSHValue();
+                const violated = S > 2.001;
+                ui.telemetryBar.innerHTML = `
+                    <span>Correlazione E(&Delta;&theta;): <strong class="text-sky-300">${E.toFixed(3)}</strong></span>
+                    <span>Parametro CHSH S: <strong class="${violated ? 'text-rose-300' : 'text-emerald-300'}">${S.toFixed(3)} ${violated ? '(> 2: Bell Violata!)' : '(≤ 2: Compatibile Classico)'}</strong></span>
+                `;
+            } else if (tab === 'nosignaling') {
+                const pctUp = Math.round((simNoSignaling.upB / Math.max(1, simNoSignaling.totalB)) * 100);
+                ui.telemetryBar.innerHTML = `
+                    <span>Distribuzione locale Bob: <strong class="text-amber-300">${pctUp}% &uarr; / ${100 - pctUp}% &darr;</strong></span>
+                    <span>Velocità info: <strong class="text-emerald-300">Nessun segnale superluminale</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+            if (appState.activeTab === 'singlet') simSinglet.init();
+            if (appState.activeTab === 'gloves') simGloves.init();
+            if (appState.activeTab === 'bell') simBell.init();
+            if (appState.activeTab === 'nosignaling') simNoSignaling.init();
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. INTERAZIONI DIRETTE SUL CANVAS (CLIC SUI RIVELATORI ALICE / BOB)
+        // =========================================================================
+        function getCanvasCoords(evt) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function onPointerDown(evt) {
+            const pos = getCanvasCoords(evt);
+            appState.pointer.isDown = true;
+
+            if (appState.activeTab === 'singlet') {
+                const w = appState.width;
+                const h = appState.height;
+                const centerY = h * 0.44;
+                // Clic sul rivelatore di Alice (sinistra) o Bob (destra) per misurare direttamente
+                if (Math.hypot(pos.x - w * 0.16, pos.y - centerY) < 55) {
+                    if (simSinglet.pair.collapsed) simSinglet.launchNewPair(false);
+                    simSinglet.measureSide('A');
+                } else if (Math.hypot(pos.x - w * 0.84, pos.y - centerY) < 55) {
+                    if (simSinglet.pair.collapsed) simSinglet.launchNewPair(false);
+                    simSinglet.measureSide('B');
+                }
+            }
+        }
+
+        function onPointerUp() {
+            appState.pointer.isDown = false;
+        }
+
+        canvas.addEventListener('mousedown', onPointerDown);
+        window.addEventListener('mouseup', onPointerUp);
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.target === canvas) e.preventDefault();
+            onPointerDown(e);
+        }, { passive: false });
+        window.addEventListener('touchend', onPointerUp);
+
+        // =========================================================================
+        // 6. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawLabBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            // Griglia millimetrata tecnica discreta
+            ctx.strokeStyle = 'rgba(33, 43, 64, 0.28)';
+            ctx.lineWidth = 1;
+            const step = 36;
+            for (let x = step; x < appState.width; x += step) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, appState.height);
+                ctx.stroke();
+            }
+            for (let y = step; y < appState.height; y += step) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(appState.width, y);
+                ctx.stroke();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                if (appState.activeTab === 'singlet') simSinglet.update(dt);
+                if (appState.activeTab === 'gloves') simGloves.update(dt);
+                if (appState.activeTab === 'bell') simBell.update(dt);
+                if (appState.activeTab === 'nosignaling') simNoSignaling.update(dt);
+            }
+
+            drawLabBackground();
+
+            if (appState.activeTab === 'singlet') simSinglet.draw();
+            if (appState.activeTab === 'gloves') simGloves.draw();
+            if (appState.activeTab === 'bell') simBell.draw();
+            if (appState.activeTab === 'nosignaling') simNoSignaling.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simSinglet.init();
+            simGloves.init();
+            simBell.init();
+            simNoSignaling.init();
+            switchTab('singlet');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

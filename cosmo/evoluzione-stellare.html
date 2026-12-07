@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evoluzione Stellare: La Fine di una Stella</title>
+    <!-- Caricamento di Tailwind CSS per la struttura responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-amber inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Evoluzione Stellare: La Fine di una Stella
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Esplora come la massa iniziale determina il destino finale di una stella
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (Mobile) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Esperimenti -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="equilibrium" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Equilibrio Stellare
+                </button>
+                <button data-tab="sunlike" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Stelle come il Sole
+                </button>
+                <button data-tab="supernova" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Supernova e Stelle Massicce
+                </button>
+                <button data-tab="remnants" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Stella di Neutroni o Buco Nero?
+                </button>
+            </nav>
+
+            <!-- Controlli globali (Desktop) -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Spiegazioni -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Equilibrio Idrostatico nella Stella</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[55%] text-right">
+                        Regola massa e combustibile o simula l'esaurimento
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[350px] sm:h-[440px] lg:h-[515px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa sta succedendo?" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa sta succedendo?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Curiosità scientifica reale -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * EVOLUZIONE STELLARE: LA FINE DI UNA STELLA
+     * Laboratorio educativo interattivo a file singolo in lingua italiana.
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. RIFERIMENTI DOM E STATO GLOBALE
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'equilibrium', // 'equilibrium' | 'sunlike' | 'supernova' | 'remnants'
+            paused: false,
+            width: 800,
+            height: 500,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            time: 0
+        };
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO MODULI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            equilibrium: {
+                title: '1. Equilibrio Idrostatico nella Stella',
+                hint: 'Regola massa e combustibile o simula l\'esaurimento nel nucleo',
+                heading: 'Cosa sta succedendo? La sfida tra gravità e fusione nucleare',
+                body: `
+                    <p>Per milioni o miliardi di anni, una stella vive in <strong>equilibrio idrostatico</strong>: due forze opposte si bilanciano esattamente. Da un lato c'è la <strong>gravità</strong> (frecce viola), che attira tutta la materia verso il centro cercando di schiacciare la stella.</p>
+                    <p>Dall'altro c'è la <strong>pressione termica e di radiazione</strong> (frecce ambra) prodotta dalle reazioni di fusione nucleare nel nucleo, dove l'idrogeno si trasforma in elio a milioni di gradi. Quando il combustibile nucleare si esaurisce, la pressione interna crolla e la gravità prende il sopravvento, innescando il <strong>collasso del nucleo</strong>.</p>
+                `,
+                didYouKnow: 'Più una stella è massiccia, più la gravità schiaccia il suo nucleo aumentando temperatura e pressione: per questo una stella da 20 masse solari brucia il proprio combustibile in appena 10 milioni di anni, mentre il Sole (1 M☉) ha carburante sufficiente per circa 10 miliardi di anni.'
+            },
+            sunlike: {
+                title: '2. Evoluzione di Stelle come il Sole (0,5 – 8 M☉)',
+                hint: 'Trascina l\'avanzamento della vita stellare o seleziona una fase',
+                heading: 'Cosa sta succedendo? Da Gigante Rossa a Nana Bianca',
+                body: `
+                    <p>Quando una stella di massa piccola o media (fino a circa <strong>8 masse solari</strong>) esaurisce l'idrogeno nel nucleo, il centro si contrae e si scalda mentre gli strati esterni si gonfiano enormemente: la stella diventa una <strong>Gigante Rossa</strong>, con una superficie più fredda ma un raggio decine o centinaia di volte più grande.</p>
+                    <p>Esaurito anche l'elio, la stella non ha massa sufficiente per innescare nuove fusioni: gli strati esterni si staccano dolcemente formando una <strong>Nebulosa Planetaria</strong>, mentre al centro resta scoperto il nucleo caldo di carbonio e ossigeno, una <strong>Nana Bianca</strong> grande quanto la Terra.</p>
+                `,
+                didYouKnow: 'Tra circa 5 miliardi di anni il Sole diventerà una Gigante Rossa così estesa da inghiottire Mercurio, Venere e probabilmente anche la Terra. La Nana Bianca che resterà al suo posto avrà circa metà della massa attuale del Sole racchiusa in un volume pari a quello del nostro pianeta: un cucchiaino della sua materia peserebbe circa 5 tonnellate.'
+            },
+            supernova: {
+                title: '3. Stelle Massicce (> 8 M☉) e Supernova di Tipo II',
+                hint: 'Osserva gli strati a cipolla e innesca il collasso del nucleo di Ferro',
+                heading: 'Cosa sta succedendo? Il muro del Ferro e l\'onda d\'urto',
+                body: `
+                    <p>Nelle stelle con massa superiore a <strong>8 M☉</strong>, la temperatura del nucleo è così alta da fondere elementi sempre più pesanti in gusci concentrici "a cipolla": idrogeno, elio, carbonio, neon, ossigeno e silicio, fino a formare un <strong>nucleo di Ferro (Fe)</strong>.</p>
+                    <p>La fusione del ferro <strong>assorbe energia invece di produrla</strong>. Privato del sostegno della pressione, il nucleo collassa in meno di un secondo; la materia esterna precipita verso il centro, rimbalza sul nucleo ultra-compatto e genera un'esplosione di <strong>Supernova</strong> che disperde nello spazio gli elementi chimici essenziali per nuovi pianeti e per la vita.</p>
+                `,
+                didYouKnow: 'Quasi tutto il calcio delle nostre ossa, il ferro del nostro sangue e l\'ossigeno che respiriamo sono stati forgiati all\'interno di antiche stelle massicce e disseminati nella galassia dalle esplosioni di supernova. Per pochi giorni, una singola supernova può brillare quanto un\'intera galassia di cento miliardi di stelle.'
+            },
+            remnants: {
+                title: '4. Il Destino del Nucleo: Stella di Neutroni o Buco Nero?',
+                hint: 'Sposta la massa iniziale oltre la soglia di 20 M☉ per confrontare i residui',
+                heading: 'Cosa sta succedendo? Oltre il limite della materia',
+                body: `
+                    <p>Dopo l'esplosione di supernova, ciò che rimane del nucleo centrale dipende dalla massa iniziale della stella. Se la stella aveva tra <strong>8 e 20 M☉</strong>, la pressione dei neutroni arresta il collasso formando una <strong>Stella di Neutroni</strong>: una sfera di appena ~20 km di diametro che ruota decine di volte al secondo emettendo fasci radio (<strong>Pulsar</strong>).</p>
+                    <p>Se invece la stella iniziale superava circa <strong>20 M☉</strong> (e il nucleo residuo supera il <em>limite di Tolman-Oppenheimer-Volkoff</em> di ~2,2–3 M☉), nessuna forza conosciuta può fermare la gravità: il nucleo sprofonda oltre l'<strong>orizzonte degli eventi</strong>, dando origine a un <strong>Buco Nero Stellare</strong>.</p>
+                `,
+                didYouKnow: 'In una Stella di Neutroni la gravità è così intensa da schiacciare protoni ed elettroni insieme fino a trasformarli in neutroni: l\'intera massa di 1,5 Soli viene compressa nel diametro di una città (circa 20 km). In un Buco Nero Stellare, invece, la velocità di fuga all\'orizzonte degli eventi supera la velocità della luce (c = 299.792 km/s), rendendo impossibile la fuga persino ai fotoni.'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO MODULI INTERATTIVI
+        // =========================================================================
+
+        // --- TAB 1: EQUILIBRIO STELLARE ---
+        const simEquilibrium = {
+            mass: 1.0,             // 0.5 .. 30.0 M_sun
+            fuel: 100,             // 0 .. 100 %
+            simulatingBurn: false, // Se true, il combustibile scende automaticamente
+            collapseProgress: 0,   // 0 .. 1 quando fuel === 0
+            pulsePhase: 0,
+            init() {
+                this.simulatingBurn = false;
+                this.collapseProgress = 0;
+                this.pulsePhase = 0;
+            },
+            startDepletion() {
+                if (this.fuel <= 5) {
+                    this.fuel = 100;
+                    this.collapseProgress = 0;
+                }
+                this.simulatingBurn = true;
+            },
+            getCoreTempMK() {
+                // Temperatura centrale approssimata in milioni di Kelvin (MK)
+                const baseTemp = 15 * Math.pow(this.mass, 0.48);
+                if (this.fuel > 0) {
+                    return baseTemp * (0.85 + 0.15 * (this.fuel / 100));
+                }
+                // Durante il collasso gravitazionale il nucleo si riscalda per compressione
+                return baseTemp * (1 + this.collapseProgress * 3.2);
+            },
+            update(dt) {
+                this.pulsePhase += dt * 3.0;
+
+                if (this.simulatingBurn) {
+                    // Più è massiccia, più velocemente brucia il combustibile nella simulazione
+                    const burnRate = 18 + Math.pow(this.mass, 0.55) * 4.5;
+                    this.fuel = Math.max(0, this.fuel - burnRate * dt);
+                    if (this.fuel === 0) {
+                        this.simulatingBurn = false;
+                    }
+                }
+
+                if (this.fuel <= 0) {
+                    this.collapseProgress = Math.min(1, this.collapseProgress + dt * 0.65);
+                } else {
+                    this.collapseProgress = Math.max(0, this.collapseProgress - dt * 1.4);
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const cx = w * 0.5;
+                const cy = h * 0.49;
+
+                // Raggio base proporzionale alla massa (scala logaritmica/potenza visiva)
+                const baseRadius = Math.min(w, h) * (0.14 + Math.pow(this.mass / 30, 0.45) * 0.17);
+                const fuelRatio = this.fuel / 100;
+
+                // Se fuel == 0, la stella collassa verso il centro
+                const currentRadius = baseRadius * (1 - this.collapseProgress * 0.64) + Math.sin(this.pulsePhase) * (fuelRatio > 0 ? 1.5 : 0);
+                const coreRadius = currentRadius * (0.34 - this.collapseProgress * 0.12);
+
+                // Colore della stella in base alla massa (da arancio-rosso a bianco-azzurro)
+                let starColorInner, starColorOuter, glowColor;
+                if (this.mass < 0.85) {
+                    starColorInner = '#fde047';
+                    starColorOuter = '#ea580c';
+                    glowColor = 'rgba(234, 88, 12, 0.22)';
+                } else if (this.mass < 3.0) {
+                    starColorInner = '#fef9c3';
+                    starColorOuter = '#f59e0b';
+                    glowColor = 'rgba(251, 191, 36, 0.25)';
+                } else if (this.mass < 10.0) {
+                    starColorInner = '#ffffff';
+                    starColorOuter = '#e0f2fe';
+                    glowColor = 'rgba(186, 230, 253, 0.28)';
+                } else {
+                    starColorInner = '#ffffff';
+                    starColorOuter = '#38bdf8';
+                    glowColor = 'rgba(56, 189, 248, 0.32)';
+                }
+
+                // Alone esterno della stella
+                const haloGrad = ctx.createRadialGradient(cx, cy, currentRadius * 0.6, cx, cy, currentRadius * 1.65);
+                haloGrad.addColorStop(0, glowColor);
+                haloGrad.addColorStop(1, 'rgba(7, 9, 14, 0)');
+                ctx.fillStyle = haloGrad;
+                ctx.beginPath();
+                ctx.arc(cx, cy, currentRadius * 1.65, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Corpo della stella
+                const bodyGrad = ctx.createRadialGradient(cx, cy, coreRadius * 0.5, cx, cy, currentRadius);
+                bodyGrad.addColorStop(0, starColorInner);
+                bodyGrad.addColorStop(0.65, starColorOuter);
+                bodyGrad.addColorStop(1, 'rgba(251, 146, 60, 0.85)');
+                ctx.fillStyle = bodyGrad;
+                ctx.beginPath();
+                ctx.arc(cx, cy, currentRadius, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Nucleo interno tratteggiato (zona di fusione)
+                ctx.fillStyle = fuelRatio > 0
+                    ? `rgba(255, 255, 255, ${0.25 + fuelRatio * 0.45})`
+                    : 'rgba(251, 113, 133, 0.45)';
+                ctx.beginPath();
+                ctx.arc(cx, cy, coreRadius, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = fuelRatio > 0 ? 'rgba(251, 191, 36, 0.85)' : '#fb7185';
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([4, 3]);
+                ctx.beginPath();
+                ctx.arc(cx, cy, coreRadius, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Frecce vettoriali radiali:
+                // 1) Gravità (verso l'interno, viola/rosa #a78bfa / #fb7185)
+                // 2) Pressione termica/radiazione (verso l'esterno, ambra/ciano #fbbf24 / #38bdf8)
+                const numArrows = 8;
+                const gravStrength = 26 + (this.mass / 30) * 24 + this.collapseProgress * 16;
+                const pressureStrength = fuelRatio > 0
+                    ? (26 + (this.mass / 30) * 24) * (0.2 + 0.8 * fuelRatio)
+                    : Math.max(0, (1 - this.collapseProgress * 1.4) * 14);
+
+                for (let i = 0; i < numArrows; i++) {
+                    const angle = (i / numArrows) * Math.PI * 2 + Math.PI / 8;
+                    const cosA = Math.cos(angle);
+                    const sinA = Math.sin(angle);
+
+                    // Freccia Gravità (esterna, punta verso il centro)
+                    const gTipR = currentRadius + 10;
+                    const gTailR = gTipR + gravStrength;
+                    this.drawVectorArrow(
+                        cx + cosA * gTailR,
+                        cy + sinA * gTailR,
+                        cx + cosA * gTipR,
+                        cy + sinA * gTipR,
+                        this.fuel === 0 ? '#fb7185' : '#a78bfa',
+                        2.4
+                    );
+
+                    // Freccia Pressione di Radiazione (interna, punta verso l'esterno)
+                    if (pressureStrength > 3) {
+                        const pTailR = coreRadius + 6;
+                        const pTipR = pTailR + pressureStrength;
+                        this.drawVectorArrow(
+                            cx + cosA * pTailR,
+                            cy + sinA * pTailR,
+                            cx + cosA * pTipR,
+                            cy + sinA * pTipR,
+                            '#38bdf8',
+                            2.4
+                        );
+                    }
+                }
+
+                // Legenda vettori in alto a sinistra
+                ctx.textAlign = 'left';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillStyle = this.fuel === 0 ? '#fb7185' : '#a78bfa';
+                ctx.fillText('● Gravità (verso il centro)', 18, 26);
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText('● Pressione di radiazione (verso l\'esterno)', 18, 44);
+
+                // Etichetta stato al centro/basso del canvas
+                const statusBoxW = Math.min(430, w * 0.88);
+                const statusBoxH = 44;
+                const sbX = cx - statusBoxW / 2;
+                const sbY = h - statusBoxH - 14;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.9)';
+                ctx.strokeStyle = this.fuel === 0 ? '#fb7185' : '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(sbX, sbY, statusBoxW, statusBoxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.font = '600 12px Inter, sans-serif';
+                if (this.fuel === 0) {
+                    ctx.fillStyle = '#fb7185';
+                    ctx.fillText('Combustibile esaurito: la gravità prevale e il nucleo collassa!', cx, sbY + 26);
+                } else if (this.fuel < 25) {
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.fillText('Combustibile in esaurimento: equilibrio instabile', cx, sbY + 26);
+                } else {
+                    ctx.fillStyle = '#34d399';
+                    ctx.fillText('Equilibrio Idrostatico: Gravità = Pressione interna', cx, sbY + 26);
+                }
+            },
+            drawVectorArrow(x1, y1, x2, y2, color, width) {
+                const headLen = 7;
+                const dx = x2 - x1;
+                const dy = y2 - y1;
+                const angle = Math.atan2(dy, dx);
+
+                ctx.strokeStyle = color;
+                ctx.fillStyle = color;
+                ctx.lineWidth = width;
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(x2, y2);
+                ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+                ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+                ctx.closePath();
+                ctx.fill();
+            }
+        };
+
+        // --- TAB 2: STELLE COME IL SOLE (0.5 - 8 M_sun) ---
+        const simSunLike = {
+            progress: 0,      // 0 .. 100 %
+            autoPlay: false,
+            init() {
+                this.progress = 0;
+                this.autoPlay = false;
+            },
+            startEvolution() {
+                if (this.progress >= 99) this.progress = 0;
+                this.autoPlay = true;
+            },
+            setStage(pct) {
+                this.autoPlay = false;
+                this.progress = pct;
+            },
+            getStageInfo() {
+                const p = this.progress;
+                if (p < 35) {
+                    const t = p / 35;
+                    return {
+                        name: 'Sequenza Principale',
+                        radiusSolar: 1.0 + t * 0.4,
+                        tempK: Math.round(5778 - t * 350),
+                        desc: 'Fusione stabile di Idrogeno in Elio nel nucleo'
+                    };
+                } else if (p < 68) {
+                    const t = (p - 35) / 33;
+                    return {
+                        name: 'Gigante Rossa',
+                        radiusSolar: 1.4 + t * 98.6, // Fino a 100 R_sun
+                        tempK: Math.round(5428 - t * 2128), // Scende a ~3300 K
+                        desc: 'Gli strati esterni si espandono e si raffreddano; nucleo di Elio/Carbonio'
+                    };
+                } else if (p < 88) {
+                    const t = (p - 68) / 20;
+                    return {
+                        name: 'Nebulosa Planetaria',
+                        radiusSolar: 100 * (1 - t * 0.99),
+                        tempK: Math.round(3300 + t * 45000),
+                        desc: 'Espulsione degli strati esterni ionizzati dal nucleo caldo'
+                    };
+                } else {
+                    const t = (p - 88) / 12;
+                    return {
+                        name: 'Nana Bianca',
+                        radiusSolar: 0.01, // ~1% del raggio solare (dimensioni terrestri)
+                        tempK: Math.round(48000 - t * 23000),
+                        desc: 'Nucleo degenere di Carbonio e Ossigeno in lento raffreddamento'
+                    };
+                }
+            },
+            update(dt) {
+                if (this.autoPlay) {
+                    this.progress += dt * 9.5;
+                    if (this.progress >= 100) {
+                        this.progress = 100;
+                        this.autoPlay = false;
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const cx = w * 0.5;
+                const cy = h * 0.46;
+                const p = this.progress;
+                const maxDim = Math.min(w, h);
+
+                // Calcolo visuale fluido tra le 4 fasi
+                if (p < 35) {
+                    // Fase 1: Sequenza Principale (Stella giallo-bianca stabile)
+                    const t = p / 35;
+                    const r = maxDim * (0.11 + t * 0.025);
+                    this.drawStarSphere(cx, cy, r, '#fef9c3', '#f59e0b', 'rgba(251, 191, 36, 0.25)', r * 0.32);
+                } else if (p < 68) {
+                    // Fase 2: Espansione in Gigante Rossa
+                    const t = (p - 35) / 33;
+                    const r = maxDim * (0.135 + t * 0.24);
+                    this.drawStarSphere(cx, cy, r, '#fed7aa', '#dc2626', 'rgba(239, 68, 68, 0.26)', maxDim * 0.042);
+                } else {
+                    // Fase 3 & 4: Nebulosa Planetaria in espansione + Nana Bianca al centro
+                    const nebT = (p - 68) / 32; // 0 .. 1
+                    const envelopeR = maxDim * (0.375 + nebT * 0.34);
+                    const envelopeAlpha = Math.max(0.08, 0.85 * (1 - nebT * 0.85));
+
+                    // Guscio esterno (rossastro/magenta)
+                    const nebGradOuter = ctx.createRadialGradient(cx, cy, envelopeR * 0.45, cx, cy, envelopeR);
+                    nebGradOuter.addColorStop(0, 'rgba(56, 189, 248, 0)');
+                    nebGradOuter.addColorStop(0.55, `rgba(52, 211, 153, ${envelopeAlpha * 0.45})`);
+                    nebGradOuter.addColorStop(0.82, `rgba(251, 113, 133, ${envelopeAlpha * 0.65})`);
+                    nebGradOuter.addColorStop(1, 'rgba(7, 9, 14, 0)');
+
+                    ctx.fillStyle = nebGradOuter;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, envelopeR, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Anello ionizzato interno (ciano/smeraldo)
+                    ctx.strokeStyle = `rgba(56, 189, 248, ${envelopeAlpha * 0.75})`;
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, envelopeR * 0.72, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    // Nana Bianca compatta e luminosissima al centro
+                    const wdRadius = Math.max(7, maxDim * 0.022);
+                    const wdGlow = ctx.createRadialGradient(cx, cy, 1, cx, cy, wdRadius * 3.8);
+                    wdGlow.addColorStop(0, 'rgba(224, 242, 254, 0.95)');
+                    wdGlow.addColorStop(0.4, 'rgba(56, 189, 248, 0.45)');
+                    wdGlow.addColorStop(1, 'rgba(7, 9, 14, 0)');
+                    ctx.fillStyle = wdGlow;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, wdRadius * 3.8, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, wdRadius, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Indicatore Nana Bianca
+                    ctx.strokeStyle = 'rgba(186, 230, 253, 0.6)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(cx + wdRadius + 4, cy - wdRadius - 4);
+                    ctx.lineTo(cx + 52, cy - 36);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#bae6fd';
+                    ctx.font = '600 11px Inter, sans-serif';
+                    ctx.textAlign = 'left';
+                    ctx.fillText('Nana Bianca (~12.000 km)', cx + 56, cy - 33);
+                }
+
+                // Barra di avanzamento fasi in basso nel canvas
+                const info = this.getStageInfo();
+                const boxW = Math.min(480, w * 0.9);
+                const boxH = 54;
+                const bx = cx - boxW / 2;
+                const by = h - boxH - 14;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.9)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(`Fase: ${info.name}`, cx, by + 21);
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(info.desc, cx, by + 40);
+            },
+            drawStarSphere(cx, cy, radius, innerCol, outerCol, glowCol, coreR) {
+                const halo = ctx.createRadialGradient(cx, cy, radius * 0.7, cx, cy, radius * 1.45);
+                halo.addColorStop(0, glowCol);
+                halo.addColorStop(1, 'rgba(7, 9, 14, 0)');
+                ctx.fillStyle = halo;
+                ctx.beginPath();
+                ctx.arc(cx, cy, radius * 1.45, 0, Math.PI * 2);
+                ctx.fill();
+
+                const grad = ctx.createRadialGradient(cx, cy, coreR * 0.4, cx, cy, radius);
+                grad.addColorStop(0, innerCol);
+                grad.addColorStop(0.75, outerCol);
+                grad.addColorStop(1, outerCol);
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Nucleo interno tratteggiato
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+                ctx.lineWidth = 1.2;
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+        };
+
+        // --- TAB 3: SUPERNOVA E STELLE MASSICCE (> 8 M_sun) ---
+        const simSupernova = {
+            mass: 18,            // 8 .. 40 M_sun
+            slowMo: false,
+            state: 'onion',      // 'onion' | 'imploding' | 'exploding' | 'remnant'
+            timer: 0,
+            debris: [],
+            init() {
+                this.state = 'onion';
+                this.timer = 0;
+                this.debris = [];
+            },
+            triggerCollapse() {
+                this.state = 'imploding';
+                this.timer = 0;
+                // Genera particelle dei resti di supernova arricchiti di elementi pesanti
+                const elements = [
+                    { sym: 'Fe', col: '#fb7185' },
+                    { sym: 'Si', col: '#a78bfa' },
+                    { sym: 'O', col: '#38bdf8' },
+                    { sym: 'C', col: '#34d399' },
+                    { sym: 'He', col: '#fbbf24' }
+                ];
+                this.debris = [];
+                for (let i = 0; i < 65; i++) {
+                    const angle = (i / 65) * Math.PI * 2 + (Math.random() - 0.5) * 0.15;
+                    const speed = 90 + Math.random() * 190;
+                    const el = elements[i % elements.length];
+                    this.debris.push({
+                        angle,
+                        speed,
+                        size: 2.2 + Math.random() * 2.8,
+                        sym: el.sym,
+                        col: el.col,
+                        showLabel: i % 9 === 0
+                    });
+                }
+            },
+            update(dt) {
+                const speedFactor = this.slowMo ? 0.35 : 1.0;
+                const step = dt * speedFactor;
+
+                if (this.state === 'imploding') {
+                    this.timer += step;
+                    if (this.timer >= 0.95) {
+                        this.state = 'exploding';
+                        this.timer = 0;
+                    }
+                } else if (this.state === 'exploding') {
+                    this.timer += step;
+                    if (this.timer >= 3.2) {
+                        this.state = 'remnant';
+                    }
+                } else if (this.state === 'remnant') {
+                    this.timer += step;
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const cx = w * 0.44;
+                const cy = h * 0.48;
+                const maxR = Math.min(w * 0.36, h * 0.37);
+
+                // Strati concentrici "a cipolla" della supergigante
+                const shells = [
+                    { name: 'Idrogeno (H)', ratio: 1.0, fill: 'rgba(239, 68, 68, 0.25)', stroke: '#f87171' },
+                    { name: 'Elio (He)', ratio: 0.74, fill: 'rgba(251, 191, 36, 0.28)', stroke: '#fbbf24' },
+                    { name: 'Carbonio / Ossigeno (C, O)', ratio: 0.52, fill: 'rgba(52, 211, 153, 0.30)', stroke: '#34d399' },
+                    { name: 'Silicio (Si)', ratio: 0.32, fill: 'rgba(56, 189, 248, 0.35)', stroke: '#38bdf8' },
+                    { name: 'Nucleo di Ferro (Fe)', ratio: 0.16, fill: 'rgba(167, 139, 250, 0.75)', stroke: '#c4b5fd' }
+                ];
+
+                if (this.state === 'onion' || this.state === 'imploding') {
+                    const implodeT = this.state === 'imploding' ? Math.min(1, this.timer / 0.95) : 0;
+
+                    // Disegna gli strati dall'esterno verso l'interno
+                    shells.forEach((s, idx) => {
+                        const isIronCore = idx === shells.length - 1;
+                        const shrink = isIronCore ? (1 - implodeT * 0.78) : (1 - implodeT * 0.22);
+                        const r = maxR * s.ratio * shrink;
+
+                        ctx.fillStyle = s.fill;
+                        ctx.strokeStyle = s.stroke;
+                        ctx.lineWidth = isIronCore ? 2 : 1.4;
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, Math.max(4, r), 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+                    });
+
+                    // Legenda strati a destra (se c'è spazio sufficiente)
+                    if (w > 460) {
+                        const legX = cx + maxR + 22;
+                        let legY = cy - 68;
+                        ctx.textAlign = 'left';
+                        ctx.font = '600 11px Inter, sans-serif';
+                        ctx.fillStyle = '#e2e8f0';
+                        ctx.fillText('Strati di fusione:', legX, legY - 18);
+
+                        shells.forEach((s) => {
+                            ctx.fillStyle = s.stroke;
+                            ctx.beginPath();
+                            ctx.arc(legX + 5, legY - 4, 4.5, 0, Math.PI * 2);
+                            ctx.fill();
+
+                            ctx.fillStyle = '#cbd5e1';
+                            ctx.font = '11px Inter, sans-serif';
+                            ctx.fillText(s.name, legX + 16, legY);
+                            legY += 24;
+                        });
+                    }
+
+                    if (this.state === 'imploding') {
+                        ctx.textAlign = 'center';
+                        ctx.fillStyle = '#fb7185';
+                        ctx.font = '600 13px Inter, sans-serif';
+                        ctx.fillText('COLLASSO DEL NUCLEO DI FERRO IN CORSO...', cx, h - 22);
+                    }
+                } else {
+                    // Stato 'exploding' o 'remnant': Onda d'urto ed espulsione dei resti
+                    const t = this.timer;
+                    const shockR = Math.min(Math.max(w, h) * 0.75, 25 + t * 185);
+                    const flashAlpha = Math.max(0, 1 - t * 1.6);
+
+                    // Lampo iniziale accecante al rimbalzo
+                    if (flashAlpha > 0.01) {
+                        const flashGrad = ctx.createRadialGradient(cx, cy, 2, cx, cy, maxR * 1.5);
+                        flashGrad.addColorStop(0, `rgba(255, 255, 255, ${flashAlpha})`);
+                        flashGrad.addColorStop(0.4, `rgba(56, 189, 248, ${flashAlpha * 0.65})`);
+                        flashGrad.addColorStop(1, 'rgba(7, 9, 14, 0)');
+                        ctx.fillStyle = flashGrad;
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, maxR * 1.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    // Fronte dell'onda d'urto principale
+                    const shockAlpha = Math.max(0.12, 0.9 - t * 0.22);
+                    ctx.strokeStyle = `rgba(56, 189, 248, ${shockAlpha})`;
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, shockR, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    // Seconda onda interna (materiale espulso caldo)
+                    ctx.strokeStyle = `rgba(251, 113, 133, ${shockAlpha * 0.75})`;
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, shockR * 0.76, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    // Particelle ed elementi pesanti lanciati nello spazio
+                    this.debris.forEach((p) => {
+                        const dist = 12 + t * p.speed;
+                        const px = cx + Math.cos(p.angle) * dist;
+                        const py = cy + Math.sin(p.angle) * dist;
+
+                        ctx.fillStyle = p.col;
+                        ctx.beginPath();
+                        ctx.arc(px, py, p.size, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        if (p.showLabel && dist < Math.min(w, h) * 0.45) {
+                            ctx.font = '600 10px "JetBrains Mono", monospace';
+                            ctx.textAlign = 'left';
+                            ctx.fillText(p.sym, px + 6, py + 3);
+                        }
+                    });
+
+                    // Oggetto compatto residuo al centro
+                    ctx.fillStyle = this.mass >= 20 ? '#000000' : '#ffffff';
+                    ctx.strokeStyle = this.mass >= 20 ? '#fbbf24' : '#38bdf8';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#bae6fd';
+                    ctx.font = '600 12px Inter, sans-serif';
+                    const outcomeLabel = this.mass >= 20
+                        ? 'Supernova completata → Nucleo collassato in Buco Nero Stellare'
+                        : 'Supernova completata → Nucleo residuo: Stella di Neutroni';
+                    ctx.fillText(outcomeLabel, w * 0.5, h - 18);
+                }
+            }
+        };
+
+        // --- TAB 4: STELLA DI NEUTRONI O BUCO NERO? ---
+        const simRemnants = {
+            initialMass: 12, // 8 .. 40 M_sun (soglia a 20 M_sun)
+            spinAngle: 0,
+            diskAngle: 0,
+            init() {
+                this.spinAngle = 0;
+                this.diskAngle = 0;
+            },
+            isBlackHole() {
+                return this.initialMass >= 20;
+            },
+            update(dt) {
+                // La pulsar ruota molto velocemente
+                this.spinAngle += dt * 7.5;
+                this.diskAngle += dt * 1.4;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const cx = w * 0.5;
+                const cy = h * 0.45;
+                const isBH = this.isBlackHole();
+
+                if (!isBH) {
+                    this.drawPulsar(cx, cy, w, h);
+                } else {
+                    this.drawBlackHole(cx, cy, w, h);
+                }
+
+                // Riquadro comparativo dimensioni in basso
+                const boxW = Math.min(470, w * 0.9);
+                const boxH = 54;
+                const bx = cx - boxW / 2;
+                const by = h - boxH - 14;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = isBH ? '#fbbf24' : '#38bdf8';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                if (!isBH) {
+                    const nsMass = (1.35 + ((this.initialMass - 8) / 12) * 0.75).toFixed(2);
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.font = '600 12px Inter, sans-serif';
+                    ctx.fillText(`Stella di Neutroni / Pulsar (Massa nucleo: ~${nsMass} M☉)`, cx, by + 21);
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '11px Inter, sans-serif';
+                    ctx.fillText('Diametro ~20 km (grande quanto una città) · Rotazione rapidissima', cx, by + 40);
+                } else {
+                    const bhMass = (3.2 + ((this.initialMass - 20) / 20) * 11.8).toFixed(1);
+                    const schwarzschildKm = Math.round(bhMass * 5.9); // Diametro 2*Rs ≈ 5.9 km per M_sun
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = '600 12px Inter, sans-serif';
+                    ctx.fillText(`Buco Nero Stellare (Massa nucleo: ~${bhMass} M☉)`, cx, by + 21);
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '11px Inter, sans-serif';
+                    ctx.fillText(`Diametro Orizzonte degli Eventi: ~${schwarzschildKm} km · Velocità di fuga > c`, cx, by + 40);
+                }
+            },
+            drawPulsar(cx, cy, w, h) {
+                const maxR = Math.min(w, h) * 0.34;
+                const nsRadius = 22;
+
+                // Linee di campo magnetico inclinate rispetto all'asse di rotazione
+                const magTilt = Math.sin(this.spinAngle) * 0.42;
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(magTilt);
+
+                ctx.strokeStyle = 'rgba(167, 139, 250, 0.35)';
+                ctx.lineWidth = 1.3;
+                for (let loop = 1; loop <= 3; loop++) {
+                    const rx = 38 * loop;
+                    const ry = 24 * loop;
+                    ctx.beginPath();
+                    ctx.ellipse(-rx * 0.75, 0, rx, ry, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.ellipse(rx * 0.75, 0, rx, ry, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                // Fasci conici di radiazione elettromagnetica (effetto faro)
+                const beamLen = maxR * 1.15;
+                const beamSpread = 0.22;
+
+                const gradBeam1 = ctx.createLinearGradient(0, 0, 0, -beamLen);
+                gradBeam1.addColorStop(0, 'rgba(56, 189, 248, 0.75)');
+                gradBeam1.addColorStop(1, 'rgba(56, 189, 248, 0)');
+                ctx.fillStyle = gradBeam1;
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(-Math.sin(beamSpread) * beamLen, -beamLen);
+                ctx.lineTo(Math.sin(beamSpread) * beamLen, -beamLen);
+                ctx.closePath();
+                ctx.fill();
+
+                const gradBeam2 = ctx.createLinearGradient(0, 0, 0, beamLen);
+                gradBeam2.addColorStop(0, 'rgba(56, 189, 248, 0.75)');
+                gradBeam2.addColorStop(1, 'rgba(56, 189, 248, 0)');
+                ctx.fillStyle = gradBeam2;
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(-Math.sin(beamSpread) * beamLen, beamLen);
+                ctx.lineTo(Math.sin(beamSpread) * beamLen, beamLen);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.restore();
+
+                // Sfera della Stella di Neutroni
+                const nsGlow = ctx.createRadialGradient(cx, cy, nsRadius * 0.4, cx, cy, nsRadius * 2.3);
+                nsGlow.addColorStop(0, 'rgba(186, 230, 253, 0.9)');
+                nsGlow.addColorStop(0.5, 'rgba(56, 189, 248, 0.35)');
+                nsGlow.addColorStop(1, 'rgba(7, 9, 14, 0)');
+                ctx.fillStyle = nsGlow;
+                ctx.beginPath();
+                ctx.arc(cx, cy, nsRadius * 2.3, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#e0f2fe';
+                ctx.beginPath();
+                ctx.arc(cx, cy, nsRadius, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Scala di confronto con una città (~20 km)
+                this.drawCityScaleBar(cx, cy, nsRadius * 2, 'Scala: ~20 km (dimensione di una città)');
+            },
+            drawBlackHole(cx, cy, w, h) {
+                const bhMass = 3.2 + ((this.initialMass - 20) / 20) * 11.8;
+                const ehRadius = 24 + (bhMass - 3.2) * 1.4; // Raggio Orizzonte degli Eventi
+
+                // Griglia spaziale deformata dalla gravità attorno al buco nero
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.13)';
+                ctx.lineWidth = 1;
+                for (let r = ehRadius + 24; r <= Math.min(w, h) * 0.44; r += 26) {
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                // Disco di accrescimento (parte posteriore curva per lente gravitazionale)
+                ctx.save();
+                ctx.translate(cx, cy);
+
+                // Alone superiore/inferiore del disco piegato dalla relatività generale
+                const lensGrad = ctx.createRadialGradient(0, 0, ehRadius * 1.05, 0, 0, ehRadius * 2.1);
+                lensGrad.addColorStop(0, 'rgba(251, 191, 36, 0.85)');
+                lensGrad.addColorStop(0.55, 'rgba(234, 88, 12, 0.35)');
+                lensGrad.addColorStop(1, 'rgba(7, 9, 14, 0)');
+                ctx.fillStyle = lensGrad;
+                ctx.beginPath();
+                ctx.arc(0, 0, ehRadius * 2.1, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Anello del disco di accrescimento orizzontale
+                ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, ehRadius * 3.1, ehRadius * 0.65, -0.14, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.strokeStyle = 'rgba(249, 115, 22, 0.65)';
+                ctx.lineWidth = 9;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, ehRadius * 2.6, ehRadius * 0.52, -0.14, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Ombra del Buco Nero (Orizzonte degli Eventi)
+                ctx.fillStyle = '#030407';
+                ctx.beginPath();
+                ctx.arc(0, 0, ehRadius, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Anello fotonico luminoso sul bordo dell'orizzonte degli eventi
+                ctx.strokeStyle = '#fef08a';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(0, 0, ehRadius + 1, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.restore();
+
+                // Etichetta Orizzonte degli Eventi
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(cx + ehRadius * 0.7, cy - ehRadius * 0.7);
+                ctx.lineTo(cx + ehRadius + 42, cy - ehRadius - 26);
+                ctx.stroke();
+
+                ctx.fillStyle = '#fde047';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Orizzonte degli Eventi', cx + ehRadius + 46, cy - ehRadius - 23);
+            },
+            drawCityScaleBar(cx, cy, pixelWidth, label) {
+                const y = cy + 52;
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(cx - pixelWidth / 2, y - 4);
+                ctx.lineTo(cx - pixelWidth / 2, y + 4);
+                ctx.moveTo(cx - pixelWidth / 2, y);
+                ctx.lineTo(cx + pixelWidth / 2, y);
+                ctx.moveTo(cx + pixelWidth / 2, y - 4);
+                ctx.lineTo(cx + pixelWidth / 2, y + 4);
+                ctx.stroke();
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(label, cx, y + 16);
+            }
+        };
+
+        // =========================================================================
+        // 4. CONTROLLI DINAMICI E TELEMETRIA PER CIASCUNA SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'equilibrium') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="eq-mass-slider" class="font-medium text-slate-300">Massa della Stella</label>
+                            <span id="eq-mass-val" class="font-mono text-accent-cyan">${simEquilibrium.mass.toFixed(1)} M☉</span>
+                        </div>
+                        <input id="eq-mass-slider" type="range" min="0.5" max="30" step="0.5" value="${simEquilibrium.mass}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="eq-fuel-slider" class="font-medium text-slate-300">Combustibile Nucleare Residuo</label>
+                            <span id="eq-fuel-val" class="font-mono text-accent-amber">${Math.round(simEquilibrium.fuel)}%</span>
+                        </div>
+                        <input id="eq-fuel-slider" type="range" min="0" max="100" step="1" value="${Math.round(simEquilibrium.fuel)}" class="w-full">
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="eq-burn-btn" class="w-full px-4 py-2.5 rounded-lg text-xs font-semibold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-accent-rose transition">
+                            Simula Esaurimento Combustibile
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('eq-mass-slider').addEventListener('input', (e) => {
+                    simEquilibrium.mass = Number(e.target.value);
+                    document.getElementById('eq-mass-val').textContent = `${simEquilibrium.mass.toFixed(1)} M☉`;
+                });
+
+                const fuelSlider = document.getElementById('eq-fuel-slider');
+                fuelSlider.addEventListener('input', (e) => {
+                    simEquilibrium.simulatingBurn = false;
+                    simEquilibrium.fuel = Number(e.target.value);
+                    document.getElementById('eq-fuel-val').textContent = `${Math.round(simEquilibrium.fuel)}%`;
+                });
+
+                document.getElementById('eq-burn-btn').addEventListener('click', () => {
+                    simEquilibrium.startDepletion();
+                });
+            }
+
+            if (tab === 'sunlike') {
+                const stage = simSunLike.getStageInfo();
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="sun-prog-slider" class="font-medium text-slate-300">Avanzamento Vita Stellare</label>
+                            <span id="sun-prog-val" class="font-mono text-accent-amber">${Math.round(simSunLike.progress)}% (${stage.name})</span>
+                        </div>
+                        <input id="sun-prog-slider" type="range" min="0" max="100" step="1" value="${Math.round(simSunLike.progress)}" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button data-stage="10" class="sun-stage-btn px-2.5 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                            Sequenza Principale
+                        </button>
+                        <button data-stage="55" class="sun-stage-btn px-2.5 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                            Gigante Rossa
+                        </button>
+                        <button data-stage="78" class="sun-stage-btn px-2.5 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                            Nebulosa Planetaria
+                        </button>
+                        <button data-stage="96" class="sun-stage-btn px-2.5 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                            Nana Bianca
+                        </button>
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="sun-play-btn" class="w-full px-4 py-2.5 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-accent-amber transition">
+                            Avvia Evoluzione Completa
+                        </button>
+                    </div>
+                `;
+
+                const slider = document.getElementById('sun-prog-slider');
+                slider.addEventListener('input', (e) => {
+                    simSunLike.setStage(Number(e.target.value));
+                    const info = simSunLike.getStageInfo();
+                    document.getElementById('sun-prog-val').textContent = `${Math.round(simSunLike.progress)}% (${info.name})`;
+                });
+
+                document.querySelectorAll('.sun-stage-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const pct = Number(btn.dataset.stage);
+                        simSunLike.setStage(pct);
+                        slider.value = pct;
+                        const info = simSunLike.getStageInfo();
+                        document.getElementById('sun-prog-val').textContent = `${pct}% (${info.name})`;
+                    });
+                });
+
+                document.getElementById('sun-play-btn').addEventListener('click', () => {
+                    simSunLike.startEvolution();
+                });
+            }
+
+            if (tab === 'supernova') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="sn-mass-slider" class="font-medium text-slate-300">Massa Stella Massiccia</label>
+                            <span id="sn-mass-val" class="font-mono text-accent-violet">${simSupernova.mass} M☉</span>
+                        </div>
+                        <input id="sn-mass-slider" type="range" min="8" max="40" step="1" value="${simSupernova.mass}" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                        <button id="sn-trigger-btn" class="px-3.5 py-2.5 rounded-lg text-xs font-semibold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-accent-rose transition">
+                            Innesca Collasso del Nucleo (Supernova)
+                        </button>
+                        <button id="sn-slowmo-btn" class="px-3.5 py-2.5 rounded-lg text-xs font-medium border transition ${simSupernova.slowMo ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-200'}">
+                            Rallentatore: ${simSupernova.slowMo ? 'ATTIVO' : 'OFF'}
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('sn-mass-slider').addEventListener('input', (e) => {
+                    simSupernova.mass = Number(e.target.value);
+                    document.getElementById('sn-mass-val').textContent = `${simSupernova.mass} M☉`;
+                });
+
+                document.getElementById('sn-trigger-btn').addEventListener('click', () => {
+                    simSupernova.triggerCollapse();
+                });
+
+                document.getElementById('sn-slowmo-btn').addEventListener('click', () => {
+                    simSupernova.slowMo = !simSupernova.slowMo;
+                    renderControlsForTab('supernova');
+                });
+            }
+
+            if (tab === 'remnants') {
+                const isBH = simRemnants.isBlackHole();
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="rem-mass-slider" class="font-medium text-slate-300">Massa Iniziale della Stella</label>
+                            <span id="rem-mass-val" class="font-mono ${isBH ? 'text-accent-amber' : 'text-accent-cyan'}">${simRemnants.initialMass} M☉ (${isBH ? 'Buco Nero' : 'Pulsar'})</span>
+                        </div>
+                        <input id="rem-mass-slider" type="range" min="8" max="40" step="1" value="${simRemnants.initialMass}" class="w-full">
+                        <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1">
+                            <span>8 M☉ (Pulsar)</span>
+                            <span class="text-accent-amber">Soglia ~20 M☉</span>
+                            <span>40 M☉ (Buco Nero)</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button id="rem-preset-ns" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${!isBH ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                            12 M☉ → Pulsar
+                        </button>
+                        <button id="rem-preset-bh" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${isBH ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                            30 M☉ → Buco Nero
+                        </button>
+                    </div>
+                `;
+
+                const slider = document.getElementById('rem-mass-slider');
+                slider.addEventListener('input', (e) => {
+                    simRemnants.initialMass = Number(e.target.value);
+                    renderControlsForTab('remnants');
+                });
+
+                document.getElementById('rem-preset-ns').addEventListener('click', () => {
+                    simRemnants.initialMass = 12;
+                    renderControlsForTab('remnants');
+                });
+
+                document.getElementById('rem-preset-bh').addEventListener('click', () => {
+                    simRemnants.initialMass = 30;
+                    renderControlsForTab('remnants');
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+
+            if (tab === 'equilibrium') {
+                // Sincronizza slider se lo svuotamento automatico è in corso
+                if (simEquilibrium.simulatingBurn) {
+                    const fuelSlider = document.getElementById('eq-fuel-slider');
+                    const fuelVal = document.getElementById('eq-fuel-val');
+                    if (fuelSlider && fuelVal) {
+                        fuelSlider.value = Math.round(simEquilibrium.fuel);
+                        fuelVal.textContent = `${Math.round(simEquilibrium.fuel)}%`;
+                    }
+                }
+
+                const tempMK = simEquilibrium.getCoreTempMK().toFixed(1);
+                const stateLabel = simEquilibrium.fuel === 0
+                    ? '<strong class="text-rose-400">Collasso Gravitazionale</strong>'
+                    : '<strong class="text-emerald-300">Equilibrio Stabile</strong>';
+
+                ui.telemetryBar.innerHTML = `
+                    <span>Massa: <strong class="text-sky-300">${simEquilibrium.mass.toFixed(1)} M☉</strong></span>
+                    <span>Temp. nucleo: <strong class="text-amber-300">${tempMK} MK</strong></span>
+                    <span>Stato: ${stateLabel}</span>
+                `;
+            } else if (tab === 'sunlike') {
+                if (simSunLike.autoPlay) {
+                    const slider = document.getElementById('sun-prog-slider');
+                    const valLabel = document.getElementById('sun-prog-val');
+                    const info = simSunLike.getStageInfo();
+                    if (slider && valLabel) {
+                        slider.value = Math.round(simSunLike.progress);
+                        valLabel.textContent = `${Math.round(simSunLike.progress)}% (${info.name})`;
+                    }
+                }
+
+                const info = simSunLike.getStageInfo();
+                const rText = info.radiusSolar < 0.1 ? '0,01 R☉' : `${info.radiusSolar.toFixed(1)} R☉`;
+                ui.telemetryBar.innerHTML = `
+                    <span>Fase: <strong class="text-amber-300">${info.name}</strong></span>
+                    <span>Raggio: <strong class="text-sky-300">${rText}</strong></span>
+                    <span>Temp. superficie: <strong class="text-emerald-300">${info.tempK.toLocaleString('it-IT')} K</strong></span>
+                `;
+            } else if (tab === 'supernova') {
+                let coreElem = 'Ferro (Fe - Fine fusione)';
+                let stateTxt = '<strong class="text-violet-300">Pre-collasso (Strati a cipolla)</strong>';
+                if (simSupernova.state === 'imploding') {
+                    stateTxt = '<strong class="text-rose-400">Implosione del nucleo</strong>';
+                } else if (simSupernova.state === 'exploding') {
+                    coreElem = 'Onda d\'urto (~10⁴⁴ J)';
+                    stateTxt = '<strong class="text-amber-300">Esplosione Supernova II</strong>';
+                } else if (simSupernova.state === 'remnant') {
+                    coreElem = simSupernova.mass >= 20 ? 'Singolarità / Orizzonte' : 'Materia di Neutroni';
+                    stateTxt = '<strong class="text-sky-300">Resto di Supernova</strong>';
+                }
+
+                ui.telemetryBar.innerHTML = `
+                    <span>Nucleo: <strong class="text-sky-300">${coreElem}</strong></span>
+                    <span>Massa: <strong class="text-amber-300">${simSupernova.mass} M☉</strong></span>
+                    <span>Stato: ${stateTxt}</span>
+                `;
+            } else if (tab === 'remnants') {
+                const isBH = simRemnants.isBlackHole();
+                if (!isBH) {
+                    ui.telemetryBar.innerHTML = `
+                        <span>Residuo: <strong class="text-sky-300">Stella di Neutroni (Pulsar)</strong></span>
+                        <span>Diametro: <strong class="text-amber-300">~20 km</strong></span>
+                        <span>Densità: <strong class="text-emerald-300">~5 × 10¹⁷ kg/m³</strong></span>
+                    `;
+                } else {
+                    const bhMass = 3.2 + ((simRemnants.initialMass - 20) / 20) * 11.8;
+                    const diamKm = Math.round(bhMass * 5.9);
+                    ui.telemetryBar.innerHTML = `
+                        <span>Residuo: <strong class="text-amber-300">Buco Nero Stellare</strong></span>
+                        <span>Diametro Orizzonte: <strong class="text-sky-300">~${diamKm} km</strong></span>
+                        <span>Velocità di fuga: <strong class="text-rose-400">&gt; c (Luce)</strong></span>
+                    `;
+                }
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-amber-500/15 border-accent-amber text-amber-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+
+            if (appState.activeTab === 'equilibrium') {
+                simEquilibrium.mass = 1.0;
+                simEquilibrium.fuel = 100;
+                simEquilibrium.init();
+            } else if (appState.activeTab === 'sunlike') {
+                simSunLike.init();
+            } else if (appState.activeTab === 'supernova') {
+                simSupernova.init();
+            } else if (appState.activeTab === 'remnants') {
+                simRemnants.initialMass = 12;
+                simRemnants.init();
+            }
+
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawSpaceBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            ctx.fillStyle = 'rgba(226, 232, 240, 0.22)';
+            for (let i = 0; i < 48; i++) {
+                const sx = ((i * 223) % 1000) / 1000 * appState.width;
+                const sy = ((i * 349) % 1000) / 1000 * appState.height;
+                const sr = (i % 3 === 0) ? 1.3 : 0.8;
+                ctx.beginPath();
+                ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                appState.time += dt;
+                if (appState.activeTab === 'equilibrium') simEquilibrium.update(dt);
+                if (appState.activeTab === 'sunlike') simSunLike.update(dt);
+                if (appState.activeTab === 'supernova') simSupernova.update(dt);
+                if (appState.activeTab === 'remnants') simRemnants.update(dt);
+            }
+
+            drawSpaceBackground();
+
+            if (appState.activeTab === 'equilibrium') simEquilibrium.draw();
+            if (appState.activeTab === 'sunlike') simSunLike.draw();
+            if (appState.activeTab === 'supernova') simSupernova.draw();
+            if (appState.activeTab === 'remnants') simRemnants.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simEquilibrium.init();
+            simSunLike.init();
+            simSupernova.init();
+            simRemnants.init();
+            switchTab('equilibrium');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

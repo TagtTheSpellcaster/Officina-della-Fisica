@@ -1,0 +1,2031 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sovrapposizione e Interferenza: Laboratorio Interattivo</title>
+    <!-- Caricamento di Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono via Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Sovrapposizione e Interferenza
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Esplora principio di sovrapposizione, differenza di fase, onde coerenti 2D e battimenti
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (Mobile) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Moduli -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="superposition" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Sovrapposizione e Fase
+                </button>
+                <button data-tab="customwaves" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Generatore Due Onde
+                </button>
+                <button data-tab="circular" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Sorgenti Circolari 2D
+                </button>
+                <button data-tab="beats" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Battimenti
+                </button>
+            </nav>
+
+            <!-- Controlli globali (Desktop) -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Spiegazioni -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Sovrapposizione e Fase</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[58%] text-right">
+                        Clicca o trascina la sonda verticale per leggere y1, y2 e y1 + y2
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[360px] sm:h-[445px] lg:h-[515px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa sta succedendo?" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa sta succedendo?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Curiosità scientifica reale -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * SOVRAPPOSIZIONE E INTERFERENZA: LABORATORIO INTERATTIVO
+     * Applicazione educativa interattiva a file singolo in lingua italiana.
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. RIFERIMENTI DOM E UTILITÀ DI FORMATTAZIONE / GRAFICA
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'superposition', // 'superposition' | 'customwaves' | 'circular' | 'beats'
+            paused: false,
+            width: 800,
+            height: 500,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            time: 0
+        };
+
+        function formatIt(num, decimals = 2) {
+            return num.toFixed(decimals).replace('.', ',');
+        }
+
+        function formatPiFraction(deg) {
+            const rad = deg / 180;
+            if (deg === 0) return '0 rad';
+            if (deg === 90) return 'π/2 rad';
+            if (deg === 180) return 'π rad';
+            if (deg === 270) return '3π/2 rad';
+            if (deg === 360) return '2π rad';
+            return `${formatIt(rad, 2)}π rad`;
+        }
+
+        function drawArrow(x1, y1, x2, y2, color, lineWidth = 1.8, headSize = 6) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            if (len < 2) return;
+            const ang = Math.atan2(dy, dx);
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = lineWidth;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - headSize * Math.cos(ang - 0.42), y2 - headSize * Math.sin(ang - 0.42));
+            ctx.lineTo(x2 - headSize * Math.cos(ang + 0.42), y2 - headSize * Math.sin(ang + 0.42));
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO MODULI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            superposition: {
+                title: '1. Sovrapposizione e Fase',
+                hint: 'Clicca o trascina la sonda verticale per ispezionare y1, y2 e y1 + y2',
+                heading: 'Cosa sta succedendo? Sommare due onde punto per punto',
+                body: `
+                    <p>Secondo il <strong>Principio di Sovrapposizione</strong>, quando due o più onde attraversano contemporaneamente lo stesso punto dello spazio, lo spostamento risultante è uguale alla <strong>somma algebrica</strong> degli spostamenti delle singole onde: <strong>y<sub>tot</sub>(x, t) = y<sub>1</sub>(x, t) + y<sub>2</sub>(x, t)</strong>.</p>
+                    <p>Il risultato dipende dalla <strong>differenza di fase (Δφ)</strong>: se le onde sono <strong>in fase (Δφ = 0° o 360°)</strong>, cresta si somma a cresta producendo <strong>interferenza costruttiva</strong> (ampiezza massima A<sub>1</sub> + A<sub>2</sub>). Se sono in <strong>opposizione di fase (Δφ = 180°)</strong>, cresta e gola si cancellano generando <strong>interferenza distruttiva</strong> (ampiezza minima |A<sub>1</sub> − A<sub>2</sub>|).</p>
+                `,
+                didYouKnow: 'Le cuffie con cancellazione attiva del rumore (ANC) applicano esattamente l\'interferenza distruttiva: un microfono esterno capta il rumore ambientale e un processore genera istantaneamente un\'onda sonora identica ma sfasata di Δφ = 180° (opposizione di fase), abbattendo il suono prima che raggiunga il timpano.'
+            },
+            customwaves: {
+                title: '2. Generatore Due Onde',
+                hint: 'Modifica f1, A1, φ1 e f2, A2, φ2 per sintetizzare onde complesse',
+                heading: 'Cosa sta succedendo? Costruire forme d\'onda arbitrarie',
+                body: `
+                    <p>Quando due onde hanno <strong>frequenze, ampiezze o fasi diverse</strong>, la loro somma <strong>y<sub>1</sub>(x, t) + y<sub>2</sub>(x, t)</strong> genera profili modulati o armonici complessi. Se una frequenza è multiplo intero dell'altra (ad esempio f<sub>2</sub> = 2·f<sub>1</sub> o 3·f<sub>1</sub>), l'onda risultante resta periodica ma assume una forma ricca tipica degli strumenti musicali.</p>
+                    <p>Al contrario, il principio di sovrapposizione garantisce che le onde si attraversino senza distruggersi a vicenda: dopo l'incrocio, ciascuna onda prosegue con le proprie caratteristiche originali.</p>
+                `,
+                didYouKnow: 'Il matematico francese Joseph Fourier dimostrò nel 1822 che qualsiasi segnale periodico complesso — dalla voce umana al suono di un violino fino alle onde radio — può essere scomposto (o ricostruito) come somma di semplici onde sinusoidali con frequenze e ampiezze opportune.'
+            },
+            circular: {
+                title: '3. Sorgenti Circolari 2D (Vasca ad Onde)',
+                hint: 'Trascina S1 o S2, oppure clicca sull\'acqua per misurare Δr = |r1 − r2|',
+                heading: 'Cosa sta succedendo? Frange costruttive, linee nodali e coerenza',
+                body: `
+                    <p>Due sorgenti puntiformi sulla superficie dell'acqua emettono onde circolari concentriche. Se le sorgenti sono <strong>coerenti</strong> (stessa frequenza e differenza di fase costante nel tempo), si forma una figura geometrica stabile di iperboli.</p>
+                    <p>Nei punti in cui la <strong>differenza di cammino Δr = |r<sub>1</sub> − r<sub>2</sub>|</strong> è un multiplo intero della lunghezza d'onda (<strong>0, λ, 2λ...</strong>) si ha <strong>interferenza costruttiva</strong> (ventri ad ampia oscillazione). Dove invece <strong>Δr = (k + ½)λ</strong> (<strong>½λ, 1½λ...</strong>) le onde arrivano sfasate di 180° formando <strong>linee nodali</strong> calme. Se disattivi la coerenza, la fase oscilla casualmente e le frange svaniscono!</p>
+                `,
+                didYouKnow: 'Nel 1801 Thomas Young dimostrò la natura ondulatoria della luce proprio facendo passare un fascio luminoso attraverso due fenditure vicine (sorgenti coerenti): sullo schermo apparvero bande luminose e scure alternate identiche alle frange costruttive e alle linee nodali che osservi in questa vasca ad onde.'
+            },
+            beats: {
+                title: '4. Battimenti',
+                hint: 'Avvicina f1 e f2 (es. Δf = 0,4 Hz) e attiva l\'Audio Sintetizzato',
+                heading: 'Cosa sta succedendo? Pulsazioni periodiche tra frequenze vicine',
+                body: `
+                    <p>Quando si sovrappongono due onde coerenti con <strong>frequenze molto vicine (f<sub>1</sub> ≈ f<sub>2</sub>)</strong>, la loro differenza di fase varia lentamente nel tempo e nello spazio: per alcuni istanti le due onde marciano in fase sommandosi, poi slittano gradualmente fino a trovarsi in opposizione di fase e cancellarsi.</p>
+                    <p>Il risultato è un'onda che oscilla rapidamente alla <strong>frequenza portante media f<sub>media</sub> = (f<sub>1</sub> + f<sub>2</sub>)/2</strong>, ma la cui ampiezza pulsa lentamente con una <strong>frequenza di battimento f<sub>batt</sub> = |f<sub>1</sub> − f<sub>2</sub>|</strong> e periodo <strong>T<sub>batt</sub> = 1 / |f<sub>1</sub> − f<sub>2</sub>|</strong>.</p>
+                `,
+                didYouKnow: 'I musicisti e gli accordatori di pianoforti usano i battimenti a orecchio: suonando contemporaneamente un diapason di riferimento e una corda leggermente scordata si ode un caratteristico "wa-wa-wa" ritmico. Riducendo la tensione fino a far rallentare e scomparire i battimenti (Δf → 0 Hz), le due note risultano perfettamente accordate.'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO MODULI SPERIMENTALI
+        // =========================================================================
+
+        // --- TAB 1: SOVRAPPOSIZIONE E FASE ---
+        const simSuperposition = {
+            amp1: 1.5,         // 0.2 .. 2.5 cm
+            amp2: 1.5,         // 0.2 .. 2.5 cm
+            phaseDeg: 0,       // 0 .. 360 gradi
+            showVectors: true, // Mostra vettori verticali istantanei y1, y2
+            probeU: 0.38,      // Posizione sonda interattiva lungo x (0.04 .. 0.96)
+            isDraggingProbe: false,
+            simTime: 0,
+            freqHz: 0.7,
+            wavelengthU: 0.46,
+            init() {
+                this.amp1 = 1.5;
+                this.amp2 = 1.5;
+                this.phaseDeg = 0;
+                this.showVectors = true;
+                this.probeU = 0.38;
+                this.simTime = 0;
+            },
+            getResultantAmplitude() {
+                const rad = (this.phaseDeg * Math.PI) / 180;
+                return Math.sqrt(
+                    this.amp1 * this.amp1 +
+                    this.amp2 * this.amp2 +
+                    2 * this.amp1 * this.amp2 * Math.cos(rad)
+                );
+            },
+            getRegimeInfo() {
+                const d = this.phaseDeg % 360;
+                const distZero = Math.min(d, 360 - d);
+                const dist180 = Math.abs(d - 180);
+                if (distZero <= 15) {
+                    return { label: 'Interferenza Costruttiva', color: '#34d399', short: 'Costruttiva' };
+                }
+                if (dist180 <= 15) {
+                    return { label: 'Interferenza Distruttiva', color: '#fb7185', short: 'Distruttiva' };
+                }
+                return { label: 'Interferenza Intermedia', color: '#fbbf24', short: 'Intermedia' };
+            },
+            evalWaves(u) {
+                const k = (Math.PI * 2) / this.wavelengthU;
+                const omega = Math.PI * 2 * this.freqHz;
+                const dPhi = (this.phaseDeg * Math.PI) / 180;
+                const y1 = this.amp1 * Math.sin(k * u - omega * this.simTime);
+                const y2 = this.amp2 * Math.sin(k * u - omega * this.simTime + dPhi);
+                return { y1, y2, yTot: y1 + y2 };
+            },
+            update(dt) {
+                this.simTime += dt;
+            },
+            handlePointerDown(px, py) {
+                const marginX = 50;
+                const spanW = appState.width - marginX * 2;
+                if (px >= marginX - 20 && px <= marginX + spanW + 20 && py < appState.height - 68) {
+                    this.isDraggingProbe = true;
+                    this.updateProbeFromX(px, marginX, spanW);
+                }
+            },
+            handlePointerMove(px) {
+                if (!this.isDraggingProbe) return;
+                const marginX = 50;
+                const spanW = appState.width - marginX * 2;
+                this.updateProbeFromX(px, marginX, spanW);
+            },
+            handlePointerUp() {
+                this.isDraggingProbe = false;
+            },
+            updateProbeFromX(px, marginX, spanW) {
+                const u = (px - marginX) / spanW;
+                this.probeU = Math.max(0.03, Math.min(0.97, u));
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const marginX = 50;
+                const spanW = w - marginX * 2;
+
+                const topCenterY = h * 0.23;
+                const botCenterY = h * 0.62;
+                const pxPerUnit = Math.min(24, h * 0.044);
+
+                // --- CORSIA SUPERIORE: ONDA 1 (ciano) e ONDA 2 (viola) ---
+                ctx.textAlign = 'left';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText(`Onda 1: A₁ = ${formatIt(this.amp1, 1)}`, marginX, 22);
+                ctx.fillStyle = '#a78bfa';
+                ctx.fillText(`Onda 2: A₂ = ${formatIt(this.amp2, 1)} (Δφ = ${this.phaseDeg}°)`, marginX + 125, 22);
+
+                // Asse equilibrio superiore
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(marginX, topCenterY);
+                ctx.lineTo(marginX + spanW, topCenterY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                const steps = 180;
+                // Disegna Onda 1
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                for (let i = 0; i <= steps; i++) {
+                    const u = i / steps;
+                    const { y1 } = this.evalWaves(u);
+                    const px = marginX + u * spanW;
+                    const py = topCenterY - y1 * pxPerUnit;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // Disegna Onda 2
+                ctx.strokeStyle = '#a78bfa';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                for (let i = 0; i <= steps; i++) {
+                    const u = i / steps;
+                    const { y2 } = this.evalWaves(u);
+                    const px = marginX + u * spanW;
+                    const py = topCenterY - y2 * pxPerUnit;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // Divisore tra le due corsie
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(24, h * 0.41);
+                ctx.lineTo(w - 24, h * 0.41);
+                ctx.stroke();
+
+                // --- CORSIA INFERIORE: ONDA RISULTANTE y_tot = y1 + y2 ---
+                const regime = this.getRegimeInfo();
+                const aTot = this.getResultantAmplitude();
+
+                ctx.textAlign = 'left';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillStyle = regime.color;
+                ctx.fillText(`Onda Risultante y_tot = y₁ + y₂  (${regime.label} · A_tot = ${formatIt(aTot, 2)})`, marginX, h * 0.41 + 18);
+
+                // Asse equilibrio inferiore
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(marginX, botCenterY);
+                ctx.lineTo(marginX + spanW, botCenterY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Linee limite di inviluppo ±A_tot
+                if (aTot > 0.05) {
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.22)';
+                    ctx.setLineDash([3, 4]);
+                    [1, -1].forEach(s => {
+                        const ly = botCenterY - s * aTot * pxPerUnit;
+                        ctx.beginPath();
+                        ctx.moveTo(marginX, ly);
+                        ctx.lineTo(marginX + spanW, ly);
+                        ctx.stroke();
+                    });
+                    ctx.setLineDash([]);
+                }
+
+                // Vettori spostamento puntuali lungo x (opzionali)
+                if (this.showVectors) {
+                    const vecCount = 24;
+                    for (let j = 1; j < vecCount; j++) {
+                        const u = j / vecCount;
+                        const { y1, y2, yTot } = this.evalWaves(u);
+                        const vx = marginX + u * spanW;
+                        // Vettori nella corsia superiore
+                        if (Math.abs(y1) > 0.12) {
+                            drawArrow(vx - 2, topCenterY, vx - 2, topCenterY - y1 * pxPerUnit, 'rgba(56, 189, 248, 0.55)', 1.2, 4);
+                        }
+                        if (Math.abs(y2) > 0.12) {
+                            drawArrow(vx + 2, topCenterY, vx + 2, topCenterY - y2 * pxPerUnit, 'rgba(167, 139, 250, 0.55)', 1.2, 4);
+                        }
+                        // Vettore risultante nella corsia inferiore
+                        if (Math.abs(yTot) > 0.12) {
+                            drawArrow(vx, botCenterY, vx, botCenterY - yTot * pxPerUnit, 'rgba(251, 191, 36, 0.45)', 1.3, 4);
+                        }
+                    }
+                }
+
+                // Curva Onda Risultante
+                ctx.strokeStyle = regime.color;
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                for (let i = 0; i <= steps; i++) {
+                    const u = i / steps;
+                    const { yTot } = this.evalWaves(u);
+                    const px = marginX + u * spanW;
+                    const py = botCenterY - yTot * pxPerUnit;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // --- SONDA VERTICALE INTERATTIVA ---
+                const probeX = marginX + this.probeU * spanW;
+                const sample = this.evalWaves(this.probeU);
+
+                ctx.strokeStyle = 'rgba(248, 250, 252, 0.55)';
+                ctx.lineWidth = 1.4;
+                ctx.setLineDash([4, 3]);
+                ctx.beginPath();
+                ctx.moveTo(probeX, 28);
+                ctx.lineTo(probeX, h - 72);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Pallini di lettura su y1, y2 e yTot
+                const pY1 = topCenterY - sample.y1 * pxPerUnit;
+                const pY2 = topCenterY - sample.y2 * pxPerUnit;
+                const pYTot = botCenterY - sample.yTot * pxPerUnit;
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(probeX, pY1, 5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#a78bfa';
+                ctx.beginPath();
+                ctx.arc(probeX, pY2, 5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = regime.color;
+                ctx.beginPath();
+                ctx.arc(probeX, pYTot, 6.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                // Riquadro lettura istantanea sulla sonda
+                const alignRight = this.probeU > 0.62;
+                const tagX = probeX + (alignRight ? -10 : 10);
+                ctx.textAlign = alignRight ? 'right' : 'left';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText(`y₁ = ${sample.y1 >= 0 ? '+' : ''}${formatIt(sample.y1, 2)}`, tagX, topCenterY - 46);
+                ctx.fillStyle = '#a78bfa';
+                ctx.fillText(`y₂ = ${sample.y2 >= 0 ? '+' : ''}${formatIt(sample.y2, 2)}`, tagX, topCenterY - 33);
+                ctx.fillStyle = regime.color;
+                ctx.fillText(`y_tot = ${sample.yTot >= 0 ? '+' : ''}${formatIt(sample.yTot, 2)}`, tagX, botCenterY - 48);
+
+                // Scheda informativa inferiore
+                const boxW = Math.min(550, w * 0.92);
+                const boxH = 52;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = regime.color;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = regime.color;
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(
+                    `Sonda: y₁ (${formatIt(sample.y1, 2)}) + y₂ (${formatIt(sample.y2, 2)}) = ${formatIt(sample.yTot, 2)} · Δφ = ${this.phaseDeg}° (${formatPiFraction(this.phaseDeg)})`,
+                    w * 0.5,
+                    by + 20
+                );
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(
+                    'Trascina la linea verticale bianca lungo l\'asse x per verificare la somma algebrica in ogni punto.',
+                    w * 0.5,
+                    by + 39
+                );
+            }
+        };
+
+        // --- TAB 2: GENERATORE DUE ONDE ---
+        const simCustomWaves = {
+            f1: 1.0,          // 0.5 .. 5.0 Hz
+            a1: 1.4,          // 0.2 .. 2.2
+            phi1Deg: 0,       // 0 .. 360 gradi
+            f2: 2.0,          // 0.5 .. 5.0 Hz
+            a2: 0.9,          // 0.2 .. 2.2
+            phi2Deg: 0,       // 0 .. 360 gradi
+            viewMode: 'split', // 'split' (3 corsie) | 'combined' (sovrapposte + risultante)
+            simTime: 0,
+            waveSpeed: 1.2,   // velocità di fase adimensionale
+            init() {
+                this.f1 = 1.0;
+                this.a1 = 1.4;
+                this.phi1Deg = 0;
+                this.f2 = 2.0;
+                this.a2 = 0.9;
+                this.phi2Deg = 0;
+                this.viewMode = 'split';
+                this.simTime = 0;
+            },
+            syncWaves() {
+                this.f2 = this.f1;
+                this.phi2Deg = this.phi1Deg;
+            },
+            applyPreset(preset) {
+                if (preset === 'harmonic') {
+                    this.f1 = 1.0; this.a1 = 1.5; this.phi1Deg = 0;
+                    this.f2 = 3.0; this.a2 = 0.6; this.phi2Deg = 0;
+                } else if (preset === 'cancel') {
+                    this.f1 = 1.5; this.a1 = 1.4; this.phi1Deg = 0;
+                    this.f2 = 1.5; this.a2 = 1.4; this.phi2Deg = 180;
+                } else if (preset === 'complex') {
+                    this.f1 = 1.2; this.a1 = 1.3; this.phi1Deg = 0;
+                    this.f2 = 2.7; this.a2 = 1.1; this.phi2Deg = 60;
+                }
+            },
+            evalAt(u) {
+                // u in [0, 1] corrisponde a 2.0 unità spaziali
+                const x = u * 2.0;
+                const p1 = (this.phi1Deg * Math.PI) / 180;
+                const p2 = (this.phi2Deg * Math.PI) / 180;
+                const k1 = (Math.PI * 2 * this.f1) / this.waveSpeed;
+                const k2 = (Math.PI * 2 * this.f2) / this.waveSpeed;
+                const w1 = Math.PI * 2 * this.f1;
+                const w2 = Math.PI * 2 * this.f2;
+
+                const y1 = this.a1 * Math.sin(k1 * x - w1 * this.simTime + p1);
+                const y2 = this.a2 * Math.sin(k2 * x - w2 * this.simTime + p2);
+                return { y1, y2, yTot: y1 + y2 };
+            },
+            getObservedMaxPeak() {
+                let maxVal = 0;
+                for (let i = 0; i <= 160; i++) {
+                    const { yTot } = this.evalAt(i / 160);
+                    if (Math.abs(yTot) > maxVal) maxVal = Math.abs(yTot);
+                }
+                return maxVal;
+            },
+            update(dt) {
+                this.simTime += dt * 0.65;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const marginX = 48;
+                const spanW = w - marginX * 2;
+                const steps = 240;
+
+                if (this.viewMode === 'split') {
+                    // 3 corsie: Onda 1 (alto), Onda 2 (centro), Somma y1 + y2 (basso)
+                    const yLane1 = h * 0.17;
+                    const yLane2 = h * 0.40;
+                    const yLaneSum = h * 0.67;
+                    const scaleSingle = Math.min(18, h * 0.032);
+                    const scaleSum = Math.min(17, h * 0.030);
+
+                    this.drawLaneCurve(marginX, spanW, yLane1, scaleSingle, steps, 'y1', '#38bdf8',
+                        `Onda 1: f₁ = ${formatIt(this.f1, 1)} Hz · A₁ = ${formatIt(this.a1, 1)} · φ₁ = ${this.phi1Deg}°`);
+
+                    this.drawLaneCurve(marginX, spanW, yLane2, scaleSingle, steps, 'y2', '#a78bfa',
+                        `Onda 2: f₂ = ${formatIt(this.f2, 1)} Hz · A₂ = ${formatIt(this.a2, 1)} · φ₂ = ${this.phi2Deg}°`);
+
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(24, h * 0.51);
+                    ctx.lineTo(w - 24, h * 0.51);
+                    ctx.stroke();
+
+                    this.drawLaneCurve(marginX, spanW, yLaneSum, scaleSum, steps, 'yTot', '#fbbf24',
+                        'Onda Risultante: y_tot(x, t) = y₁(x, t) + y₂(x, t)');
+                } else {
+                    // Vista Combinata: Onda 1 e Onda 2 tratteggiate + Risultante continua sullo stesso asse
+                    const centerY = h * 0.44;
+                    const scale = Math.min(28, h * 0.052);
+
+                    ctx.textAlign = 'left';
+                    ctx.font = '600 11px Inter, sans-serif';
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.fillText(`-- Onda 1 (${formatIt(this.f1, 1)} Hz)`, marginX, 24);
+                    ctx.fillStyle = '#a78bfa';
+                    ctx.fillText(`-- Onda 2 (${formatIt(this.f2, 1)} Hz)`, marginX + 135, 24);
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.fillText('— Somma y₁ + y₂', marginX + 270, 24);
+
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                    ctx.lineWidth = 1;
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(marginX, centerY);
+                    ctx.lineTo(marginX + spanW, centerY);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // Onda 1 e Onda 2 semitrasparenti
+                    ctx.setLineDash([4, 3]);
+                    this.strokeSeries(marginX, spanW, centerY, scale, steps, 'y1', 'rgba(56, 189, 248, 0.65)', 1.7);
+                    this.strokeSeries(marginX, spanW, centerY, scale, steps, 'y2', 'rgba(167, 139, 250, 0.65)', 1.7);
+                    ctx.setLineDash([]);
+
+                    // Somma risultante marcata
+                    this.strokeSeries(marginX, spanW, centerY, scale, steps, 'yTot', '#fbbf24', 3);
+                }
+
+                // Scheda informativa inferiore
+                const yMax = this.getObservedMaxPeak();
+                const df = Math.abs(this.f1 - this.f2);
+                const boxW = Math.min(550, w * 0.92);
+                const boxH = 52;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(
+                    `Δf = |f₁ − f₂| = ${formatIt(df, 1)} Hz · Picco massimo istantaneo y_max = ${formatIt(yMax, 2)} (Limite teorico A₁ + A₂ = ${formatIt(this.a1 + this.a2, 2)})`,
+                    w * 0.5,
+                    by + 20
+                );
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(
+                    df === 0
+                        ? 'Frequenze identiche (f₁ = f₂): la forma resta sinusoidale pura con ampiezza governata da Δφ.'
+                        : 'Frequenze diverse: le creste si allineano e si sfasano continuamente creando forme d\'onda composite.',
+                    w * 0.5,
+                    by + 39
+                );
+            },
+            drawLaneCurve(marginX, spanW, centerY, scale, steps, key, color, title) {
+                ctx.textAlign = 'left';
+                ctx.fillStyle = color;
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText(title, marginX, centerY - 34);
+
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(marginX, centerY);
+                ctx.lineTo(marginX + spanW, centerY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                this.strokeSeries(marginX, spanW, centerY, scale, steps, key, color, key === 'yTot' ? 2.8 : 2.0);
+            },
+            strokeSeries(marginX, spanW, centerY, scale, steps, key, color, lineWidth) {
+                ctx.strokeStyle = color;
+                ctx.lineWidth = lineWidth;
+                ctx.beginPath();
+                for (let i = 0; i <= steps; i++) {
+                    const u = i / steps;
+                    const vals = this.evalAt(u);
+                    const px = marginX + u * spanW;
+                    const py = centerY - vals[key] * scale;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+            }
+        };
+
+        // --- TAB 3: SORGENTI CIRCOLARI 2D (VASCA AD ONDE) ---
+        const simCircular = {
+            separationPx: 120,     // Distanza d tra S1 e S2 (40 .. 260 px)
+            wavelengthPx: 36,      // Lunghezza d'onda lambda (20 .. 64 px)
+            phaseDeg: 0,           // Differenza di fase 0 .. 180 gradi
+            showNodalLines: true,  // Mostra iperboli costruttive e nodali
+            isCoherent: true,      // Coerenza attiva / Sorgenti incoerenti
+            incoherentPhase: 0,
+            incoherentTimer: 0,
+            simTime: 0,
+            // Posizione sonda interattiva in coordinate relative al centro del canvas
+            probeOffset: { x: 45, y: -95 },
+            s1Offset: { x: -60, y: 0 },
+            s2Offset: { x: 60, y: 0 },
+            dragTarget: null,      // 's1' | 's2' | 'probe' | null
+            // Buffer offscreen per rendering pixel 2D ultra-fluido a 60 fps
+            offCanvas: document.createElement('canvas'),
+            offCtx: null,
+            imgData: null,
+            init() {
+                this.separationPx = 120;
+                this.wavelengthPx = 36;
+                this.phaseDeg = 0;
+                this.showNodalLines = true;
+                this.isCoherent = true;
+                this.incoherentPhase = 0;
+                this.incoherentTimer = 0;
+                this.simTime = 0;
+                this.s1Offset = { x: -60, y: 0 };
+                this.s2Offset = { x: 60, y: 0 };
+                this.probeOffset = { x: 45, y: -95 };
+                this.offCtx = this.offCanvas.getContext('2d');
+            },
+            setSeparation(d) {
+                this.separationPx = d;
+                const cx = (this.s1Offset.x + this.s2Offset.x) * 0.5;
+                const cy = (this.s1Offset.y + this.s2Offset.y) * 0.5;
+                const ang = Math.atan2(this.s2Offset.y - this.s1Offset.y, this.s2Offset.x - this.s1Offset.x);
+                this.s1Offset = { x: cx - Math.cos(ang) * d * 0.5, y: cy - Math.sin(ang) * d * 0.5 };
+                this.s2Offset = { x: cx + Math.cos(ang) * d * 0.5, y: cy + Math.sin(ang) * d * 0.5 };
+            },
+            getEffectivePhaseRad() {
+                if (this.isCoherent) {
+                    return (this.phaseDeg * Math.PI) / 180;
+                }
+                return this.incoherentPhase;
+            },
+            getNodalLineCount() {
+                // Numero di frange distruttive |r1 - r2| = (k + 0.5) * lambda < d
+                const d = this.separationPx;
+                const lam = this.wavelengthPx;
+                let count = 0;
+                for (let k = -15; k <= 15; k++) {
+                    const deltaR = (k + 0.5) * lam;
+                    if (Math.abs(deltaR) < d) count++;
+                }
+                return count;
+            },
+            getProbeMetrics() {
+                const r1 = Math.hypot(this.probeOffset.x - this.s1Offset.x, this.probeOffset.y - this.s1Offset.y);
+                const r2 = Math.hypot(this.probeOffset.x - this.s2Offset.x, this.probeOffset.y - this.s2Offset.y);
+                const deltaR = Math.abs(r1 - r2);
+                const ratioLambda = deltaR / this.wavelengthPx;
+                // Distanza dal multiplo intero più vicino vs semi-intero
+                const frac = ratioLambda - Math.floor(ratioLambda);
+                const distToInteger = Math.min(frac, 1 - frac);
+                const distToHalf = Math.abs(frac - 0.5);
+                let type = 'Zona Intermedia';
+                if (!this.isCoherent) type = 'Fase Fluttuante (Incoerente)';
+                else if (distToInteger < 0.14) type = 'Ventre Costruttivo (Δr ≈ k·λ)';
+                else if (distToHalf < 0.14) type = 'Linea Nodale Distruttiva (Δr ≈ (k+½)λ)';
+                return { r1, r2, deltaR, ratioLambda, type };
+            },
+            update(dt) {
+                this.simTime += dt * 4.5;
+                if (!this.isCoherent) {
+                    // Fluttuazioni rapide di fase tipiche di sorgenti termiche/non coerenti
+                    this.incoherentTimer += dt;
+                    if (this.incoherentTimer > 0.09) {
+                        this.incoherentTimer = 0;
+                        this.incoherentPhase = (Math.random() * 2 - 1) * Math.PI;
+                    }
+                }
+            },
+            handlePointerDown(px, py) {
+                const cx = appState.width * 0.5;
+                const cy = appState.height * 0.45;
+                const ox = px - cx;
+                const oy = py - cy;
+
+                if (Math.hypot(ox - this.s1Offset.x, oy - this.s1Offset.y) < 24) {
+                    this.dragTarget = 's1';
+                } else if (Math.hypot(ox - this.s2Offset.x, oy - this.s2Offset.y) < 24) {
+                    this.dragTarget = 's2';
+                } else if (py < appState.height - 68) {
+                    this.dragTarget = 'probe';
+                    this.probeOffset = { x: ox, y: oy };
+                }
+            },
+            handlePointerMove(px, py) {
+                if (!this.dragTarget) return;
+                const cx = appState.width * 0.5;
+                const cy = appState.height * 0.45;
+                const maxX = appState.width * 0.44;
+                const maxY = appState.height * 0.36;
+                const ox = Math.max(-maxX, Math.min(maxX, px - cx));
+                const oy = Math.max(-maxY, Math.min(maxY, py - cy));
+
+                if (this.dragTarget === 's1') {
+                    this.s1Offset = { x: ox, y: oy };
+                    this.separationPx = Math.round(Math.hypot(this.s2Offset.x - this.s1Offset.x, this.s2Offset.y - this.s1Offset.y));
+                    const slider = document.getElementById('c2d-dist-slider');
+                    const lbl = document.getElementById('c2d-dist-val');
+                    if (slider && lbl) {
+                        slider.value = Math.min(260, Math.max(40, this.separationPx));
+                        lbl.textContent = `${this.separationPx} px`;
+                    }
+                } else if (this.dragTarget === 's2') {
+                    this.s2Offset = { x: ox, y: oy };
+                    this.separationPx = Math.round(Math.hypot(this.s2Offset.x - this.s1Offset.x, this.s2Offset.y - this.s1Offset.y));
+                    const slider = document.getElementById('c2d-dist-slider');
+                    const lbl = document.getElementById('c2d-dist-val');
+                    if (slider && lbl) {
+                        slider.value = Math.min(260, Math.max(40, this.separationPx));
+                        lbl.textContent = `${this.separationPx} px`;
+                    }
+                } else if (this.dragTarget === 'probe') {
+                    this.probeOffset = { x: ox, y: oy };
+                }
+            },
+            handlePointerUp() {
+                this.dragTarget = null;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const cx = w * 0.5;
+                const cy = h * 0.45;
+
+                // 1. Rendering campo d'onda 2D tramite buffer ridotto (1/3 risoluzione) scalato fluidamente
+                const scaleDown = 3;
+                const bw = Math.max(80, Math.floor(w / scaleDown));
+                const bh = Math.max(60, Math.floor(h / scaleDown));
+
+                if (this.offCanvas.width !== bw || this.offCanvas.height !== bh) {
+                    this.offCanvas.width = bw;
+                    this.offCanvas.height = bh;
+                    this.imgData = this.offCtx.createImageData(bw, bh);
+                }
+
+                const data = this.imgData.data;
+                const s1x = (cx + this.s1Offset.x) / scaleDown;
+                const s1y = (cy + this.s1Offset.y) / scaleDown;
+                const s2x = (cx + this.s2Offset.x) / scaleDown;
+                const s2y = (cy + this.s2Offset.y) / scaleDown;
+                const k = (Math.PI * 2) / (this.wavelengthPx / scaleDown);
+                const omegaT = this.simTime;
+                const dPhi = this.getEffectivePhaseRad();
+
+                let idx = 0;
+                for (let py = 0; py < bh; py++) {
+                    const dy1 = py - s1y;
+                    const dy2 = py - s2y;
+                    const dy1Sq = dy1 * dy1;
+                    const dy2Sq = dy2 * dy2;
+
+                    for (let px = 0; px < bw; px++) {
+                        const dx1 = px - s1x;
+                        const dx2 = px - s2x;
+                        const r1 = Math.sqrt(dx1 * dx1 + dy1Sq);
+                        const r2 = Math.sqrt(dx2 * dx2 + dy2Sq);
+
+                        // Attenuazione morbida 1 / sqrt(r) tipica delle onde circolari 2D
+                        const att1 = 1 / (1 + r1 * 0.012);
+                        const att2 = 1 / (1 + r2 * 0.012);
+
+                        const w1 = att1 * Math.sin(k * r1 - omegaT);
+                        const w2 = att2 * Math.sin(k * r2 - omegaT + dPhi);
+                        const sum = (w1 + w2) * 0.5; // -1 .. +1
+
+                        // Palette ad alto contrasto: creste ciano/bianco, nodi blu scuro #09101d, gole blu profondo
+                        let r, g, b;
+                        if (sum >= 0) {
+                            const t = Math.min(1, sum * 1.25);
+                            r = Math.round(9 + t * 185);
+                            g = Math.round(16 + t * 225);
+                            b = Math.round(29 + t * 226);
+                        } else {
+                            const t = Math.min(1, -sum * 1.25);
+                            r = Math.round(9 + t * 18);
+                            g = Math.round(16 + t * 32);
+                            b = Math.round(29 + t * 88);
+                        }
+
+                        data[idx++] = r;
+                        data[idx++] = g;
+                        data[idx++] = b;
+                        data[idx++] = 255;
+                    }
+                }
+
+                this.offCtx.putImageData(this.imgData, 0, 0);
+                ctx.save();
+                ctx.imageSmoothingEnabled = true;
+                ctx.drawImage(this.offCanvas, 0, 0, w, h);
+                ctx.restore();
+
+                // 2. Sovrapposizione vettoriale delle linee nodali e costruttive teoriche (iperboli)
+                if (this.showNodalLines && this.isCoherent) {
+                    this.drawTheoreticalHyperbolas(cx, cy);
+                }
+
+                // 3. Sorgenti S1 e S2
+                const pS1 = { x: cx + this.s1Offset.x, y: cy + this.s1Offset.y };
+                const pS2 = { x: cx + this.s2Offset.x, y: cy + this.s2Offset.y };
+
+                [
+                    { pt: pS1, label: 'S1', col: '#38bdf8' },
+                    { pt: pS2, label: 'S2', col: '#a78bfa' }
+                ].forEach(src => {
+                    ctx.fillStyle = src.col;
+                    ctx.beginPath();
+                    ctx.arc(src.pt.x, src.pt.y, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = '700 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(src.label, src.pt.x, src.pt.y - 13);
+                });
+
+                // 4. Punto sonda P con raggi r1 e r2
+                const pProbe = { x: cx + this.probeOffset.x, y: cy + this.probeOffset.y };
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+                ctx.lineWidth = 1.3;
+                ctx.setLineDash([4, 3]);
+                ctx.beginPath();
+                ctx.moveTo(pS1.x, pS1.y);
+                ctx.lineTo(pProbe.x, pProbe.y);
+                ctx.lineTo(pS2.x, pS2.y);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(pProbe.x, pProbe.y, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#07090e';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                // 5. Scheda informativa inferiore
+                const pm = this.getProbeMetrics();
+                const boxW = Math.min(550, w * 0.92);
+                const boxH = 52;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = this.isCoherent ? '#38bdf8' : '#fb7185';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = this.isCoherent ? '#fbbf24' : '#fb7185';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(
+                    `Punto Sonda P: Δr = |r₁ − r₂| = ${formatIt(pm.ratioLambda, 2)} λ → ${pm.type}`,
+                    w * 0.5,
+                    by + 20
+                );
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(
+                    this.isCoherent
+                        ? 'Linee tratteggiate rosa = Linee Nodali (calme) · Linee verdi = Frange Costruttive (ventri).'
+                        : 'Sorgenti incoerenti: la fase casuale distrugge la figura d\'interferenza stabile!',
+                    w * 0.5,
+                    by + 39
+                );
+            },
+            drawTheoreticalHyperbolas(cx, cy) {
+                // Traccia rami di iperbole per differenze di cammino r1 - r2 = targetDelta
+                const s1 = { x: cx + this.s1Offset.x, y: cy + this.s1Offset.y };
+                const s2 = { x: cx + this.s2Offset.x, y: cy + this.s2Offset.y };
+                const mx = (s1.x + s2.x) * 0.5;
+                const my = (s1.y + s2.y) * 0.5;
+                const c = Math.hypot(s2.x - s1.x, s2.y - s1.y) * 0.5;
+                if (c < 5) return;
+
+                const ux = (s2.x - s1.x) / (2 * c);
+                const uy = (s2.y - s1.y) / (2 * c);
+                const vx = -uy;
+                const vy = ux;
+
+                const lam = this.wavelengthPx;
+                const phaseShiftLambda = (this.phaseDeg / 360) * lam;
+
+                // Disegna sia frange costruttive (k*lam) che nodali ((k+0.5)*lam)
+                for (let k = -6; k <= 6; k++) {
+                    // Costruttiva: r1 - r2 + phaseShift = k * lam => r1 - r2 = k*lam - phaseShift
+                    const dConst = k * lam - phaseShiftLambda;
+                    if (Math.abs(dConst) < 2 * c * 0.96) {
+                        this.strokeHyperbolaBranch(mx, my, ux, uy, vx, vy, c, dConst * 0.5, 'rgba(52, 211, 153, 0.38)', false);
+                    }
+
+                    // Distruttiva (nodale): r1 - r2 = (k + 0.5)*lam - phaseShift
+                    const dNode = (k + 0.5) * lam - phaseShiftLambda;
+                    if (Math.abs(dNode) < 2 * c * 0.96) {
+                        this.strokeHyperbolaBranch(mx, my, ux, uy, vx, vy, c, dNode * 0.5, 'rgba(251, 113, 133, 0.55)', true);
+                    }
+                }
+            },
+            strokeHyperbolaBranch(mx, my, ux, uy, vx, vy, c, aSigned, color, dashed) {
+                const a = Math.abs(aSigned);
+                const sign = aSigned >= 0 ? 1 : -1;
+                const b = Math.sqrt(Math.max(0.1, c * c - a * a));
+
+                ctx.save();
+                ctx.strokeStyle = color;
+                ctx.lineWidth = dashed ? 1.4 : 1.1;
+                if (dashed) ctx.setLineDash([5, 4]);
+                ctx.beginPath();
+
+                const tMax = 2.6;
+                const steps = 44;
+                for (let i = 0; i <= steps; i++) {
+                    const t = -tMax + (i / steps) * (2 * tMax);
+                    const localX = sign * a * Math.cosh(t);
+                    const localY = b * Math.sinh(t);
+                    const px = mx + localX * ux + localY * vx;
+                    const py = my + localX * uy + localY * vy;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+                ctx.restore();
+            }
+        };
+
+        // --- TAB 4: BATTIMENTI (CON WEB AUDIO API) ---
+        const simBeats = {
+            f1: 4.0,             // 2.0 .. 8.0 Hz (visivi)
+            f2: 4.4,             // 2.0 .. 8.0 Hz (visivi)
+            showEnvelope: true,
+            audioEnabled: false,
+            simTime: 0,
+            audioCtx: null,
+            osc1: null,
+            osc2: null,
+            masterGain: null,
+            init() {
+                this.f1 = 4.0;
+                this.f2 = 4.4;
+                this.showEnvelope = true;
+                this.simTime = 0;
+                this.stopAudio();
+            },
+            getBeatMetrics() {
+                const fMean = (this.f1 + this.f2) * 0.5;
+                const fBeat = Math.abs(this.f1 - this.f2);
+                const tBeat = fBeat > 0.001 ? 1 / fBeat : Infinity;
+                return { fMean, fBeat, tBeat };
+            },
+            toggleAudio() {
+                if (this.audioEnabled) {
+                    this.stopAudio();
+                } else {
+                    this.startAudio();
+                }
+            },
+            startAudio() {
+                try {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioContextClass) return;
+                    if (!this.audioCtx) {
+                        this.audioCtx = new AudioContextClass();
+                    }
+                    if (this.audioCtx.state === 'suspended') {
+                        this.audioCtx.resume();
+                    }
+
+                    this.stopAudioNodesOnly();
+
+                    const gain = this.audioCtx.createGain();
+                    gain.gain.setValueAtTime(0.001, this.audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.08, this.audioCtx.currentTime + 0.08);
+                    gain.connect(this.audioCtx.destination);
+
+                    const o1 = this.audioCtx.createOscillator();
+                    const o2 = this.audioCtx.createOscillator();
+                    o1.type = 'sine';
+                    o2.type = 'sine';
+
+                    const freqs = this.getAudibleFrequencies();
+                    o1.frequency.setValueAtTime(freqs.aud1, this.audioCtx.currentTime);
+                    o2.frequency.setValueAtTime(freqs.aud2, this.audioCtx.currentTime);
+
+                    o1.connect(gain);
+                    o2.connect(gain);
+                    o1.start();
+                    o2.start();
+
+                    this.osc1 = o1;
+                    this.osc2 = o2;
+                    this.masterGain = gain;
+                    this.audioEnabled = true;
+                } catch (err) {
+                    this.audioEnabled = false;
+                }
+            },
+            getAudibleFrequencies() {
+                // Mappa f1 intorno a 220 Hz (La3) preservando esattamente la differenza f_batt = |f1 - f2|
+                const base = 220 + (this.f1 - 4.0) * 18;
+                const diff = this.f2 - this.f1;
+                return { aud1: base, aud2: base + diff };
+            },
+            updateAudioFrequencies() {
+                if (!this.audioEnabled || !this.audioCtx || !this.osc1 || !this.osc2) return;
+                const freqs = this.getAudibleFrequencies();
+                const now = this.audioCtx.currentTime;
+                this.osc1.frequency.setTargetAtTime(freqs.aud1, now, 0.02);
+                this.osc2.frequency.setTargetAtTime(freqs.aud2, now, 0.02);
+            },
+            stopAudioNodesOnly() {
+                try {
+                    if (this.osc1) { this.osc1.stop(); this.osc1.disconnect(); }
+                    if (this.osc2) { this.osc2.stop(); this.osc2.disconnect(); }
+                    if (this.masterGain) { this.masterGain.disconnect(); }
+                } catch (e) {
+                    // Ignora oscillatori già arrestati
+                }
+                this.osc1 = null;
+                this.osc2 = null;
+                this.masterGain = null;
+            },
+            stopAudio() {
+                this.stopAudioNodesOnly();
+                this.audioEnabled = false;
+            },
+            update(dt) {
+                this.simTime += dt * 0.45;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const marginX = 48;
+                const spanW = w - marginX * 2;
+                const metrics = this.getBeatMetrics();
+
+                // Finestra temporale/spaziale rappresentata: 3.0 secondi di segnale
+                const windowSec = 3.0;
+                const steps = 320;
+
+                const topCenterY = h * 0.23;
+                const botCenterY = h * 0.62;
+                const topScale = Math.min(24, h * 0.045);
+                const botScale = Math.min(23, h * 0.042);
+
+                // --- PARTE SUPERIORE: LE DUE ONDE CON FREQUENZE VICINE ---
+                ctx.textAlign = 'left';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText(`Onda 1: f₁ = ${formatIt(this.f1, 1)} Hz`, marginX, 22);
+                ctx.fillStyle = '#a78bfa';
+                ctx.fillText(`Onda 2: f₂ = ${formatIt(this.f2, 1)} Hz (Δf = ${formatIt(metrics.fBeat, 1)} Hz)`, marginX + 145, 22);
+
+                // Evidenzia sullo sfondo le zone "In fase" (verde) e "Opposizione di fase" (rosa)
+                for (let i = 0; i < 60; i++) {
+                    const u = (i + 0.5) / 60;
+                    const t = this.simTime + u * windowSec;
+                    const phaseDiff = Math.PI * 2 * (this.f1 - this.f2) * t;
+                    const align = Math.cos(phaseDiff); // +1 in fase, -1 opposizione
+                    const rx = marginX + (i / 60) * spanW;
+                    const rw = spanW / 60 + 1;
+                    if (align > 0.65) {
+                        ctx.fillStyle = `rgba(52, 211, 153, ${(align - 0.65) * 0.25})`;
+                        ctx.fillRect(rx, 32, rw, h - 104);
+                    } else if (align < -0.65) {
+                        ctx.fillStyle = `rgba(251, 113, 133, ${(-align - 0.65) * 0.22})`;
+                        ctx.fillRect(rx, 32, rw, h - 104);
+                    }
+                }
+
+                // Asse superiore
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(marginX, topCenterY);
+                ctx.lineTo(marginX + spanW, topCenterY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Traccia Onda 1 (ciano)
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 1.9;
+                ctx.beginPath();
+                for (let i = 0; i <= steps; i++) {
+                    const u = i / steps;
+                    const t = this.simTime + u * windowSec;
+                    const y1 = Math.sin(Math.PI * 2 * this.f1 * t);
+                    const px = marginX + u * spanW;
+                    const py = topCenterY - y1 * topScale;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // Traccia Onda 2 (viola)
+                ctx.strokeStyle = '#a78bfa';
+                ctx.lineWidth = 1.9;
+                ctx.beginPath();
+                for (let i = 0; i <= steps; i++) {
+                    const u = i / steps;
+                    const t = this.simTime + u * windowSec;
+                    const y2 = Math.sin(Math.PI * 2 * this.f2 * t);
+                    const px = marginX + u * spanW;
+                    const py = topCenterY - y2 * topScale;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // Divisore centrale
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(24, h * 0.41);
+                ctx.lineTo(w - 24, h * 0.41);
+                ctx.stroke();
+
+                // --- PARTE INFERIORE: ONDA RISULTANTE MODULATA + INVILUPPO ---
+                ctx.textAlign = 'left';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillText('Onda Risultante y₁ + y₂ (Modulazione di Ampiezza / Battimenti)', marginX, h * 0.41 + 18);
+
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(marginX, botCenterY);
+                ctx.lineTo(marginX + spanW, botCenterY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Curva Inviluppo dei Battimenti ±2 * cos(pi * (f1 - f2) * t)
+                if (this.showEnvelope) {
+                    ctx.strokeStyle = '#34d399';
+                    ctx.lineWidth = 1.7;
+                    ctx.setLineDash([5, 4]);
+                    [1, -1].forEach(sign => {
+                        ctx.beginPath();
+                        for (let i = 0; i <= steps; i++) {
+                            const u = i / steps;
+                            const t = this.simTime + u * windowSec;
+                            const env = 2 * Math.abs(Math.cos(Math.PI * (this.f1 - this.f2) * t));
+                            const px = marginX + u * spanW;
+                            const py = botCenterY - sign * env * botScale;
+                            if (i === 0) ctx.moveTo(px, py);
+                            else ctx.lineTo(px, py);
+                        }
+                        ctx.stroke();
+                    });
+                    ctx.setLineDash([]);
+                }
+
+                // Onda risultante ad alta frequenza
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                for (let i = 0; i <= steps; i++) {
+                    const u = i / steps;
+                    const t = this.simTime + u * windowSec;
+                    const ySum = Math.sin(Math.PI * 2 * this.f1 * t) + Math.sin(Math.PI * 2 * this.f2 * t);
+                    const px = marginX + u * spanW;
+                    const py = botCenterY - ySum * botScale;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // Quota Periodo di Battimento T_batt se visibile nella finestra di 3 secondi
+                if (metrics.fBeat >= 0.4 && metrics.tBeat <= 2.6) {
+                    const barW = (metrics.tBeat / windowSec) * spanW;
+                    const barX1 = marginX + 18;
+                    const barX2 = barX1 + barW;
+                    const barY = botCenterY + botScale * 2 + 10;
+
+                    if (barY < h - 74) {
+                        ctx.strokeStyle = '#34d399';
+                        ctx.lineWidth = 1.4;
+                        ctx.beginPath();
+                        ctx.moveTo(barX1, barY);
+                        ctx.lineTo(barX2, barY);
+                        ctx.moveTo(barX1, barY - 4);
+                        ctx.lineTo(barX1, barY + 4);
+                        ctx.moveTo(barX2, barY - 4);
+                        ctx.lineTo(barX2, barY + 4);
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#34d399';
+                        ctx.font = '600 10px "JetBrains Mono", monospace';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(`T_batt = ${formatIt(metrics.tBeat, 2)} s`, (barX1 + barX2) * 0.5, barY + 12);
+                    }
+                }
+
+                // Scheda informativa inferiore
+                const boxW = Math.min(550, w * 0.92);
+                const boxH = 52;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 12px Inter, sans-serif';
+                const tBeatStr = Number.isFinite(metrics.tBeat) ? `${formatIt(metrics.tBeat, 2)} s` : '∞ (Unisono)';
+                ctx.fillText(
+                    `Frequenza Battimenti f_batt = |f₁ − f₂| = ${formatIt(metrics.fBeat, 1)} Hz · Periodo T_batt = ${tBeatStr}`,
+                    w * 0.5,
+                    by + 20
+                );
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(
+                    metrics.fBeat < 0.05
+                        ? 'Frequenze identiche (Unisono perfetto): i battimenti scompaiono completamente!'
+                        : 'Zone verdi = onde in fase (suono forte) · Zone rosa = onde in opposizione (silenzio/minimo).',
+                    w * 0.5,
+                    by + 39
+                );
+            }
+        };
+
+        // =========================================================================
+        // 4. CONTROLLI DINAMICI E TELEMETRIA PER CIASCUNA SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'superposition') {
+                const presets = [
+                    { deg: 0, label: '0° In fase' },
+                    { deg: 90, label: '90° Quadratura' },
+                    { deg: 180, label: '180° Opposizione' }
+                ];
+
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="sp-a1-slider" class="font-medium text-sky-300">Ampiezza Onda 1 (A₁)</label>
+                            <span id="sp-a1-val" class="font-mono text-sky-300">${formatIt(simSuperposition.amp1, 1)}</span>
+                        </div>
+                        <input id="sp-a1-slider" type="range" min="0.2" max="2.5" step="0.1" value="${simSuperposition.amp1}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="sp-a2-slider" class="font-medium text-violet-300">Ampiezza Onda 2 (A₂)</label>
+                            <span id="sp-a2-val" class="font-mono text-violet-300">${formatIt(simSuperposition.amp2, 1)}</span>
+                        </div>
+                        <input id="sp-a2-slider" type="range" min="0.2" max="2.5" step="0.1" value="${simSuperposition.amp2}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="sp-phi-slider" class="font-medium text-slate-300">Differenza di Fase (Δφ)</label>
+                            <span id="sp-phi-val" class="font-mono text-accent-amber">${simSuperposition.phaseDeg}° (${formatPiFraction(simSuperposition.phaseDeg)})</span>
+                        </div>
+                        <input id="sp-phi-slider" type="range" min="0" max="360" step="5" value="${simSuperposition.phaseDeg}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Relazioni di Fase Notevoli</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            ${presets.map(p => `
+                                <button data-deg="${p.deg}" class="sp-phi-btn py-2 px-1.5 rounded-lg text-[11px] font-medium border transition ${simSuperposition.phaseDeg === p.deg ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                    ${p.label}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="pt-0.5">
+                        <button id="sp-vec-btn" class="w-full py-2 rounded-lg text-xs font-medium border transition ${simSuperposition.showVectors ? 'bg-sky-500/15 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                            Vettori Spostamento Istantanei: ${simSuperposition.showVectors ? 'VISIBILI' : 'NASCOSTI'}
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('sp-a1-slider').addEventListener('input', (e) => {
+                    simSuperposition.amp1 = Number(e.target.value);
+                    document.getElementById('sp-a1-val').textContent = formatIt(simSuperposition.amp1, 1);
+                });
+
+                document.getElementById('sp-a2-slider').addEventListener('input', (e) => {
+                    simSuperposition.amp2 = Number(e.target.value);
+                    document.getElementById('sp-a2-val').textContent = formatIt(simSuperposition.amp2, 1);
+                });
+
+                document.getElementById('sp-phi-slider').addEventListener('input', (e) => {
+                    simSuperposition.phaseDeg = Number(e.target.value);
+                    renderControlsForTab('superposition');
+                });
+
+                document.querySelectorAll('.sp-phi-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simSuperposition.phaseDeg = Number(btn.dataset.deg);
+                        renderControlsForTab('superposition');
+                    });
+                });
+
+                document.getElementById('sp-vec-btn').addEventListener('click', () => {
+                    simSuperposition.showVectors = !simSuperposition.showVectors;
+                    renderControlsForTab('superposition');
+                });
+            }
+
+            if (tab === 'customwaves') {
+                ui.controlsContainer.innerHTML = `
+                    <div class="p-3 rounded-lg bg-space-800/60 border border-space-700 space-y-2.5">
+                        <div class="text-xs font-semibold text-sky-300">Onda 1 (Ciano)</div>
+                        <div>
+                            <div class="flex justify-between text-[11px] mb-1">
+                                <label for="cw-f1">Frequenza f₁</label>
+                                <span id="cw-f1-val" class="font-mono text-sky-300">${formatIt(simCustomWaves.f1, 1)} Hz</span>
+                            </div>
+                            <input id="cw-f1" type="range" min="0.5" max="5.0" step="0.1" value="${simCustomWaves.f1}" class="w-full">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <div class="flex justify-between text-[11px] mb-1">
+                                    <label for="cw-a1">Ampiezza A₁</label>
+                                    <span id="cw-a1-val" class="font-mono text-slate-300">${formatIt(simCustomWaves.a1, 1)}</span>
+                                </div>
+                                <input id="cw-a1" type="range" min="0.2" max="2.2" step="0.1" value="${simCustomWaves.a1}" class="w-full">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[11px] mb-1">
+                                    <label for="cw-p1">Fase φ₁</label>
+                                    <span id="cw-p1-val" class="font-mono text-slate-300">${simCustomWaves.phi1Deg}°</span>
+                                </div>
+                                <input id="cw-p1" type="range" min="0" max="360" step="15" value="${simCustomWaves.phi1Deg}" class="w-full">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded-lg bg-space-800/60 border border-space-700 space-y-2.5">
+                        <div class="text-xs font-semibold text-violet-300">Onda 2 (Viola)</div>
+                        <div>
+                            <div class="flex justify-between text-[11px] mb-1">
+                                <label for="cw-f2">Frequenza f₂</label>
+                                <span id="cw-f2-val" class="font-mono text-violet-300">${formatIt(simCustomWaves.f2, 1)} Hz</span>
+                            </div>
+                            <input id="cw-f2" type="range" min="0.5" max="5.0" step="0.1" value="${simCustomWaves.f2}" class="w-full">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <div class="flex justify-between text-[11px] mb-1">
+                                    <label for="cw-a2">Ampiezza A₂</label>
+                                    <span id="cw-a2-val" class="font-mono text-slate-300">${formatIt(simCustomWaves.a2, 1)}</span>
+                                </div>
+                                <input id="cw-a2" type="range" min="0.2" max="2.2" step="0.1" value="${simCustomWaves.a2}" class="w-full">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[11px] mb-1">
+                                    <label for="cw-p2">Fase φ₂</label>
+                                    <span id="cw-p2-val" class="font-mono text-slate-300">${simCustomWaves.phi2Deg}°</span>
+                                </div>
+                                <input id="cw-p2" type="range" min="0" max="360" step="15" value="${simCustomWaves.phi2Deg}" class="w-full">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button id="cw-view-split" class="py-2 rounded-lg text-xs font-medium border transition ${simCustomWaves.viewMode === 'split' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                            Vista 3 Corsie
+                        </button>
+                        <button id="cw-view-comb" class="py-2 rounded-lg text-xs font-medium border transition ${simCustomWaves.viewMode === 'combined' ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                            Vista Combinata
+                        </button>
+                    </div>
+
+                    <button id="cw-sync-btn" class="w-full py-2 rounded-lg text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 border border-accent-emerald text-emerald-200 transition">
+                        Sincronizza Fasi e Frequenze (f₂ = f₁, φ₂ = φ₁)
+                    </button>
+                `;
+
+                document.getElementById('cw-f1').addEventListener('input', (e) => {
+                    simCustomWaves.f1 = Number(e.target.value);
+                    document.getElementById('cw-f1-val').textContent = `${formatIt(simCustomWaves.f1, 1)} Hz`;
+                });
+                document.getElementById('cw-a1').addEventListener('input', (e) => {
+                    simCustomWaves.a1 = Number(e.target.value);
+                    document.getElementById('cw-a1-val').textContent = formatIt(simCustomWaves.a1, 1);
+                });
+                document.getElementById('cw-p1').addEventListener('input', (e) => {
+                    simCustomWaves.phi1Deg = Number(e.target.value);
+                    document.getElementById('cw-p1-val').textContent = `${simCustomWaves.phi1Deg}°`;
+                });
+
+                document.getElementById('cw-f2').addEventListener('input', (e) => {
+                    simCustomWaves.f2 = Number(e.target.value);
+                    document.getElementById('cw-f2-val').textContent = `${formatIt(simCustomWaves.f2, 1)} Hz`;
+                });
+                document.getElementById('cw-a2').addEventListener('input', (e) => {
+                    simCustomWaves.a2 = Number(e.target.value);
+                    document.getElementById('cw-a2-val').textContent = formatIt(simCustomWaves.a2, 1);
+                });
+                document.getElementById('cw-p2').addEventListener('input', (e) => {
+                    simCustomWaves.phi2Deg = Number(e.target.value);
+                    document.getElementById('cw-p2-val').textContent = `${simCustomWaves.phi2Deg}°`;
+                });
+
+                document.getElementById('cw-view-split').addEventListener('click', () => {
+                    simCustomWaves.viewMode = 'split';
+                    renderControlsForTab('customwaves');
+                });
+                document.getElementById('cw-view-comb').addEventListener('click', () => {
+                    simCustomWaves.viewMode = 'combined';
+                    renderControlsForTab('customwaves');
+                });
+                document.getElementById('cw-sync-btn').addEventListener('click', () => {
+                    simCustomWaves.syncWaves();
+                    renderControlsForTab('customwaves');
+                });
+            }
+
+            if (tab === 'circular') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="c2d-dist-slider" class="font-medium text-slate-300">Distanza tra Sorgenti (d)</label>
+                            <span id="c2d-dist-val" class="font-mono text-accent-cyan">${simCircular.separationPx} px</span>
+                        </div>
+                        <input id="c2d-dist-slider" type="range" min="40" max="260" step="4" value="${Math.min(260, Math.max(40, simCircular.separationPx))}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="c2d-lam-slider" class="font-medium text-slate-300">Lunghezza d'Onda (λ)</label>
+                            <span id="c2d-lam-val" class="font-mono text-accent-emerald">${simCircular.wavelengthPx} px</span>
+                        </div>
+                        <input id="c2d-lam-slider" type="range" min="20" max="64" step="2" value="${simCircular.wavelengthPx}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="c2d-phi-slider" class="font-medium text-slate-300">Differenza di Fase Sorgenti (Δφ)</label>
+                            <span id="c2d-phi-val" class="font-mono text-accent-amber">${simCircular.phaseDeg}°</span>
+                        </div>
+                        <input id="c2d-phi-slider" type="range" min="0" max="180" step="15" value="${simCircular.phaseDeg}" class="w-full" ${simCircular.isCoherent ? '' : 'disabled'}>
+                    </div>
+
+                    <div class="space-y-2 pt-1">
+                        <button id="c2d-nodal-btn" class="w-full py-2 px-3 rounded-lg text-xs font-medium border transition ${simCircular.showNodalLines ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                            Linee Nodali e Costruttive Teoriche: ${simCircular.showNodalLines ? 'VISIBILI' : 'NASCOSTE'}
+                        </button>
+
+                        <button id="c2d-coh-btn" class="w-full py-2 px-3 rounded-lg text-xs font-semibold border transition ${simCircular.isCoherent ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-rose-500/20 border-accent-rose text-rose-200'}">
+                            ${simCircular.isCoherent ? 'Onde Coerenti: ATTIVE (Fase stabile)' : 'Sorgenti Incoerenti: ATTIVE (Fase casuale)'}
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('c2d-dist-slider').addEventListener('input', (e) => {
+                    const d = Number(e.target.value);
+                    simCircular.setSeparation(d);
+                    document.getElementById('c2d-dist-val').textContent = `${d} px`;
+                });
+
+                document.getElementById('c2d-lam-slider').addEventListener('input', (e) => {
+                    simCircular.wavelengthPx = Number(e.target.value);
+                    document.getElementById('c2d-lam-val').textContent = `${simCircular.wavelengthPx} px`;
+                });
+
+                document.getElementById('c2d-phi-slider').addEventListener('input', (e) => {
+                    simCircular.phaseDeg = Number(e.target.value);
+                    document.getElementById('c2d-phi-val').textContent = `${simCircular.phaseDeg}°`;
+                });
+
+                document.getElementById('c2d-nodal-btn').addEventListener('click', () => {
+                    simCircular.showNodalLines = !simCircular.showNodalLines;
+                    renderControlsForTab('circular');
+                });
+
+                document.getElementById('c2d-coh-btn').addEventListener('click', () => {
+                    simCircular.isCoherent = !simCircular.isCoherent;
+                    renderControlsForTab('circular');
+                });
+            }
+
+            if (tab === 'beats') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="bt-f1-slider" class="font-medium text-sky-300">Frequenza Onda 1 (f₁)</label>
+                            <span id="bt-f1-val" class="font-mono text-sky-300">${formatIt(simBeats.f1, 1)} Hz</span>
+                        </div>
+                        <input id="bt-f1-slider" type="range" min="2.0" max="8.0" step="0.1" value="${simBeats.f1}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="bt-f2-slider" class="font-medium text-violet-300">Frequenza Onda 2 (f₂)</label>
+                            <span id="bt-f2-val" class="font-mono text-violet-300">${formatIt(simBeats.f2, 1)} Hz</span>
+                        </div>
+                        <input id="bt-f2-slider" type="range" min="2.0" max="8.0" step="0.1" value="${simBeats.f2}" class="w-full">
+                    </div>
+
+                    <div class="space-y-2 pt-1">
+                        <button id="bt-env-btn" class="w-full py-2 px-3 rounded-lg text-xs font-medium border transition ${simBeats.showEnvelope ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                            Inviluppo dei Battimenti: ${simBeats.showEnvelope ? 'VISIBILE' : 'NASCOSTO'}
+                        </button>
+
+                        <button id="bt-audio-btn" class="w-full py-2.5 px-3 rounded-lg text-xs font-semibold border transition ${simBeats.audioEnabled ? 'bg-amber-500/25 border-accent-amber text-amber-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-200'}">
+                            ${simBeats.audioEnabled ? 'Audio Sintetizzato: ON (220 Hz ± Δf)' : 'Audio Sintetizzato: OFF (Ascolta Battimenti)'}
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('bt-f1-slider').addEventListener('input', (e) => {
+                    simBeats.f1 = Number(e.target.value);
+                    document.getElementById('bt-f1-val').textContent = `${formatIt(simBeats.f1, 1)} Hz`;
+                    simBeats.updateAudioFrequencies();
+                });
+
+                document.getElementById('bt-f2-slider').addEventListener('input', (e) => {
+                    simBeats.f2 = Number(e.target.value);
+                    document.getElementById('bt-f2-val').textContent = `${formatIt(simBeats.f2, 1)} Hz`;
+                    simBeats.updateAudioFrequencies();
+                });
+
+                document.getElementById('bt-env-btn').addEventListener('click', () => {
+                    simBeats.showEnvelope = !simBeats.showEnvelope;
+                    renderControlsForTab('beats');
+                });
+
+                document.getElementById('bt-audio-btn').addEventListener('click', () => {
+                    simBeats.toggleAudio();
+                    renderControlsForTab('beats');
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+
+            if (tab === 'superposition') {
+                const aTot = simSuperposition.getResultantAmplitude();
+                const regime = simSuperposition.getRegimeInfo();
+                ui.telemetryBar.innerHTML = `
+                    <span>Δφ: <strong class="text-amber-300">${simSuperposition.phaseDeg}° (${formatPiFraction(simSuperposition.phaseDeg)})</strong></span>
+                    <span>A_tot: <strong class="text-sky-300">${formatIt(aTot, 2)}</strong></span>
+                    <span>Regime: <strong style="color:${regime.color}">${regime.short}</strong></span>
+                `;
+            } else if (tab === 'customwaves') {
+                const df = Math.abs(simCustomWaves.f1 - simCustomWaves.f2);
+                const yMax = simCustomWaves.getObservedMaxPeak();
+                ui.telemetryBar.innerHTML = `
+                    <span>f₁ / f₂: <strong class="text-sky-300">${formatIt(simCustomWaves.f1, 1)} / ${formatIt(simCustomWaves.f2, 1)} Hz</strong></span>
+                    <span>Δf: <strong class="text-violet-300">${formatIt(df, 1)} Hz</strong></span>
+                    <span>Picco y_max: <strong class="text-amber-300">${formatIt(yMax, 2)}</strong></span>
+                `;
+            } else if (tab === 'circular') {
+                const ratio = simCircular.separationPx / simCircular.wavelengthPx;
+                const nodes = simCircular.isCoherent ? simCircular.getNodalLineCount() : 0;
+                const pm = simCircular.getProbeMetrics();
+                ui.telemetryBar.innerHTML = `
+                    <span>Rapporto d/λ: <strong class="text-sky-300">${formatIt(ratio, 2)}</strong></span>
+                    <span>Linee nodali: <strong class="text-rose-300">${simCircular.isCoherent ? nodes : 'Assenti'}</strong></span>
+                    <span>Δr sonda: <strong class="text-amber-300">${formatIt(pm.ratioLambda, 2)} λ</strong></span>
+                `;
+            } else if (tab === 'beats') {
+                const m = simBeats.getBeatMetrics();
+                const tStr = Number.isFinite(m.tBeat) ? `${formatIt(m.tBeat, 2)} s` : '∞';
+                ui.telemetryBar.innerHTML = `
+                    <span>f_media: <strong class="text-sky-300">${formatIt(m.fMean, 2)} Hz</strong></span>
+                    <span>f_batt: <strong class="text-amber-300">${formatIt(m.fBeat, 1)} Hz</strong></span>
+                    <span>T_batt: <strong class="text-emerald-300">${tStr}</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            // Pulizia automatica audio Web Audio API al cambio scheda
+            if (appState.activeTab === 'beats' && tabName !== 'beats') {
+                simBeats.stopAudio();
+            }
+
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+
+            if (appState.activeTab === 'superposition') simSuperposition.init();
+            if (appState.activeTab === 'customwaves') simCustomWaves.init();
+            if (appState.activeTab === 'circular') simCircular.init();
+            if (appState.activeTab === 'beats') simBeats.init();
+
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+            if (appState.paused && simBeats.audioEnabled) {
+                simBeats.stopAudio();
+                if (appState.activeTab === 'beats') renderControlsForTab('beats');
+            }
+        }
+
+        // =========================================================================
+        // 5. INTERAZIONE SUL CANVAS, RIDIMENSIONAMENTO E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function getCanvasPoint(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        canvas.addEventListener('mousedown', (e) => {
+            const pt = getCanvasPoint(e.clientX, e.clientY);
+            if (appState.activeTab === 'superposition') simSuperposition.handlePointerDown(pt.x, pt.y);
+            if (appState.activeTab === 'circular') simCircular.handlePointerDown(pt.x, pt.y);
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            const pt = getCanvasPoint(e.clientX, e.clientY);
+            if (appState.activeTab === 'superposition') simSuperposition.handlePointerMove(pt.x);
+            if (appState.activeTab === 'circular') simCircular.handlePointerMove(pt.x, pt.y);
+        });
+
+        window.addEventListener('mouseup', () => {
+            simSuperposition.handlePointerUp();
+            simCircular.handlePointerUp();
+        });
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.touches.length > 0) {
+                const pt = getCanvasPoint(e.touches[0].clientX, e.touches[0].clientY);
+                if (appState.activeTab === 'superposition') simSuperposition.handlePointerDown(pt.x, pt.y);
+                if (appState.activeTab === 'circular') simCircular.handlePointerDown(pt.x, pt.y);
+            }
+        }, { passive: true });
+
+        canvas.addEventListener('touchmove', (e) => {
+            if (e.touches.length > 0) {
+                const pt = getCanvasPoint(e.touches[0].clientX, e.touches[0].clientY);
+                if (appState.activeTab === 'superposition') simSuperposition.handlePointerMove(pt.x);
+                if (appState.activeTab === 'circular') simCircular.handlePointerMove(pt.x, pt.y);
+            }
+        }, { passive: true });
+
+        canvas.addEventListener('touchend', () => {
+            simSuperposition.handlePointerUp();
+            simCircular.handlePointerUp();
+        }, { passive: true });
+
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawSpaceBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            // Griglia sottile di laboratorio (non disegnata nel tab circular che riempie con ImageData)
+            if (appState.activeTab !== 'circular') {
+                ctx.strokeStyle = 'rgba(33, 43, 64, 0.25)';
+                ctx.lineWidth = 1;
+                const gridStep = 40;
+                for (let gx = gridStep; gx < appState.width; gx += gridStep) {
+                    ctx.beginPath();
+                    ctx.moveTo(gx, 0);
+                    ctx.lineTo(gx, appState.height);
+                    ctx.stroke();
+                }
+                for (let gy = gridStep; gy < appState.height; gy += gridStep) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, gy);
+                    ctx.lineTo(appState.width, gy);
+                    ctx.stroke();
+                }
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                appState.time += dt;
+                if (appState.activeTab === 'superposition') simSuperposition.update(dt);
+                if (appState.activeTab === 'customwaves') simCustomWaves.update(dt);
+                if (appState.activeTab === 'circular') simCircular.update(dt);
+                if (appState.activeTab === 'beats') simBeats.update(dt);
+            }
+
+            drawSpaceBackground();
+
+            if (appState.activeTab === 'superposition') simSuperposition.draw();
+            if (appState.activeTab === 'customwaves') simCustomWaves.draw();
+            if (appState.activeTab === 'circular') simCircular.draw();
+            if (appState.activeTab === 'beats') simBeats.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simSuperposition.init();
+            simCustomWaves.init();
+            simCircular.init();
+            simBeats.init();
+            switchTab('superposition');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

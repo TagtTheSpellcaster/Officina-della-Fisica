@@ -1,0 +1,2196 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Il Suono e le Onde Sonore - Laboratorio Interattivo</title>
+    <!-- Caricamento di Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono via Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Il Suono e le Onde Sonore
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Esplora onde longitudinali, velocità nei mezzi, altezza, intensità, timbro, effetto Doppler e ultrasuoni
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (Mobile) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Moduli -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="propagation" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Come Viaggia il Suono
+                </button>
+                <button data-tab="timbre" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Altezza, Intensità e Timbro
+                </button>
+                <button data-tab="doppler" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. L'Effetto Doppler
+                </button>
+                <button data-tab="spectrum" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Infrasuoni e Ultrasuoni
+                </button>
+            </nav>
+
+            <!-- Controlli globali (Desktop) -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Spiegazioni -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Come Viaggia il Suono</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[58%] text-right">
+                        Cambia mezzo per confrontare velocità di propagazione e compressioni
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[360px] sm:h-[445px] lg:h-[515px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa sta succedendo?" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa sta succedendo?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Curiosità scientifica reale -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * IL SUONO E LE ONDE SONORE - LABORATORIO INTERATTIVO
+     * Applicazione educativa interattiva a file singolo in lingua italiana.
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. RIFERIMENTI DOM, FORMATTAZIONE ITALIANA E MOTORE AUDIO WEB AUDIO API
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'propagation', // 'propagation' | 'timbre' | 'doppler' | 'spectrum'
+            paused: false,
+            width: 800,
+            height: 500,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            time: 0
+        };
+
+        function formatIt(num, decimals = 2) {
+            if (!Number.isFinite(num)) return '∞';
+            return num.toFixed(decimals).replace('.', ',');
+        }
+
+        function drawArrow(x1, y1, x2, y2, color, lineWidth = 2, headSize = 7) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            if (len < 2) return;
+            const ang = Math.atan2(dy, dx);
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = lineWidth;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - headSize * Math.cos(ang - 0.42), y2 - headSize * Math.sin(ang - 0.42));
+            ctx.lineTo(x2 - headSize * Math.cos(ang + 0.42), y2 - headSize * Math.sin(ang + 0.42));
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // Motore audio Web Audio API con envelope morbido anti-click
+        const soundEngine = {
+            ctx: null,
+            nodes: [],
+            masterGain: null,
+            activeMode: null, // 'timbre' | 'doppler' | 'ping' | null
+            autoStopTimer: null,
+            ensureContext() {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return null;
+                if (!this.ctx) {
+                    this.ctx = new AudioCtx();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+                return this.ctx;
+            },
+            stopAll(smooth = true) {
+                if (this.autoStopTimer) {
+                    clearTimeout(this.autoStopTimer);
+                    this.autoStopTimer = null;
+                }
+                const nodesToStop = this.nodes;
+                const gainToFade = this.masterGain;
+                this.nodes = [];
+                this.masterGain = null;
+                this.activeMode = null;
+
+                if (!nodesToStop.length) return;
+
+                if (smooth && this.ctx && gainToFade) {
+                    const now = this.ctx.currentTime;
+                    try {
+                        gainToFade.gain.cancelScheduledValues(now);
+                        gainToFade.gain.setValueAtTime(Math.max(0.0001, gainToFade.gain.value), now);
+                        gainToFade.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+                    } catch (e) {
+                        // Ignora
+                    }
+                    setTimeout(() => {
+                        nodesToStop.forEach(n => {
+                            try {
+                                if (typeof n.stop === 'function') n.stop();
+                                n.disconnect();
+                            } catch (e) {
+                                // Ignora
+                            }
+                        });
+                        try {
+                            gainToFade.disconnect();
+                        } catch (e) {
+                            // Ignora
+                        }
+                    }, 65);
+                } else {
+                    nodesToStop.forEach(n => {
+                        try {
+                            if (typeof n.stop === 'function') n.stop();
+                            n.disconnect();
+                        } catch (e) {
+                            // Ignora
+                        }
+                    });
+                    if (gainToFade) {
+                        try {
+                            gainToFade.disconnect();
+                        } catch (e) {
+                            // Ignora
+                        }
+                    }
+                }
+            },
+            // Sintesi additiva a 5 armoniche (f0 .. 5*f0) per Tab 2
+            startTimbreSound(f0, dbLevel, harmonicsAmps, onAutoEnd) {
+                this.stopAll(false);
+                const c = this.ensureContext();
+                if (!c) return false;
+
+                // Mappa 20..100 dB in guadagno sicuro 0.006 .. 0.14
+                const normDb = Math.max(0, Math.min(1, (dbLevel - 20) / 80));
+                const targetGain = 0.006 + Math.pow(normDb, 1.45) * 0.134;
+
+                const master = c.createGain();
+                const now = c.currentTime;
+                master.gain.setValueAtTime(0.0001, now);
+                master.gain.exponentialRampToValueAtTime(targetGain, now + 0.06);
+                master.connect(c.destination);
+
+                // Somma pesi per evitare saturazione
+                const weightSum = harmonicsAmps.reduce((acc, v) => acc + v, 0) || 1;
+                const scale = 1.15 / Math.max(1.0, weightSum);
+
+                const created = [];
+                harmonicsAmps.forEach((amp, idx) => {
+                    const n = idx + 1;
+                    const osc = c.createOscillator();
+                    const g = c.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(f0 * n, now);
+                    g.gain.setValueAtTime(Math.max(0, amp) * scale, now);
+                    osc.connect(g);
+                    g.connect(master);
+                    osc.start(now);
+                    created.push(osc, g);
+                });
+
+                this.nodes = created;
+                this.masterGain = master;
+                this.activeMode = 'timbre';
+
+                // Spegnimento automatico gentile dopo 5 secondi per comfort acustico
+                this.autoStopTimer = setTimeout(() => {
+                    if (this.activeMode === 'timbre') {
+                        this.stopAll(true);
+                        if (typeof onAutoEnd === 'function') onAutoEnd();
+                    }
+                }, 5000);
+
+                return true;
+            },
+            updateTimbreSound(f0, dbLevel, harmonicsAmps) {
+                if (this.activeMode !== 'timbre' || !this.ctx || !this.masterGain) return;
+                const now = this.ctx.currentTime;
+                const normDb = Math.max(0, Math.min(1, (dbLevel - 20) / 80));
+                const targetGain = 0.006 + Math.pow(normDb, 1.45) * 0.134;
+                this.masterGain.gain.setTargetAtTime(targetGain, now, 0.03);
+
+                const weightSum = harmonicsAmps.reduce((acc, v) => acc + v, 0) || 1;
+                const scale = 1.15 / Math.max(1.0, weightSum);
+
+                for (let i = 0; i < harmonicsAmps.length; i++) {
+                    const osc = this.nodes[i * 2];
+                    const g = this.nodes[i * 2 + 1];
+                    if (osc && g) {
+                        osc.frequency.setTargetAtTime(f0 * (i + 1), now, 0.025);
+                        g.gain.setTargetAtTime(Math.max(0, harmonicsAmps[i]) * scale, now, 0.03);
+                    }
+                }
+            },
+            // Oscillatore continuo modulato in frequenza e volume per Effetto Doppler (Tab 3)
+            startDopplerSound(initialFreq, initialGain) {
+                this.stopAll(false);
+                const c = this.ensureContext();
+                if (!c) return false;
+
+                const now = c.currentTime;
+                const master = c.createGain();
+                master.gain.setValueAtTime(0.0001, now);
+                master.gain.exponentialRampToValueAtTime(Math.max(0.001, initialGain), now + 0.05);
+                master.connect(c.destination);
+
+                // Due oscillatori (fondamentale + ottava morbida) per ricordare una sirena/motore
+                const osc1 = c.createOscillator();
+                const osc2 = c.createOscillator();
+                const g2 = c.createGain();
+
+                osc1.type = 'triangle';
+                osc2.type = 'sine';
+                osc1.frequency.setValueAtTime(initialFreq, now);
+                osc2.frequency.setValueAtTime(initialFreq * 1.5, now);
+                g2.gain.setValueAtTime(0.28, now);
+
+                osc1.connect(master);
+                osc2.connect(g2);
+                g2.connect(master);
+
+                osc1.start(now);
+                osc2.start(now);
+
+                this.nodes = [osc1, osc2, g2];
+                this.masterGain = master;
+                this.activeMode = 'doppler';
+                return true;
+            },
+            updateDopplerSound(freqHz, gainLevel) {
+                if (this.activeMode !== 'doppler' || !this.ctx || !this.masterGain || this.nodes.length < 2) return;
+                const now = this.ctx.currentTime;
+                const clampedF = Math.max(80, Math.min(1800, freqHz));
+                const clampedG = Math.max(0.0005, Math.min(0.13, gainLevel));
+                this.nodes[0].frequency.setTargetAtTime(clampedF, now, 0.03);
+                this.nodes[1].frequency.setTargetAtTime(clampedF * 1.5, now, 0.03);
+                this.masterGain.gain.setTargetAtTime(clampedG, now, 0.04);
+            },
+            // Breve impulso sonar udibile (ping) per Tab 4
+            playSonarPing(freqHz = 980) {
+                const c = this.ensureContext();
+                if (!c) return;
+                const now = c.currentTime;
+                const osc = c.createOscillator();
+                const g = c.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freqHz, now);
+                g.gain.setValueAtTime(0.0001, now);
+                g.gain.exponentialRampToValueAtTime(0.08, now + 0.012);
+                g.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+                osc.connect(g);
+                g.connect(c.destination);
+                osc.start(now);
+                osc.stop(now + 0.15);
+            }
+        };
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO MODULI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            propagation: {
+                title: '1. Come Viaggia il Suono',
+                hint: 'Cambia mezzo per confrontare velocità di propagazione e compressioni',
+                heading: 'Cosa sta succedendo? Onde longitudinali di compressione e rarefazione',
+                body: `
+                    <p>Il suono è un'<strong>onda meccanica longitudinale</strong>: a differenza delle onde del mare (trasversali), le particelle del mezzo non viaggiano dall'altoparlante fino al tuo orecchio, ma <strong>oscillano avanti e indietro</strong> lungo la stessa direzione in cui avanza l'onda (osserva la particella spia evidenziata).</p>
+                    <p>Quando la membrana spinge in avanti crea una zona ad alta densità e pressione chiamata <strong>compressione</strong>; quando arretra crea una zona a bassa densità chiamata <strong>rarefazione</strong>. Poiché il suono si trasmette grazie agli urti elastici tra particelle vicine, viaggia molto più velocemente nei solidi rigidi (<strong>Acciaio ≈ 5960 m/s</strong>) e nei liquidi (<strong>Acqua ≈ 1480 m/s</strong>) rispetto ai gas (<strong>Aria ≈ 343 m/s</strong>), mentre <strong>nel vuoto non si propaga affatto</strong>.</p>
+                `,
+                didYouKnow: 'Nei film di fantascienza le esplosioni nello spazio fanno spesso un boato assordante, ma nella realtà lo spazio interplanetario è un vuoto quasi perfetto: senza molecole d\'aria che si urtano tra loro, nessuna onda sonora può viaggiare e anche l\'esplosione più potente avviene nel silenzio assoluto.'
+            },
+            timbre: {
+                title: '2. Altezza, Intensità e Timbro',
+                hint: 'Cambia timbro, frequenza o livello dB e premi "Ascolta Suono"',
+                heading: 'Cosa sta succedendo? Le tre caratteristiche percettive del suono',
+                body: `
+                    <p>Ogni suono musicale è descritto da tre qualità fisiche ben distinte: l'<strong>altezza</strong> (grave o acuto) dipende dalla <strong>frequenza fondamentale (f<sub>0</sub>)</strong> misurata in Hertz; l'<strong>intensità sonora</strong> (volume) dipende dall'<strong>ampiezza</strong> dell'oscillazione e si misura in <strong>decibel (dB)</strong> su scala logaritmica.</p>
+                    <p>Ma perché un <strong>flauto</strong> e un <strong>violino</strong> che suonano la stessa identica nota (stessa f<sub>0</sub>) allo stesso volume ci appaiono inconfondibili? Merito del <strong>timbro</strong>: la forma d'onda reale non è quasi mai una sinusoide pura, bensì la somma della fondamentale <strong>f<sub>0</sub></strong> e di tante <strong>armoniche superiori (2f<sub>0</sub>, 3f<sub>0</sub>, 4f<sub>0</sub>, 5f<sub>0</sub>...)</strong> con pesi caratteristici di ciascuno strumento.</p>
+                `,
+                didYouKnow: 'La scala dei decibel è logaritmica perché l\'orecchio umano riesce a percepire suoni da 0 dB (soglia dell\'udibile) fino a oltre 120 dB (soglia del dolore, un trilione di volte più intensi!): un aumento di soli +10 dB corrisponde a moltiplicare per 10 l\'intensità fisica dell\'onda sonora.'
+            },
+            doppler: {
+                title: '3. L\'Effetto Doppler',
+                hint: 'Regola la velocità in Mach o attiva l\'Audio Doppler al passaggio',
+                heading: 'Cosa sta succedendo? Fronti d\'onda compressi davanti e dilatati dietro',
+                body: `
+                    <p>Quando una sorgente sonora è ferma, i fronti d'onda circolari si espandono concentrici in tutte le direzioni. Se invece la sorgente si muove verso l'osservatore, ogni nuovo fronte viene emesso da una posizione più avanzata: i fronti d'onda <strong>davanti alla sorgente si schiacciano</strong> (lunghezza d'onda minore → <strong>frequenza percepita più acuta</strong>), mentre <strong>dietro si distanziano</strong> (lunghezza d'onda maggiore → <strong>frequenza più grave</strong>).</p>
+                    <p>Quando la sorgente raggiunge e supera la velocità del suono (<strong>Mach ≥ 1,0</strong>), i fronti d'onda non riescono più a precederla e si sovrappongono lungo un fronte d'urto conico chiamato <strong>Cono di Mach</strong>, generando il caratteristico <strong>boom sonico</strong> al passaggio.</p>
+                `,
+                didYouKnow: 'L\'effetto Doppler non riguarda solo le sirene delle ambulanze: gli astrofisici lo applicano alla luce delle stelle e delle galassie lontane (Redshift e Blueshift) per misurare a quale velocità si allontanano da noi e per scoprire pianeti extrasolari rilevando le minuscole oscillazioni della loro stella.'
+            },
+            spectrum: {
+                title: '4. Infrasuoni e Ultrasuoni',
+                hint: 'Esplora lo spettro da 1 Hz a 10 MHz o testa l\'eco sonar sul bersaglio',
+                heading: 'Cosa sta succedendo? Oltre i confini dell\'orecchio umano',
+                body: `
+                    <p>L'orecchio umano sano è sensibile soltanto a una stretta finestra dello spettro acustico compresa tra <strong>20 Hz e 20.000 Hz (20 kHz)</strong>. Al di sotto dei 20 Hz si trovano gli <strong>infrasuoni</strong>: onde di grande lunghezza d'onda che percorrono enormi distanze con pochissima attenuazione (usate da balene ed elefanti o generate da terremoti e vulcani).</p>
+                    <p>Al di sopra dei 20 kHz si trovano gli <strong>ultrasuoni</strong>: grazie alla loro <strong>piccolissima lunghezza d'onda (λ = v / f)</strong>, subiscono pochissima diffrazione e possono essere focalizzati in fasci direzionali precisi per l'<strong>ecolocalizzazione</strong> (pipistrelli e delfini), il <strong>sonar marino</strong> e l'<strong>ecografia medica</strong>, misurando il tempo di ritorno dell'eco <strong>Δt = 2d / v</strong>.</p>
+                `,
+                didYouKnow: 'Durante un\'ecografia medica, la sonda emette impulsi di ultrasuoni tra 2 MHz e 15 MHz nei tessuti molli (dove il suono viaggia a circa 1540 m/s): a 5 MHz la lunghezza d\'onda è appena 0,3 millimetri, permettendo ai medici di distinguere dettagli anatomici finissimi in totale sicurezza senza radiazioni ionizzanti.'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO MODULI SPERIMENTALI
+        // =========================================================================
+
+        // --- TAB 1: COME VIAGGIA IL SUONO (ONDE LONGITUDINALI E MEZZI) ---
+        const MEDIA_DATA = {
+            air: {
+                id: 'air',
+                name: 'Aria (20 °C)',
+                speed: 343,         // m/s
+                visualSpeed: 135,   // px/s sullo schermo
+                color: '#38bdf8',
+                particleDensity: 1.0,
+                description: 'Gas: particelle distanti, trasmissione relativamente lenta (343 m/s).'
+            },
+            water: {
+                id: 'water',
+                name: 'Acqua (20 °C)',
+                speed: 1480,        // m/s
+                visualSpeed: 290,   // px/s sullo schermo
+                color: '#34d399',
+                particleDensity: 1.25,
+                description: 'Liquido: molecole vicine, onda oltre 4 volte più veloce che in aria (1480 m/s).'
+            },
+            steel: {
+                id: 'steel',
+                name: 'Acciaio',
+                speed: 5960,        // m/s
+                visualSpeed: 520,   // px/s sullo schermo
+                color: '#fbbf24',
+                particleDensity: 1.45,
+                description: 'Solido rigido: legami atomici fortissimi, propagazione rapidissima (5960 m/s).'
+            },
+            vacuum: {
+                id: 'vacuum',
+                name: 'Vuoto Spaziale',
+                speed: 0,           // m/s
+                visualSpeed: 0,
+                color: '#fb7185',
+                particleDensity: 0,
+                description: 'Assenza di materia: nessuna particella da comprimere, il suono non si propaga!'
+            }
+        };
+
+        const simPropagation = {
+            mediumKey: 'air',      // 'air' | 'water' | 'steel' | 'vacuum'
+            freqHz: 2.0,           // Frequenza visiva della membrana (0.8 .. 4.0 Hz)
+            amplitude: 1.0,        // Ampiezza membrana (0.3 .. 1.6)
+            pulseMode: 'continuous', // 'continuous' | 'pulse'
+            simTime: 0,
+            pulseStartTime: -10,
+            particles: [],
+            spyIndex: -1,
+            init() {
+                this.mediumKey = 'air';
+                this.freqHz = 2.0;
+                this.amplitude = 1.0;
+                this.pulseMode = 'continuous';
+                this.simTime = 0;
+                this.pulseStartTime = -10;
+                this.buildParticles();
+            },
+            triggerPulse() {
+                this.pulseMode = 'pulse';
+                this.pulseStartTime = this.simTime;
+            },
+            buildParticles() {
+                this.particles = [];
+                const cols = 34;
+                const rows = 7;
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        // Leggero sfalsamento naturale per evitare griglia troppo rigida
+                        const jitterX = ((r * 7 + c * 13) % 5 - 2) * 0.0025;
+                        const jitterY = ((r * 11 + c * 3) % 5 - 2) * 0.012;
+                        const u = (c + 0.5) / cols + jitterX;
+                        const v = (r + 0.5) / rows + jitterY;
+                        this.particles.push({ u, v, row: r, col: c });
+                    }
+                }
+                // Particella spia al centro della fascia
+                this.spyIndex = Math.floor(rows / 2) * cols + Math.floor(cols * 0.38);
+            },
+            // Calcola l'onda longitudinale s(x, t) e la pressione acustica dP(x, t) = -ds/dx
+            evalWaveAt(distPx, t) {
+                const med = MEDIA_DATA[this.mediumKey];
+                if (med.speed === 0 || distPx < 0) {
+                    return { disp: 0, pressure: 0 };
+                }
+                const vVis = med.visualSpeed;
+                const omega = Math.PI * 2 * this.freqHz;
+                const tau = t - distPx / vVis;
+                if (tau < 0) {
+                    return { disp: 0, pressure: 0 };
+                }
+
+                if (this.pulseMode === 'continuous') {
+                    // Fronte d'onda che avanza progressivamente da x = 0 quando parte la simulazione
+                    const envelope = Math.min(1, tau * 4.5);
+                    const phase = omega * tau;
+                    const disp = this.amplitude * envelope * Math.sin(phase);
+                    // Compressione dove -ds/dx è massimo -> cos(phase)
+                    const pressure = this.amplitude * envelope * Math.cos(phase);
+                    return { disp, pressure };
+                } else {
+                    // Impulso singolo di un ciclo completo
+                    const pulseTau = t - this.pulseStartTime - distPx / vVis;
+                    const period = 1 / this.freqHz;
+                    if (pulseTau < 0 || pulseTau > period) {
+                        return { disp: 0, pressure: 0 };
+                    }
+                    const phase = omega * pulseTau;
+                    // Finestra morbida di Hann per impulso pulito
+                    const win = 0.5 * (1 - Math.cos(phase));
+                    const disp = this.amplitude * 1.35 * win * Math.sin(phase);
+                    const pressure = this.amplitude * 1.35 * win * Math.cos(phase);
+                    return { disp, pressure };
+                }
+            },
+            getMembraneOffset(t) {
+                const omega = Math.PI * 2 * this.freqHz;
+                if (this.pulseMode === 'continuous') {
+                    return this.amplitude * Math.sin(omega * t);
+                }
+                const pulseTau = t - this.pulseStartTime;
+                const period = 1 / this.freqHz;
+                if (pulseTau < 0 || pulseTau > period) return 0;
+                const phase = omega * pulseTau;
+                const win = 0.5 * (1 - Math.cos(phase));
+                return this.amplitude * 1.35 * win * Math.sin(phase);
+            },
+            update(dt) {
+                this.simTime += dt;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const med = MEDIA_DATA[this.mediumKey];
+
+                const speakerX = 68;
+                const tubeLeft = speakerX + 22;
+                const tubeRight = w - 26;
+                const tubeW = tubeRight - tubeLeft;
+
+                const tubeTop = 34;
+                const tubeBot = Math.round(h * 0.50);
+                const tubeH = tubeBot - tubeTop;
+
+                const graphTop = tubeBot + 24;
+                const graphBot = h - 82;
+                const graphMidY = (graphTop + graphBot) * 0.5;
+                const graphHalfH = (graphBot - graphTop) * 0.42;
+
+                // 1. Disegno Altoparlante a sinistra con membrana vibrante
+                const memOffsetPx = this.getMembraneOffset(this.simTime) * 11;
+                const memX = speakerX + 8 + memOffsetPx;
+                const speakerMidY = (tubeTop + tubeBot) * 0.5;
+
+                // Magnete e cassa dell'altoparlante
+                ctx.fillStyle = '#1e293b';
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.roundRect(14, speakerMidY - 26, 26, 52, 5);
+                ctx.fill();
+                ctx.stroke();
+
+                // Cono/membrana mobile
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(40, speakerMidY - 22);
+                ctx.lineTo(memX, tubeTop + 10);
+                ctx.lineTo(memX, tubeBot - 10);
+                ctx.lineTo(40, speakerMidY + 22);
+                ctx.stroke();
+
+                // 2. Tubo di propagazione del mezzo
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.72)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.8)';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.roundRect(tubeLeft, tubeTop, tubeW, tubeH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                if (med.speed === 0) {
+                    // Caso Vuoto Spaziale
+                    ctx.fillStyle = '#fb7185';
+                    ctx.font = '600 14px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('VUOTO SPAZIALE: NESSUNA PARTICELLA PRESENTE', tubeLeft + tubeW * 0.5, speakerMidY - 6);
+
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '12px Inter, sans-serif';
+                    ctx.fillText('La membrana vibra ma non trova materia da comprimere: v = 0 m/s (silenzio assoluto).', tubeLeft + tubeW * 0.5, speakerMidY + 16);
+                } else {
+                    // Bande di compressione (ciano/ambra) e rarefazione (scure) sullo sfondo del tubo
+                    const bandCols = 80;
+                    const bandW = tubeW / bandCols;
+                    for (let i = 0; i < bandCols; i++) {
+                        const dist = (i + 0.5) * bandW;
+                        const { pressure } = this.evalWaveAt(dist, this.simTime);
+                        if (Math.abs(pressure) > 0.02) {
+                            const alpha = Math.min(0.24, Math.abs(pressure) * 0.16);
+                            ctx.fillStyle = pressure > 0
+                                ? `rgba(56, 189, 248, ${alpha})`
+                                : `rgba(7, 9, 14, ${alpha * 1.4})`;
+                            ctx.fillRect(tubeLeft + i * bandW, tubeTop + 2, bandW + 0.5, tubeH - 4);
+                        }
+                    }
+
+                    // Disegno delle particelle del mezzo che oscillano longitudinalmente
+                    const maxDispPx = 13;
+                    for (let i = 0; i < this.particles.length; i++) {
+                        const p = this.particles[i];
+                        const eqX = tubeLeft + 14 + p.u * (tubeW - 28);
+                        const py = tubeTop + 12 + p.v * (tubeH - 24);
+                        const dist = eqX - tubeLeft;
+                        const { disp, pressure } = this.evalWaveAt(dist, this.simTime);
+                        const px = eqX + disp * maxDispPx;
+
+                        if (i === this.spyIndex) {
+                            // Traccia di equilibrio della particella spia
+                            ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+                            ctx.lineWidth = 1.2;
+                            ctx.beginPath();
+                            ctx.moveTo(eqX - maxDispPx * this.amplitude, py);
+                            ctx.lineTo(eqX + maxDispPx * this.amplitude, py);
+                            ctx.stroke();
+
+                            // Particella spia evidenziata in ambra
+                            ctx.fillStyle = '#fbbf24';
+                            ctx.beginPath();
+                            ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.strokeStyle = '#ffffff';
+                            ctx.lineWidth = 1.4;
+                            ctx.stroke();
+
+                            ctx.fillStyle = '#fbbf24';
+                            ctx.font = '600 10px "JetBrains Mono", monospace';
+                            ctx.textAlign = 'center';
+                            ctx.fillText('Particella spia', eqX, py - 10);
+                        } else {
+                            const bright = pressure > 0.25 ? 0.92 : (pressure < -0.25 ? 0.35 : 0.62);
+                            ctx.fillStyle = med.id === 'steel'
+                                ? `rgba(251, 191, 36, ${bright})`
+                                : (med.id === 'water'
+                                    ? `rgba(52, 211, 153, ${bright})`
+                                    : `rgba(56, 189, 248, ${bright})`);
+                            ctx.beginPath();
+                            ctx.arc(px, py, med.id === 'steel' ? 3.2 : 2.7, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    }
+                }
+
+                // 3. Grafico sottostante della Pressione Acustica ΔP(x)
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.55)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.65)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(tubeLeft, graphTop, tubeW, graphBot - graphTop, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                // Asse P0 (pressione atmosferica/statica di equilibrio)
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(tubeLeft + 6, graphMidY);
+                ctx.lineTo(tubeRight - 6, graphMidY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.font = '600 10px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText('+ΔP Compressione', tubeLeft + 10, graphTop + 14);
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillText('−ΔP Rarefazione', tubeLeft + 10, graphBot - 7);
+
+                if (med.speed > 0) {
+                    ctx.strokeStyle = med.color;
+                    ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    const steps = 160;
+                    for (let i = 0; i <= steps; i++) {
+                        const u = i / steps;
+                        const px = tubeLeft + u * tubeW;
+                        const { pressure } = this.evalWaveAt(u * tubeW, this.simTime);
+                        const clampedP = Math.max(-1.6, Math.min(1.6, pressure));
+                        const py = graphMidY - (clampedP / 1.6) * graphHalfH;
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+                }
+
+                // 4. Scheda informativa inferiore
+                const lambdaReal = med.speed > 0 ? (med.speed / (this.freqHz * 100)) : 0; // Scala rappresentativa 100x Hz
+                const boxW = Math.min(550, w * 0.92);
+                const boxH = 52;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = med.color;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = med.color;
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(
+                    med.speed > 0
+                        ? `Mezzo: ${med.name} · Velocità v = ${med.speed} m/s · Lunghezza d'onda relativa λ ∝ v / f`
+                        : 'Mezzo: Vuoto Spaziale · Velocità v = 0 m/s · Propagazione impossibile',
+                    w * 0.5,
+                    by + 20
+                );
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(med.description, w * 0.5, by + 39);
+            }
+        };
+
+        // --- TAB 2: ALTEZZA, INTENSITÀ E TIMBRO ---
+        const TIMBRE_PRESETS = {
+            pure: {
+                id: 'pure',
+                name: 'Diapason (Onda Pura)',
+                amps: [1.0, 0.0, 0.0, 0.0, 0.0],
+                desc: 'Solo frequenza fondamentale f₀: suono puro, morbido e privo di armoniche superiori.'
+            },
+            flute: {
+                id: 'flute',
+                name: 'Flauto Traverso',
+                amps: [1.0, 0.42, 0.14, 0.05, 0.02],
+                desc: 'Fondamentale dominante con 2ª armonica dolce: timbro chiaro e vellutato.'
+            },
+            violin: {
+                id: 'violin',
+                name: 'Violino (Arco)',
+                amps: [1.0, 0.72, 0.55, 0.38, 0.25],
+                desc: 'Ricchissimo di armoniche pari e dispari: profilo quasi a dente di sega, timbro brillante.'
+            },
+            clarinet: {
+                id: 'clarinet',
+                name: 'Clarinetto',
+                amps: [1.0, 0.08, 0.68, 0.06, 0.42],
+                desc: 'Prevalgono nettamente le armoniche dispari (f₀, 3f₀, 5f₀): timbro caldo e legnoso.'
+            },
+            square: {
+                id: 'square',
+                name: 'Onda Quadra Sintetica',
+                amps: [1.0, 0.0, 0.33, 0.0, 0.20],
+                desc: 'Serie armonica dispari 1/n: spigoli netti e suono elettronico ricco di alti.'
+            }
+        };
+
+        const simTimbre = {
+            presetKey: 'violin',
+            freqHz: 220,         // 110 Hz (A2) .. 880 Hz (A5)
+            dbLevel: 65,         // 20 .. 100 dB
+            isPlayingAudio: false,
+            simTime: 0,
+            init() {
+                this.presetKey = 'violin';
+                this.freqHz = 220;
+                this.dbLevel = 65;
+                this.isPlayingAudio = false;
+                this.simTime = 0;
+                soundEngine.stopAll(false);
+            },
+            getMusicalNoteName(freq) {
+                const notes = ['Do', 'Do#', 'Re', 'Re#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'];
+                const midi = Math.round(69 + 12 * Math.log2(freq / 440));
+                const noteName = notes[((midi % 12) + 12) % 12];
+                const octave = Math.floor(midi / 12) - 1;
+                return `${noteName}${octave}`;
+            },
+            getPerceivedLoudnessLabel(db) {
+                if (db < 35) return 'Sussurro leggero';
+                if (db < 55) return 'Stanza silenziosa';
+                if (db < 75) return 'Conversazione / Musica';
+                if (db < 90) return 'Traffico intenso';
+                return 'Molto forte (Concerto)';
+            },
+            toggleAudio() {
+                if (this.isPlayingAudio) {
+                    this.isPlayingAudio = false;
+                    soundEngine.stopAll(true);
+                } else {
+                    const preset = TIMBRE_PRESETS[this.presetKey];
+                    const ok = soundEngine.startTimbreSound(this.freqHz, this.dbLevel, preset.amps, () => {
+                        this.isPlayingAudio = false;
+                        if (appState.activeTab === 'timbre') {
+                            renderControlsForTab('timbre');
+                        }
+                    });
+                    if (ok) {
+                        this.isPlayingAudio = true;
+                    }
+                }
+            },
+            syncAudioIfActive() {
+                if (!this.isPlayingAudio) return;
+                const preset = TIMBRE_PRESETS[this.presetKey];
+                soundEngine.updateTimbreSound(this.freqHz, this.dbLevel, preset.amps);
+            },
+            update(dt) {
+                this.simTime += dt;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const preset = TIMBRE_PRESETS[this.presetKey];
+                const amps = preset.amps;
+
+                const spectrumW = Math.min(175, w * 0.28);
+                const left = 48;
+                const oscW = w - left - spectrumW - 28;
+
+                // Riquadro superiore: Oscilloscopio Forma d'Onda Risultante
+                const top1 = 30;
+                const bot1 = Math.round(h * 0.45);
+                const mid1 = (top1 + bot1) * 0.5;
+                const halfH1 = (bot1 - top1) * 0.43;
+
+                // Riquadro inferiore: Scomposizione delle singole Armoniche (f0 .. 5f0)
+                const top2 = bot1 + 22;
+                const bot2 = h - 82;
+                const mid2 = (top2 + bot2) * 0.5;
+                const halfH2 = (bot2 - top2) * 0.42;
+
+                // Scala verticale proporzionale all'intensità in dB (20..100 dB -> 0.22 .. 1.0)
+                const ampGainVisual = 0.22 + ((this.dbLevel - 20) / 80) * 0.78;
+                // Cicli visibili in finestra temporale fissa (es. 14 ms -> freqHz * 0.014 cicli)
+                const cyclesInWindow = (this.freqHz / 110) * 1.5;
+                const phaseScroll = this.simTime * 3.2;
+
+                // 1. Disegno Oscilloscopio Risultante
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.65)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.7)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(left, top1, oscW, bot1 - top1, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(left + 6, mid1);
+                ctx.lineTo(left + oscW - 6, mid1);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Forma d'onda risultante — ${preset.name} (${this.freqHz} Hz · ${this.dbLevel} dB)`, left + 10, top1 - 8);
+
+                // Calcola normalizzazione del picco della forma d'onda
+                const weightSum = amps.reduce((a, b) => a + b, 0) || 1;
+                const normFactor = 1.25 / Math.max(1.0, weightSum);
+
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2.8;
+                ctx.beginPath();
+                const steps = 220;
+                for (let i = 0; i <= steps; i++) {
+                    const u = i / steps;
+                    const theta = u * Math.PI * 2 * cyclesInWindow - phaseScroll;
+                    let sumY = 0;
+                    for (let k = 0; k < amps.length; k++) {
+                        if (amps[k] > 0) {
+                            sumY += amps[k] * Math.sin((k + 1) * theta);
+                        }
+                    }
+                    const px = left + u * oscW;
+                    const py = mid1 - sumY * normFactor * ampGainVisual * halfH1;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // 2. Disegno Scomposizione Armoniche
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.65)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.7)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(left, top2, oscW, bot2 - top2, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(left + 6, mid2);
+                ctx.lineTo(left + oscW - 6, mid2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 10px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Componenti armoniche sovrapposte: f₀ (ciano), 2f₀ (viola), 3f₀ (verde), 4f₀ (ambra), 5f₀ (rosa)', left + 10, top2 - 6);
+
+                const harmColors = ['#38bdf8', '#a78bfa', '#34d399', '#fbbf24', '#fb7185'];
+                for (let k = 0; k < amps.length; k++) {
+                    if (amps[k] <= 0.01) continue;
+                    ctx.strokeStyle = harmColors[k];
+                    ctx.lineWidth = k === 0 ? 2.2 : 1.5;
+                    ctx.beginPath();
+                    for (let i = 0; i <= 180; i++) {
+                        const u = i / 180;
+                        const theta = u * Math.PI * 2 * cyclesInWindow - phaseScroll;
+                        const yVal = amps[k] * Math.sin((k + 1) * theta);
+                        const px = left + u * oscW;
+                        const py = mid2 - yVal * ampGainVisual * halfH2;
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+                }
+
+                // 3. Spettro Armonico a barre a destra
+                this.drawSpectrumBars(w - spectrumW - 14, spectrumW, top1, bot2, amps, harmColors);
+
+                // 4. Scheda informativa inferiore
+                const noteName = this.getMusicalNoteName(this.freqHz);
+                const boxW = Math.min(550, w * 0.92);
+                const boxH = 52;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(
+                    `Altezza: ${this.freqHz} Hz (Nota ${noteName}) · Intensità: ${this.dbLevel} dB (${this.getPerceivedLoudnessLabel(this.dbLevel)})`,
+                    w * 0.5,
+                    by + 20
+                );
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(preset.desc, w * 0.5, by + 39);
+            },
+            drawSpectrumBars(panelX, panelW, topY, botY, amps, colors) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.75)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(panelX, topY, panelW, botY - topY, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Spettro Armonico', panelX + panelW * 0.5, topY + 18);
+
+                const innerTop = topY + 34;
+                const innerBot = botY - 26;
+                const maxH = innerBot - innerTop;
+                const slotW = (panelW - 18) / amps.length;
+
+                for (let i = 0; i < amps.length; i++) {
+                    const val = amps[i];
+                    const bh = val * maxH;
+                    const bx = panelX + 9 + i * slotW + 3;
+                    const bw = Math.max(8, slotW - 6);
+                    const by = innerBot - bh;
+
+                    ctx.fillStyle = val > 0.01 ? colors[i] : 'rgba(51, 65, 92, 0.35)';
+                    ctx.beginPath();
+                    ctx.roundRect(bx, bh > 2 ? by : innerBot - 2, bw, bh > 2 ? bh : 2, 3);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '9px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(i === 0 ? 'f₀' : `${i + 1}f₀`, bx + bw * 0.5, innerBot + 14);
+                }
+            }
+        };
+
+        // --- TAB 3: L'EFFETTO DOPPLER ---
+        const simDoppler = {
+            mach: 0.45,           // 0.00 .. 1.30 Mach
+            audioOn: false,
+            fSourceHz: 440,       // La4 (440 Hz)
+            cVisualPx: 145,       // Velocità del suono sullo schermo (px/s)
+            sourceX: 120,
+            wavefronts: [],       // Array di { x, y, r }
+            emitTimer: 0,
+            emitInterval: 0.14,   // Secondi tra un fronte d'onda e il successivo
+            freqHistory: [],      // Storico { fObs } per grafico temporale
+            maxFreqHistory: 180,
+            simTime: 0,
+            init() {
+                this.mach = 0.45;
+                this.audioOn = false;
+                soundEngine.stopAll(false);
+                this.resetPass();
+            },
+            resetPass() {
+                this.sourceX = Math.max(60, appState.width * 0.14);
+                this.wavefronts = [];
+                this.emitTimer = 0;
+                this.freqHistory = [];
+                this.simTime = 0;
+            },
+            toggleAudio() {
+                if (this.audioOn) {
+                    this.audioOn = false;
+                    soundEngine.stopAll(true);
+                } else {
+                    const obs = this.getObserverMetrics();
+                    if (soundEngine.startDopplerSound(obs.fObserved, obs.audioGain)) {
+                        this.audioOn = true;
+                    }
+                }
+            },
+            getObserverMetrics() {
+                const w = appState.width;
+                const h = appState.height;
+                const simH = h - 76;
+                const sourceY = simH * 0.38;
+                // Osservatore fermo posizionato leggermente sotto la traiettoria al 55% della larghezza
+                const obsX = w * 0.55;
+                const obsY = simH * 0.68;
+
+                const dx = obsX - this.sourceX;
+                const dy = obsY - sourceY;
+                const dist = Math.hypot(dx, dy);
+                // Coseno dell'angolo tra velocità della sorgente (+x) e vettore verso l'osservatore
+                const cosTheta = dist > 1 ? dx / dist : 0;
+
+                // Formula Doppler: f_obs = f_s / (1 - Mach * cos(theta))
+                const denom = 1 - this.mach * cosTheta;
+                let fObserved;
+                if (denom <= 0.12) {
+                    // Onda d'urto / muro del suono: frequenza compressa al limite superiore
+                    fObserved = this.fSourceHz * 3.2;
+                } else {
+                    fObserved = this.fSourceHz / denom;
+                }
+                fObserved = Math.max(150, Math.min(1500, fObserved));
+
+                const isApproaching = dx > 0 && this.mach > 0.01;
+                const isReceding = dx < 0 && this.mach > 0.01;
+                // Attenuazione sonora con la distanza dall'osservatore
+                const audioGain = 0.012 + 0.095 / (1 + Math.pow(dist / 130, 1.5));
+
+                return { obsX, obsY, sourceY, dist, cosTheta, fObserved, isApproaching, isReceding, audioGain };
+            },
+            update(dt) {
+                const w = appState.width;
+                const obs = this.getObserverMetrics();
+                const vSourcePx = this.mach * this.cVisualPx;
+
+                this.simTime += dt;
+                this.sourceX += vSourcePx * dt;
+
+                // Se la sorgente esce a destra, rientra fluidamente da sinistra
+                if (this.sourceX > w + 90) {
+                    this.sourceX = -60;
+                    this.wavefronts = [];
+                }
+
+                // Emissione periodica dei fronti d'onda circolari
+                this.emitTimer += dt;
+                while (this.emitTimer >= this.emitInterval) {
+                    this.emitTimer -= this.emitInterval;
+                    this.wavefronts.push({
+                        x: this.sourceX,
+                        y: obs.sourceY,
+                        r: 0
+                    });
+                }
+
+                // Espansione radiale dei fronti d'onda a velocità costante cVisualPx
+                const maxR = Math.hypot(w, appState.height) * 0.72;
+                for (let i = this.wavefronts.length - 1; i >= 0; i--) {
+                    this.wavefronts[i].r += this.cVisualPx * dt;
+                    if (this.wavefronts[i].r > maxR) {
+                        this.wavefronts.splice(i, 1);
+                    }
+                }
+
+                // Aggiorna storico frequenza percepita dall'osservatore
+                const updatedObs = this.getObserverMetrics();
+                this.freqHistory.push(updatedObs.fObserved);
+                if (this.freqHistory.length > this.maxFreqHistory) {
+                    this.freqHistory.shift();
+                }
+
+                if (this.audioOn) {
+                    soundEngine.updateDopplerSound(updatedObs.fObserved, updatedObs.audioGain);
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const simH = h - 76;
+                const obs = this.getObserverMetrics();
+
+                // 1. Traiettoria orizzontale della sorgente
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+                ctx.lineWidth = 1.2;
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(16, obs.sourceY);
+                ctx.lineTo(w - 16, obs.sourceY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // 2. Fronti d'onda circolari espandenti
+                const maxR = Math.hypot(w, h) * 0.65;
+                this.wavefronts.forEach(wf => {
+                    const alpha = Math.max(0.06, 0.68 * (1 - wf.r / maxR));
+                    ctx.strokeStyle = `rgba(56, 189, 248, ${alpha})`;
+                    ctx.lineWidth = 1.8;
+                    ctx.beginPath();
+                    ctx.arc(wf.x, wf.y, wf.r, 0, Math.PI * 2);
+                    ctx.stroke();
+                });
+
+                // 3. Cono di Mach se velocità supersonica (Mach > 1.0)
+                if (this.mach > 1.0) {
+                    const machAngle = Math.asin(1 / this.mach); // sin(mu) = 1 / Mach
+                    const coneLen = Math.min(w * 0.55, 340);
+                    ctx.save();
+                    ctx.strokeStyle = '#fb7185';
+                    ctx.lineWidth = 2.6;
+                    ctx.beginPath();
+                    ctx.moveTo(this.sourceX - Math.cos(machAngle) * coneLen, obs.sourceY - Math.sin(machAngle) * coneLen);
+                    ctx.lineTo(this.sourceX, obs.sourceY);
+                    ctx.lineTo(this.sourceX - Math.cos(machAngle) * coneLen, obs.sourceY + Math.sin(machAngle) * coneLen);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#fb7185';
+                    ctx.font = '600 10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'right';
+                    ctx.fillText(`Cono di Mach (μ = ${Math.round((machAngle * 180) / Math.PI)}°)`, this.sourceX - 24, obs.sourceY - 38);
+                    ctx.restore();
+                }
+
+                // 4. Linea di vista tra Sorgente e Osservatore
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.32)';
+                ctx.lineWidth = 1.2;
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(this.sourceX, obs.sourceY);
+                ctx.lineTo(obs.obsX, obs.obsY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // 5. Disegno Sorgente Sonora Mobile (capsula aerodinamica / ambulanza)
+                ctx.save();
+                ctx.translate(this.sourceX, obs.sourceY);
+                ctx.fillStyle = this.mach >= 1.0 ? '#fb7185' : '#fbbf24';
+                ctx.beginPath();
+                ctx.roundRect(-18, -10, 36, 20, 7);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.6;
+                ctx.stroke();
+
+                // Vettore velocità della sorgente
+                if (this.mach > 0.02) {
+                    drawArrow(20, 0, 20 + this.mach * 46, 0, '#fbbf24', 2.2, 6);
+                }
+                ctx.restore();
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`Sorgente (${formatIt(this.mach, 2)} Mach)`, this.sourceX, obs.sourceY - 17);
+
+                // 6. Disegno Osservatore Fermo
+                ctx.fillStyle = '#34d399';
+                ctx.beginPath();
+                ctx.arc(obs.obsX, obs.obsY, 8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.8;
+                ctx.stroke();
+
+                ctx.fillStyle = '#34d399';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Osservatore fermo', obs.obsX, obs.obsY + 21);
+
+                // 7. Mini-grafico Frequenza Percepita f_obs nel tempo (in alto a destra)
+                this.drawFrequencyMiniGraph(w - 198, 14, 184, 78, obs);
+
+                // 8. Scheda informativa inferiore
+                const statusText = this.mach < 0.02
+                    ? 'Sorgente ferma: fronti concentrici e frequenza percepita invariata (f_obs = 440 Hz).'
+                    : (this.mach >= 1.0
+                        ? `Velocità Supersonica (${formatIt(this.mach, 2)} Mach): la sorgente supera le proprie onde creando il Cono di Mach!`
+                        : (obs.isApproaching
+                            ? 'Avvicinamento: i fronti d\'onda si comprimono davanti alla sorgente → suono più ACUTO (f_obs > f_s).'
+                            : 'Allontanamento: i fronti d\'onda si dilatano dietro la sorgente → suono più GRAVE (f_obs < f_s).'));
+
+                const boxW = Math.min(550, w * 0.92);
+                const boxH = 52;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = this.mach >= 1.0 ? '#fb7185' : '#38bdf8';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = obs.fObserved > this.fSourceHz + 10 ? '#34d399' : (obs.fObserved < this.fSourceHz - 10 ? '#fb7185' : '#38bdf8');
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(
+                    `Frequenza emessa f_s = 440 Hz  →  Frequenza percepita f_obs = ${Math.round(obs.fObserved)} Hz`,
+                    w * 0.5,
+                    by + 20
+                );
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(statusText, w * 0.5, by + 39);
+            },
+            drawFrequencyMiniGraph(gx, gy, gw, gh, obs) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.85)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(gx, gy, gw, gh, 7);
+                ctx.fill();
+                ctx.stroke();
+
+                // Linea di riferimento f_s = 440 Hz
+                const fMin = 200;
+                const fMax = 900;
+                const fToY = (f) => gy + gh - 10 - ((Math.max(fMin, Math.min(fMax, f)) - fMin) / (fMax - fMin)) * (gh - 26);
+                const yRef = fToY(440);
+
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(gx + 6, yRef);
+                ctx.lineTo(gx + gw - 6, yRef);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(`f_obs: ${Math.round(obs.fObserved)} Hz`, gx + 8, gy + 12);
+
+                if (this.freqHistory.length < 2) return;
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                for (let i = 0; i < this.freqHistory.length; i++) {
+                    const u = i / (this.maxFreqHistory - 1);
+                    const px = gx + 6 + u * (gw - 12);
+                    const py = fToY(this.freqHistory[i]);
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+            }
+        };
+
+        // --- TAB 4: INFRASUONI E ULTRASUONI (SPETTRO LOGARITMICO + SONAR) ---
+        const SPECTRUM_EXAMPLES = [
+            { freq: 5, label: 'Terremoto', band: 'Infrasuoni (< 20 Hz)', speed: 343, detail: 'Onde sismiche e vulcaniche a bassissima frequenza: viaggiano per migliaia di chilometri.' },
+            { freq: 15, label: 'Elefante / Balena', band: 'Infrasuoni (< 20 Hz)', speed: 1480, detail: 'Richiami a 14-20 Hz per comunicare attraverso la savana o gli oceani a decine di km.' },
+            { freq: 250, label: 'Voce Umana', band: 'Suono Udibile (20 Hz - 20 kHz)', speed: 343, detail: 'Frequenza fondamentale del parlato umano (100-300 Hz), perfettamente udibile.' },
+            { freq: 50000, label: 'Pipistrello', band: 'Ultrasuoni (> 20 kHz)', speed: 343, detail: 'Ecolocalizzazione a 50 kHz (λ ≈ 6,9 mm): individua insetti in volo nel buio totale.' },
+            { freq: 2000000, label: 'Ecografia Medica', band: 'Ultrasuoni (> 20 kHz)', speed: 1540, detail: 'Ultrasuoni a 2 MHz nei tessuti (v ≈ 1540 m/s, λ ≈ 0,77 mm) per immagini diagnostiche.' }
+        ];
+
+        const simSpectrum = {
+            logFreq: 4.70,          // log10(freqHz) -> 0 (1 Hz) .. 7 (10 MHz); default 50 kHz = 4.70
+            targetDistMeters: 3.5,  // Distanza bersaglio sonar in metri (0.5 .. 8.0 m)
+            sonarMedium: 'water',   // 'air' (343 m/s) | 'water' (1480 m/s)
+            pingProgress: 0,        // Ciclo animazione impulso sonar (0 .. 1)
+            pingPeriod: 2.8,        // Secondi per ciclo andata+ritorno visivo
+            init() {
+                this.logFreq = 4.699; // 50 kHz (Pipistrello)
+                this.targetDistMeters = 3.5;
+                this.sonarMedium = 'water';
+                this.pingProgress = 0;
+            },
+            getFreqHz() {
+                return Math.pow(10, this.logFreq);
+            },
+            formatFrequency(f) {
+                if (f >= 1e6) return `${formatIt(f / 1e6, 2)} MHz`;
+                if (f >= 1e3) return `${formatIt(f / 1e3, 1)} kHz`;
+                return `${formatIt(f, 1)} Hz`;
+            },
+            formatWavelength(lamMeters) {
+                if (lamMeters >= 1) return `${formatIt(lamMeters, 2)} m`;
+                if (lamMeters >= 0.01) return `${formatIt(lamMeters * 100, 1)} cm`;
+                return `${formatIt(lamMeters * 1000, 2)} mm`;
+            },
+            getBandInfo(f) {
+                if (f < 20) {
+                    return {
+                        name: 'INFRASUONI (< 20 Hz)',
+                        color: '#a78bfa',
+                        desc: 'Frequenza troppo bassa per l\'orecchio umano: onde lunghissime che aggirano ogni ostacolo.'
+                    };
+                }
+                if (f <= 20000) {
+                    return {
+                        name: 'SUONO UDIBILE (20 Hz – 20 kHz)',
+                        color: '#34d399',
+                        desc: 'Finestra acustica percepita dall\'orecchio umano (voce, strumenti musicali, suoni naturali).'
+                    };
+                }
+                return {
+                    name: 'ULTRASUONI (> 20 kHz)',
+                    color: '#38bdf8',
+                    desc: 'Frequenza troppo alta per l\'uomo: fasci direzionali per ecolocalizzazione, sonar ed ecografia.'
+                };
+            },
+            triggerManualPing() {
+                this.pingProgress = 0.01;
+                soundEngine.playSonarPing(1050);
+            },
+            update(dt) {
+                this.pingProgress += dt / this.pingPeriod;
+                if (this.pingProgress >= 1.0) {
+                    this.pingProgress -= 1.0;
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const f = this.getFreqHz();
+                const band = this.getBandInfo(f);
+
+                // Parte Superiore: Barra Logaritmica Spettro Acustico (1 Hz .. 10 MHz)
+                this.drawLogSpectrumBar(w, h, f, band);
+
+                // Parte Inferiore: Simulazione Interattiva Sonar / Ecolocalizzazione
+                this.drawSonarSimulator(w, h);
+
+                // Scheda informativa inferiore
+                const vMed = this.sonarMedium === 'water' ? 1480 : 343;
+                const echoTimeMs = ((2 * this.targetDistMeters) / vMed) * 1000;
+                const lamAir = 343 / f;
+
+                const boxW = Math.min(550, w * 0.92);
+                const boxH = 52;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = band.color;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = band.color;
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(
+                    `${band.name} · f = ${this.formatFrequency(f)} · λ in aria = ${this.formatWavelength(lamAir)}`,
+                    w * 0.5,
+                    by + 20
+                );
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(
+                    `Sonar (${this.sonarMedium === 'water' ? 'Acqua 1480 m/s' : 'Aria 343 m/s'}): bersaglio a ${formatIt(this.targetDistMeters, 1)} m → Tempo di eco Δt = 2d/v = ${formatIt(echoTimeMs, 2)} ms`,
+                    w * 0.5,
+                    by + 39
+                );
+            },
+            drawLogSpectrumBar(w, h, f, band) {
+                const left = 34;
+                const right = w - 34;
+                const barW = right - left;
+                const barY = 44;
+                const barH = 38;
+
+                // Scala log10 da 0 (1 Hz) a 7 (10 MHz)
+                const logToX = (lf) => left + (lf / 7) * barW;
+                const x20Hz = logToX(Math.log10(20));       // ~1.301
+                const x20kHz = logToX(Math.log10(20000));   // ~4.301
+
+                // Sfondo barra con le 3 bande colorate
+                ctx.save();
+                ctx.beginPath();
+                ctx.roundRect(left, barY, barW, barH, 8);
+                ctx.clip();
+
+                // Banda Infrasuoni
+                ctx.fillStyle = 'rgba(167, 139, 250, 0.28)';
+                ctx.fillRect(left, barY, x20Hz - left, barH);
+
+                // Banda Udibile
+                ctx.fillStyle = 'rgba(52, 211, 153, 0.32)';
+                ctx.fillRect(x20Hz, barY, x20kHz - x20Hz, barH);
+
+                // Banda Ultrasuoni
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
+                ctx.fillRect(x20kHz, barY, right - x20kHz, barH);
+                ctx.restore();
+
+                // Bordo barra
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.roundRect(left, barY, barW, barH, 8);
+                ctx.stroke();
+
+                // Etichette interne alle tre bande
+                ctx.font = '600 10px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#c4b5fd';
+                ctx.fillText('INFRASUONI', (left + x20Hz) * 0.5, barY + 23);
+
+                ctx.fillStyle = '#6ee7b7';
+                ctx.fillText('SUONO UDIBILE (20 Hz - 20 kHz)', (x20Hz + x20kHz) * 0.5, barY + 23);
+
+                ctx.fillStyle = '#7dd3fc';
+                ctx.fillText('ULTRASUONI (> 20 kHz)', (x20kHz + right) * 0.5, barY + 23);
+
+                // Tacche decadi logaritmiche (1 Hz, 10 Hz, 100 Hz, 1 kHz, 10 kHz, 100 kHz, 1 MHz, 10 MHz)
+                const decadeLabels = ['1 Hz', '10 Hz', '100 Hz', '1 kHz', '10 kHz', '100 kHz', '1 MHz', '10 MHz'];
+                for (let d = 0; d <= 7; d++) {
+                    const tx = logToX(d);
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(tx, barY + barH);
+                    ctx.lineTo(tx, barY + barH + 5);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '9px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(decadeLabels[d], tx, barY + barH + 16);
+                }
+
+                // Cursore della frequenza selezionata
+                const curX = logToX(this.logFreq);
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(curX, barY - 8);
+                ctx.lineTo(curX, barY + barH + 6);
+                ctx.stroke();
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '700 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(this.formatFrequency(f), Math.max(left + 32, Math.min(right - 32, curX)), barY - 13);
+            },
+            drawSonarSimulator(w, h) {
+                const topY = 114;
+                const botY = h - 78;
+                const midY = (topY + botY) * 0.5;
+                const emitterX = 76;
+                const maxAreaRight = w - 42;
+                const usableSpan = maxAreaRight - emitterX;
+
+                // Cornice laboratorio Sonar / Ecolocalizzazione
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.65)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.75)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(24, topY, w - 48, botY - topY, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText('Simulatore Ecolocalizzazione / Sonar (Impulso di andata → Riflessione Eco)', 36, topY + 16);
+
+                // Posizione bersaglio proporzionale a targetDistMeters (0.5 .. 8.0 m)
+                const distFrac = (this.targetDistMeters - 0.5) / 7.5;
+                const targetX = emitterX + 90 + distFrac * (usableSpan - 125);
+
+                // Asse di misura distanza
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(emitterX, midY);
+                ctx.lineTo(targetX, midY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Calcolo posizione dell'impulso ultrasonico (0..0.5 andata, 0.5..1.0 eco di ritorno)
+                const p = this.pingProgress;
+                const isGoingOut = p < 0.5;
+                const waveX = isGoingOut
+                    ? emitterX + (p / 0.5) * (targetX - emitterX)
+                    : targetX - ((p - 0.5) / 0.5) * (targetX - emitterX);
+
+                // Disegno pacchetto d'onde ultrasoniche (3 archi ravvicinati)
+                const pulseCol = isGoingOut ? '#38bdf8' : '#fbbf24';
+                ctx.strokeStyle = pulseCol;
+                ctx.lineWidth = 2.2;
+                for (let k = -1; k <= 1; k++) {
+                    const arcX = waveX + k * (isGoingOut ? -7 : 7);
+                    if (arcX > emitterX && arcX < targetX) {
+                        ctx.beginPath();
+                        if (isGoingOut) {
+                            ctx.arc(arcX - 18, midY, 22, -0.55, 0.55);
+                        } else {
+                            ctx.arc(arcX + 18, midY, 22, Math.PI - 0.55, Math.PI + 0.55);
+                        }
+                        ctx.stroke();
+                    }
+                }
+
+                // Trasduttore / Sonda Sonar a sinistra
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.roundRect(emitterX - 14, midY - 18, 16, 36, 5);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 10px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Sonda', emitterX - 6, midY + 30);
+
+                // Bersaglio riflettente a destra
+                const hitFlash = Math.abs(p - 0.5) < 0.06;
+                ctx.fillStyle = hitFlash ? 'rgba(251, 191, 36, 0.38)' : 'rgba(52, 211, 153, 0.25)';
+                ctx.strokeStyle = hitFlash ? '#fbbf24' : '#34d399';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.arc(targetX, midY, 17, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#34d399';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`d = ${formatIt(this.targetDistMeters, 1)} m`, targetX, midY + 30);
+
+                // Etichetta fase corrente (Andata vs Eco ricevuto)
+                ctx.fillStyle = pulseCol;
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(
+                    isGoingOut ? 'Impulso emesso verso il bersaglio →' : '← Eco riflesso in ritorno alla sonda',
+                    (emitterX + targetX) * 0.5,
+                    botY - 12
+                );
+            }
+        };
+
+        // =========================================================================
+        // 4. CONTROLLI DINAMICI E TELEMETRIA PER CIASCUNA SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'propagation') {
+                const mediaKeys = ['air', 'water', 'steel', 'vacuum'];
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Mezzo di Propagazione</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            ${mediaKeys.map(k => {
+                                const m = MEDIA_DATA[k];
+                                const active = simPropagation.mediumKey === k;
+                                return `
+                                    <button data-med="${k}" class="pr-med-btn py-2 px-2.5 rounded-lg text-xs font-medium border transition text-left flex items-center justify-between ${active ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                        <span>${m.name.split(' ')[0]}</span>
+                                        <span class="font-mono text-[10px] text-slate-400">${m.speed} m/s</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="pr-freq-slider" class="font-medium text-slate-300">Frequenza Membrana</label>
+                            <span id="pr-freq-val" class="font-mono text-accent-cyan">${formatIt(simPropagation.freqHz, 1)} Hz</span>
+                        </div>
+                        <input id="pr-freq-slider" type="range" min="0.8" max="4.0" step="0.1" value="${simPropagation.freqHz}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="pr-amp-slider" class="font-medium text-slate-300">Ampiezza Vibrazione</label>
+                            <span id="pr-amp-val" class="font-mono text-accent-amber">${Math.round(simPropagation.amplitude * 100)}%</span>
+                        </div>
+                        <input id="pr-amp-slider" type="range" min="0.3" max="1.6" step="0.1" value="${simPropagation.amplitude}" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button id="pr-cont-btn" class="py-2 px-2.5 rounded-lg text-xs font-medium border transition ${simPropagation.pulseMode === 'continuous' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                            Onda Continua
+                        </button>
+                        <button id="pr-pulse-btn" class="py-2 px-2.5 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 border border-accent-amber text-amber-200 transition">
+                            Invia Impulso Singolo
+                        </button>
+                    </div>
+                `;
+
+                document.querySelectorAll('.pr-med-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simPropagation.mediumKey = btn.dataset.med;
+                        renderControlsForTab('propagation');
+                    });
+                });
+
+                document.getElementById('pr-freq-slider').addEventListener('input', (e) => {
+                    simPropagation.freqHz = Number(e.target.value);
+                    document.getElementById('pr-freq-val').textContent = `${formatIt(simPropagation.freqHz, 1)} Hz`;
+                });
+
+                document.getElementById('pr-amp-slider').addEventListener('input', (e) => {
+                    simPropagation.amplitude = Number(e.target.value);
+                    document.getElementById('pr-amp-val').textContent = `${Math.round(simPropagation.amplitude * 100)}%`;
+                });
+
+                document.getElementById('pr-cont-btn').addEventListener('click', () => {
+                    simPropagation.pulseMode = 'continuous';
+                    renderControlsForTab('propagation');
+                });
+
+                document.getElementById('pr-pulse-btn').addEventListener('click', () => {
+                    simPropagation.triggerPulse();
+                    renderControlsForTab('propagation');
+                });
+            }
+
+            if (tab === 'timbre') {
+                const presetKeys = ['pure', 'flute', 'violin', 'clarinet', 'square'];
+                const noteName = simTimbre.getMusicalNoteName(simTimbre.freqHz);
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Timbro / Strumento Musicale</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            ${presetKeys.map(k => {
+                                const p = TIMBRE_PRESETS[k];
+                                const active = simTimbre.presetKey === k;
+                                return `
+                                    <button data-tm="${k}" class="tm-preset-btn py-1.5 px-2.5 rounded-lg text-xs font-medium border transition text-left truncate ${active ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                        ${p.name}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="tm-freq-slider" class="font-medium text-slate-300">Frequenza / Altezza (f₀)</label>
+                            <span id="tm-freq-val" class="font-mono text-accent-cyan">${simTimbre.freqHz} Hz (${noteName})</span>
+                        </div>
+                        <input id="tm-freq-slider" type="range" min="110" max="880" step="2" value="${simTimbre.freqHz}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="tm-db-slider" class="font-medium text-slate-300">Intensità Sonora (dB)</label>
+                            <span id="tm-db-val" class="font-mono text-accent-amber">${simTimbre.dbLevel} dB</span>
+                        </div>
+                        <input id="tm-db-slider" type="range" min="20" max="100" step="1" value="${simTimbre.dbLevel}" class="w-full">
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="tm-audio-btn" class="w-full py-2.5 px-3 rounded-lg text-xs font-semibold border transition ${simTimbre.isPlayingAudio ? 'bg-emerald-500/25 border-accent-emerald text-emerald-200' : 'bg-sky-500/20 hover:bg-sky-500/30 border-accent-cyan text-sky-200'}">
+                            ${simTimbre.isPlayingAudio ? 'Ferma Suono (In riproduzione...)' : 'Ascolta Suono (Sintesi Additiva)'}
+                        </button>
+                    </div>
+                `;
+
+                document.querySelectorAll('.tm-preset-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simTimbre.presetKey = btn.dataset.tm;
+                        simTimbre.syncAudioIfActive();
+                        renderControlsForTab('timbre');
+                    });
+                });
+
+                document.getElementById('tm-freq-slider').addEventListener('input', (e) => {
+                    simTimbre.freqHz = Number(e.target.value);
+                    const nn = simTimbre.getMusicalNoteName(simTimbre.freqHz);
+                    document.getElementById('tm-freq-val').textContent = `${simTimbre.freqHz} Hz (${nn})`;
+                    simTimbre.syncAudioIfActive();
+                });
+
+                document.getElementById('tm-db-slider').addEventListener('input', (e) => {
+                    simTimbre.dbLevel = Number(e.target.value);
+                    document.getElementById('tm-db-val').textContent = `${simTimbre.dbLevel} dB`;
+                    simTimbre.syncAudioIfActive();
+                });
+
+                document.getElementById('tm-audio-btn').addEventListener('click', () => {
+                    simTimbre.toggleAudio();
+                    renderControlsForTab('timbre');
+                });
+            }
+
+            if (tab === 'doppler') {
+                const machPresets = [
+                    { val: 0.00, label: 'Ferma (0 Mach)' },
+                    { val: 0.10, label: 'Auto (0,10 Mach)' },
+                    { val: 0.70, label: 'Jet (0,70 Mach)' },
+                    { val: 1.20, label: 'Supersonico (1,20)' }
+                ];
+
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="dp-mach-slider" class="font-medium text-slate-300">Velocità della Sorgente (Mach)</label>
+                            <span id="dp-mach-val" class="font-mono text-accent-amber">${formatIt(simDoppler.mach, 2)} Mach (${Math.round(simDoppler.mach * 343)} m/s)</span>
+                        </div>
+                        <input id="dp-mach-slider" type="range" min="0.00" max="1.30" step="0.02" value="${simDoppler.mach}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Velocità Preimpostate</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            ${machPresets.map(p => `
+                                <button data-mach="${p.val}" class="dp-preset-btn py-1.5 px-2 rounded-lg text-[11px] font-medium border transition ${Math.abs(simDoppler.mach - p.val) < 0.01 ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                    ${p.label}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button id="dp-pass-btn" class="py-2 px-2.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 border border-space-600 text-slate-200 transition">
+                            Nuovo Passaggio
+                        </button>
+                        <button id="dp-audio-btn" class="py-2 px-2.5 rounded-lg text-xs font-semibold border transition ${simDoppler.audioOn ? 'bg-emerald-500/25 border-accent-emerald text-emerald-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-200'}">
+                            ${simDoppler.audioOn ? 'Audio Doppler: ON' : 'Audio Doppler: OFF'}
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('dp-mach-slider').addEventListener('input', (e) => {
+                    simDoppler.mach = Number(e.target.value);
+                    document.getElementById('dp-mach-val').textContent = `${formatIt(simDoppler.mach, 2)} Mach (${Math.round(simDoppler.mach * 343)} m/s)`;
+                });
+
+                document.querySelectorAll('.dp-preset-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simDoppler.mach = Number(btn.dataset.mach);
+                        renderControlsForTab('doppler');
+                    });
+                });
+
+                document.getElementById('dp-pass-btn').addEventListener('click', () => {
+                    simDoppler.resetPass();
+                });
+
+                document.getElementById('dp-audio-btn').addEventListener('click', () => {
+                    simDoppler.toggleAudio();
+                    renderControlsForTab('doppler');
+                });
+            }
+
+            if (tab === 'spectrum') {
+                const f = simSpectrum.getFreqHz();
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="sp-freq-slider" class="font-medium text-slate-300">Frequenza Esploratore (Scala Log)</label>
+                            <span id="sp-freq-val" class="font-mono text-accent-amber">${simSpectrum.formatFrequency(f)}</span>
+                        </div>
+                        <input id="sp-freq-slider" type="range" min="0" max="7" step="0.02" value="${simSpectrum.logFreq}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Esempi Reali nello Spettro</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            ${SPECTRUM_EXAMPLES.map((ex, idx) => `
+                                <button data-ex="${idx}" class="sp-ex-btn py-1.5 px-2 rounded-lg text-[11px] font-medium bg-space-800 hover:bg-space-700 border border-space-600 text-slate-200 transition text-left flex items-center justify-between">
+                                    <span class="truncate">${ex.label}</span>
+                                    <span class="font-mono text-[10px] text-slate-400 ml-1">${simSpectrum.formatFrequency(ex.freq)}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="sp-dist-slider" class="font-medium text-slate-300">Distanza Bersaglio Sonar (d)</label>
+                            <span id="sp-dist-val" class="font-mono text-accent-emerald">${formatIt(simSpectrum.targetDistMeters, 1)} m</span>
+                        </div>
+                        <input id="sp-dist-slider" type="range" min="0.5" max="8.0" step="0.1" value="${simSpectrum.targetDistMeters}" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-0.5">
+                        <button id="sp-med-btn" class="py-2 px-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 border border-space-600 text-slate-200 transition">
+                            Mezzo: ${simSpectrum.sonarMedium === 'water' ? 'Acqua (1480 m/s)' : 'Aria (343 m/s)'}
+                        </button>
+                        <button id="sp-ping-btn" class="py-2 px-2 rounded-lg text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 border border-accent-cyan text-sky-200 transition">
+                            Invia Ping Sonar
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('sp-freq-slider').addEventListener('input', (e) => {
+                    simSpectrum.logFreq = Number(e.target.value);
+                    document.getElementById('sp-freq-val').textContent = simSpectrum.formatFrequency(simSpectrum.getFreqHz());
+                });
+
+                document.querySelectorAll('.sp-ex-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const ex = SPECTRUM_EXAMPLES[Number(btn.dataset.ex)];
+                        simSpectrum.logFreq = Math.log10(ex.freq);
+                        simSpectrum.sonarMedium = ex.speed > 1000 ? 'water' : 'air';
+                        renderControlsForTab('spectrum');
+                    });
+                });
+
+                document.getElementById('sp-dist-slider').addEventListener('input', (e) => {
+                    simSpectrum.targetDistMeters = Number(e.target.value);
+                    document.getElementById('sp-dist-val').textContent = `${formatIt(simSpectrum.targetDistMeters, 1)} m`;
+                });
+
+                document.getElementById('sp-med-btn').addEventListener('click', () => {
+                    simSpectrum.sonarMedium = simSpectrum.sonarMedium === 'water' ? 'air' : 'water';
+                    renderControlsForTab('spectrum');
+                });
+
+                document.getElementById('sp-ping-btn').addEventListener('click', () => {
+                    simSpectrum.triggerManualPing();
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+
+            if (tab === 'propagation') {
+                const med = MEDIA_DATA[simPropagation.mediumKey];
+                ui.telemetryBar.innerHTML = `
+                    <span>Mezzo: <strong style="color:${med.color}">${med.name}</strong></span>
+                    <span>Velocità v: <strong class="text-sky-300">${med.speed} m/s</strong></span>
+                    <span>Tipo onda: <strong class="text-amber-300">Longitudinale</strong></span>
+                `;
+            } else if (tab === 'timbre') {
+                const preset = TIMBRE_PRESETS[simTimbre.presetKey];
+                const noteName = simTimbre.getMusicalNoteName(simTimbre.freqHz);
+                ui.telemetryBar.innerHTML = `
+                    <span>Nota: <strong class="text-sky-300">${simTimbre.freqHz} Hz (${noteName})</strong></span>
+                    <span>Livello: <strong class="text-amber-300">${simTimbre.dbLevel} dB</strong></span>
+                    <span>Timbro: <strong class="text-emerald-300">${preset.name.split(' ')[0]}</strong></span>
+                `;
+            } else if (tab === 'doppler') {
+                const obs = simDoppler.getObserverMetrics();
+                ui.telemetryBar.innerHTML = `
+                    <span>Velocità: <strong class="text-amber-300">${formatIt(simDoppler.mach, 2)} Mach</strong></span>
+                    <span>f_emessa: <strong class="text-sky-300">440 Hz</strong></span>
+                    <span>f_percepita: <strong class="${obs.fObserved > 450 ? 'text-emerald-300' : (obs.fObserved < 430 ? 'text-rose-300' : 'text-sky-300')}">${Math.round(obs.fObserved)} Hz</strong></span>
+                `;
+            } else if (tab === 'spectrum') {
+                const f = simSpectrum.getFreqHz();
+                const vMed = simSpectrum.sonarMedium === 'water' ? 1480 : 343;
+                const echoMs = ((2 * simSpectrum.targetDistMeters) / vMed) * 1000;
+                ui.telemetryBar.innerHTML = `
+                    <span>Frequenza: <strong class="text-amber-300">${simSpectrum.formatFrequency(f)}</strong></span>
+                    <span>λ (aria): <strong class="text-sky-300">${simSpectrum.formatWavelength(343 / f)}</strong></span>
+                    <span>Eco Sonar Δt: <strong class="text-emerald-300">${formatIt(echoMs, 2)} ms</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            soundEngine.stopAll(false);
+            simTimbre.isPlayingAudio = false;
+            simDoppler.audioOn = false;
+
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            soundEngine.stopAll(false);
+            appState.paused = false;
+            syncPauseButtons();
+
+            if (appState.activeTab === 'propagation') simPropagation.init();
+            if (appState.activeTab === 'timbre') simTimbre.init();
+            if (appState.activeTab === 'doppler') simDoppler.init();
+            if (appState.activeTab === 'spectrum') simSpectrum.init();
+
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+            if (appState.paused && soundEngine.activeMode) {
+                soundEngine.stopAll(true);
+                simTimbre.isPlayingAudio = false;
+                simDoppler.audioOn = false;
+                renderControlsForTab(appState.activeTab);
+            }
+        }
+
+        // =========================================================================
+        // 5. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawSpaceBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            // Griglia sottile di laboratorio
+            ctx.strokeStyle = 'rgba(33, 43, 64, 0.25)';
+            ctx.lineWidth = 1;
+            const gridStep = 40;
+            for (let gx = gridStep; gx < appState.width; gx += gridStep) {
+                ctx.beginPath();
+                ctx.moveTo(gx, 0);
+                ctx.lineTo(gx, appState.height);
+                ctx.stroke();
+            }
+            for (let gy = gridStep; gy < appState.height; gy += gridStep) {
+                ctx.beginPath();
+                ctx.moveTo(0, gy);
+                ctx.lineTo(appState.width, gy);
+                ctx.stroke();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                appState.time += dt;
+                if (appState.activeTab === 'propagation') simPropagation.update(dt);
+                if (appState.activeTab === 'timbre') simTimbre.update(dt);
+                if (appState.activeTab === 'doppler') simDoppler.update(dt);
+                if (appState.activeTab === 'spectrum') simSpectrum.update(dt);
+            }
+
+            drawSpaceBackground();
+
+            if (appState.activeTab === 'propagation') simPropagation.draw();
+            if (appState.activeTab === 'timbre') simTimbre.draw();
+            if (appState.activeTab === 'doppler') simDoppler.draw();
+            if (appState.activeTab === 'spectrum') simSpectrum.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simPropagation.init();
+            simTimbre.init();
+            simDoppler.init();
+            simSpectrum.init();
+            switchTab('propagation');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

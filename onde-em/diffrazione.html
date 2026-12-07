@@ -1,0 +1,1948 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diffrazione e Riflessione - Laboratorio Interattivo</title>
+    <!-- Caricamento di Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono via Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Diffrazione e Riflessione
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Esplora riflessione, rifrazione di Snell, diffrazione da fenditure e principio di Huygens-Fresnel
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (Mobile) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Moduli -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="reflection" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Riflessione delle Onde
+                </button>
+                <button data-tab="refraction" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Rifrazione tra Mezzi
+                </button>
+                <button data-tab="diffraction" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Diffrazione e Fenditure
+                </button>
+                <button data-tab="huygens" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Principio di Huygens-Fresnel
+                </button>
+            </nav>
+
+            <!-- Controlli globali (Desktop) -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Spiegazioni -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Riflessione delle Onde</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[58%] text-right">
+                        Varia l'angolo di incidenza θ_i per verificare che θ_r = θ_i
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[360px] sm:h-[445px] lg:h-[515px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa sta succedendo?" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa sta succedendo?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Curiosità scientifica reale -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * DIFFRAZIONE E RIFLESSIONE - LABORATORIO INTERATTIVO
+     * Applicazione educativa interattiva a file singolo in lingua italiana.
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. RIFERIMENTI DOM E UTILITÀ DI FORMATTAZIONE / GRAFICA
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'reflection', // 'reflection' | 'refraction' | 'diffraction' | 'huygens'
+            paused: false,
+            width: 800,
+            height: 500,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            time: 0
+        };
+
+        function formatIt(num, decimals = 2) {
+            return num.toFixed(decimals).replace('.', ',');
+        }
+
+        function drawArrow(x1, y1, x2, y2, color, lineWidth = 2, headSize = 7) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            if (len < 2) return;
+            const ang = Math.atan2(dy, dx);
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = lineWidth;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - headSize * Math.cos(ang - 0.42), y2 - headSize * Math.sin(ang - 0.42));
+            ctx.lineTo(x2 - headSize * Math.cos(ang + 0.42), y2 - headSize * Math.sin(ang + 0.42));
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO MODULI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            reflection: {
+                title: '1. Riflessione delle Onde',
+                hint: 'Varia l\'angolo di incidenza θ_i o cambia la forma dello specchio',
+                heading: 'Cosa sta succedendo? Il rimbalzo ordinato dei fronti d\'onda',
+                body: `
+                    <p>Quando un'onda incontra un ostacolo che non può attraversare, rimbalza tornando nel mezzo di partenza: questo fenomeno è la <strong>riflessione</strong>. La direzione dei raggi (sempre perpendicolari ai fronti d'onda) obbedisce alla <strong>Legge della Riflessione</strong>: l'angolo di riflessione è sempre uguale all'angolo di incidenza (<strong>θ<sub>r</sub> = θ<sub>i</sub></strong>), misurati rispetto alla <strong>normale</strong> alla superficie.</p>
+                    <p>Se la superficie è <strong>piana</strong>, un fascio di fronti d'onda paralleli resta parallelo anche dopo il rimbalzo. Se invece la superficie è <strong>parabolica</strong>, tutti i fronti piani paralleli all'asse vengono concentrati in un unico punto chiamato <strong>Fuoco (F)</strong>. Quando il vincolo è rigido (estremo fisso), l'onda riflessa subisce anche un'<strong>inversione di fase di 180°</strong> (le creste diventano gole).</p>
+                `,
+                didYouKnow: 'Le antenne paraboliche satellitari e i grandi radiotelescopi sfruttano esattamente la riflessione su superficie parabolica: raccolgono onde radio debolissime provenienti da migliaia di chilometri di distanza e le concentrano tutte nel piccolo ricevitore posto esattamente nel fuoco F della parabola.'
+            },
+            refraction: {
+                title: '2. Rifrazione tra Mezzi',
+                hint: 'Osserva come cambiano velocità v e lunghezza d\'onda λ attraverso l\'interfaccia',
+                heading: 'Cosa sta succedendo? Perché le onde si piegano cambiando mezzo',
+                body: `
+                    <p>La <strong>rifrazione</strong> avviene quando un'onda passa obliquamente da un mezzo a un altro in cui viaggia con <strong>diversa velocità di propagazione (v)</strong>. Poiché la sorgente continua a oscillare allo stesso ritmo, la <strong>frequenza (f) resta invariata</strong>, mentre la <strong>lunghezza d'onda si accorcia o si allunga</strong> secondo la relazione <strong>λ<sub>2</sub> = λ<sub>1</sub> · (v<sub>2</sub> / v<sub>1</sub>)</strong>.</p>
+                    <p>Il lato del fronte d'onda che entra per primo nel mezzo più lento rallenta prima del resto del fronte, costringendo l'onda a cambiare direzione secondo la <strong>Legge di Snell: n<sub>1</sub> · sin(θ<sub>1</sub>) = n<sub>2</sub> · sin(θ<sub>2</sub>)</strong>. Nel passaggio da un mezzo più denso a uno meno denso (n<sub>1</sub> &gt; n<sub>2</sub>), oltre un <strong>angolo critico θ<sub>c</sub></strong> l'onda non esce più e subisce la <strong>Riflessione Totale Interna</strong>.</p>
+                `,
+                didYouKnow: 'Le fibre ottiche che trasportano Internet ad altissima velocità funzionano grazie alla riflessione totale interna: un sottilissimo nucleo di vetro ad alto indice di rifrazione (n1 ≈ 1,48) è avvolto da un rivestimento con indice leggermente inferiore (n2 ≈ 1,46), intrappolando gli impulsi laser che rimbalzano per decine di chilometri senza uscire.'
+            },
+            diffraction: {
+                title: '3. Diffrazione e Fenditure (Esperimento Interattivo)',
+                hint: 'Modifica larghezza apertura a, lunghezza d\'onda λ o numero di fenditure',
+                heading: 'Cosa sta succedendo? Quando l\'onda aggira gli ostacoli',
+                body: `
+                    <p>La <strong>diffrazione</strong> è la capacità delle onde di curvarsi e allargarsi dietro gli spigoli di un ostacolo o dopo aver attraversato una fenditura. L'intensità del fenomeno dipende dal rapporto <strong>λ / a</strong> tra la <strong>lunghezza d'onda (λ)</strong> e la <strong>larghezza dell'apertura (a)</strong>.</p>
+                    <p>Quando l'apertura è <strong>stretta (a ≤ λ)</strong>, l'onda emerge quasi come una sorgente puntiforme con fronti circolari che invadono tutta la zona d'ombra. Quando l'apertura è <strong>larga (a ≫ λ)</strong>, il fascio prosegue quasi diritto incurvandosi solo ai margini. Con <strong>2 o 3 fenditure</strong> le onde diffratte interferiscono tra loro disegnando frange luminose e scure sul rivelatore di destra.</p>
+                `,
+                didYouKnow: 'Ecco perché riesci a sentire chiaramente qualcuno che ti chiama da dietro l\'angolo di un corridoio, ma non riesci a vederlo: la voce umana ha lunghezze d\'onda tra 0,5 m e 2 m (paragonabili alla larghezza di una porta) e subisce forte diffrazione, mentre la luce visibile ha λ ≈ 0,0005 mm (milioni di volte più piccola della porta) e viaggia praticamente in linea retta!'
+            },
+            huygens: {
+                title: '4. Principio di Huygens-Fresnel',
+                hint: 'Varia il numero N di sorgenti secondarie per vedere emergere l\'inviluppo',
+                heading: 'Cosa sta succedendo? Ogni punto del fronte genera nuove ondelette',
+                body: `
+                    <p>Nel 1678 il fisico olandese Christiaan Huygens formulò un principio geometrico straordinario, poi perfezionato da Augustin-Jean Fresnel: <strong>ogni punto di un fronte d'onda primario si comporta come una sorgente puntiforme di onde sferiche (o circolari) secondarie</strong> chiamate <em>ondelette</em>, che avanzano alla stessa velocità v del mezzo.</p>
+                    <p>Dopo un intervallo di tempo Δt, la posizione del <strong>nuovo fronte d'onda</strong> è data dalla superficie tangente comune (l'<strong>inviluppo</strong>) a tutte queste ondelette elementari. Questo modello spiega contemporaneamente perché un fronte piano libero resta piano, perché un fronte si curva su uno spigolo e perché da una fenditura stretta nasce un'onda circolare.</p>
+                `,
+                didYouKnow: 'Il principio di Huygens-Fresnel non vale solo per le onde dell\'acqua e per la luce: è il fondamento matematico con cui si progettano gli array di trasduttori a ultrasuoni nelle ecografie mediche e nei sonar navali, ritardando leggermente l\'emissione di ciascuna sorgente per orientare e focalizzare il fronte d\'onda senza muovere fisicamente la sonda.'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO MODULI SPERIMENTALI
+        // =========================================================================
+
+        // --- TAB 1: RIFLESSIONE DELLE ONDE ---
+        const simReflection = {
+            thetaIncDeg: 35,       // 0 .. 75 gradi
+            surfaceType: 'plane',  // 'plane' | 'tilted' | 'parabolic'
+            showWavefronts: true,  // Mostra fronti d'onda + raggi oppure solo raggi
+            phaseInversion: true,  // Estremo fisso (inversione fase pi) vs estremo libero
+            simTime: 0,
+            wavelengthPx: 34,
+            init() {
+                this.thetaIncDeg = 35;
+                this.surfaceType = 'plane';
+                this.showWavefronts = true;
+                this.phaseInversion = true;
+                this.simTime = 0;
+            },
+            update(dt) {
+                this.simTime += dt * 48; // pixel/secondo
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                if (this.surfaceType === 'parabolic') {
+                    this.drawParabolicReflection(w, h);
+                } else {
+                    this.drawPlanarReflection(w, h);
+                }
+            },
+            drawPlanarReflection(w, h) {
+                // Punto di incidenza centrale P0
+                const cx = w * 0.54;
+                const cy = h * 0.54;
+
+                // Inclinazione superficie alpha: 0° per specchio orizzontale, -18° per ostacolo inclinato
+                const surfTiltRad = this.surfaceType === 'tilted' ? (-18 * Math.PI) / 180 : 0;
+                // Vettore tangente alla superficie e normale uscente verso l'alto/sinistra
+                const tx = Math.cos(surfTiltRad);
+                const ty = Math.sin(surfTiltRad);
+                const nx = Math.sin(surfTiltRad);
+                const ny = -Math.cos(surfTiltRad);
+
+                const thetaRad = (this.thetaIncDeg * Math.PI) / 180;
+                // Versore direzione raggio incidente (entra verso P0 formando angolo theta_i con -normal)
+                // k_in = -cos(theta)*n + sin(theta)*t
+                const kInX = -Math.cos(thetaRad) * nx + Math.sin(thetaRad) * tx;
+                const kInY = -Math.cos(thetaRad) * ny + Math.sin(thetaRad) * ty;
+
+                // Versore direzione raggio riflesso: k_ref = +cos(theta)*n + sin(theta)*t
+                const kRefX = Math.cos(thetaRad) * nx + Math.sin(thetaRad) * tx;
+                const kRefY = Math.cos(thetaRad) * ny + Math.sin(thetaRad) * ty;
+
+                // 1. Disegno della superficie riflettente
+                const halfSurfLen = Math.min(w, h) * 0.38;
+                const sx1 = cx - tx * halfSurfLen;
+                const sy1 = cy - ty * halfSurfLen;
+                const sx2 = cx + tx * halfSurfLen;
+                const sy2 = cy + ty * halfSurfLen;
+
+                // Tratteggio posteriore dello specchio
+                ctx.save();
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.lineWidth = 1.5;
+                const hatchCount = 18;
+                for (let i = 0; i <= hatchCount; i++) {
+                    const u = i / hatchCount;
+                    const hx = sx1 + (sx2 - sx1) * u;
+                    const hy = sy1 + (sy2 - sy1) * u;
+                    ctx.beginPath();
+                    ctx.moveTo(hx, hy);
+                    ctx.lineTo(hx - nx * 10 - tx * 6, hy - ny * 10 - ty * 6);
+                    ctx.stroke();
+                }
+
+                // Linea principale specchio
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(sx1, sy1);
+                ctx.lineTo(sx2, sy2);
+                ctx.stroke();
+                ctx.restore();
+
+                // 2. Normale alla superficie nel punto P0
+                const normLen = Math.min(185, h * 0.34);
+                ctx.save();
+                ctx.strokeStyle = 'rgba(248, 250, 252, 0.55)';
+                ctx.lineWidth = 1.4;
+                ctx.setLineDash([5, 4]);
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(cx + nx * normLen, cy + ny * normLen);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Normale', cx + nx * (normLen + 14), cy + ny * (normLen + 14));
+                ctx.restore();
+
+                // 3. Fronti d'onda piani incidenti e riflessi (se attivi)
+                if (this.showWavefronts) {
+                    const lam = this.wavelengthPx;
+                    const phaseOffset = this.simTime % lam;
+                    const beamHalfWidth = 68;
+                    // Versori perpendicolari ai raggi (paralleli ai fronti d'onda)
+                    const pInX = -kInY;
+                    const pInY = kInX;
+                    const pRefX = -kRefY;
+                    const pRefY = kRefX;
+
+                    // Fronti incidenti (ciano)
+                    for (let d = phaseOffset; d < 280; d += lam) {
+                        const fx = cx - kInX * d;
+                        const fy = cy - kInY * d;
+                        this.drawClippedWavefront(fx, fy, pInX, pInY, beamHalfWidth, cx, cy, nx, ny, '#38bdf8', false);
+                    }
+
+                    // Fronti riflessi (ambra o rosa se inversione di fase attiva)
+                    // Se c'è inversione di fase (estremo fisso), le creste sono sfalsate di lambda/2
+                    const refShift = this.phaseInversion ? (phaseOffset + lam * 0.5) % lam : phaseOffset;
+                    const refColor = this.phaseInversion ? '#fbbf24' : '#34d399';
+                    for (let d = refShift; d < 280; d += lam) {
+                        const fx = cx + kRefX * d;
+                        const fy = cy + kRefY * d;
+                        this.drawClippedWavefront(fx, fy, pRefX, pRefY, beamHalfWidth, cx, cy, nx, ny, refColor, this.phaseInversion);
+                    }
+                }
+
+                // 4. Raggi centrali (Incidente in ciano, Riflesso in ambra)
+                const rayLen = Math.min(220, h * 0.40);
+                const incStartX = cx - kInX * rayLen;
+                const incStartY = cy - kInY * rayLen;
+                const refEndX = cx + kRefX * rayLen;
+                const refEndY = cy + kRefY * rayLen;
+
+                drawArrow(incStartX, incStartY, cx - kInX * 4, cy - kInY * 4, '#38bdf8', 2.8, 8);
+                drawArrow(cx + kRefX * 4, cy + kRefY * 4, refEndX, refEndY, '#fbbf24', 2.8, 8);
+
+                // Etichette raggi
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillStyle = '#38bdf8';
+                ctx.textAlign = 'right';
+                ctx.fillText('Onda Incidente', incStartX - 8, incStartY + 4);
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.textAlign = 'left';
+                ctx.fillText('Onda Riflessa', refEndX + 8, refEndY + 4);
+
+                // 5. Archi degli angoli theta_i e theta_r rispetto alla normale
+                if (this.thetaIncDeg > 2) {
+                    const normAng = Math.atan2(ny, nx);
+                    const incAng = Math.atan2(-kInY, -kInX);
+                    const refAng = Math.atan2(kRefY, kRefX);
+                    const arcR = 54;
+
+                    ctx.save();
+                    // Arco theta_i
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, arcR, incAng, normAng, false);
+                    ctx.stroke();
+
+                    // Arco theta_r
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, arcR + 6, normAng, refAng, false);
+                    ctx.stroke();
+
+                    const midInc = (incAng + normAng) * 0.5;
+                    const midRef = (normAng + refAng) * 0.5;
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.fillText(`θ_i=${this.thetaIncDeg}°`, cx + Math.cos(midInc) * (arcR + 24), cy + Math.sin(midInc) * (arcR + 24));
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.fillText(`θ_r=${this.thetaIncDeg}°`, cx + Math.cos(midRef) * (arcR + 28), cy + Math.sin(midRef) * (arcR + 28));
+                    ctx.restore();
+                }
+
+                // 6. Scheda informativa inferiore
+                this.drawBottomCard(
+                    w, h, '#38bdf8',
+                    `Legge della Riflessione: θ_i = ${this.thetaIncDeg}°  →  θ_r = ${this.thetaIncDeg}°  (${this.phaseInversion ? 'Inversione di fase Δφ = 180° su vincolo rigido' : 'Nessuna inversione di fase Δφ = 0°'})`,
+                    this.surfaceType === 'tilted'
+                        ? 'Anche su un ostacolo inclinato, gli angoli si misurano sempre rispetto alla normale locale.'
+                        : 'Cambia il tipo di superficie in "Riflettore Parabolico" per osservare la focalizzazione nel Fuoco F.'
+                );
+            },
+            drawClippedWavefront(fx, fy, px, py, halfW, cx, cy, nx, ny, color, isInverted) {
+                // Disegna il segmento di fronte d'onda tagliato esattamente sul piano dello specchio
+                const p1x = fx - px * halfW;
+                const p1y = fy - py * halfW;
+                const p2x = fx + px * halfW;
+                const p2y = fy + py * halfW;
+
+                // Distanza con segno dal piano dello specchio (lato riflettente > 0)
+                const d1 = (p1x - cx) * nx + (p1y - cy) * ny;
+                const d2 = (p2x - cx) * nx + (p2y - cy) * ny;
+                if (d1 <= 0 && d2 <= 0) return;
+
+                let ax = p1x, ay = p1y, bx = p2x, by = p2y;
+                if (d1 < 0) {
+                    const t = -d1 / (d2 - d1);
+                    ax = p1x + (p2x - p1x) * t;
+                    ay = p1y + (p2y - p1y) * t;
+                } else if (d2 < 0) {
+                    const t = -d2 / (d1 - d2);
+                    bx = p2x + (p1x - p2x) * t;
+                    by = p2y + (p1y - p2y) * t;
+                }
+
+                ctx.save();
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2.1;
+                if (isInverted) ctx.setLineDash([6, 3]);
+                ctx.beginPath();
+                ctx.moveTo(ax, ay);
+                ctx.lineTo(bx, by);
+                ctx.stroke();
+                ctx.restore();
+            },
+            drawParabolicReflection(w, h) {
+                // Riflettore parabolico ad asse orizzontale: x = vertexX - y^2 / (4f)
+                const vertexX = w * 0.78;
+                const centerY = h * 0.44;
+                const focalLen = Math.min(165, w * 0.24);
+                const focusX = vertexX - focalLen;
+                const halfApertureY = Math.min(155, h * 0.33);
+
+                // Disegna la parabola
+                ctx.save();
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                for (let dy = -halfApertureY; dy <= halfApertureY; dy += 4) {
+                    const px = vertexX - (dy * dy) / (4 * focalLen);
+                    const py = centerY + dy;
+                    if (dy === -halfApertureY) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // Asse ottico
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(36, centerY);
+                ctx.lineTo(vertexX + 16, centerY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.restore();
+
+                // Fronti d'onda piani incidenti da sinistra verso la parabola
+                if (this.showWavefronts) {
+                    const lam = this.wavelengthPx;
+                    const phase = this.simTime % lam;
+                    // Fronti piani incidenti
+                    for (let x = 50 + phase; x < vertexX - 10; x += lam) {
+                        const maxDy = Math.min(halfApertureY - 8, Math.sqrt(Math.max(0, 4 * focalLen * (vertexX - x))));
+                        if (maxDy > 6) {
+                            ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+                            ctx.lineWidth = 2;
+                            ctx.beginPath();
+                            ctx.moveTo(x, centerY - maxDy);
+                            ctx.lineTo(x, centerY + maxDy);
+                            ctx.stroke();
+                        }
+                    }
+
+                    // Fronti circolari convergenti verso il Fuoco F
+                    const maxArcAng = Math.atan2(halfApertureY * 0.85, focalLen * 0.65);
+                    for (let r = lam - phase; r < focalLen * 1.15; r += lam) {
+                        ctx.strokeStyle = 'rgba(251, 191, 36, 0.72)';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.arc(focusX, centerY, r, -maxArcAng, maxArcAng);
+                        ctx.stroke();
+                    }
+                }
+
+                // 5 raggi paralleli incidenti che convergono tutti esattamente nel Fuoco F
+                const rayOffsets = [-0.78, -0.42, 0, 0.42, 0.78];
+                rayOffsets.forEach(frac => {
+                    const dy = frac * halfApertureY;
+                    const hitX = vertexX - (dy * dy) / (4 * focalLen);
+                    const hitY = centerY + dy;
+
+                    // Raggio incidente orizzontale
+                    drawArrow(52, hitY, hitX - 4, hitY, '#38bdf8', 2, 6);
+                    // Raggio riflesso diretto verso il Fuoco F
+                    if (Math.abs(frac) > 0.01) {
+                        drawArrow(hitX, hitY, focusX, centerY, '#fbbf24', 2, 6);
+                    }
+                });
+
+                // Punto Fuoco F evidenziato
+                ctx.fillStyle = '#34d399';
+                ctx.beginPath();
+                ctx.arc(focusX, centerY, 7, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.8;
+                ctx.stroke();
+
+                ctx.fillStyle = '#34d399';
+                ctx.font = '700 12px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`Fuoco F (f = ${Math.round(focalLen)} px)`, focusX, centerY - 14);
+
+                this.drawBottomCard(
+                    w, h, '#34d399',
+                    'Riflettore Parabolico: tutti i raggi paralleli all\'asse convergono esattamente nel Fuoco F',
+                    'In ogni punto della parabola la normale locale biseca l\'angolo tra raggio incidente e segmento verso F.'
+                );
+            },
+            drawBottomCard(w, h, borderCol, line1, line2) {
+                const boxW = Math.min(550, w * 0.92);
+                const boxH = 52;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = borderCol;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = borderCol;
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(line1, w * 0.5, by + 20);
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(line2, w * 0.5, by + 39);
+            }
+        };
+
+        // --- TAB 2: RIFRAZIONE TRA MEZZI (LEGGE DI SNELL) ---
+        const simRefraction = {
+            theta1Deg: 35,     // 0 .. 80 gradi
+            n1: 1.00,          // Indice mezzo superiore
+            n2: 1.50,          // Indice mezzo inferiore (1.00 .. 2.42)
+            medium1Name: 'Aria / Acqua profonda',
+            medium2Name: 'Vetro Crown',
+            simTime: 0,
+            lambdaBasePx: 38,  // Lunghezza d'onda nel vuoto/aria (n = 1.00)
+            init() {
+                this.theta1Deg = 35;
+                this.n1 = 1.00;
+                this.n2 = 1.50;
+                this.medium1Name = 'Aria';
+                this.medium2Name = 'Vetro Crown';
+                this.simTime = 0;
+            },
+            applyPreset(preset) {
+                if (preset === 'air_water') {
+                    this.n1 = 1.00;
+                    this.n2 = 1.33;
+                    this.medium1Name = 'Aria';
+                    this.medium2Name = 'Acqua';
+                    this.theta1Deg = 40;
+                } else if (preset === 'air_glass') {
+                    this.n1 = 1.00;
+                    this.n2 = 1.50;
+                    this.medium1Name = 'Aria';
+                    this.medium2Name = 'Vetro';
+                    this.theta1Deg = 45;
+                } else if (preset === 'tir_water_air') {
+                    this.n1 = 1.33;
+                    this.n2 = 1.00;
+                    this.medium1Name = 'Acqua';
+                    this.medium2Name = 'Aria';
+                    this.theta1Deg = 55; // Maggiore dell'angolo critico arcsin(1/1.33) = 48.75°
+                }
+            },
+            getSnellMetrics() {
+                const t1Rad = (this.theta1Deg * Math.PI) / 180;
+                const sinT2 = (this.n1 / this.n2) * Math.sin(t1Rad);
+                const isTIR = sinT2 > 1.0;
+                const t2Rad = isTIR ? Math.PI * 0.5 : Math.asin(Math.max(-1, Math.min(1, sinT2)));
+                const theta2Deg = (t2Rad * 180) / Math.PI;
+                const criticalDeg = this.n1 > this.n2
+                    ? (Math.asin(this.n2 / this.n1) * 180) / Math.PI
+                    : null;
+
+                // Velocità relative a c (in unità 10^8 m/s: c ≈ 3,00 * 10^8 m/s)
+                const v1 = 3.00 / this.n1;
+                const v2 = 3.00 / this.n2;
+                const lambda1 = this.lambdaBasePx / this.n1;
+                const lambda2 = this.lambdaBasePx / this.n2;
+
+                return { t1Rad, t2Rad, theta2Deg, isTIR, criticalDeg, v1, v2, lambda1, lambda2 };
+            },
+            update(dt) {
+                this.simTime += dt * 52;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const cx = w * 0.5;
+                const interfaceY = h * 0.44;
+                const m = this.getSnellMetrics();
+
+                // 1. Sfondo differenziato per Mezzo 1 (sopra) e Mezzo 2 (sotto)
+                const alpha1 = Math.min(0.28, (this.n1 - 1.0) * 0.22);
+                const alpha2 = Math.min(0.36, (this.n2 - 1.0) * 0.22);
+                if (alpha1 > 0.01) {
+                    ctx.fillStyle = `rgba(56, 189, 248, ${alpha1})`;
+                    ctx.fillRect(0, 0, w, interfaceY);
+                }
+                if (alpha2 > 0.01) {
+                    ctx.fillStyle = `rgba(56, 189, 248, ${alpha2})`;
+                    ctx.fillRect(0, interfaceY, w, h - interfaceY);
+                }
+
+                // Linea di separazione (Interfaccia tra i due mezzi)
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(0, interfaceY);
+                ctx.lineTo(w, interfaceY);
+                ctx.stroke();
+
+                // Etichette dei due mezzi
+                ctx.textAlign = 'left';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillText(
+                    `MEZZO 1 (${this.medium1Name}): n₁ = ${formatIt(this.n1, 2)} · v₁ = ${formatIt(m.v1, 2)}·10⁸ m/s · λ₁ = ${Math.round(m.lambda1)} px`,
+                    18,
+                    22
+                );
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText(
+                    `MEZZO 2 (${this.medium2Name}): n₂ = ${formatIt(this.n2, 2)} · v₂ = ${formatIt(m.v2, 2)}·10⁸ m/s · λ₂ = ${Math.round(m.lambda2)} px`,
+                    18,
+                    interfaceY + 18
+                );
+
+                // 2. Normale verticale nel punto di incidenza
+                const normSpan = Math.min(165, h * 0.32);
+                ctx.strokeStyle = 'rgba(248, 250, 252, 0.45)';
+                ctx.lineWidth = 1.3;
+                ctx.setLineDash([5, 4]);
+                ctx.beginPath();
+                ctx.moveTo(cx, interfaceY - normSpan);
+                ctx.lineTo(cx, interfaceY + normSpan);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // 3. Versori dei raggi: Incidente, Rifratto e Riflesso (parziale o totale)
+                // Raggio incidente proviene da alto-sinistra verso (cx, interfaceY)
+                const kInX = Math.sin(m.t1Rad);
+                const kInY = Math.cos(m.t1Rad);
+
+                // Raggio riflesso in alto-destra
+                const kRefX = Math.sin(m.t1Rad);
+                const kRefY = -Math.cos(m.t1Rad);
+
+                // Raggio rifratto in basso-destra
+                const kTrX = Math.sin(m.t2Rad);
+                const kTrY = Math.cos(m.t2Rad);
+
+                const beamHalfW = 54;
+                const phaseCycles = this.simTime / this.lambdaBasePx;
+
+                // Fronti d'onda incidenti (spaziatura lambda1 = lambdaBase / n1)
+                const pInX = -kInY;
+                const pInY = kInX;
+                const shift1 = (phaseCycles * m.lambda1) % m.lambda1;
+                for (let d = shift1; d < 260; d += m.lambda1) {
+                    const fx = cx - kInX * d;
+                    const fy = interfaceY - kInY * d;
+                    this.drawClippedHalfPlane(fx, fy, pInX, pInY, beamHalfW, interfaceY, true, '#38bdf8', 2.2);
+                }
+
+                if (m.isTIR) {
+                    // Riflessione Totale Interna: tutti i fronti rimbalzano nel Mezzo 1 con spaziatura lambda1
+                    const pRefX = -kRefY;
+                    const pRefY = kRefX;
+                    for (let d = shift1; d < 260; d += m.lambda1) {
+                        const fx = cx + kRefX * d;
+                        const fy = interfaceY + kRefY * d;
+                        this.drawClippedHalfPlane(fx, fy, pRefX, pRefY, beamHalfW, interfaceY, true, '#fb7185', 2.3);
+                    }
+                } else {
+                    // Fronti d'onda rifratti nel Mezzo 2 (spaziatura lambda2 = lambdaBase / n2)
+                    const pTrX = -kTrY;
+                    const pTrY = kTrX;
+                    const shift2 = (phaseCycles * m.lambda2) % m.lambda2;
+                    for (let d = shift2; d < 260; d += m.lambda2) {
+                        const fx = cx + kTrX * d;
+                        const fy = interfaceY + kTrY * d;
+                        this.drawClippedHalfPlane(fx, fy, pTrX, pTrY, beamHalfW, interfaceY, false, '#34d399', 2.2);
+                    }
+                }
+
+                // 4. Raggi vettoriali principali
+                const rayLen = Math.min(190, h * 0.35);
+                drawArrow(cx - kInX * rayLen, interfaceY - kInY * rayLen, cx, interfaceY, '#38bdf8', 2.8, 8);
+
+                if (m.isTIR) {
+                    drawArrow(cx, interfaceY, cx + kRefX * rayLen, interfaceY + kRefY * rayLen, '#fb7185', 3.0, 8);
+                } else {
+                    // Raggio riflesso parziale tenue
+                    ctx.save();
+                    ctx.globalAlpha = 0.35;
+                    drawArrow(cx, interfaceY, cx + kRefX * (rayLen * 0.75), interfaceY + kRefY * (rayLen * 0.75), '#fbbf24', 1.8, 6);
+                    ctx.restore();
+
+                    // Raggio rifratto principale
+                    drawArrow(cx, interfaceY, cx + kTrX * rayLen, interfaceY + kTrY * rayLen, '#34d399', 2.8, 8);
+                }
+
+                // 5. Archi angolari theta_1 e theta_2
+                if (this.theta1Deg > 2) {
+                    const arcR = 46;
+                    // Arco theta_1 (sopra interfaccia, tra normale verso l'alto e raggio incidente)
+                    const upNormAng = -Math.PI * 0.5;
+                    const incVecAng = Math.atan2(-kInY, -kInX);
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(cx, interfaceY, arcR, incVecAng, upNormAng, false);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'right';
+                    ctx.fillText(`θ₁=${this.theta1Deg}°`, cx - 14, interfaceY - arcR - 6);
+
+                    if (!m.isTIR) {
+                        const downNormAng = Math.PI * 0.5;
+                        const trVecAng = Math.atan2(kTrY, kTrX);
+                        ctx.strokeStyle = '#34d399';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.arc(cx, interfaceY, arcR, trVecAng, downNormAng, false);
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#34d399';
+                        ctx.textAlign = 'left';
+                        ctx.fillText(`θ₂=${formatIt(m.theta2Deg, 1)}°`, cx + 14, interfaceY + arcR + 14);
+                    }
+                }
+
+                // 6. Scheda informativa inferiore
+                const boxW = Math.min(550, w * 0.92);
+                const boxH = 52;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = m.isTIR ? '#fb7185' : '#34d399';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                if (m.isTIR) {
+                    ctx.fillStyle = '#fb7185';
+                    ctx.font = '600 12px Inter, sans-serif';
+                    ctx.fillText(
+                        `RIFLESSIONE TOTALE INTERNA! θ₁ (${this.theta1Deg}°) > θ_critico (${formatIt(m.criticalDeg, 1)}°)`,
+                        w * 0.5,
+                        by + 20
+                    );
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '11px Inter, sans-serif';
+                    ctx.fillText(
+                        'Nessun raggio attraversa l\'interfaccia: il 100% dell\'energia resta intrappolata nel Mezzo 1.',
+                        w * 0.5,
+                        by + 39
+                    );
+                } else {
+                    ctx.fillStyle = '#34d399';
+                    ctx.font = '600 12px "JetBrains Mono", monospace';
+                    ctx.fillText(
+                        `Legge di Snell: ${formatIt(this.n1, 2)}·sin(${this.theta1Deg}°) = ${formatIt(this.n2, 2)}·sin(${formatIt(m.theta2Deg, 1)}°)  |  λ₂/λ₁ = ${formatIt(m.lambda2 / m.lambda1, 2)}`,
+                        w * 0.5,
+                        by + 20
+                    );
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '11px Inter, sans-serif';
+                    ctx.fillText(
+                        this.n2 > this.n1
+                            ? 'Mezzo 2 più lento (n₂ > n₁): le creste si avvicinano (λ₂ < λ₁) e il raggio si piega verso la normale.'
+                            : (this.n2 < this.n1
+                                ? `Mezzo 2 più veloce (n₂ < n₁): le creste si distanziano (λ₂ > λ₁) · Angolo critico θ_c = ${formatIt(m.criticalDeg, 1)}°.`
+                                : 'Mezzi identici (n₁ = n₂): nessuna deviazione e lunghezza d\'onda costante.'),
+                        w * 0.5,
+                        by + 39
+                    );
+                }
+            },
+            drawClippedHalfPlane(fx, fy, px, py, halfW, interfaceY, keepAbove, color, lineWidth) {
+                let x1 = fx - px * halfW;
+                let y1 = fy - py * halfW;
+                let x2 = fx + px * halfW;
+                let y2 = fy + py * halfW;
+
+                const ok1 = keepAbove ? y1 <= interfaceY : y1 >= interfaceY;
+                const ok2 = keepAbove ? y2 <= interfaceY : y2 >= interfaceY;
+                if (!ok1 && !ok2) return;
+
+                if (!ok1) {
+                    const t = (interfaceY - y1) / (y2 - y1);
+                    x1 = x1 + (x2 - x1) * t;
+                    y1 = interfaceY;
+                } else if (!ok2) {
+                    const t = (interfaceY - y2) / (y1 - y2);
+                    x2 = x2 + (x1 - x2) * t;
+                    y2 = interfaceY;
+                }
+
+                ctx.strokeStyle = color;
+                ctx.lineWidth = lineWidth;
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+            }
+        };
+
+        // --- TAB 3: DIFFRAZIONE E FENDITURE (ESPERIMENTO INTERATTIVO PRINCIPALE) ---
+        const simDiffraction = {
+            slitCount: 1,         // 1, 2 o 3 fenditure
+            slitWidthUnits: 1.0,  // Larghezza apertura a (0.4 .. 4.5 unità)
+            wavelengthUnits: 1.0, // Lunghezza d'onda lambda (0.5 .. 2.2 unità)
+            compareMode: false,   // Confronto stretto (a ~ lambda) vs largo (a = 4*lambda)
+            simTime: 0,
+            // Buffer offscreen ad alta velocità per la sintesi di Huygens-Fresnel 2D
+            offCanvas: document.createElement('canvas'),
+            offCtx: null,
+            imgData: null,
+            init() {
+                this.slitCount = 1;
+                this.slitWidthUnits = 1.0;
+                this.wavelengthUnits = 1.0;
+                this.compareMode = false;
+                this.simTime = 0;
+                this.offCtx = this.offCanvas.getContext('2d');
+            },
+            getRatioLambdaOverA() {
+                return this.wavelengthUnits / this.slitWidthUnits;
+            },
+            getDiffractionRegime() {
+                const ratio = this.getRatioLambdaOverA();
+                if (ratio >= 0.85) return { label: 'Forte Diffrazione (a ≤ λ)', color: '#34d399' };
+                if (ratio >= 0.35) return { label: 'Diffrazione Moderata', color: '#fbbf24' };
+                return { label: 'Fascio Quasi Geometrico (a ≫ λ)', color: '#38bdf8' };
+            },
+            update(dt) {
+                this.simTime += dt * 4.2;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                // Area utile di simulazione (sopra la card inferiore)
+                const simH = h - 72;
+                const screenPanelW = Math.min(118, w * 0.20);
+                const fieldW = w - screenPanelW;
+                const barrierX = Math.round(fieldW * 0.30);
+
+                // Calcolo campo d'onda 2D tramite integrale discreto di Huygens-Fresnel sulle aperture
+                const scaleDown = 3;
+                const bw = Math.max(80, Math.floor(fieldW / scaleDown));
+                const bh = Math.max(60, Math.floor(simH / scaleDown));
+
+                if (this.offCanvas.width !== bw || this.offCanvas.height !== bh) {
+                    this.offCanvas.width = bw;
+                    this.offCanvas.height = bh;
+                    this.imgData = this.offCtx.createImageData(bw, bh);
+                }
+
+                const data = this.imgData.data;
+                const bXScaled = Math.floor(barrierX / scaleDown);
+                // Fattore di conversione unità fisiche -> pixel sullo schermo
+                const pxPerUnit = Math.min(24, simH * 0.056);
+                const lambdaPx = this.wavelengthUnits * pxPerUnit;
+                const k = (Math.PI * 2) / (lambdaPx / scaleDown);
+                const omegaT = this.simTime;
+
+                // Costruisce la lista delle sorgenti puntiformi di Huygens lungo le aperture
+                const channels = this.compareMode
+                    ? [
+                        {
+                            yMin: 0,
+                            yMax: Math.floor(bh * 0.49),
+                            centerY: bh * 0.245,
+                            slitCount: 1,
+                            slitWidthPx: Math.max(6, this.wavelengthUnits * pxPerUnit * 0.95)
+                        },
+                        {
+                            yMin: Math.floor(bh * 0.51),
+                            yMax: bh,
+                            centerY: bh * 0.755,
+                            slitCount: 1,
+                            slitWidthPx: Math.max(24, this.wavelengthUnits * pxPerUnit * 4.0)
+                        }
+                    ]
+                    : [
+                        {
+                            yMin: 0,
+                            yMax: bh,
+                            centerY: bh * 0.5,
+                            slitCount: this.slitCount,
+                            slitWidthPx: this.slitWidthUnits * pxPerUnit
+                        }
+                    ];
+
+                // Pre-calcola le sorgenti elementari di Huygens per ogni corsia
+                channels.forEach(ch => {
+                    ch.sources = [];
+                    ch.slitIntervals = [];
+                    const slitW = ch.slitWidthPx / scaleDown;
+                    // Passo tra fenditure multiple (d_slit)
+                    const pitch = Math.max(slitW + 10 / scaleDown, 44 / scaleDown);
+
+                    for (let s = 0; s < ch.slitCount; s++) {
+                        const offsetIdx = s - (ch.slitCount - 1) * 0.5;
+                        const sCenter = ch.centerY + offsetIdx * pitch;
+                        const yStart = sCenter - slitW * 0.5;
+                        const yEnd = sCenter + slitW * 0.5;
+                        ch.slitIntervals.push({ yStart, yEnd });
+
+                        const numPts = Math.max(5, Math.min(26, Math.ceil(slitW * 1.4)));
+                        for (let p = 0; p < numPts; p++) {
+                            const frac = numPts === 1 ? 0.5 : p / (numPts - 1);
+                            ch.sources.push(yStart + frac * slitW);
+                        }
+                    }
+                    // Fattore di normalizzazione dell'ampiezza (inversamente proporzionale a sqrt(numSources))
+                    ch.normFactor = 1.65 / Math.sqrt(Math.max(1, ch.sources.length));
+                });
+
+                // Riempimento buffer pixel per pixel
+                let idx = 0;
+                for (let py = 0; py < bh; py++) {
+                    // Individua a quale corsia appartiene py
+                    let activeCh = null;
+                    for (let c = 0; c < channels.length; c++) {
+                        if (py >= channels[c].yMin && py < channels[c].yMax) {
+                            activeCh = channels[c];
+                            break;
+                        }
+                    }
+
+                    for (let px = 0; px < bw; px++) {
+                        if (!activeCh) {
+                            // Divisore centrale tra le due corsie in modalità confronto
+                            data[idx++] = 33;
+                            data[idx++] = 43;
+                            data[idx++] = 64;
+                            data[idx++] = 255;
+                            continue;
+                        }
+
+                        let fieldVal = 0;
+                        if (px < bXScaled) {
+                            // Zona incidente a sinistra della barriera: onda piana + lieve onda riflessa
+                            const inc = Math.sin(k * px - omegaT);
+                            const refl = 0.25 * Math.sin(k * (2 * bXScaled - px) - omegaT);
+                            fieldVal = (inc + refl) * 0.78;
+                        } else {
+                            // Zona diffratta a destra della barriera: somma delle ondelette di Huygens-Fresnel
+                            const dx = px - bXScaled;
+                            const dxSq = dx * dx;
+                            const srcs = activeCh.sources;
+                            let sumCos = 0;
+                            let sumSin = 0;
+
+                            for (let s = 0; s < srcs.length; s++) {
+                                const dy = py - srcs[s];
+                                const r = Math.sqrt(dxSq + dy * dy + 1.0);
+                                // Fattore di obliquità di Fresnel (1 + cos theta)/2 = (1 + dx/r)/2
+                                const obliquity = 0.5 * (1 + dx / r);
+                                const atten = obliquity / Math.sqrt(1 + r * 0.045);
+                                const phase = k * r - omegaT + k * bXScaled;
+                                sumSin += atten * Math.sin(phase);
+                                sumCos += atten * Math.cos(phase);
+                            }
+                            fieldVal = sumSin * activeCh.normFactor;
+                        }
+
+                        // Colorazione: creste luminose ciano-bianco, gole blu notte
+                        let r, g, b;
+                        if (fieldVal >= 0) {
+                            const t = Math.min(1, fieldVal * 1.15);
+                            r = Math.round(7 + t * 175);
+                            g = Math.round(11 + t * 218);
+                            b = Math.round(20 + t * 234);
+                        } else {
+                            const t = Math.min(1, -fieldVal * 1.15);
+                            r = Math.round(7 + t * 12);
+                            g = Math.round(11 + t * 26);
+                            b = Math.round(20 + t * 76);
+                        }
+
+                        data[idx++] = r;
+                        data[idx++] = g;
+                        data[idx++] = b;
+                        data[idx++] = 255;
+                    }
+                }
+
+                this.offCtx.putImageData(this.imgData, 0, 0);
+                ctx.save();
+                ctx.imageSmoothingEnabled = true;
+                ctx.drawImage(this.offCanvas, 0, 0, fieldW, simH);
+                ctx.restore();
+
+                // 2. Disegna la barriera fisica opaca lasciando aperte le fenditure
+                this.drawBarrierWalls(barrierX, simH, channels, scaleDown);
+
+                // 3. Disegna lo schermo rivelatore a destra con profilo di intensità I(y)
+                this.drawIntensityScreen(fieldW, screenPanelW, simH, barrierX, channels, scaleDown, k);
+
+                // 4. Etichette in modalità Confronto Stretto vs Largo
+                if (this.compareMode) {
+                    ctx.fillStyle = 'rgba(13, 17, 26, 0.82)';
+                    ctx.beginPath();
+                    ctx.roundRect(12, 10, 232, 24, 6);
+                    ctx.fill();
+                    ctx.fillStyle = '#34d399';
+                    ctx.font = '600 11px Inter, sans-serif';
+                    ctx.textAlign = 'left';
+                    ctx.fillText('SOPRA: Apertura Stretta (a ≈ λ)', 20, 26);
+
+                    ctx.fillStyle = 'rgba(13, 17, 26, 0.82)';
+                    ctx.beginPath();
+                    ctx.roundRect(12, simH * 0.51 + 8, 232, 24, 6);
+                    ctx.fill();
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.font = '600 11px Inter, sans-serif';
+                    ctx.fillText('SOTTO: Apertura Larga (a = 4·λ)', 20, simH * 0.51 + 24);
+                }
+
+                // 5. Scheda informativa inferiore
+                const regime = this.getDiffractionRegime();
+                const ratio = this.getRatioLambdaOverA();
+                const boxW = Math.min(550, w * 0.92);
+                const boxH = 52;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = regime.color;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = regime.color;
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(
+                    `${this.compareMode ? 'Confronto Diretto: Stretto (a ≈ λ) vs Largo (a = 4λ)' : `${regime.label} · Rapporto λ / a = ${formatIt(ratio, 2)}`}`,
+                    w * 0.5,
+                    by + 20
+                );
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(
+                    'A destra: grafico dell\'intensità I(y) misurata sullo schermo rivelatore (massimo centrale e frange laterali).',
+                    w * 0.5,
+                    by + 39
+                );
+            },
+            drawBarrierWalls(barrierX, simH, channels, scaleDown) {
+                // Costruisce gli intervalli aperti in pixel reali
+                const openIntervals = [];
+                channels.forEach(ch => {
+                    ch.slitIntervals.forEach(iv => {
+                        openIntervals.push({
+                            y1: iv.yStart * scaleDown,
+                            y2: iv.yEnd * scaleDown
+                        });
+                    });
+                });
+                openIntervals.sort((a, b) => a.y1 - b.y1);
+
+                ctx.save();
+                ctx.fillStyle = '#1e293b';
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 1.5;
+
+                const wallW = 8;
+                let cursorY = 0;
+                openIntervals.forEach(iv => {
+                    if (iv.y1 > cursorY) {
+                        ctx.fillRect(barrierX - wallW * 0.5, cursorY, wallW, iv.y1 - cursorY);
+                        ctx.strokeRect(barrierX - wallW * 0.5, cursorY, wallW, iv.y1 - cursorY);
+                    }
+                    cursorY = Math.max(cursorY, iv.y2);
+                });
+                if (cursorY < simH) {
+                    ctx.fillRect(barrierX - wallW * 0.5, cursorY, wallW, simH - cursorY);
+                    ctx.strokeRect(barrierX - wallW * 0.5, cursorY, wallW, simH - cursorY);
+                }
+
+                // Linea divisoria orizzontale se compareMode è attivo
+                if (this.compareMode) {
+                    ctx.fillStyle = '#33415c';
+                    ctx.fillRect(0, simH * 0.5 - 2, barrierX + 260, 4);
+                }
+                ctx.restore();
+            },
+            drawIntensityScreen(fieldW, panelW, simH, barrierX, channels, scaleDown, k) {
+                // Sfondo pannello rivelatore a destra
+                ctx.fillStyle = '#0d111a';
+                ctx.fillRect(fieldW, 0, panelW, simH);
+
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(fieldW, 0);
+                ctx.lineTo(fieldW, simH);
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Intensità I(y)', fieldW + panelW * 0.5, 16);
+
+                // Calcola l'intensità stazionaria I(y) = |sum exp(i k r)|^2 sullo schermo x = fieldW
+                const dxScaled = (fieldW - barrierX) / scaleDown;
+                const dxSq = dxScaled * dxScaled;
+
+                channels.forEach(ch => {
+                    const yTop = Math.max(24, ch.yMin * scaleDown);
+                    const yBot = Math.min(simH - 4, ch.yMax * scaleDown);
+                    const samples = [];
+                    let maxI = 1e-6;
+
+                    for (let py = yTop; py <= yBot; py += 2) {
+                        const pyScaled = py / scaleDown;
+                        let re = 0;
+                        let im = 0;
+                        for (let s = 0; s < ch.sources.length; s++) {
+                            const dy = pyScaled - ch.sources[s];
+                            const r = Math.sqrt(dxSq + dy * dy + 1.0);
+                            const obliq = 0.5 * (1 + dxScaled / r);
+                            re += obliq * Math.cos(k * r);
+                            im += obliq * Math.sin(k * r);
+                        }
+                        const intensity = re * re + im * im;
+                        if (intensity > maxI) maxI = intensity;
+                        samples.push({ py, intensity });
+                    }
+
+                    // Area riempita e curva profilo I(y)
+                    const maxBarW = panelW - 18;
+                    ctx.beginPath();
+                    ctx.moveTo(fieldW + 2, yTop);
+                    samples.forEach(pt => {
+                        const norm = pt.intensity / maxI;
+                        ctx.lineTo(fieldW + 2 + norm * maxBarW, pt.py);
+                    });
+                    ctx.lineTo(fieldW + 2, yBot);
+                    ctx.closePath();
+                    ctx.fillStyle = 'rgba(251, 191, 36, 0.22)';
+                    ctx.fill();
+
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    samples.forEach((pt, i) => {
+                        const norm = pt.intensity / maxI;
+                        const gx = fieldW + 2 + norm * maxBarW;
+                        if (i === 0) ctx.moveTo(gx, pt.py);
+                        else ctx.lineTo(gx, pt.py);
+                    });
+                    ctx.stroke();
+                });
+            }
+        };
+
+        // --- TAB 4: PRINCIPIO DI HUYGENS-FRESNEL ---
+        const simHuygens = {
+            geometry: 'plane',    // 'plane' | 'slit' | 'edge'
+            numSources: 11,       // 3 .. 25 sorgenti secondarie
+            showWavelets: true,   // Mostra cerchi secondari elementari
+            showEnvelope: true,   // Mostra inviluppo risultante (nuovo fronte d'onda)
+            simTime: 0,
+            cyclePeriod: 2.6,     // Secondi per ogni ciclo di propagazione delle ondelette
+            init() {
+                this.geometry = 'plane';
+                this.numSources = 11;
+                this.showWavelets = true;
+                this.showEnvelope = true;
+                this.simTime = 0;
+            },
+            update(dt) {
+                this.simTime += dt;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const simH = h - 72;
+                const primaryX = Math.round(w * 0.34);
+                const maxRadius = Math.min(w * 0.48, 260);
+
+                // Progresso ciclico t in [0.08, 1.0]
+                const frac = (this.simTime % this.cyclePeriod) / this.cyclePeriod;
+                const rWavelet = (0.06 + frac * 0.94) * maxRadius;
+
+                // 1. Onde piane primarie che arrivano da sinistra fino a primaryX
+                const lam = 38;
+                const shift = (frac * maxRadius) % lam;
+                for (let x = 28 + shift; x < primaryX - 4; x += lam) {
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(x, 26);
+                    ctx.lineTo(x, simH - 12);
+                    ctx.stroke();
+                }
+
+                // 2. Eventuale ostacolo / barriera in corrispondenza di primaryX
+                const slitHalfH = Math.min(62, simH * 0.16);
+                const centerY = simH * 0.5;
+                const edgeY = simH * 0.54;
+
+                ctx.fillStyle = '#1e293b';
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 1.5;
+
+                if (this.geometry === 'slit') {
+                    ctx.fillRect(primaryX - 5, 16, 10, centerY - slitHalfH - 16);
+                    ctx.strokeRect(primaryX - 5, 16, 10, centerY - slitHalfH - 16);
+                    ctx.fillRect(primaryX - 5, centerY + slitHalfH, 10, simH - 8 - (centerY + slitHalfH));
+                    ctx.strokeRect(primaryX - 5, centerY + slitHalfH, 10, simH - 8 - (centerY + slitHalfH));
+                } else if (this.geometry === 'edge') {
+                    // Ostacolo nella metà inferiore (da edgeY in giù)
+                    ctx.fillRect(primaryX - 5, edgeY, 10, simH - 8 - edgeY);
+                    ctx.strokeRect(primaryX - 5, edgeY, 10, simH - 8 - edgeY);
+                }
+
+                // 3. Linea del Fronte d'Onda Primario attivo e posizioni delle N sorgenti secondarie
+                let spanTop = 36;
+                let spanBot = simH - 22;
+                if (this.geometry === 'slit') {
+                    spanTop = centerY - slitHalfH + 6;
+                    spanBot = centerY + slitHalfH - 6;
+                } else if (this.geometry === 'edge') {
+                    spanTop = 36;
+                    spanBot = edgeY - 6;
+                }
+
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(primaryX, spanTop);
+                ctx.lineTo(primaryX, spanBot);
+                ctx.stroke();
+
+                const sourcesY = [];
+                for (let i = 0; i < this.numSources; i++) {
+                    const u = this.numSources === 1 ? 0.5 : i / (this.numSources - 1);
+                    sourcesY.push(spanTop + u * (spanBot - spanTop));
+                }
+
+                // 4. Ondelette sferiche/circolari secondarie emesse verso destra (-pi/2 .. +pi/2)
+                if (this.showWavelets) {
+                    const alphaWavelet = Math.max(0.22, 0.72 - frac * 0.42);
+                    ctx.strokeStyle = `rgba(167, 139, 250, ${alphaWavelet})`;
+                    ctx.lineWidth = 1.5;
+
+                    sourcesY.forEach(sy => {
+                        ctx.beginPath();
+                        ctx.arc(primaryX, sy, rWavelet, -Math.PI * 0.5, Math.PI * 0.5);
+                        ctx.stroke();
+                    });
+                }
+
+                // 5. Nuovo Fronte d'Onda (Inviluppo tangente alle ondelette)
+                if (this.showEnvelope) {
+                    ctx.save();
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 3.2;
+                    ctx.beginPath();
+
+                    if (this.geometry === 'plane') {
+                        // Inviluppo piano che avanza a x = primaryX + rWavelet, raccordato ai bordi
+                        ctx.arc(primaryX, spanTop, rWavelet, -Math.PI * 0.42, 0);
+                        ctx.lineTo(primaryX + rWavelet, spanBot);
+                        ctx.arc(primaryX, spanBot, rWavelet, 0, Math.PI * 0.42);
+                    } else if (this.geometry === 'slit') {
+                        // Inviluppo curvo: arco superiore attorno a spanTop, tratto centrale, arco inferiore attorno a spanBot
+                        ctx.arc(primaryX, spanTop, rWavelet, -Math.PI * 0.48, 0);
+                        ctx.lineTo(primaryX + rWavelet, spanBot);
+                        ctx.arc(primaryX, spanBot, rWavelet, 0, Math.PI * 0.48);
+                    } else if (this.geometry === 'edge') {
+                        // Fronte piano nella parte superiore + curvatura nella zona d'ombra sotto edgeY
+                        ctx.moveTo(primaryX + rWavelet, spanTop);
+                        ctx.lineTo(primaryX + rWavelet, spanBot);
+                        ctx.arc(primaryX, spanBot, rWavelet, 0, Math.PI * 0.48);
+                    }
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // 6. Puntini delle sorgenti secondarie di Huygens
+                sourcesY.forEach(sy => {
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.beginPath();
+                    ctx.arc(primaryX, sy, 4.2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 1.2;
+                    ctx.stroke();
+                });
+
+                // Etichette didattiche sul canvas
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText('Fronte Primario (t = 0)', primaryX - 12, 24);
+
+                if (this.showEnvelope) {
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.fillText('Nuovo Fronte (Inviluppo a t + Δt)', Math.min(w - 190, primaryX + rWavelet + 10), 24);
+                }
+
+                // 7. Scheda informativa inferiore
+                const boxW = Math.min(550, w * 0.92);
+                const boxH = 52;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#a78bfa';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(
+                    `Sorgenti secondarie attive: N = ${this.numSources} · Raggio ondelette r = v·Δt = ${Math.round(rWavelet)} px`,
+                    w * 0.5,
+                    by + 20
+                );
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(
+                    'Aumenta N fino a 25 per vedere come la tangente comune a infiniti cerchi elementari ricostruisce l\'inviluppo continuo.',
+                    w * 0.5,
+                    by + 39
+                );
+            }
+        };
+
+        // =========================================================================
+        // 4. CONTROLLI DINAMICI E TELEMETRIA PER CIASCUNA SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'reflection') {
+                const surfaces = [
+                    { id: 'plane', label: 'Specchio Piano' },
+                    { id: 'tilted', label: 'Ostacolo Inclinato' },
+                    { id: 'parabolic', label: 'Parabolico (Fuoco)' }
+                ];
+
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Tipo di Superficie Riflettente</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            ${surfaces.map(s => `
+                                <button data-surf="${s.id}" class="rf-surf-btn py-2 px-1.5 rounded-lg text-[11px] font-medium border transition ${simReflection.surfaceType === s.id ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                    ${s.label}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="rf-theta-slider" class="font-medium text-slate-300">Angolo di Incidenza (θ_i)</label>
+                            <span id="rf-theta-val" class="font-mono text-accent-cyan">${simReflection.thetaIncDeg}°</span>
+                        </div>
+                        <input id="rf-theta-slider" type="range" min="0" max="75" step="1" value="${simReflection.thetaIncDeg}" class="w-full" ${simReflection.surfaceType === 'parabolic' ? 'disabled' : ''}>
+                    </div>
+
+                    <div class="space-y-2 pt-1">
+                        <button id="rf-wf-btn" class="w-full py-2 px-3 rounded-lg text-xs font-medium border transition ${simReflection.showWavefronts ? 'bg-sky-500/15 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                            Fronti d'Onda Piani + Raggi: ${simReflection.showWavefronts ? 'VISIBILI' : 'SOLO RAGGI'}
+                        </button>
+
+                        <button id="rf-inv-btn" class="w-full py-2 px-3 rounded-lg text-xs font-medium border transition ${simReflection.phaseInversion ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-emerald-500/20 border-accent-emerald text-emerald-200'}">
+                            ${simReflection.phaseInversion ? 'Inversione di Fase (Estremo Fisso): ATTIVA' : 'Nessuna Inversione (Estremo Libero)'}
+                        </button>
+                    </div>
+                `;
+
+                document.querySelectorAll('.rf-surf-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simReflection.surfaceType = btn.dataset.surf;
+                        renderControlsForTab('reflection');
+                    });
+                });
+
+                document.getElementById('rf-theta-slider').addEventListener('input', (e) => {
+                    simReflection.thetaIncDeg = Number(e.target.value);
+                    document.getElementById('rf-theta-val').textContent = `${simReflection.thetaIncDeg}°`;
+                });
+
+                document.getElementById('rf-wf-btn').addEventListener('click', () => {
+                    simReflection.showWavefronts = !simReflection.showWavefronts;
+                    renderControlsForTab('reflection');
+                });
+
+                document.getElementById('rf-inv-btn').addEventListener('click', () => {
+                    simReflection.phaseInversion = !simReflection.phaseInversion;
+                    renderControlsForTab('reflection');
+                });
+            }
+
+            if (tab === 'refraction') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Coppia di Mezzi (Preset Rapidi)</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button data-refp="air_water" class="sn-preset-btn py-2 px-1.5 rounded-lg text-[11px] font-medium bg-space-800 hover:bg-space-700 border border-space-600 text-slate-200 transition">
+                                Aria → Acqua
+                            </button>
+                            <button data-refp="air_glass" class="sn-preset-btn py-2 px-1.5 rounded-lg text-[11px] font-medium bg-space-800 hover:bg-space-700 border border-space-600 text-slate-200 transition">
+                                Aria → Vetro
+                            </button>
+                            <button data-refp="tir_water_air" class="sn-preset-btn py-2 px-1.5 rounded-lg text-[11px] font-medium bg-space-800 hover:bg-space-700 border border-space-600 text-rose-200 transition">
+                                Acqua → Aria (TIR)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="sn-theta1-slider" class="font-medium text-slate-300">Angolo di Incidenza (θ₁)</label>
+                            <span id="sn-theta1-val" class="font-mono text-accent-cyan">${simRefraction.theta1Deg}°</span>
+                        </div>
+                        <input id="sn-theta1-slider" type="range" min="0" max="80" step="1" value="${simRefraction.theta1Deg}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="sn-n2-slider" class="font-medium text-slate-300">Indice di Rifrazione Mezzo 2 (n₂)</label>
+                            <span id="sn-n2-val" class="font-mono text-accent-emerald">${formatIt(simRefraction.n2, 2)}</span>
+                        </div>
+                        <input id="sn-n2-slider" type="range" min="1.00" max="2.42" step="0.02" value="${simRefraction.n2}" class="w-full">
+                    </div>
+                `;
+
+                document.querySelectorAll('.sn-preset-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simRefraction.applyPreset(btn.dataset.refp);
+                        renderControlsForTab('refraction');
+                    });
+                });
+
+                document.getElementById('sn-theta1-slider').addEventListener('input', (e) => {
+                    simRefraction.theta1Deg = Number(e.target.value);
+                    document.getElementById('sn-theta1-val').textContent = `${simRefraction.theta1Deg}°`;
+                });
+
+                document.getElementById('sn-n2-slider').addEventListener('input', (e) => {
+                    simRefraction.n2 = Number(e.target.value);
+                    if (Math.abs(simRefraction.n2 - 1.00) < 0.02) simRefraction.medium2Name = 'Aria';
+                    else if (Math.abs(simRefraction.n2 - 1.33) < 0.05) simRefraction.medium2Name = 'Acqua';
+                    else if (Math.abs(simRefraction.n2 - 1.50) < 0.08) simRefraction.medium2Name = 'Vetro';
+                    else if (simRefraction.n2 > 2.2) simRefraction.medium2Name = 'Diamante';
+                    else simRefraction.medium2Name = 'Mezzo Ottico';
+                    document.getElementById('sn-n2-val').textContent = formatIt(simRefraction.n2, 2);
+                });
+            }
+
+            if (tab === 'diffraction') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Numero di Aperture nella Barriera</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            ${[1, 2, 3].map(n => `
+                                <button data-slits="${n}" class="df-slit-btn py-2 rounded-lg text-xs font-medium border transition ${!simDiffraction.compareMode && simDiffraction.slitCount === n ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                    ${n === 1 ? '1 Fenditura' : (n === 2 ? '2 Fenditure' : '3 Fenditure')}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="df-width-slider" class="font-medium text-slate-300">Larghezza Apertura (a)</label>
+                            <span id="df-width-val" class="font-mono text-accent-amber">${formatIt(simDiffraction.slitWidthUnits, 1)} mm</span>
+                        </div>
+                        <input id="df-width-slider" type="range" min="0.4" max="4.5" step="0.1" value="${simDiffraction.slitWidthUnits}" class="w-full" ${simDiffraction.compareMode ? 'disabled' : ''}>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="df-lam-slider" class="font-medium text-slate-300">Lunghezza d'Onda (λ)</label>
+                            <span id="df-lam-val" class="font-mono text-accent-cyan">${formatIt(simDiffraction.wavelengthUnits, 1)} mm</span>
+                        </div>
+                        <input id="df-lam-slider" type="range" min="0.5" max="2.2" step="0.1" value="${simDiffraction.wavelengthUnits}" class="w-full">
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="df-comp-btn" class="w-full py-2.5 px-3 rounded-lg text-xs font-semibold border transition ${simDiffraction.compareMode ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-200'}">
+                            ${simDiffraction.compareMode ? 'Confronto Stretto / Largo: ATTIVO' : 'Confronto Stretto / Largo (2 Corsie)'}
+                        </button>
+                    </div>
+                `;
+
+                document.querySelectorAll('.df-slit-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simDiffraction.compareMode = false;
+                        simDiffraction.slitCount = Number(btn.dataset.slits);
+                        renderControlsForTab('diffraction');
+                    });
+                });
+
+                document.getElementById('df-width-slider').addEventListener('input', (e) => {
+                    simDiffraction.slitWidthUnits = Number(e.target.value);
+                    document.getElementById('df-width-val').textContent = `${formatIt(simDiffraction.slitWidthUnits, 1)} mm`;
+                });
+
+                document.getElementById('df-lam-slider').addEventListener('input', (e) => {
+                    simDiffraction.wavelengthUnits = Number(e.target.value);
+                    document.getElementById('df-lam-val').textContent = `${formatIt(simDiffraction.wavelengthUnits, 1)} mm`;
+                });
+
+                document.getElementById('df-comp-btn').addEventListener('click', () => {
+                    simDiffraction.compareMode = !simDiffraction.compareMode;
+                    renderControlsForTab('diffraction');
+                });
+            }
+
+            if (tab === 'huygens') {
+                const geoms = [
+                    { id: 'plane', label: 'Fronte Piano Libero' },
+                    { id: 'slit', label: 'Fenditura' },
+                    { id: 'edge', label: 'Ostacolo / Spigolo' }
+                ];
+
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Configurazione del Fronte Primario</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            ${geoms.map(g => `
+                                <button data-hg="${g.id}" class="hg-geom-btn py-2 px-1.5 rounded-lg text-[11px] font-medium border transition ${simHuygens.geometry === g.id ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                    ${g.label}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="hg-num-slider" class="font-medium text-slate-300">Numero di Sorgenti Secondarie (N)</label>
+                            <span id="hg-num-val" class="font-mono text-accent-violet">${simHuygens.numSources} sorgenti</span>
+                        </div>
+                        <input id="hg-num-slider" type="range" min="3" max="25" step="2" value="${simHuygens.numSources}" class="w-full">
+                    </div>
+
+                    <div class="space-y-2 pt-1">
+                        <button id="hg-wav-btn" class="w-full py-2 px-3 rounded-lg text-xs font-medium border transition ${simHuygens.showWavelets ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                            Ondelette Elementari: ${simHuygens.showWavelets ? 'VISIBILI' : 'NASCOSTE'}
+                        </button>
+
+                        <button id="hg-env-btn" class="w-full py-2 px-3 rounded-lg text-xs font-medium border transition ${simHuygens.showEnvelope ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                            Inviluppo Risultante (Nuovo Fronte): ${simHuygens.showEnvelope ? 'VISIBILE' : 'NASCOSTO'}
+                        </button>
+                    </div>
+                `;
+
+                document.querySelectorAll('.hg-geom-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simHuygens.geometry = btn.dataset.hg;
+                        renderControlsForTab('huygens');
+                    });
+                });
+
+                document.getElementById('hg-num-slider').addEventListener('input', (e) => {
+                    simHuygens.numSources = Number(e.target.value);
+                    document.getElementById('hg-num-val').textContent = `${simHuygens.numSources} sorgenti`;
+                });
+
+                document.getElementById('hg-wav-btn').addEventListener('click', () => {
+                    simHuygens.showWavelets = !simHuygens.showWavelets;
+                    renderControlsForTab('huygens');
+                });
+
+                document.getElementById('hg-env-btn').addEventListener('click', () => {
+                    simHuygens.showEnvelope = !simHuygens.showEnvelope;
+                    renderControlsForTab('huygens');
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+
+            if (tab === 'reflection') {
+                if (simReflection.surfaceType === 'parabolic') {
+                    ui.telemetryBar.innerHTML = `
+                        <span>Superficie: <strong class="text-emerald-300">Riflettore Parabolico</strong></span>
+                        <span>Convergenza: <strong class="text-amber-300">100% nel Fuoco F</strong></span>
+                        <span>Fase: <strong class="text-sky-300">${simReflection.phaseInversion ? 'Δφ = 180°' : 'Δφ = 0°'}</strong></span>
+                    `;
+                } else {
+                    ui.telemetryBar.innerHTML = `
+                        <span>Incidenza θ_i: <strong class="text-sky-300">${simReflection.thetaIncDeg}°</strong></span>
+                        <span>Riflessione θ_r: <strong class="text-amber-300">${simReflection.thetaIncDeg}°</strong></span>
+                        <span>Legge: <strong class="text-emerald-300">θ_i = θ_r</strong></span>
+                    `;
+                }
+            } else if (tab === 'refraction') {
+                const m = simRefraction.getSnellMetrics();
+                ui.telemetryBar.innerHTML = `
+                    <span>n₁ / n₂: <strong class="text-sky-300">${formatIt(simRefraction.n1, 2)} / ${formatIt(simRefraction.n2, 2)}</strong></span>
+                    <span>θ₁: <strong class="text-sky-300">${simRefraction.theta1Deg}°</strong></span>
+                    <span>θ₂: <strong class="${m.isTIR ? 'text-rose-300' : 'text-emerald-300'}">${m.isTIR ? 'Rifl. Totale' : formatIt(m.theta2Deg, 1) + '°'}</strong></span>
+                    <span>Rapporto v₂/v₁: <strong class="text-amber-300">${formatIt(m.v2 / m.v1, 2)}</strong></span>
+                `;
+            } else if (tab === 'diffraction') {
+                const ratio = simDiffraction.getRatioLambdaOverA();
+                const regime = simDiffraction.getDiffractionRegime();
+                ui.telemetryBar.innerHTML = `
+                    <span>Aperture: <strong class="text-sky-300">${simDiffraction.compareMode ? 'Confronto 1 vs 1' : simDiffraction.slitCount}</strong></span>
+                    <span>λ / a: <strong class="text-amber-300">${formatIt(ratio, 2)}</strong></span>
+                    <span>Regime: <strong style="color:${regime.color}">${regime.label}</strong></span>
+                `;
+            } else if (tab === 'huygens') {
+                const geomLabel = simHuygens.geometry === 'plane'
+                    ? 'Fronte Piano'
+                    : (simHuygens.geometry === 'slit' ? 'Fenditura' : 'Ostacolo / Spigolo');
+                ui.telemetryBar.innerHTML = `
+                    <span>Geometria: <strong class="text-sky-300">${geomLabel}</strong></span>
+                    <span>Sorgenti N: <strong class="text-violet-300">${simHuygens.numSources}</strong></span>
+                    <span>Inviluppo: <strong class="text-amber-300">${simHuygens.showEnvelope ? 'Attivo' : 'Nascosto'}</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+
+            if (appState.activeTab === 'reflection') simReflection.init();
+            if (appState.activeTab === 'refraction') simRefraction.init();
+            if (appState.activeTab === 'diffraction') simDiffraction.init();
+            if (appState.activeTab === 'huygens') simHuygens.init();
+
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawSpaceBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            // Griglia sottile di laboratorio (non disegnata nel tab diffraction che usa ImageData)
+            if (appState.activeTab !== 'diffraction') {
+                ctx.strokeStyle = 'rgba(33, 43, 64, 0.25)';
+                ctx.lineWidth = 1;
+                const gridStep = 40;
+                for (let gx = gridStep; gx < appState.width; gx += gridStep) {
+                    ctx.beginPath();
+                    ctx.moveTo(gx, 0);
+                    ctx.lineTo(gx, appState.height);
+                    ctx.stroke();
+                }
+                for (let gy = gridStep; gy < appState.height; gy += gridStep) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, gy);
+                    ctx.lineTo(appState.width, gy);
+                    ctx.stroke();
+                }
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                appState.time += dt;
+                if (appState.activeTab === 'reflection') simReflection.update(dt);
+                if (appState.activeTab === 'refraction') simRefraction.update(dt);
+                if (appState.activeTab === 'diffraction') simDiffraction.update(dt);
+                if (appState.activeTab === 'huygens') simHuygens.update(dt);
+            }
+
+            drawSpaceBackground();
+
+            if (appState.activeTab === 'reflection') simReflection.draw();
+            if (appState.activeTab === 'refraction') simRefraction.draw();
+            if (appState.activeTab === 'diffraction') simDiffraction.draw();
+            if (appState.activeTab === 'huygens') simHuygens.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simReflection.init();
+            simRefraction.init();
+            simDiffraction.init();
+            simHuygens.init();
+            switchTab('reflection');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,1977 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio di Energia Oscura</title>
+    <!-- Caricamento di Tailwind CSS per la struttura responsive e il design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Laboratorio di Energia Oscura
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Cosmologia Relativistica
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Espansione accelerata dell'universo, candele standard Supernovae Ia, costante cosmologica &Lambda; e destino cosmico
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (visibili su mobile in alto) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Moduli Sperimentali -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="expansion" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Espansione Accelerata (a(t))
+                </button>
+                <button data-tab="supernovae" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Supernovae Ia (Candele Standard)
+                </button>
+                <button data-tab="lambda" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Costante Cosmologica &Lambda; e Pressione Negativa
+                </button>
+                <button data-tab="fate" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Bilancio Cosmico e Destino dell'Universo
+                </button>
+            </nav>
+
+            <!-- Controlli globali Desktop -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Teoria -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Espansione Accelerata — Fattore di Scala a(t) e Griglia Galattica</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[60%] text-right">
+                        Regola Ω_Λ e Ω_m per osservare la transizione da decelerazione ad accelerazione
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[380px] sm:h-[470px] lg:h-[540px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS per ciascun modulo -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente per il modulo attivo -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione Teorica ("Cosa succede?") -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa succede? Decelerazione Gravitazionale vs Spinta di &Lambda;
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo tecnico e formule -->
+                </div>
+            </div>
+
+            <!-- Riquadro Approfondimento / "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Collegamento storico e osservativo -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LABORATORIO DI ENERGIA OSCURA
+     * Applicazione educativa interattiva a file singolo con 4 moduli sperimentali:
+     * 1. Espansione Accelerata (a(t)): integrazione numerica equazione di Friedmann, punto di flesso ä = 0 (z ≈ 0.67)
+     * 2. Supernovae Ia (Candele Standard): propagazione della luce nello spazio in espansione e diagramma di Hubble m(z)
+     * 3. Costante Cosmologica Λ e Pressione Negativa: volumi comoventi V ∝ a³ per Materia, Radiazione ed Energia del Vuoto
+     * 4. Bilancio Cosmico e Destino dell'Universo: evoluzione Ω_r(t), Ω_m(t), Ω_Λ(t) e scenari Big Freeze, Big Rip, Big Crunch
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. STATO GLOBALE E RIFERIMENTI DOM
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'expansion', // 'expansion' | 'supernovae' | 'lambda' | 'fate'
+            paused: false,
+            width: 800,
+            height: 520,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            pointer: {
+                isDown: false,
+                currX: 0,
+                currY: 0
+            }
+        };
+
+        // =========================================================================
+        // 2. CONTENUTI TEORICI DEI QUATTRO MODULI ("Cosa succede?" e "Lo sapevi che...")
+        // =========================================================================
+        const MODULES_CONTENT = {
+            expansion: {
+                title: '1. Espansione Accelerata — Fattore di Scala a(t) e Griglia Galattica',
+                hint: 'Regola Ω_Λ e Ω_m o clicca sul grafico a(t) per ispezionare l\'epoca cosmica',
+                heading: 'Cosa succede? Decelerazione Gravitazionale vs Spinta di Λ',
+                body: `
+                    <p>Per decenni si ritenne che l'attrazione gravitazionale della materia dovesse rallentare progressivamente l'espansione iniziata con il Big Bang (<strong>&auml; &lt; 0</strong>). L'equazione dell'accelerazione di Friedmann mostra invece che l'energia oscura agisce in senso opposto:</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        &auml; / a = &minus;(4&pi;G / 3) (&rho;<sub>m</sub> &minus; 2&rho;<sub>&Lambda;</sub>) &nbsp;&nbsp;|&nbsp;&nbsp; q(t) = &minus;(&auml;&middot;a) / &dot;a&sup2;
+                    </p>
+                    <p>Nell'universo primordiale la materia era molto densa (&rho;<sub>m</sub> &prop; a<sup>&minus;3</sup>) e l'espansione decelerava. Circa <strong>6 miliardi di anni fa</strong> (a redshift <strong>z &approx; 0,67</strong>, quando a &approx; 0,60), la materia si è diluita abbastanza da lasciare il dominio alla costante cosmologica <strong>&Lambda;</strong>, invertendo il segno dell'accelerazione (&auml; &gt; 0, q &lt; 0).</p>
+                `,
+                didYouKnow: 'La scoperta dell\'espansione accelerata nel 1998 è valsa il Premio Nobel per la Fisica 2011 a Saul Perlmutter, Brian P. Schmidt e Adam G. Riess. Analizzando decine di Supernovae di tipo Ia distanti, entrambi i gruppi indipendenti scoprirono che l\'universo non sta rallentando, bensì sta accelerando.'
+            },
+            supernovae: {
+                title: '2. Supernovae Ia — Candele Standard e Diagramma di Hubble',
+                hint: 'Clicca sul grafico m(z) o usa il pulsante per osservare una nuova Supernova Ia',
+                heading: 'Cosa succede? Perché le Supernovae Distanti Appaiono Più Fioche',
+                body: `
+                    <p>Le <strong>Supernovae di tipo Ia</strong> esplodono quando una nana bianca raggiunge la massa limite di Chandrasekhar (&approx; 1,44 M<sub>&odot;</sub>), raggiungendo tutte quasi la stessa luminosità intrinseca (<em>candele standard</em>, M<sub>B</sub> &approx; &minus;19,3). Misurando il flusso osservato e il redshift spettroscopico <strong>z</strong> si ricava la distanza di luminosità <strong>d<sub>L</sub>(z)</strong>:</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        m &minus; M = 5 log<sub>10</sub>(d<sub>L</sub> / 10 pc) &nbsp;&nbsp;|&nbsp;&nbsp; d<sub>L</sub>(z) = (1 + z) &int;<sub>0</sub><sup>z</sup> c dz&prime; / H(z&prime;)
+                    </p>
+                    <p>A parità di redshift z, in un universo con energia oscura (<strong>&Omega;<sub>&Lambda;</sub> &approx; 0,69</strong>) i fotoni hanno viaggiato più a lungo attraverso uno spazio in espansione accelerata: la distanza di luminosità <strong>d<sub>L</sub></strong> risulta maggiore e le supernovae a z &approx; 0,5&ndash;1,0 appaiono circa il <strong>20&ndash;30% più fioche</strong> (+0,25 mag) rispetto a un universo di sola materia.</p>
+                `,
+                didYouKnow: 'La conferma indipendente dell\'energia oscura arriva anche dalla Radiazione Cosmica di Fondo (satelliti WMAP e Planck) e dalle Oscillazioni Acustiche Barioniche (BAO, mappate da SDSS e DESI): la geometria dell\'universo è piatta (Ω_tot = 1), ma la materia totale (barionica + oscura) spiega solo il 31% della densità critica.'
+            },
+            lambda: {
+                title: '3. Costante Cosmologica Λ e Pressione Negativa del Vuoto',
+                hint: 'Aumenta il fattore di espansione a e confronta le equazioni di stato w = P / (ρc²)',
+                heading: 'Cosa succede? Densità Costante e Repulsione Gravitazionale',
+                body: `
+                    <p>In Relatività Generale la sorgente del campo gravitazionale non è la sola densità di energia &rho;, ma la combinazione <strong>(&rho; + 3P/c&sup2;)</strong>. La legge di conservazione covariante lega l'evoluzione della densità al parametro dell'equazione di stato <strong>w = P / (&rho;c&sup2;)</strong>:</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        &rho;(a) &prop; a<sup>&minus;3(1 + w)</sup> &nbsp;&nbsp;|&nbsp;&nbsp; &rho; + 3P/c&sup2; = &rho;(1 + 3w) &lt; 0 &nbsp;per&nbsp; w &lt; &minus;1/3
+                    </p>
+                    <p>Mentre la materia (w = 0, &rho; &prop; a<sup>&minus;3</sup>) e la radiazione (w = +1/3, &rho; &prop; a<sup>&minus;4</sup>) si diluiscono espandendosi, per la costante cosmologica (<strong>w = &minus;1</strong>) la densità <strong>&rho;<sub>&Lambda;</sub> rimane costante</strong>. Per il primo principio della termodinamica (dU = &minus;P dV), creare nuova energia del vuoto al crescere del volume richiede una <strong>pressione negativa P = &minus;&rho;<sub>&Lambda;</sub>c&sup2;</strong>, che rende negativo il termine (&rho; + 3P/c&sup2; = &minus;2&rho;<sub>&Lambda;</sub>) producendo repulsione gravitazionale.</p>
+                `,
+                didYouKnow: 'Il "problema della costante cosmologica" è uno dei più grandi enigmi della fisica teorica: se si stima l\'energia di punto zero del vuoto quantistico fino alla scala di Planck, il valore teorico risulta circa 10¹²⁰ volte più grande della densità di energia oscura effettivamente osservata nell\'universo.'
+            },
+            fate: {
+                title: '4. Bilancio Cosmico e Destino dell\'Universo',
+                hint: 'Scorri l\'epoca cosmica logaritmica e confronta gli scenari futuri (Big Freeze, Big Rip, Big Crunch)',
+                heading: 'Cosa succede? Dalle Ere Primordiali al Futuro Remoto',
+                body: `
+                    <p>La storia termica e dinamica dell'universo è governata dal cambio di guardia tra le tre componenti energetiche principali. Oggi il bilancio cosmico è composto per circa il <strong>68,5% da Energia Oscura</strong>, il <strong>26,6% da Materia Oscura</strong> e solo il <strong>4,9% da Materia Barionica</strong> ordinaria:</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        &Omega;<sub>r</sub>(a) + &Omega;<sub>m</sub>(a) + &Omega;<sub>&Lambda;</sub>(a) = 1 &nbsp;&nbsp;|&nbsp;&nbsp; R<sub>H,eventi</sub> = c / H<sub>&Lambda;</sub> &approx; 16,5 Gly
+                    </p>
+                    <p>Nel modello standard <strong>&Lambda;CDM (w = &minus;1)</strong>, l'energia oscura dominerà sempre più, spingendo tutte le galassie esterne al Gruppo Locale oltre l'<strong>orizzonte degli eventi cosmico</strong> in un futuro freddo ed eterno (<em>Big Freeze</em>). Se invece w &lt; &minus;1 (<em>Energia Fantasma</em>), l'espansione divergerebbe in un tempo finito disgregando galassie, stelle e atomi (<em>Big Rip</em>).</p>
+                `,
+                didYouKnow: 'Tra circa 100 miliardi di anni, a causa dell\'espansione esponenziale guidata da Λ, tutte le galassie al di fuori del Gruppo Locale (Via Lattea, Andromeda e galassie satelliti, ormai fuse in un\'unica galassia ellittica) saranno scomparse oltre l\'orizzonte degli eventi cosmico, rendendo impossibile a futuri osservatori dedurre l\'esistenza del Big Bang dalle galassie lontane.'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO MODULI DI SIMULAZIONE
+        // =========================================================================
+
+        // -------------------------------------------------------------------------
+        // MODULO 1: ESPANSIONE ACCELERATA (a(t) E GRIGLIA GALATTICA)
+        // -------------------------------------------------------------------------
+        const simExpansion = {
+            omegaLambda: 0.69,      // Densità energia oscura [0.00 .. 0.90]
+            omegaMatter: 0.31,      // Densità materia [0.05 .. 1.00]
+            simTimeGyr: 13.8,       // Tempo cosmico corrente in miliardi di anni [0.5 .. 24.0]
+            autoPlay: true,
+            curvePoints: [],        // Curva precalcolata { tGyr, a, q, accelSign }
+            transitionPoint: null,  // Punto di flesso ä = 0 (transizione decelerazione -> accelerazione)
+            galaxies: [],           // Griglia 5x5 di galassie comoventi
+
+            init() {
+                this.omegaLambda = 0.69;
+                this.omegaMatter = 0.31;
+                this.simTimeGyr = 8.0;
+                this.autoPlay = true;
+                this.galaxies = [];
+                for (let ix = -2; ix <= 2; ix++) {
+                    for (let iy = -2; iy <= 2; iy++) {
+                        this.galaxies.push({
+                            qx: ix,
+                            qy: iy,
+                            isCenter: ix === 0 && iy === 0,
+                            hue: (Math.abs(ix + iy) % 2 === 0) ? '#38bdf8' : '#fbbf24'
+                        });
+                    }
+                }
+                this.recomputeCurve();
+            },
+
+            // Integra numericamente da/dt = H0 * a * √(Ω_m a^-3 + Ω_k a^-2 + Ω_Λ)
+            // Unità: H0 ≈ 1 / 14.4 Gyr^-1 (per 67.4 km/s/Mpc)
+            recomputeCurve() {
+                const H0 = 1.0 / 14.4; // Gyr^-1
+                const omM = this.omegaMatter;
+                const omL = this.omegaLambda;
+                const omK = 1.0 - omM - omL;
+
+                this.curvePoints = [];
+                this.transitionPoint = null;
+
+                let a = 0.02;
+                let t = 0.25; // Gyr iniziali
+                const dt = 0.04; // passo integrazione in Gyr
+                let prevAccel = -1;
+
+                while (t <= 24.0 && a <= 3.2) {
+                    const radArg = Math.max(1e-6, omM / (a * a * a) + omK / (a * a) + omL);
+                    const H = H0 * Math.sqrt(radArg);
+                    const dadt = a * H;
+
+                    // Equazione accelerazione: ä / (a H0²) = -0.5 * Ω_m * a^-3 + Ω_Λ
+                    const accelNorm = -0.5 * omM / (a * a * a) + omL;
+                    // Parametro di decelerazione q = - (ä * a) / å² = (0.5 * Ω_m a^-3 - Ω_Λ) / (H/H0)²
+                    const q = (0.5 * omM / (a * a * a) - omL) / radArg;
+
+                    const pt = { tGyr: t, a, q, accelNorm };
+                    this.curvePoints.push(pt);
+
+                    if (prevAccel < 0 && accelNorm >= 0 && !this.transitionPoint) {
+                        this.transitionPoint = pt;
+                    }
+                    prevAccel = accelNorm;
+
+                    a += dadt * dt;
+                    t += dt;
+                }
+            },
+
+            getStateAtTime(tGyr) {
+                if (this.curvePoints.length === 0) return { tGyr: 13.8, a: 1.0, q: -0.53, accelNorm: 0.5 };
+                let best = this.curvePoints[0];
+                for (let i = 1; i < this.curvePoints.length; i++) {
+                    if (Math.abs(this.curvePoints[i].tGyr - tGyr) < Math.abs(best.tGyr - tGyr)) {
+                        best = this.curvePoints[i];
+                    }
+                }
+                return best;
+            },
+
+            update(dt) {
+                if (this.autoPlay && this.curvePoints.length > 0) {
+                    const maxT = this.curvePoints[this.curvePoints.length - 1].tGyr;
+                    this.simTimeGyr += dt * 2.1;
+                    if (this.simTimeGyr > maxT) {
+                        this.simTimeGyr = 0.4;
+                    }
+                }
+            },
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const midX = w * 0.46;
+
+                const cur = this.getStateAtTime(this.simTimeGyr);
+
+                // --- LATO SINISTRO: GRIGLIA COSMICA COMOVENTE E FRECCE DI ACCELERAZIONE ---
+                const boxX = 16;
+                const boxY = 16;
+                const boxW = midX - 24;
+                const boxH = h - 32;
+                const cx = boxX + boxW * 0.5;
+                const cy = boxY + boxH * 0.5;
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.roundRect(boxX, boxY, boxW, boxH, 10);
+                ctx.fillStyle = '#090d16';
+                ctx.fill();
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+                ctx.clip();
+
+                // Passo della griglia proporzionale al fattore di scala a(t)
+                const baseStep = Math.min(boxW, boxH) * 0.19;
+                const step = baseStep * cur.a;
+
+                // Linee della griglia spaziale in espansione
+                ctx.strokeStyle = cur.accelNorm >= 0 ? 'rgba(56, 189, 248, 0.22)' : 'rgba(251, 191, 36, 0.20)';
+                ctx.lineWidth = 1;
+                for (let k = -4; k <= 4; k++) {
+                    const gx = cx + k * step;
+                    const gy = cy + k * step;
+                    ctx.beginPath();
+                    ctx.moveTo(gx, boxY);
+                    ctx.lineTo(gx, boxY + boxH);
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.moveTo(boxX, gy);
+                    ctx.lineTo(boxX + boxW, gy);
+                    ctx.stroke();
+                }
+
+                // Galassie sui nodi comoventi e vettori velocità/accelerazione
+                const isAccelerating = cur.accelNorm >= 0;
+                for (const g of this.galaxies) {
+                    const gx = cx + g.qx * step;
+                    const gy = cy + g.qy * step;
+
+                    if (gx < boxX - 20 || gx > boxX + boxW + 20 || gy < boxY - 20 || gy > boxY + boxH + 20) {
+                        continue;
+                    }
+
+                    if (!g.isCenter) {
+                        // Vettore radiale (legge di Hubble v = H * d): colore ciano se ä > 0, ambra se ä < 0
+                        const dx = gx - cx;
+                        const dy = gy - cy;
+                        const dist = Math.hypot(dx, dy);
+                        if (dist > 4) {
+                            const ux = dx / dist;
+                            const uy = dy / dist;
+                            const arrowLen = Math.min(34, 10 + Math.abs(cur.accelNorm) * 24 + cur.a * 6);
+                            const ax = gx + ux * arrowLen;
+                            const ay = gy + uy * arrowLen;
+
+                            ctx.strokeStyle = isAccelerating ? '#38bdf8' : '#fbbf24';
+                            ctx.fillStyle = isAccelerating ? '#38bdf8' : '#fbbf24';
+                            ctx.lineWidth = 1.6;
+                            ctx.beginPath();
+                            ctx.moveTo(gx, gy);
+                            ctx.lineTo(ax, ay);
+                            ctx.stroke();
+
+                            const ang = Math.atan2(uy, ux);
+                            ctx.beginPath();
+                            ctx.moveTo(ax + Math.cos(ang) * 4.5, ay + Math.sin(ang) * 4.5);
+                            ctx.lineTo(ax + Math.cos(ang + 2.4) * 4.5, ay + Math.sin(ang + 2.4) * 4.5);
+                            ctx.lineTo(ax + Math.cos(ang - 2.4) * 4.5, ay + Math.sin(ang - 2.4) * 4.5);
+                            ctx.closePath();
+                            ctx.fill();
+                        }
+                    }
+
+                    // Nucleo galattico
+                    ctx.fillStyle = g.isCenter ? '#f8fafc' : g.hue;
+                    ctx.beginPath();
+                    ctx.arc(gx, gy, g.isCenter ? 5.5 : 4.2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Etichetta regime dinamico in alto nella griglia
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.86)';
+                ctx.fillRect(boxX + 10, boxY + 10, boxW - 20, 38);
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillStyle = isAccelerating ? '#38bdf8' : '#fbbf24';
+                ctx.fillText(
+                    isAccelerating
+                        ? 'REGIME ACCELERATO (ä > 0, domina Λ)'
+                        : 'REGIME DECELERATO (ä < 0, domina Materia)',
+                    boxX + 18,
+                    boxY + 26
+                );
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillText(`t = ${cur.tGyr.toFixed(1)} Gyr  |  a(t) = ${cur.a.toFixed(2)}`, boxX + 18, boxY + 41);
+                ctx.restore();
+
+                // --- LATO DESTRO: GRAFICO DEL FATTORE DI SCALA a(t) ---
+                const gX = midX + 2;
+                const gY = 16;
+                const gW = w - gX - 16;
+                const gH = h - 32;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(gX, gY, gW, gH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Evoluzione Fattore di Scala a(t)', gX + 14, gY + 20);
+
+                const pLeft = gX + 44;
+                const pRight = gX + gW - 18;
+                const pTop = gY + 40;
+                const pBottom = gY + gH - 34;
+                const pW = pRight - pLeft;
+                const pH = pBottom - pTop;
+                const maxT = 24.0;
+                const maxA = 2.4;
+
+                const tToX = (t) => pLeft + Math.min(1, t / maxT) * pW;
+                const aToY = (aVal) => pBottom - Math.min(1, aVal / maxA) * pH;
+
+                // Linea di riferimento Oggi (a = 1.0)
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(pLeft, aToY(1.0));
+                ctx.lineTo(pRight, aToY(1.0));
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                ctx.fillText('a=1', pLeft - 6, aToY(1.0) + 3);
+                ctx.fillText('2.0', pLeft - 6, aToY(2.0) + 3);
+                ctx.fillText('0', pLeft - 6, pBottom + 3);
+
+                // Assi
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(pLeft, pTop);
+                ctx.lineTo(pLeft, pBottom);
+                ctx.lineTo(pRight, pBottom);
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                [0, 6, 12, 18, 24].forEach(tk => {
+                    ctx.fillText(`${tk}`, tToX(tk), pBottom + 14);
+                });
+                ctx.fillText('Tempo cosmico t [miliardi di anni]', pLeft + pW * 0.5, pBottom + 26);
+
+                // Curva di riferimento: Universo Solo Materia (Ω_m = 1, Ω_Λ = 0 -> a ∝ t^(2/3)) [tratteggiata ambra]
+                ctx.save();
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+                ctx.setLineDash([5, 4]);
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                for (let i = 0; i <= 60; i++) {
+                    const tRef = (i / 60) * maxT;
+                    const aRef = Math.pow(tRef / 9.6, 2 / 3);
+                    const px = tToX(tRef);
+                    const py = aToY(aRef);
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.restore();
+
+                // Curva principale del modello corrente
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2.8;
+                ctx.beginPath();
+                this.curvePoints.forEach((pt, idx) => {
+                    const px = tToX(pt.tGyr);
+                    const py = aToY(pt.a);
+                    if (idx === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                });
+                ctx.stroke();
+
+                // Punto di flesso (transizione ä = 0 -> ä > 0)
+                if (this.transitionPoint && this.transitionPoint.tGyr < maxT) {
+                    const tx = tToX(this.transitionPoint.tGyr);
+                    const ty = aToY(this.transitionPoint.a);
+                    ctx.fillStyle = '#34d399';
+                    ctx.beginPath();
+                    ctx.arc(tx, ty, 5.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#34d399';
+                    ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(`Flesso ä=0 (${this.transitionPoint.tGyr.toFixed(1)} Gyr)`, Math.min(pRight - 115, tx + 8), ty - 6);
+                }
+
+                // Cursore temporale corrente
+                const curX = tToX(cur.tGyr);
+                const curY = aToY(cur.a);
+                ctx.fillStyle = '#fb7185';
+                ctx.strokeStyle = '#f8fafc';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(curX, curY, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Legenda compatta
+                ctx.font = '9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText('— Modello attuale', pLeft + 6, gY + 33);
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillText('--- Solo Materia (decelerato)', pLeft + 114, gY + 33);
+            }
+        };
+
+        // -------------------------------------------------------------------------
+        // MODULO 2: SUPERNOVAE Ia (CANDELE STANDARD E DIAGRAMMA DI HUBBLE)
+        // -------------------------------------------------------------------------
+        const simSupernovae = {
+            omegaLambda: 0.69,      // Densità energia oscura [0.00 .. 0.90]
+            showRealData1998: true, // Mostra dati storici Supernova Cosmology Project / High-Z Team
+            selectedZ: 0.65,        // Redshift della supernova attualmente osservata [0.05 .. 1.30]
+            photonProgress: 0.0,    // Animazione fronte d'onda fotoni SN -> Telescopio [0 .. 1]
+            sampledSNe: [],         // Campioni osservati dall'utente { z, mag }
+            realData1998: [         // Punti rappresentativi del diagramma m(z) del 1998 (z, modulo di distanza μ = m - M)
+                { z: 0.04, mu: 36.25 },
+                { z: 0.08, mu: 37.82 },
+                { z: 0.16, mu: 39.42 },
+                { z: 0.28, mu: 40.78 },
+                { z: 0.38, mu: 41.55 },
+                { z: 0.48, mu: 42.18 },
+                { z: 0.56, mu: 42.58 },
+                { z: 0.68, mu: 43.12 },
+                { z: 0.83, mu: 43.68 },
+                { z: 0.98, mu: 44.15 },
+                { z: 1.15, mu: 44.62 }
+            ],
+
+            init() {
+                this.omegaLambda = 0.69;
+                this.showRealData1998 = true;
+                this.selectedZ = 0.65;
+                this.photonProgress = 0.0;
+                this.sampledSNe = [];
+            },
+
+            // Calcolo numerico della distanza di luminosità d_L(z) in Mpc (H0 = 70 km/s/Mpc, universo piatto Ω_m = 1 - Ω_Λ)
+            luminosityDistanceMpc(z, omL) {
+                const cOverH0 = 4282.7; // Mpc per H0 = 70 km/s/Mpc
+                const omM = Math.max(0.05, 1.0 - omL);
+                const steps = 60;
+                const dz = z / steps;
+                let integral = 0;
+                for (let i = 0; i < steps; i++) {
+                    const zm = (i + 0.5) * dz;
+                    const opz = 1.0 + zm;
+                    const ez = Math.sqrt(omM * opz * opz * opz + omL);
+                    integral += dz / ez;
+                }
+                return (1.0 + z) * cOverH0 * integral;
+            },
+
+            // Modulo di distanza μ = m - M = 5 * log10(d_L [Mpc]) + 25
+            distanceModulus(z, omL) {
+                const dL = Math.max(1.0, this.luminosityDistanceMpc(z, omL));
+                return 5.0 * Math.log10(dL) + 25.0;
+            },
+
+            observeNewSupernova(customZ) {
+                const z = customZ !== undefined
+                    ? Math.max(0.05, Math.min(1.30, customZ))
+                    : Number((0.12 + Math.random() * 1.12).toFixed(2));
+                this.selectedZ = z;
+                this.photonProgress = 0.0;
+                // Aggiunge una misura simulata attorno alla curva ΛCDM (con lieve scatter osservativo ±0.06 mag)
+                const mu = this.distanceModulus(z, this.omegaLambda) + (Math.random() - 0.5) * 0.10;
+                this.sampledSNe.push({ z, mu });
+                if (this.sampledSNe.length > 14) {
+                    this.sampledSNe.shift();
+                }
+            },
+
+            update(dt) {
+                this.photonProgress += dt * 0.42;
+                if (this.photonProgress > 1.0) {
+                    this.photonProgress = 0.0;
+                }
+            },
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const midX = w * 0.43;
+
+                // --- LATO SINISTRO: PROPAGAZIONE DELLA LUCE DA SUPERNOVA Ia VERSO IL TELESCOPIO ---
+                const boxX = 16;
+                const boxY = 16;
+                const boxW = midX - 24;
+                const boxH = h - 32;
+
+                ctx.fillStyle = '#090d16';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(boxX, boxY, boxW, boxH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                const snY = boxY + 64;
+                const telY = boxY + boxH - 54;
+                const cx = boxX + boxW * 0.5;
+
+                // Griglia spaziale stirata dall'espansione accelerata
+                const dL_current = this.luminosityDistanceMpc(this.selectedZ, this.omegaLambda);
+                const dL_matter = this.luminosityDistanceMpc(this.selectedZ, 0.0);
+                const extraStretch = dL_current / Math.max(1, dL_matter); // > 1 se Ω_Λ > 0
+
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+                ctx.lineWidth = 1;
+                const numGridLines = 7;
+                for (let i = 1; i < numGridLines; i++) {
+                    const frac = i / numGridLines;
+                    const gy = snY + Math.pow(frac, 1.0 / Math.max(0.85, extraStretch)) * (telY - snY);
+                    ctx.beginPath();
+                    ctx.moveTo(boxX + 14, gy);
+                    ctx.lineTo(boxX + boxW - 14, gy);
+                    ctx.stroke();
+                }
+
+                // Onda elettromagnetica stirata (redshift cromatico da azzurro a rosso)
+                const curPhotonY = snY + this.photonProgress * (telY - snY);
+                ctx.save();
+                const waveGrad = ctx.createLinearGradient(0, snY, 0, telY);
+                waveGrad.addColorStop(0.0, '#38bdf8');
+                waveGrad.addColorStop(0.5, '#fbbf24');
+                waveGrad.addColorStop(1.0, '#fb7185');
+                ctx.strokeStyle = waveGrad;
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                for (let py = snY; py <= curPhotonY; py += 2) {
+                    const prog = (py - snY) / Math.max(1, telY - snY);
+                    // La lunghezza d'onda cresce come (1 + z * prog)
+                    const lambdaPx = 8.0 * (1.0 + this.selectedZ * prog * 1.4);
+                    const phase = ((py - snY) / lambdaPx) * Math.PI * 2;
+                    const wx = cx + Math.sin(phase) * 16;
+                    if (py === snY) ctx.moveTo(wx, py);
+                    else ctx.lineTo(wx, py);
+                }
+                ctx.stroke();
+                ctx.restore();
+
+                // Esplosione Supernova Ia in alto
+                const snGlow = ctx.createRadialGradient(cx, snY, 2, cx, snY, 28);
+                snGlow.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+                snGlow.addColorStop(0.35, 'rgba(56, 189, 248, 0.65)');
+                snGlow.addColorStop(1, 'rgba(7, 9, 14, 0)');
+                ctx.fillStyle = snGlow;
+                ctx.beginPath();
+                ctx.arc(cx, snY, 28, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`Supernova Ia (z = ${this.selectedZ.toFixed(2)})`, cx, snY - 26);
+
+                // Telescopio / Osservatore in basso
+                ctx.fillStyle = '#34d399';
+                ctx.beginPath();
+                ctx.roundRect(cx - 18, telY - 6, 36, 14, 4);
+                ctx.fill();
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillText('Telescopio (Terra, z = 0)', cx, telY + 24);
+
+                // Indicatore calo di luminosità relativa
+                const fluxRatio = Math.pow(dL_matter / Math.max(1, dL_current), 2);
+                const dimmerPct = Math.round((1.0 - fluxRatio) * 100);
+                ctx.fillStyle = dimmerPct > 2 ? '#fb7185' : '#34d399';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.fillText(
+                    dimmerPct > 2
+                        ? `Flusso ${dimmerPct}% più fioco vs modello senza Λ`
+                        : 'Flusso coerente con Universo senza Λ',
+                    cx,
+                    telY + 40
+                );
+
+                // --- LATO DESTRO: DIAGRAMMA DI HUBBLE m(z) / μ(z) vs REDSHIFT z ---
+                const gX = midX + 2;
+                const gY = 16;
+                const gW = w - gX - 16;
+                const gH = h - 32;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(gX, gY, gW, gH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Diagramma di Hubble: Modulo di Distanza μ = m − M', gX + 14, gY + 20);
+
+                const pLeft = gX + 46;
+                const pRight = gX + gW - 18;
+                const pTop = gY + 42;
+                const pBottom = gY + gH - 34;
+                const pW = pRight - pLeft;
+                const pH = pBottom - pTop;
+
+                const minZ = 0.02;
+                const maxZ = 1.30;
+                const minMu = 35.5;
+                const maxMu = 45.2;
+
+                const zToX = (z) => pLeft + ((z - minZ) / (maxZ - minZ)) * pW;
+                const muToY = (mu) => pBottom - Math.max(0, Math.min(1, (mu - minMu) / (maxMu - minMu))) * pH;
+
+                // Assi
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(pLeft, pTop);
+                ctx.lineTo(pLeft, pBottom);
+                ctx.lineTo(pRight, pBottom);
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                [36, 38, 40, 42, 44].forEach(muTick => {
+                    ctx.fillText(`${muTick}`, pLeft - 6, muToY(muTick) + 3);
+                });
+
+                ctx.textAlign = 'center';
+                [0.2, 0.5, 0.8, 1.1].forEach(zTick => {
+                    ctx.fillText(`${zTick.toFixed(1)}`, zToX(zTick), pBottom + 14);
+                });
+                ctx.fillText('Redshift cosmologico z →', pLeft + pW * 0.5, pBottom + 26);
+
+                // Curva 1: Modello Solo Materia (Ω_m = 1.0, Ω_Λ = 0.0 — decelerato) [tratteggiata ambra]
+                ctx.save();
+                ctx.strokeStyle = '#fbbf24';
+                ctx.setLineDash([5, 4]);
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                for (let i = 0; i <= 60; i++) {
+                    const z = minZ + (i / 60) * (maxZ - minZ);
+                    const mu = this.distanceModulus(z, 0.0);
+                    if (i === 0) ctx.moveTo(zToX(z), muToY(mu));
+                    else ctx.lineTo(zToX(z), muToY(mu));
+                }
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.restore();
+
+                // Curva 2: Modello con Energia Oscura selezionata (Ω_Λ) [continua ciano]
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2.6;
+                ctx.beginPath();
+                for (let i = 0; i <= 60; i++) {
+                    const z = minZ + (i / 60) * (maxZ - minZ);
+                    const mu = this.distanceModulus(z, this.omegaLambda);
+                    if (i === 0) ctx.moveTo(zToX(z), muToY(mu));
+                    else ctx.lineTo(zToX(z), muToY(mu));
+                }
+                ctx.stroke();
+
+                // Dati osservativi storici del 1998 (Perlmutter, Schmidt, Riess)
+                if (this.showRealData1998) {
+                    for (const pt of this.realData1998) {
+                        const px = zToX(pt.z);
+                        const py = muToY(pt.mu);
+                        ctx.strokeStyle = 'rgba(251, 113, 133, 0.75)';
+                        ctx.lineWidth = 1.2;
+                        ctx.beginPath();
+                        ctx.moveTo(px, py - 6);
+                        ctx.lineTo(px, py + 6);
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#fb7185';
+                        ctx.beginPath();
+                        ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                // Campioni osservati dall'utente
+                for (const sp of this.sampledSNe) {
+                    const px = zToX(sp.z);
+                    const py = muToY(sp.mu);
+                    ctx.fillStyle = '#34d399';
+                    ctx.beginPath();
+                    ctx.arc(px, py, 4.2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Evidenzia supernova correntemente selezionata
+                const selX = zToX(this.selectedZ);
+                const selY = muToY(this.distanceModulus(this.selectedZ, this.omegaLambda));
+                ctx.strokeStyle = '#f8fafc';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.arc(selX, selY, 6.5, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Legenda compatta
+                ctx.font = '9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText(`— Modello Ω_Λ=${this.omegaLambda.toFixed(2)}`, pLeft + 6, gY + 33);
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillText('--- Solo Materia (Ω_Λ=0)', pLeft + 124, gY + 33);
+            }
+        };
+
+        // -------------------------------------------------------------------------
+        // MODULO 3: COSTANTE COSMOLOGICA Λ E PRESSIONE NEGATIVA DEL VUOTO
+        // -------------------------------------------------------------------------
+        const simLambda = {
+            scaleFactorA: 1.5,      // Fattore di espansione lineare del volume [1.00 .. 2.50]
+            selectedW: -1.0,        // Parametro equazione di stato attivo per telemetria [0, 0.333, -1.0, -1.2]
+            matterParticles: [],
+            photons: [],
+            vacuumNodes: [],
+
+            init() {
+                this.scaleFactorA = 1.5;
+                this.selectedW = -1.0;
+
+                // 24 particelle di materia barionica/oscura (numero fisso N = cost -> ρ_m ∝ a^-3)
+                this.matterParticles = [];
+                for (let i = 0; i < 24; i++) {
+                    this.matterParticles.push({
+                        x: (Math.random() - 0.5) * 0.84,
+                        y: (Math.random() - 0.5) * 0.84
+                    });
+                }
+
+                // 18 fotoni primordiali (numero fisso + stiramento lunghezza d'onda -> ρ_r ∝ a^-4)
+                this.photons = [];
+                for (let i = 0; i < 18; i++) {
+                    this.photons.push({
+                        x: (Math.random() - 0.5) * 0.84,
+                        y: (Math.random() - 0.5) * 0.84,
+                        phase: Math.random() * Math.PI * 2
+                    });
+                }
+
+                // Griglia fitta di quanti di energia del vuoto (densità costante per unità di volume -> ρ_Λ = cost)
+                this.vacuumNodes = [];
+                for (let ix = -5; ix <= 5; ix++) {
+                    for (let iy = -5; iy <= 5; iy++) {
+                        this.vacuumNodes.push({
+                            x: ix / 5.5,
+                            y: iy / 5.5
+                        });
+                    }
+                }
+            },
+
+            update(dt) {
+                for (const ph of this.photons) {
+                    ph.phase += dt * 4.5;
+                }
+            },
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const a = this.scaleFactorA;
+                const aNorm = (a - 1.0) / 1.5; // [0 .. 1]
+
+                // Tre colonne affiancate per confrontare Materia, Radiazione ed Energia Oscura
+                const colW = (w - 48) / 3;
+                const topY = 20;
+                const boxH = h * 0.62;
+
+                const configs = [
+                    {
+                        title: '1. Materia (w = 0)',
+                        formula: 'ρ_m ∝ a⁻³',
+                        color: '#fbbf24',
+                        type: 'matter',
+                        desc: 'Numero particelle fisso: al crescere del volume la densità cala.'
+                    },
+                    {
+                        title: '2. Radiazione (w = +1/3)',
+                        formula: 'ρ_r ∝ a⁻⁴',
+                        color: '#fb7185',
+                        type: 'radiation',
+                        desc: 'Fotoni diluiti e stirati dal redshift (energia ∝ 1/a).'
+                    },
+                    {
+                        title: '3. Costante Λ (w = −1)',
+                        formula: 'ρ_Λ = costante',
+                        color: '#38bdf8',
+                        type: 'lambda',
+                        desc: 'Energia del vuoto costante: pressione negativa P = −ρ_Λ c².'
+                    }
+                ];
+
+                configs.forEach((cfg, idx) => {
+                    const x0 = 16 + idx * (colW + 8);
+                    const cx = x0 + colW * 0.5;
+                    const cy = topY + boxH * 0.54;
+
+                    // Contenitore scheda
+                    ctx.fillStyle = 'rgba(13, 17, 26, 0.90)';
+                    ctx.strokeStyle = '#212b40';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.roundRect(x0, topY, colW, boxH, 10);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = cfg.color;
+                    ctx.font = '700 11px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(cfg.title, cx, topY + 20);
+
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.fillText(cfg.formula, cx, topY + 35);
+
+                    // Quadrato del volume comovente che si espande da baseSize fino a maxSize
+                    const maxBox = Math.min(colW * 0.78, boxH * 0.58);
+                    const baseBox = maxBox * 0.44;
+                    const curSize = baseBox + aNorm * (maxBox - baseBox);
+                    const halfS = curSize * 0.5;
+
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.rect(cx - halfS, cy - halfS, curSize, curSize);
+                    ctx.clip();
+
+                    if (cfg.type === 'matter') {
+                        ctx.fillStyle = 'rgba(251, 191, 36, 0.06)';
+                        ctx.fillRect(cx - halfS, cy - halfS, curSize, curSize);
+                        // Particelle si allontanano reciprocamente mantenendo il numero totale fisso
+                        for (const pt of this.matterParticles) {
+                            const px = cx + pt.x * curSize;
+                            const py = cy + pt.y * curSize;
+                            ctx.fillStyle = '#fbbf24';
+                            ctx.beginPath();
+                            ctx.arc(px, py, 3.0, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    } else if (cfg.type === 'radiation') {
+                        ctx.fillStyle = 'rgba(251, 113, 133, 0.06)';
+                        ctx.fillRect(cx - halfS, cy - halfS, curSize, curSize);
+                        // Fotoni: numero fisso ma onda stirata e virata verso il rosso al crescere di a
+                        for (const ph of this.photons) {
+                            const px = cx + ph.x * curSize;
+                            const py = cy + ph.y * curSize;
+                            ctx.strokeStyle = a > 1.7 ? '#fb7185' : (a > 1.3 ? '#fbbf24' : '#38bdf8');
+                            ctx.lineWidth = 1.6;
+                            ctx.beginPath();
+                            const waveW = 7 * a;
+                            for (let dx = -waveW * 0.5; dx <= waveW * 0.5; dx += 2) {
+                                const wy = py + Math.sin((dx / waveW) * Math.PI * 2 + ph.phase) * 2.5;
+                                if (dx === -waveW * 0.5) ctx.moveTo(px + dx, wy);
+                                else ctx.lineTo(px + dx, wy);
+                            }
+                            ctx.stroke();
+                        }
+                    } else if (cfg.type === 'lambda') {
+                        // Densità uniforme di energia del vuoto: nuovi punti compaiono nel volume espanso!
+                        ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+                        ctx.fillRect(cx - halfS, cy - halfS, curSize, curSize);
+                        for (const vn of this.vacuumNodes) {
+                            const px = cx + vn.x * (maxBox * 0.48);
+                            const py = cy + vn.y * (maxBox * 0.48);
+                            ctx.fillStyle = 'rgba(56, 189, 248, 0.72)';
+                            ctx.beginPath();
+                            ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    }
+                    ctx.restore();
+
+                    // Bordo del volume comovente
+                    ctx.strokeStyle = cfg.color;
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(cx - halfS, cy - halfS, curSize, curSize);
+
+                    // Frecce di pressione / repulsione gravitazionale
+                    if (cfg.type === 'lambda' && a > 1.05) {
+                        // Frecce di tensione/pressione negativa verso l'interno (P < 0 -> dU = -P dV > 0)
+                        // e alone di repulsione gravitazionale (ρ + 3P < 0)
+                        ctx.strokeStyle = '#34d399';
+                        ctx.lineWidth = 1.8;
+                        const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+                        for (const [dx, dy] of dirs) {
+                            const sx = cx + dx * (halfS + 14);
+                            const sy = cy + dy * (halfS + 14);
+                            const ex = cx + dx * (halfS + 3);
+                            const ey = cy + dy * (halfS + 3);
+                            ctx.beginPath();
+                            ctx.moveTo(sx, sy);
+                            ctx.lineTo(ex, ey);
+                            ctx.stroke();
+                        }
+                    }
+                });
+
+                // --- SEZIONE INFERIORE: GRAFICO LOGARITMICO ρ(a) E BILANCIO GRAVITAZIONALE ---
+                const bX = 16;
+                const bY = topY + boxH + 12;
+                const bW = w - 32;
+                const bH = h - bY - 14;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bX, bY, bW, bH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                const rhoM = Math.pow(a, -3);
+                const rhoR = Math.pow(a, -4);
+                const rhoL = Math.pow(a, -3 * (1 + this.selectedW));
+
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(
+                    `Densità relative al fattore di scala a = ${a.toFixed(2)}x   (V / V₀ = ${Math.pow(a, 3).toFixed(2)}x)`,
+                    bX + 14,
+                    bY + 20
+                );
+
+                // Barre orizzontali comparative di densità relativa ρ / ρ₀
+                const barStartX = bX + 145;
+                const barMaxW = bW - 220;
+                const rows = [
+                    { label: 'Materia (ρ ∝ a⁻³)', val: rhoM, col: '#fbbf24' },
+                    { label: 'Radiazione (ρ ∝ a⁻⁴)', val: rhoR, col: '#fb7185' },
+                    { label: `Vuoto / Stato w=${this.selectedW.toFixed(2)}`, val: Math.min(2.2, rhoL), col: '#38bdf8' }
+                ];
+
+                rows.forEach((rw, i) => {
+                    const ry = bY + 36 + i * 24;
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(rw.label, bX + 14, ry + 9);
+
+                    ctx.fillStyle = '#151c2a';
+                    ctx.beginPath();
+                    ctx.roundRect(barStartX, ry, barMaxW, 12, 4);
+                    ctx.fill();
+
+                    const fillW = Math.max(4, Math.min(1, rw.val / 1.5) * barMaxW);
+                    ctx.fillStyle = rw.col;
+                    ctx.beginPath();
+                    ctx.roundRect(barStartX, ry, fillW, 12, 4);
+                    ctx.fill();
+
+                    ctx.fillStyle = rw.col;
+                    ctx.textAlign = 'left';
+                    ctx.fillText(`${(rw.val * 100).toFixed(1)}%`, barStartX + barMaxW + 10, ry + 9);
+                });
+            }
+        };
+
+        // -------------------------------------------------------------------------
+        // MODULO 4: BILANCIO COSMICO E DESTINO DELL'UNIVERSO
+        // -------------------------------------------------------------------------
+        const simFate = {
+            scenario: 'lcdm',       // 'lcdm' (w = -1 Big Freeze) | 'quintessence' (w = -0.8) | 'phantom' (w = -1.2 Big Rip) | 'crunch' (Ω_m=1.4, Λ=0 Big Crunch)
+            logTimeEpoch: 10.14,    // log10(t [anni]): 4.0 (10.000 yr) .. 10.14 (13.8 Gyr Oggi) .. 11.0 (100 Gyr)
+            autoAdvance: false,
+
+            init() {
+                this.scenario = 'lcdm';
+                this.logTimeEpoch = 10.14; // Oggi: 10^10.14 ≈ 13.8 miliardi di anni
+                this.autoAdvance = false;
+            },
+
+            // Mappa log10(t_yr) ∈ [4.0 .. 11.0] in log10(a) approssimato per calcolare Ω_r, Ω_m, Ω_Λ
+            getDensityFractions(logTYr) {
+                // logTYr = 4.7 (~50.000 yr): equivalenza radiazione-materia (a ≈ 2.9e-4, log10 a ≈ -3.54)
+                // logTYr = 9.95 (~9 Gyr): equivalenza materia-energia oscura (a ≈ 0.77, log10 a ≈ -0.11)
+                // logTYr = 10.14 (13.8 Gyr): Oggi (a = 1.0, log10 a = 0)
+                let logA;
+                if (logTYr < 4.7) {
+                    // Era della radiazione: a ∝ t^(1/2)
+                    logA = -3.54 + 0.5 * (logTYr - 4.7);
+                } else if (logTYr < 9.95) {
+                    // Era della materia: a ∝ t^(2/3)
+                    logA = -3.54 + (2.0 / 3.0) * (logTYr - 4.7);
+                } else {
+                    // Era futura in base allo scenario scelto
+                    const dtLog = logTYr - 9.95;
+                    if (this.scenario === 'crunch') {
+                        // Nel Big Crunch dopo 16 Gyr l'universo inizia a ricollassare
+                        logA = dtLog < 0.25 ? dtLog * 0.3 : 0.075 - (dtLog - 0.25) * 2.2;
+                    } else if (this.scenario === 'phantom') {
+                        logA = dtLog * 2.2;
+                    } else {
+                        logA = dtLog * 1.45;
+                    }
+                }
+
+                const a = Math.max(1e-5, Math.pow(10, logA));
+                const omR0 = 9.2e-5;
+                const omM0 = this.scenario === 'crunch' ? 1.40 : 0.315;
+                const omL0 = this.scenario === 'crunch' ? 0.0 : 0.685;
+
+                let wDE = -1.0;
+                if (this.scenario === 'quintessence') wDE = -0.80;
+                if (this.scenario === 'phantom') wDE = -1.22;
+
+                const rhoR = omR0 * Math.pow(a, -4);
+                const rhoM = omM0 * Math.pow(a, -3);
+                const rhoL = omL0 * Math.pow(a, -3 * (1 + wDE));
+
+                const total = Math.max(1e-20, rhoR + rhoM + rhoL);
+                return {
+                    a,
+                    fracR: rhoR / total,
+                    fracM: rhoM / total,
+                    fracL: rhoL / total
+                };
+            },
+
+            formatCosmicEpoch(logTYr) {
+                const yr = Math.pow(10, logTYr);
+                if (yr < 1e6) return `${Math.round(yr / 1000)} mila anni`;
+                if (yr < 1e9) return `${(yr / 1e6).toFixed(1)} milioni di anni`;
+                return `${(yr / 1e9).toFixed(1)} miliardi di anni`;
+            },
+
+            update(dt) {
+                if (this.autoAdvance) {
+                    this.logTimeEpoch += dt * 0.45;
+                    if (this.logTimeEpoch > 11.0) {
+                        this.logTimeEpoch = 4.0;
+                    }
+                }
+            },
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const midX = w * 0.56;
+
+                // --- LATO SINISTRO: GRAFICO EVOLUTIVO DELLE FRAZIONI DI DENSITÀ Ω_i(t) ---
+                const gX = 16;
+                const gY = 16;
+                const gW = midX - 24;
+                const gH = h - 32;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(gX, gY, gW, gH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Evoluzione Bilancio Energetico Cosmico Ω_i(t)', gX + 14, gY + 20);
+
+                const pLeft = gX + 42;
+                const pRight = gX + gW - 16;
+                const pTop = gY + 42;
+                const pBottom = gY + gH - 36;
+                const pW = pRight - pLeft;
+                const pH = pBottom - pTop;
+
+                const minLogT = 4.0;
+                const maxLogT = 11.0;
+                const logTToX = (lt) => pLeft + ((lt - minLogT) / (maxLogT - minLogT)) * pW;
+                const fracToY = (f) => pBottom - Math.max(0, Math.min(1, f)) * pH;
+
+                // Aree impilate (Stacked Area Chart): Radiazione (rosa), Materia (ambra), Energia Oscura (ciano)
+                const samples = 110;
+                const pts = [];
+                for (let i = 0; i <= samples; i++) {
+                    const lt = minLogT + (i / samples) * (maxLogT - minLogT);
+                    const fr = this.getDensityFractions(lt);
+                    pts.push({ lt, ...fr });
+                }
+
+                // 1. Area Energia Oscura (parte superiore fino al 100%)
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.24)';
+                ctx.beginPath();
+                ctx.moveTo(pLeft, pTop);
+                ctx.lineTo(pRight, pTop);
+                ctx.lineTo(pRight, pBottom);
+                ctx.lineTo(pLeft, pBottom);
+                ctx.closePath();
+                ctx.fill();
+
+                // 2. Area Materia + Radiazione (dal basso fino a fracR + fracM)
+                ctx.fillStyle = 'rgba(251, 191, 36, 0.28)';
+                ctx.beginPath();
+                ctx.moveTo(pLeft, pBottom);
+                pts.forEach(p => {
+                    ctx.lineTo(logTToX(p.lt), fracToY(p.fracR + p.fracM));
+                });
+                ctx.lineTo(pRight, pBottom);
+                ctx.closePath();
+                ctx.fill();
+
+                // 3. Area Radiazione (dal basso fino a fracR)
+                ctx.fillStyle = 'rgba(251, 113, 133, 0.35)';
+                ctx.beginPath();
+                ctx.moveTo(pLeft, pBottom);
+                pts.forEach(p => {
+                    ctx.lineTo(logTToX(p.lt), fracToY(p.fracR));
+                });
+                ctx.lineTo(pRight, pBottom);
+                ctx.closePath();
+                ctx.fill();
+
+                // Etichette delle tre ere nel grafico
+                ctx.font = '700 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fb7185';
+                ctx.fillText('RADIAZIONE', logTToX(4.35), pBottom - 16);
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillText('MATERIA', logTToX(7.3), pTop + pH * 0.48);
+                if (this.scenario !== 'crunch') {
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.fillText('ENERGIA OSCURA', logTToX(10.45), pTop + 26);
+                }
+
+                // Linea verticale epoca Oggi (13.8 Gyr, log10 t = 10.14)
+                const todayX = logTToX(10.14);
+                ctx.strokeStyle = 'rgba(226, 232, 240, 0.45)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(todayX, pTop);
+                ctx.lineTo(todayX, pBottom);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '9.5px "JetBrains Mono", monospace';
+                ctx.fillText('Oggi', todayX, pTop - 6);
+
+                // Cursore epoca selezionata
+                const curX = logTToX(this.logTimeEpoch);
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(curX, pTop);
+                ctx.lineTo(curX, pBottom);
+                ctx.stroke();
+
+                // Assi
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(pLeft, pTop);
+                ctx.lineTo(pLeft, pBottom);
+                ctx.lineTo(pRight, pBottom);
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                ctx.fillText('100%', pLeft - 5, pTop + 4);
+                ctx.fillText('50%', pLeft - 5, pTop + pH * 0.5 + 3);
+                ctx.fillText('0%', pLeft - 5, pBottom);
+
+                ctx.textAlign = 'center';
+                ctx.fillText('10⁴ yr', logTToX(4), pBottom + 14);
+                ctx.fillText('10⁷ yr', logTToX(7), pBottom + 14);
+                ctx.fillText('10¹⁰ yr', logTToX(10), pBottom + 14);
+                ctx.fillText('Tempo cosmico log₁₀(t) →', pLeft + pW * 0.5, pBottom + 26);
+
+                // --- LATO DESTRO: STATO DELLE GALASSIE E ORIZZONTE DEGLI EVENTI COSMICO ---
+                const rX = midX + 2;
+                const rY = 16;
+                const rW = w - rX - 16;
+                const rH = h - 32;
+                const rCX = rX + rW * 0.5;
+                const rCY = rY + rH * 0.52;
+
+                ctx.fillStyle = '#090d16';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(rX, rY, rW, rH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                const curState = this.getDensityFractions(this.logTimeEpoch);
+                const maxRadius = Math.min(rW, rH) * 0.40;
+
+                // Cerchio dell'orizzonte degli eventi cosmico
+                ctx.strokeStyle = this.scenario === 'phantom' ? '#fb7185' : '#38bdf8';
+                ctx.setLineDash([5, 4]);
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.arc(rCX, rCY, maxRadius, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                const scenarioLabels = {
+                    lcdm: 'Big Freeze (Modello ΛCDM, w = −1)',
+                    quintessence: 'Espansione Lenta (Quintessenza, w = −0.8)',
+                    phantom: 'Big Rip (Energia Fantasma, w = −1.22)',
+                    crunch: 'Big Crunch (Universo Chiuso, Λ = 0)'
+                };
+                ctx.fillText(scenarioLabels[this.scenario], rCX, rY + 22);
+
+                // Galassia centrale (Gruppo Locale)
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(rCX, rCY, 6.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Galassie esterne che si allontanano (o ricollassano nel Big Crunch)
+                const galAngles = [0.2, 1.0, 1.8, 2.6, 3.4, 4.2, 5.0, 5.8];
+                const sepFactor = Math.min(1.6, Math.max(0.18, Math.pow(curState.a, 0.42)));
+
+                for (let i = 0; i < galAngles.length; i++) {
+                    const ang = galAngles[i];
+                    const dist = (0.35 + (i % 3) * 0.18) * maxRadius * sepFactor;
+                    const gx = rCX + Math.cos(ang) * dist;
+                    const gy = rCY + Math.sin(ang) * dist;
+
+                    if (dist < maxRadius * 1.12) {
+                        const outsideHorizon = dist > maxRadius;
+                        ctx.fillStyle = outsideHorizon ? 'rgba(148, 163, 184, 0.35)' : '#38bdf8';
+                        ctx.beginPath();
+                        ctx.arc(gx, gy, 3.8, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                // Nota descrittiva in basso a destra
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                let fateNote = 'Le galassie esterne escono dall\'orizzonte cosmico.';
+                if (this.scenario === 'crunch') fateNote = 'La gravità della materia arresta ed inverte l\'espansione.';
+                if (this.scenario === 'phantom') fateNote = 'Densità divergente: disgregazione di tutte le strutture.';
+                if (this.logTimeEpoch < 9.5) fateNote = 'Era primordiale dominata da radiazione e materia.';
+                ctx.fillText(fateNote, rCX, rY + rH - 14);
+            }
+        };
+
+        // =========================================================================
+        // 4. GESTIONE INTERFACCIA E CONTROLLI DINAMICI PER SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'expansion') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="ex-oml-slider" class="font-medium text-slate-300">Densità Energia Oscura (&Omega;<sub>&Lambda;</sub>)</label>
+                            <span id="ex-oml-val" class="font-mono text-accent-cyan">${simExpansion.omegaLambda.toFixed(2)}</span>
+                        </div>
+                        <input id="ex-oml-slider" type="range" min="0.00" max="0.90" step="0.01" value="${simExpansion.omegaLambda}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="ex-omm-slider" class="font-medium text-slate-300">Densità Materia (&Omega;<sub>m</sub>)</label>
+                            <span id="ex-omm-val" class="font-mono text-accent-amber">${simExpansion.omegaMatter.toFixed(2)}</span>
+                        </div>
+                        <input id="ex-omm-slider" type="range" min="0.05" max="1.00" step="0.01" value="${simExpansion.omegaMatter}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Modelli Cosmologici Preimpostati</label>
+                        <div class="grid grid-cols-1 gap-1.5">
+                            <button id="ex-preset-lcdm" class="px-3 py-2 rounded-lg text-xs font-medium bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 border border-accent-cyan transition text-left">
+                                Universo Reale &Lambda;CDM (&Omega;<sub>m</sub> = 0,31, &Omega;<sub>&Lambda;</sub> = 0,69)
+                            </button>
+                            <button id="ex-preset-matter" class="px-3 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition text-left">
+                                Solo Materia Decelerato (&Omega;<sub>m</sub> = 1,00, &Omega;<sub>&Lambda;</sub> = 0,00)
+                            </button>
+                            <button id="ex-preset-desitter" class="px-3 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition text-left">
+                                Dominato da &Lambda; (&Omega;<sub>m</sub> = 0,10, &Omega;<sub>&Lambda;</sub> = 0,90)
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('ex-oml-slider').addEventListener('input', (e) => {
+                    simExpansion.omegaLambda = Number(e.target.value);
+                    document.getElementById('ex-oml-val').textContent = simExpansion.omegaLambda.toFixed(2);
+                    simExpansion.recomputeCurve();
+                });
+                document.getElementById('ex-omm-slider').addEventListener('input', (e) => {
+                    simExpansion.omegaMatter = Number(e.target.value);
+                    document.getElementById('ex-omm-val').textContent = simExpansion.omegaMatter.toFixed(2);
+                    simExpansion.recomputeCurve();
+                });
+
+                document.getElementById('ex-preset-lcdm').addEventListener('click', () => {
+                    simExpansion.omegaMatter = 0.31;
+                    simExpansion.omegaLambda = 0.69;
+                    simExpansion.recomputeCurve();
+                    renderControlsForTab('expansion');
+                });
+                document.getElementById('ex-preset-matter').addEventListener('click', () => {
+                    simExpansion.omegaMatter = 1.00;
+                    simExpansion.omegaLambda = 0.00;
+                    simExpansion.recomputeCurve();
+                    renderControlsForTab('expansion');
+                });
+                document.getElementById('ex-preset-desitter').addEventListener('click', () => {
+                    simExpansion.omegaMatter = 0.10;
+                    simExpansion.omegaLambda = 0.90;
+                    simExpansion.recomputeCurve();
+                    renderControlsForTab('expansion');
+                });
+            }
+
+            if (tab === 'supernovae') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="sn-oml-slider" class="font-medium text-slate-300">Densità Energia Oscura (&Omega;<sub>&Lambda;</sub>)</label>
+                            <span id="sn-oml-val" class="font-mono text-accent-cyan">${simSupernovae.omegaLambda.toFixed(2)}</span>
+                        </div>
+                        <input id="sn-oml-slider" type="range" min="0.00" max="0.90" step="0.01" value="${simSupernovae.omegaLambda}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="sn-z-slider" class="font-medium text-slate-300">Redshift Supernova Osservata (z)</label>
+                            <span id="sn-z-val" class="font-mono text-accent-amber">${simSupernovae.selectedZ.toFixed(2)}</span>
+                        </div>
+                        <input id="sn-z-slider" type="range" min="0.05" max="1.30" step="0.01" value="${simSupernovae.selectedZ}" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-2 pt-1">
+                        <button id="sn-sample-btn" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-accent-cyan transition">
+                            Osserva Nuova Supernova Ia
+                        </button>
+                        <button id="sn-toggle-real" class="w-full px-3.5 py-2 rounded-lg text-xs font-medium border transition ${simSupernovae.showRealData1998 ? 'bg-rose-500/20 border-accent-rose text-rose-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                            Dati Osservativi Reali (1998): ${simSupernovae.showRealData1998 ? 'VISIBILI' : 'NASCOSTI'}
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('sn-oml-slider').addEventListener('input', (e) => {
+                    simSupernovae.omegaLambda = Number(e.target.value);
+                    document.getElementById('sn-oml-val').textContent = simSupernovae.omegaLambda.toFixed(2);
+                });
+                document.getElementById('sn-z-slider').addEventListener('input', (e) => {
+                    simSupernovae.selectedZ = Number(e.target.value);
+                    simSupernovae.photonProgress = 0.0;
+                    document.getElementById('sn-z-val').textContent = simSupernovae.selectedZ.toFixed(2);
+                });
+                document.getElementById('sn-sample-btn').addEventListener('click', () => {
+                    simSupernovae.observeNewSupernova();
+                    document.getElementById('sn-z-slider').value = simSupernovae.selectedZ;
+                    document.getElementById('sn-z-val').textContent = simSupernovae.selectedZ.toFixed(2);
+                });
+                document.getElementById('sn-toggle-real').addEventListener('click', () => {
+                    simSupernovae.showRealData1998 = !simSupernovae.showRealData1998;
+                    renderControlsForTab('supernovae');
+                });
+            }
+
+            if (tab === 'lambda') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="lm-a-slider" class="font-medium text-slate-300">Fattore di Espansione Lineare (a)</label>
+                            <span id="lm-a-val" class="font-mono text-accent-cyan">${simLambda.scaleFactorA.toFixed(2)}x (V = ${Math.pow(simLambda.scaleFactorA, 3).toFixed(2)}x)</span>
+                        </div>
+                        <input id="lm-a-slider" type="range" min="1.00" max="2.50" step="0.02" value="${simLambda.scaleFactorA}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Equazione di Stato (w = P / &rho;c&sup2;)</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button data-w="0" class="lm-w-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simLambda.selectedW === 0 ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Materia (w = 0)
+                            </button>
+                            <button data-w="0.3333" class="lm-w-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition ${Math.abs(simLambda.selectedW - 0.3333) < 0.01 ? 'bg-rose-500/20 border-accent-rose text-rose-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Radiazione (w = +1/3)
+                            </button>
+                            <button data-w="-1" class="lm-w-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simLambda.selectedW === -1 ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Costante &Lambda; (w = &minus;1)
+                            </button>
+                            <button data-w="-1.2" class="lm-w-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simLambda.selectedW === -1.2 ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Fantasma (w = &minus;1,2)
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('lm-a-slider').addEventListener('input', (e) => {
+                    simLambda.scaleFactorA = Number(e.target.value);
+                    document.getElementById('lm-a-val').textContent = `${simLambda.scaleFactorA.toFixed(2)}x (V = ${Math.pow(simLambda.scaleFactorA, 3).toFixed(2)}x)`;
+                });
+
+                document.querySelectorAll('.lm-w-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simLambda.selectedW = Number(btn.dataset.w);
+                        renderControlsForTab('lambda');
+                    });
+                });
+            }
+
+            if (tab === 'fate') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="ft-epoch-slider" class="font-medium text-slate-300">Epoca Cosmica (log<sub>10</sub> t)</label>
+                            <span id="ft-epoch-val" class="font-mono text-accent-emerald">${simFate.formatCosmicEpoch(simFate.logTimeEpoch)}</span>
+                        </div>
+                        <input id="ft-epoch-slider" type="range" min="4.00" max="11.00" step="0.02" value="${simFate.logTimeEpoch}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Scenario Evolutivo Futuro</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button data-sc="lcdm" class="ft-sc-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simFate.scenario === 'lcdm' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Big Freeze (w = &minus;1)
+                            </button>
+                            <button data-sc="quintessence" class="ft-sc-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simFate.scenario === 'quintessence' ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Quintessenza (w = &minus;0,8)
+                            </button>
+                            <button data-sc="phantom" class="ft-sc-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simFate.scenario === 'phantom' ? 'bg-rose-500/20 border-accent-rose text-rose-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Big Rip (w = &minus;1,22)
+                            </button>
+                            <button data-sc="crunch" class="ft-sc-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simFate.scenario === 'crunch' ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Big Crunch (&Lambda; = 0)
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('ft-epoch-slider').addEventListener('input', (e) => {
+                    simFate.logTimeEpoch = Number(e.target.value);
+                    document.getElementById('ft-epoch-val').textContent = simFate.formatCosmicEpoch(simFate.logTimeEpoch);
+                });
+
+                document.querySelectorAll('.ft-sc-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simFate.scenario = btn.dataset.sc;
+                        renderControlsForTab('fate');
+                    });
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+            if (tab === 'expansion') {
+                const cur = simExpansion.getStateAtTime(simExpansion.simTimeGyr);
+                const signStr = cur.accelNorm >= 0 ? 'ä > 0 (Accelerato)' : 'ä < 0 (Decelerato)';
+                ui.telemetryBar.innerHTML = `
+                    <span>t = <strong class="text-sky-300">${cur.tGyr.toFixed(1)} Gyr</strong> &nbsp;|&nbsp; a(t) = <strong class="text-amber-300">${cur.a.toFixed(2)}</strong></span>
+                    <span>Segno: <strong class="${cur.accelNorm >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${signStr}</strong> &nbsp;|&nbsp; q = <strong class="text-violet-300">${cur.q.toFixed(2)}</strong></span>
+                `;
+            } else if (tab === 'supernovae') {
+                const z = simSupernovae.selectedZ;
+                const dL = simSupernovae.luminosityDistanceMpc(z, simSupernovae.omegaLambda);
+                const dL0 = simSupernovae.luminosityDistanceMpc(z, 0.0);
+                const dropPct = Math.round((1.0 - Math.pow(dL0 / Math.max(1, dL), 2)) * 100);
+                ui.telemetryBar.innerHTML = `
+                    <span>Redshift z = <strong class="text-amber-300">${z.toFixed(2)}</strong> &nbsp;|&nbsp; d<sub>L</sub> = <strong class="text-sky-300">${Math.round(dL)} Mpc</strong></span>
+                    <span>Variazione flusso vs &Omega;<sub>&Lambda;</sub>=0: <strong class="text-rose-300">${dropPct >= 0 ? `−${dropPct}% più fioca` : `+${Math.abs(dropPct)}% più brillante`}</strong></span>
+                `;
+            } else if (tab === 'lambda') {
+                const a = simLambda.scaleFactorA;
+                const wVal = simLambda.selectedW;
+                const rhoRel = Math.pow(a, -3 * (1 + wVal));
+                const pressRel = wVal * rhoRel;
+                const gravSource = rhoRel * (1 + 3 * wVal);
+                ui.telemetryBar.innerHTML = `
+                    <span>&rho;/&rho;<sub>0</sub> = <strong class="text-sky-300">${rhoRel.toFixed(2)}</strong> &nbsp;|&nbsp; P/(&rho;<sub>0</sub>c&sup2;) = <strong class="text-amber-300">${pressRel.toFixed(2)}</strong></span>
+                    <span>Sorgente (&rho; + 3P): <strong class="${gravSource < 0 ? 'text-emerald-300' : 'text-rose-300'}">${gravSource.toFixed(2)} (${gravSource < 0 ? 'Repulsione' : 'Attrazione'})</strong></span>
+                `;
+            } else if (tab === 'fate') {
+                const fr = simFate.getDensityFractions(simFate.logTimeEpoch);
+                ui.telemetryBar.innerHTML = `
+                    <span>Epoca: <strong class="text-emerald-300">${simFate.formatCosmicEpoch(simFate.logTimeEpoch)}</strong></span>
+                    <span>&Omega;<sub>&Lambda;</sub>: <strong class="text-sky-300">${(fr.fracL * 100).toFixed(1)}%</strong> &nbsp;|&nbsp; &Omega;<sub>m</sub>: <strong class="text-amber-300">${(fr.fracM * 100).toFixed(1)}%</strong> &nbsp;|&nbsp; &Omega;<sub>r</sub>: <strong class="text-rose-300">${(fr.fracR * 100).toFixed(1)}%</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+            if (appState.activeTab === 'expansion') simExpansion.init();
+            if (appState.activeTab === 'supernovae') simSupernovae.init();
+            if (appState.activeTab === 'lambda') simLambda.init();
+            if (appState.activeTab === 'fate') simFate.init();
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. INTERAZIONI DIRETTE MOUSE / TOUCH SUL CANVAS
+        // =========================================================================
+        function getCanvasCoords(evt) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function handleCanvasInteraction(pos) {
+            const w = appState.width;
+
+            if (appState.activeTab === 'expansion') {
+                const midX = w * 0.46;
+                const gX = midX + 2;
+                const gW = w - gX - 16;
+                const pLeft = gX + 44;
+                const pRight = gX + gW - 18;
+                const pW = pRight - pLeft;
+
+                if (pos.x >= pLeft && pos.x <= pRight) {
+                    simExpansion.autoPlay = false;
+                    const frac = (pos.x - pLeft) / pW;
+                    simExpansion.simTimeGyr = Math.max(0.4, Math.min(24.0, frac * 24.0));
+                }
+            } else if (appState.activeTab === 'supernovae') {
+                const midX = w * 0.43;
+                const gX = midX + 2;
+                const gW = w - gX - 16;
+                const pLeft = gX + 46;
+                const pRight = gX + gW - 18;
+                const pW = pRight - pLeft;
+
+                if (pos.x >= pLeft && pos.x <= pRight) {
+                    const frac = (pos.x - pLeft) / pW;
+                    const clickedZ = 0.05 + frac * (1.30 - 0.05);
+                    simSupernovae.observeNewSupernova(clickedZ);
+                    const slider = document.getElementById('sn-z-slider');
+                    const valEl = document.getElementById('sn-z-val');
+                    if (slider) slider.value = simSupernovae.selectedZ;
+                    if (valEl) valEl.textContent = simSupernovae.selectedZ.toFixed(2);
+                }
+            } else if (appState.activeTab === 'fate') {
+                const midX = w * 0.56;
+                const gX = 16;
+                const gW = midX - 24;
+                const pLeft = gX + 42;
+                const pRight = gX + gW - 16;
+                const pW = pRight - pLeft;
+
+                if (pos.x >= pLeft && pos.x <= pRight) {
+                    const frac = (pos.x - pLeft) / pW;
+                    simFate.logTimeEpoch = Math.max(4.0, Math.min(11.0, 4.0 + frac * 7.0));
+                    const slider = document.getElementById('ft-epoch-slider');
+                    const valEl = document.getElementById('ft-epoch-val');
+                    if (slider) slider.value = simFate.logTimeEpoch;
+                    if (valEl) valEl.textContent = simFate.formatCosmicEpoch(simFate.logTimeEpoch);
+                }
+            }
+        }
+
+        function onPointerDown(evt) {
+            appState.pointer.isDown = true;
+            handleCanvasInteraction(getCanvasCoords(evt));
+        }
+
+        function onPointerMove(evt) {
+            if (!appState.pointer.isDown) return;
+            handleCanvasInteraction(getCanvasCoords(evt));
+        }
+
+        function onPointerUp() {
+            appState.pointer.isDown = false;
+        }
+
+        canvas.addEventListener('mousedown', onPointerDown);
+        window.addEventListener('mousemove', onPointerMove);
+        window.addEventListener('mouseup', onPointerUp);
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.target === canvas) e.preventDefault();
+            onPointerDown(e);
+        }, { passive: false });
+        window.addEventListener('touchmove', (e) => {
+            if (appState.pointer.isDown) onPointerMove(e);
+        }, { passive: false });
+        window.addEventListener('touchend', onPointerUp);
+
+        // =========================================================================
+        // 6. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawLabBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            // Griglia millimetrata tecnica discreta
+            ctx.strokeStyle = 'rgba(33, 43, 64, 0.28)';
+            ctx.lineWidth = 1;
+            const step = 36;
+            for (let x = step; x < appState.width; x += step) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, appState.height);
+                ctx.stroke();
+            }
+            for (let y = step; y < appState.height; y += step) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(appState.width, y);
+                ctx.stroke();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                if (appState.activeTab === 'expansion') simExpansion.update(dt);
+                if (appState.activeTab === 'supernovae') simSupernovae.update(dt);
+                if (appState.activeTab === 'lambda') simLambda.update(dt);
+                if (appState.activeTab === 'fate') simFate.update(dt);
+            }
+
+            drawLabBackground();
+
+            if (appState.activeTab === 'expansion') simExpansion.draw();
+            if (appState.activeTab === 'supernovae') simSupernovae.draw();
+            if (appState.activeTab === 'lambda') simLambda.draw();
+            if (appState.activeTab === 'fate') simFate.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simExpansion.init();
+            simSupernovae.init();
+            simLambda.init();
+            simFate.init();
+            switchTab('expansion');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio sullo Spin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Laboratorio sullo Spin
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Meccanica Quantistica
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Momento angolare intrinseco, quantizzazione magnetica, principio di Pauli e risonanza di spin
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="top" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Non una Trottola Classica
+                </button>
+                <button data-tab="sg" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Stern-Gerlach
+                </button>
+                <button data-tab="pauli" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Fermioni, Bosoni e Pauli
+                </button>
+                <button data-tab="resonance" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Risonanza e Qubit
+                </button>
+            </nav>
+
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Non una Trottola Classica</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[60%] text-right">
+                        Seleziona una particella e osserva spin e proiezioni
+                    </span>
+                </div>
+
+                <div id="canvas-wrapper" class="relative w-full h-[340px] sm:h-[430px] lg:h-[510px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                </div>
+            </div>
+        </section>
+
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                </div>
+            </div>
+
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa succede?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                </div>
+            </div>
+
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    (function () {
+        'use strict';
+
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'top',
+            paused: false,
+            width: 800,
+            height: 500,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0
+        };
+
+        const MODULES_CONTENT = {
+            top: {
+                title: '1. Non una Trottola Classica',
+                hint: 'Confronta momento angolare classico e spin quantistico',
+                heading: 'Cosa succede? Una proprietà intrinseca senza "rotazione fisica"',
+                body: `
+                    <p>In fisica classica un oggetto ruota su se stesso e il suo momento angolare può avere qualsiasi inclinazione. Lo <strong>spin</strong> invece è un momento angolare intrinseco delle particelle elementari, fisso per ciascuna specie (come la massa o la carica).</p>
+                    <p>Se provi a immaginare l'elettrone come una minuscola sfera che gira più veloce della luce per avere quello spin, ottieni un paradosso classico: lo spin non è una "rotazione meccanica" di materia interna, ma una grandezza quantistica con proiezioni discrete lungo l'asse scelto.</p>
+                `,
+                didYouKnow: 'Un elettrone con spin 1/2 ha solo due possibili valori misurabili lungo un asse (+ħ/2 o -ħ/2) e richiede una rotazione completa di 720° (due giri) affinché il suo stato quantistico ritorni identico a se stesso: un comportamento che non ha alcun equivalente in una trottola ordinaria.'
+            },
+            sg: {
+                title: '2. Esperimento di Stern-Gerlach',
+                hint: 'Regola il gradiente magnetico o inserisci un secondo filtro Z/X',
+                heading: 'Cosa succede? La deflessione rivela valori discreti',
+                body: `
+                    <p>Quando un fascio di atomi neutri attraversa una zona con un campo magnetico non uniforme (gradiente dB/dz), il momento magnetico associato allo spin subisce una forza verso l'alto o verso il basso.</p>
+                    <p>La fisica classica prevederebbe una striscia continua perché i momenti magnetici potrebbero essere orientati in qualsiasi direzione. L'esperimento mostra invece fasci separati (ad esempio <strong>due</strong> per spin 1/2), e misurare lungo l'asse X altera l'esito lungo Z.</p>
+                `,
+                didYouKnow: 'Nell\'esperimento originale del 1922 con atomi d\'argento, Walther Gerlach spedì un telegramma a Niels Bohr mostrando la chiara separazione in due tracce: fu una delle prove più dirette della quantizzazione spaziale del momento angolare.'
+            },
+            pauli: {
+                title: '3. Fermioni, Bosoni e Pauli',
+                hint: 'Alterna fermioni e bosoni per osservare l\'occupazione dei livelli',
+                heading: 'Cosa succede? Lo spin decide chi può condividere uno stato',
+                body: `
+                    <p>Le particelle si dividono in due grandi famiglie in base allo spin: i <strong>fermioni</strong> (spin semintero: 1/2, 3/2...) e i <strong>bosoni</strong> (spin intero: 0, 1, 2...).</p>
+                    <p>Due fermioni identici non possono occupare simultaneamente lo stesso stato quantistico (<strong>Principio di Esclusione di Pauli</strong>): questo impedisce agli elettroni di collassare tutti sul livello più basso e dà struttura agli atomi e alla chimica. I bosoni invece possono accumularsi nello stesso stato.</p>
+                `,
+                didYouKnow: 'Il Principio di Esclusione di Pauli sostiene anche le stelle nane bianche e le stelle di neutroni: quando il combustibile nucleare si esaurisce, la "pressione di degenerazione" dei fermioni resiste al collasso gravitazionale fino a masse limite ben precise.'
+            },
+            resonance: {
+                title: '4. Risonanza e Qubit',
+                hint: 'Accendi l\'impulso RF per pilotare la transizione tra |0⟩ e |1⟩',
+                heading: 'Cosa succede? Precessione di Larmor e rotazione dello stato',
+                body: `
+                    <p>In un campo magnetico statico B₀ lungo l'asse Z, il vettore di spin compie una <strong>precessione di Larmor</strong> attorno all'asse Z, simile all'asse di una trottola inclinata sotto l'effetto della gravità.</p>
+                    <p>Applicando un impulso oscillante a radiofrequenza (RF) alla frequenza di risonanza, lo stato può ruotare tra |0⟩ (spin su) e |1⟩ (spin giù), passando per sovrapposizioni: è il principio fisico della <strong>Risonanza Magnetica (MRI)</strong> e dei qubit a spin.</p>
+                `,
+                didYouKnow: 'La Risonanza Magnetica Nucleare usata in medicina sfrutta proprio lo spin dei protoni nell\'acqua dei tessuti: un campo magnetico allinea i nuclei, un impulso RF li eccita e il segnale emesso al ritorno all\'equilibrio ricostruisce immagini dettagliate senza radiazioni ionizzanti.'
+            }
+        };
+
+        const PARTICLES = {
+            electron: {
+                name: 'Elettrone',
+                spinLabel: '1/2',
+                spinVal: 0.5,
+                type: 'Fermione',
+                muLabel: '≈ -1 μ_B',
+                color: '#38bdf8',
+                states: ['+1/2 ħ (Su ↑)', '-1/2 ħ (Giù ↓)']
+            },
+            proton: {
+                name: 'Protone',
+                spinLabel: '1/2',
+                spinVal: 0.5,
+                type: 'Fermione',
+                muLabel: '≈ +2.79 μ_N',
+                color: '#34d399',
+                states: ['+1/2 ħ (Su ↑)', '-1/2 ħ (Giù ↓)']
+            },
+            photon: {
+                name: 'Fotone',
+                spinLabel: '1',
+                spinVal: 1,
+                type: 'Bosone',
+                muLabel: '0 (senza carica)',
+                color: '#fbbf24',
+                states: ['+1 ħ (Elicità +)', '-1 ħ (Elicità -)']
+            },
+            higgs: {
+                name: 'Bosone di Higgs',
+                spinLabel: '0',
+                spinVal: 0,
+                type: 'Bosone',
+                muLabel: '0 (scalare)',
+                color: '#a78bfa',
+                states: ['0 ħ (Stato unico)']
+            }
+        };
+
+        const simTop = {
+            particleKey: 'electron',
+            selectedStateIdx: 0,
+            classicAngle: 0.52,
+            phase: 0,
+            init() {
+                this.selectedStateIdx = 0;
+                this.phase = 0;
+            },
+            update(dt) {
+                this.phase += dt * 3.2;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const p = PARTICLES[this.particleKey];
+
+                const leftCx = w * 0.27;
+                const rightCx = w * 0.73;
+                const cy = h * 0.52;
+                const r = Math.min(w, h) * 0.17;
+
+                // Pannello sinistro: Trottola classica (angolo continuo)
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 13px Inter, sans-serif';
+                ctx.fillText('Modello Classico (Angolo Continuo)', leftCx, cy - r - 34);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.fillText('Qualsiasi inclinazione θ ∈ [0, π]', leftCx, cy - r - 17);
+
+                // Cerchio di riferimento classico
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(leftCx, cy, r, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Asse Z verticale
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.beginPath();
+                ctx.moveTo(leftCx, cy - r - 8);
+                ctx.lineTo(leftCx, cy + r + 8);
+                ctx.stroke();
+
+                // Vettore classico inclinato
+                const vx = leftCx + Math.sin(this.classicAngle) * r;
+                const vy = cy - Math.cos(this.classicAngle) * r;
+                ctx.strokeStyle = '#fb7185';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(leftCx, cy);
+                ctx.lineTo(vx, vy);
+                ctx.stroke();
+
+                ctx.fillStyle = '#fb7185';
+                ctx.beginPath();
+                ctx.arc(vx, vy, 5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Sfera con bande rotanti
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(leftCx, cy, 22, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.strokeStyle = 'rgba(251, 113, 133, 0.6)';
+                for (let k = -1; k <= 1; k++) {
+                    const yOff = Math.sin(this.phase + k) * 10;
+                    ctx.beginPath();
+                    ctx.ellipse(leftCx, cy + yOff, 18, 4.5, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                // Pannello destro: Spin quantistico (cono di precessione / proiezione fissa)
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 13px Inter, sans-serif';
+                ctx.fillText('Spin Quantistico (' + p.name + ')', rightCx, cy - r - 34);
+                ctx.fillStyle = p.color;
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.fillText('s = ' + p.spinLabel + ' · ' + p.type, rightCx, cy - r - 17);
+
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(rightCx, cy, r, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Asse Z
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+                ctx.beginPath();
+                ctx.moveTo(rightCx, cy - r - 8);
+                ctx.lineTo(rightCx, cy + r + 8);
+                ctx.stroke();
+
+                // Proiezione quantizzata lungo Z
+                let projY = cy;
+                let tiltAngle = 0;
+                if (p.spinVal === 0.5) {
+                    const sign = this.selectedStateIdx === 0 ? -1 : 1;
+                    projY = cy + sign * r * 0.55;
+                    tiltAngle = sign * 0.72;
+                } else if (p.spinVal === 1) {
+                    const sign = this.selectedStateIdx === 0 ? -1 : 1;
+                    projY = cy + sign * r * 0.75;
+                    tiltAngle = sign * 0.48;
+                } else {
+                    projY = cy;
+                    tiltAngle = 0;
+                }
+
+                // Linea orizzontale della proiezione z
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(rightCx - r * 0.7, projY);
+                ctx.lineTo(rightCx + r * 0.7, projY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                if (p.spinVal > 0) {
+                    const coneR = Math.sin(Math.abs(tiltAngle)) * r * 0.65;
+                    const tipX = rightCx + Math.sin(this.phase) * coneR;
+                    const tipY = cy - Math.cos(tiltAngle) * r * 0.65;
+
+                    // Ellisse di precessione
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+                    ctx.beginPath();
+                    ctx.ellipse(rightCx, tipY, coneR, coneR * 0.32, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    ctx.strokeStyle = p.color;
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.moveTo(rightCx, cy);
+                    ctx.lineTo(tipX, tipY);
+                    ctx.stroke();
+
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(tipX, tipY, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Particella centrale
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(rightCx, cy, 13, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#07090e';
+                ctx.font = '700 10px "JetBrains Mono", monospace';
+                ctx.fillText(p.spinLabel, rightCx, cy + 3.5);
+
+                // Didascalia stato attivo
+                const stateText = p.states[this.selectedStateIdx] || p.states[0];
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '12px "JetBrains Mono", monospace';
+                ctx.fillText('Proiezione Z: ' + stateText, rightCx, cy + r + 26);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText('Momento magnetico: ' + p.muLabel, leftCx, cy + r + 26);
+            }
+        };
+
+        const simSG = {
+            gradient: 75,         // 0..100 (0 = assenza gradiente, 100 = gradiente massimo)
+            secondFilter: 'none', // 'none' | 'z' | 'x'
+            classicOverlay: false,
+            atoms: [],
+            spawnTimer: 0,
+            init() {
+                this.atoms = [];
+                this.spawnTimer = 0;
+            },
+            update(dt) {
+                const w = appState.width;
+                const h = appState.height;
+                const cy = h * 0.52;
+                const mag1X = w * 0.36;
+                const mag1W = Math.max(44, w * 0.08);
+                const mag2X = w * 0.66;
+                const mag2W = Math.max(44, w * 0.08);
+
+                this.spawnTimer += dt;
+                if (this.spawnTimer >= 0.09) {
+                    this.spawnTimer = 0;
+                    const up = Math.random() < 0.5;
+                    this.atoms.push({
+                        x: w * 0.06,
+                        y: cy + (Math.random() - 0.5) * 8,
+                        vx: w * 0.24,
+                        vy: 0,
+                        spinUp: up,
+                        passedMag2: false,
+                        outX: up ? -1 : 1,
+                        classicVy: (Math.random() - 0.5) * 120
+                    });
+                }
+
+                const gFactor = this.gradient / 100;
+
+                for (let i = this.atoms.length - 1; i >= 0; i--) {
+                    const a = this.atoms[i];
+                    a.x += a.vx * dt;
+
+                    if (a.x > mag1X - mag1W * 0.5 && a.x < mag1X + mag1W * 0.5) {
+                        const dir = a.spinUp ? -1 : 1;
+                        a.vy += dir * gFactor * 260 * dt;
+                    } else if (a.x >= mag1X + mag1W * 0.5) {
+                        a.vy *= 0.96;
+                    }
+
+                    // Se presente il secondo magnete e l'atomo è sul ramo superiore (spinUp)
+                    if (this.secondFilter !== 'none' && a.spinUp && a.x > mag2X - mag2W * 0.5 && a.x < mag2X + mag2W * 0.5 && !a.passedMag2) {
+                        a.passedMag2 = true;
+                        if (this.secondFilter === 'z') {
+                            // Filtrato su Z: resta solo spinUp
+                            a.vy = -gFactor * 42;
+                        } else if (this.secondFilter === 'x') {
+                            // Proiettato su X: si divide in due nuovi rami ±x
+                            const xDir = Math.random() < 0.5 ? -1 : 1;
+                            a.vy += xDir * gFactor * 165;
+                        }
+                    }
+
+                    a.y += a.vy * dt;
+
+                    if (a.x > w + 20 || a.y < 15 || a.y > h - 15) {
+                        this.atoms.splice(i, 1);
+                    }
+                }
+            },
+            drawMagnet(cx, cy, mw, mh, label, isX) {
+                // Polo superiore (N) e polo inferiore sagomato (S)
+                ctx.fillStyle = '#1e293b';
+                ctx.strokeStyle = isX ? '#a78bfa' : '#38bdf8';
+                ctx.lineWidth = 1.8;
+
+                // Blocco superiore
+                ctx.beginPath();
+                ctx.roundRect(cx - mw / 2, cy - mh / 2 - 22, mw, 18, 4);
+                ctx.fill();
+                ctx.stroke();
+
+                // Blocco inferiore con punta a cuneo per creare gradiente di campo
+                ctx.beginPath();
+                ctx.moveTo(cx - mw / 2, cy + mh / 2 + 22);
+                ctx.lineTo(cx + mw / 2, cy + mh / 2 + 22);
+                ctx.lineTo(cx + mw / 2, cy + mh / 2 + 8);
+                ctx.lineTo(cx, cy + mh / 2 - 2);
+                ctx.lineTo(cx - mw / 2, cy + mh / 2 + 8);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.fillText(label, cx, cy - mh / 2 - 30);
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const cy = h * 0.52;
+                const mag1X = w * 0.36;
+                const mag1W = Math.max(44, w * 0.08);
+                const magH = Math.min(96, h * 0.22);
+
+                // Sorgente atomica a sinistra
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.roundRect(w * 0.02, cy - 18, w * 0.06, 36, 5);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Forno', w * 0.05, cy + 32);
+
+                // Primo magnete Stern-Gerlach (asse Z)
+                this.drawMagnet(mag1X, cy, mag1W, magH, 'Magnete 1 (Z)', false);
+
+                // Secondo magnete opzionale sul ramo superiore
+                if (this.secondFilter !== 'none') {
+                    const mag2X = w * 0.66;
+                    const mag2Y = cy - magH * 0.72;
+                    const lbl = this.secondFilter === 'z' ? 'Filtro 2 (Z)' : 'Filtro 2 (X)';
+                    this.drawMagnet(mag2X, mag2Y, mag1W * 0.85, magH * 0.65, lbl, this.secondFilter === 'x');
+                }
+
+                // Schermo rivelatore a destra
+                const screenX = w * 0.92;
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(screenX, cy - h * 0.34);
+                ctx.lineTo(screenX, cy + h * 0.34);
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillText('Schermo', screenX, cy + h * 0.34 + 16);
+
+                // Contorno tratteggiato della previsione classica continua se attivato
+                if (this.classicOverlay && this.gradient > 5) {
+                    const spread = (this.gradient / 100) * h * 0.28;
+                    ctx.strokeStyle = 'rgba(251, 113, 133, 0.38)';
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(mag1X + mag1W * 0.5, cy);
+                    ctx.lineTo(screenX, cy - spread);
+                    ctx.moveTo(mag1X + mag1W * 0.5, cy);
+                    ctx.lineTo(screenX, cy + spread);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                // Atomi in volo
+                for (const a of this.atoms) {
+                    ctx.fillStyle = a.spinUp ? '#38bdf8' : '#fbbf24';
+                    ctx.beginPath();
+                    ctx.arc(a.x, a.y, 3.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        };
+
+        const simPauli = {
+            mode: 'fermion', // 'fermion' | 'boson'
+            particles: [],
+            init() {
+                this.particles = [];
+                this.addParticle();
+                this.addParticle();
+                this.addParticle();
+            },
+            addParticle() {
+                if (this.mode === 'fermion') {
+                    // Cerca il primo stato quantico (livello n, spin ↑/↓) ancora libero
+                    for (let n = 0; n < 4; n++) {
+                        for (const s of [1, -1]) {
+                            const occupied = this.particles.some(p => p.level === n && p.spin === s);
+                            if (!occupied) {
+                                this.particles.push({
+                                    level: n,
+                                    spin: s,
+                                    xJitter: (Math.random() - 0.5) * 18,
+                                    color: s === 1 ? '#38bdf8' : '#fb7185'
+                                });
+                                return;
+                            }
+                        }
+                    }
+                } else {
+                    // I bosoni preferiscono lo stato fondamentale n = 0
+                    const count = this.particles.length;
+                    this.particles.push({
+                        level: 0,
+                        spin: 1,
+                        xJitter: (Math.random() - 0.5) * 24,
+                        color: '#fbbf24',
+                        offsetIndex: count
+                    });
+                }
+            },
+            update() {
+                // Stato discreto a livelli energetici
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const isFermion = this.mode === 'fermion';
+
+                const wellLeft = w * 0.14;
+                const wellWidth = w * 0.54;
+                const wellTop = h * 0.16;
+                const wellH = h * 0.66;
+
+                // Buca di potenziale
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(wellLeft, wellTop);
+                ctx.lineTo(wellLeft, wellTop + wellH);
+                ctx.lineTo(wellLeft + wellWidth, wellTop + wellH);
+                ctx.lineTo(wellLeft + wellWidth, wellTop);
+                ctx.stroke();
+
+                const levelsCount = 4;
+                const spacing = wellH / (levelsCount + 0.6);
+
+                for (let n = 0; n < levelsCount; n++) {
+                    const y = wellTop + wellH - (n + 0.75) * spacing;
+                    ctx.strokeStyle = n === 0 ? 'rgba(56, 189, 248, 0.45)' : 'rgba(148, 163, 184, 0.25)';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(wellLeft + 14, y);
+                    ctx.lineTo(wellLeft + wellWidth - 14, y);
+                    ctx.stroke();
+
+                    ctx.textAlign = 'right';
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '11px "JetBrains Mono", monospace';
+                    ctx.fillText('E' + (n + 1), wellLeft - 8, y + 4);
+                }
+
+                // Disegna le particelle sui rispettivi livelli
+                for (let i = 0; i < this.particles.length; i++) {
+                    const p = this.particles[i];
+                    const y = wellTop + wellH - (p.level + 0.75) * spacing;
+                    let px;
+                    if (isFermion) {
+                        const slotOffset = p.spin === 1 ? -wellWidth * 0.18 : wellWidth * 0.18;
+                        px = wellLeft + wellWidth * 0.5 + slotOffset;
+                    } else {
+                        const spread = Math.min(wellWidth * 0.34, i * 16);
+                        const side = i % 2 === 0 ? -1 : 1;
+                        px = wellLeft + wellWidth * 0.5 + side * spread * 0.5;
+                    }
+
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(px, y - 10, 8, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    if (isFermion) {
+                        // Freccia di spin ↑ o ↓
+                        ctx.strokeStyle = '#07090e';
+                        ctx.lineWidth = 1.8;
+                        ctx.beginPath();
+                        if (p.spin === 1) {
+                            ctx.moveTo(px, y - 5);
+                            ctx.lineTo(px, y - 15);
+                            ctx.moveTo(px - 3, y - 12);
+                            ctx.lineTo(px, y - 15);
+                            ctx.lineTo(px + 3, y - 12);
+                        } else {
+                            ctx.moveTo(px, y - 15);
+                            ctx.lineTo(px, y - 5);
+                            ctx.moveTo(px - 3, y - 8);
+                            ctx.lineTo(px, y - 5);
+                            ctx.lineTo(px + 3, y - 8);
+                        }
+                        ctx.stroke();
+                    }
+                }
+
+                // Riepilogo a destra
+                const infoX = w * 0.83;
+                const infoY = h * 0.34;
+                ctx.textAlign = 'center';
+                ctx.fillStyle = isFermion ? '#38bdf8' : '#fbbf24';
+                ctx.font = '600 14px Inter, sans-serif';
+                ctx.fillText(isFermion ? 'Fermioni (s = 1/2)' : 'Bosoni (s = 1)', infoX, infoY);
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '12px Inter, sans-serif';
+                ctx.fillText(isFermion ? 'Max 2 per livello (↑ e ↓)' : 'Nessun limite sul livello base', infoX, infoY + 24);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '12px "JetBrains Mono", monospace';
+                ctx.fillText('Particelle: ' + this.particles.length + (isFermion ? ' / 8' : ''), infoX, infoY + 52);
+            }
+        };
+
+        const simResonance = {
+            fieldB0: 60,     // 20..100
+            rfActive: false,
+            theta: 0.38,     // 0 = |0⟩ (nord), PI = |1⟩ (sud)
+            phi: 0,
+            init() {
+                this.theta = 0.38;
+                this.phi = 0;
+                this.rfActive = false;
+            },
+            update(dt) {
+                const omegaLarmor = 1.6 + (this.fieldB0 / 100) * 4.2;
+                this.phi += omegaLarmor * dt;
+
+                if (this.rfActive) {
+                    // Ruota l'angolo polare theta tra 0 e PI
+                    this.theta += dt * 1.45;
+                    if (this.theta > Math.PI) {
+                        this.theta -= Math.PI;
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const cx = w * 0.36;
+                const cy = h * 0.52;
+                const r = Math.min(w, h) * 0.25;
+
+                // Sfera di Bloch / sfera di precessione
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Equatore
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+                ctx.beginPath();
+                ctx.ellipse(cx, cy, r, r * 0.28, 0, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Asse Z (campo B0)
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy - r - 18);
+                ctx.lineTo(cx, cy + r + 18);
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.fillText('|0⟩ (B₀)', cx, cy - r - 24);
+                ctx.fillStyle = '#fb7185';
+                ctx.fillText('|1⟩', cx, cy + r + 30);
+
+                // Vettore di spin in 3D proiettato
+                const sinT = Math.sin(this.theta);
+                const cosT = Math.cos(this.theta);
+                const x3 = sinT * Math.cos(this.phi);
+                const y3 = sinT * Math.sin(this.phi);
+                const z3 = cosT;
+
+                const tipX = cx + (x3 * 0.85 + y3 * 0.32) * r;
+                const tipY = cy - (z3 * 0.92 + y3 * 0.18) * r;
+
+                // Cerchio di precessione alla quota corrente z3
+                const orbitRx = Math.max(4, Math.abs(sinT) * r * 0.85);
+                const orbitRy = Math.max(2, Math.abs(sinT) * r * 0.24);
+                const orbitY = cy - z3 * r * 0.92;
+
+                ctx.strokeStyle = this.rfActive ? 'rgba(251, 191, 36, 0.5)' : 'rgba(52, 211, 153, 0.35)';
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.ellipse(cx, orbitY, orbitRx, orbitRy, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Freccia del vettore di spin
+                ctx.strokeStyle = this.rfActive ? '#fbbf24' : '#34d399';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(tipX, tipY);
+                ctx.stroke();
+
+                ctx.fillStyle = this.rfActive ? '#fbbf24' : '#34d399';
+                ctx.beginPath();
+                ctx.arc(tipX, tipY, 6, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Barre delle probabilità |0⟩ e |1⟩ a destra
+                const prob0 = Math.pow(Math.cos(this.theta / 2), 2);
+                const prob1 = Math.pow(Math.sin(this.theta / 2), 2);
+
+                const barX = w * 0.68;
+                const barW = Math.min(180, w * 0.24);
+                const barH = 18;
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 13px Inter, sans-serif';
+                ctx.fillText('Probabilità di Misura', barX, cy - 52);
+
+                // Barra |0⟩
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '12px "JetBrains Mono", monospace';
+                ctx.fillText('P(|0⟩): ' + (prob0 * 100).toFixed(0) + '%', barX, cy - 26);
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(barX, cy - 18, barW, barH);
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillRect(barX, cy - 18, barW * prob0, barH);
+
+                // Barra |1⟩
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillText('P(|1⟩): ' + (prob1 * 100).toFixed(0) + '%', barX, cy + 28);
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(barX, cy + 36, barW, barH);
+                ctx.fillStyle = '#fb7185';
+                ctx.fillRect(barX, cy + 36, barW * prob1, barH);
+            }
+        };
+
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'top') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Particella</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button data-p="electron" class="p-sel-btn px-3 py-2 rounded-lg text-xs font-medium border transition ${simTop.particleKey === 'electron' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Elettrone (s = 1/2)
+                            </button>
+                            <button data-p="proton" class="p-sel-btn px-3 py-2 rounded-lg text-xs font-medium border transition ${simTop.particleKey === 'proton' ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Protone (s = 1/2)
+                            </button>
+                            <button data-p="photon" class="p-sel-btn px-3 py-2 rounded-lg text-xs font-medium border transition ${simTop.particleKey === 'photon' ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Fotone (s = 1)
+                            </button>
+                            <button data-p="higgs" class="p-sel-btn px-3 py-2 rounded-lg text-xs font-medium border transition ${simTop.particleKey === 'higgs' ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Higgs (s = 0)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="classic-angle-slider" class="font-medium text-slate-300">Inclinazione Classica (Sinistra)</label>
+                            <span id="classic-angle-val" class="font-mono text-rose-400">${Math.round((simTop.classicAngle * 180) / Math.PI)}°</span>
+                        </div>
+                        <input id="classic-angle-slider" type="range" min="0" max="180" value="${Math.round((simTop.classicAngle * 180) / Math.PI)}" class="w-full">
+                    </div>
+
+                    <button id="btn-flip-spin" class="w-full px-3.5 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Cambia Proiezione Quantistica lungo Z
+                    </button>
+                `;
+
+                document.querySelectorAll('.p-sel-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simTop.particleKey = btn.dataset.p;
+                        simTop.selectedStateIdx = 0;
+                        renderControlsForTab('top');
+                    });
+                });
+                document.getElementById('classic-angle-slider').addEventListener('input', (e) => {
+                    simTop.classicAngle = (Number(e.target.value) * Math.PI) / 180;
+                    document.getElementById('classic-angle-val').textContent = `${e.target.value}°`;
+                });
+                document.getElementById('btn-flip-spin').addEventListener('click', () => {
+                    const p = PARTICLES[simTop.particleKey];
+                    simTop.selectedStateIdx = (simTop.selectedStateIdx + 1) % p.states.length;
+                });
+            }
+
+            if (tab === 'sg') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="sg-grad-slider" class="font-medium text-slate-300">Gradiente Magnetico (dB/dz)</label>
+                            <span id="sg-grad-val" class="font-mono text-accent-cyan">${simSG.gradient}%</span>
+                        </div>
+                        <input id="sg-grad-slider" type="range" min="0" max="100" value="${simSG.gradient}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Secondo Magnete sul Fascio Alto</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button data-f="none" class="sg-f-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simSG.secondFilter === 'none' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Nessuno
+                            </button>
+                            <button data-f="z" class="sg-f-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simSG.secondFilter === 'z' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Asse Z
+                            </button>
+                            <button data-f="x" class="sg-f-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simSG.secondFilter === 'x' ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Asse X
+                            </button>
+                        </div>
+                    </div>
+
+                    <button id="btn-sg-classic" class="w-full px-3.5 py-2 rounded-lg text-xs font-medium border transition ${simSG.classicOverlay ? 'bg-rose-500/20 border-accent-rose text-rose-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-200'}">
+                        ${simSG.classicOverlay ? 'Nascondi Previsione Classica Continua' : 'Mostra Previsione Classica Continua'}
+                    </button>
+                `;
+
+                document.getElementById('sg-grad-slider').addEventListener('input', (e) => {
+                    simSG.gradient = Number(e.target.value);
+                    document.getElementById('sg-grad-val').textContent = `${simSG.gradient}%`;
+                });
+                document.querySelectorAll('.sg-f-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simSG.secondFilter = btn.dataset.f;
+                        renderControlsForTab('sg');
+                    });
+                });
+                document.getElementById('btn-sg-classic').addEventListener('click', () => {
+                    simSG.classicOverlay = !simSG.classicOverlay;
+                    renderControlsForTab('sg');
+                });
+            }
+
+            if (tab === 'pauli') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Statistica Quantistica</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="pauli-fermion" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simPauli.mode === 'fermion' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Fermioni (Pauli)
+                            </button>
+                            <button id="pauli-boson" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simPauli.mode === 'boson' ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Bosoni (Bose)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2 pt-1">
+                        <button id="pauli-add" class="flex-1 px-3 py-2 rounded-lg text-xs font-medium bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-accent-cyan transition">
+                            + Aggiungi Particella
+                        </button>
+                        <button id="pauli-clear" class="px-3 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-300 border border-space-600 transition">
+                            Svuota
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('pauli-fermion').addEventListener('click', () => {
+                    simPauli.mode = 'fermion';
+                    simPauli.particles = [];
+                    simPauli.addParticle();
+                    simPauli.addParticle();
+                    renderControlsForTab('pauli');
+                });
+                document.getElementById('pauli-boson').addEventListener('click', () => {
+                    simPauli.mode = 'boson';
+                    simPauli.particles = [];
+                    simPauli.addParticle();
+                    simPauli.addParticle();
+                    renderControlsForTab('pauli');
+                });
+                document.getElementById('pauli-add').addEventListener('click', () => {
+                    simPauli.addParticle();
+                });
+                document.getElementById('pauli-clear').addEventListener('click', () => {
+                    simPauli.particles = [];
+                });
+            }
+
+            if (tab === 'resonance') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="b0-slider" class="font-medium text-slate-300">Campo Magnetico Statico (B₀)</label>
+                            <span id="b0-val" class="font-mono text-accent-cyan">${simResonance.fieldB0}%</span>
+                        </div>
+                        <input id="b0-slider" type="range" min="20" max="100" value="${simResonance.fieldB0}" class="w-full">
+                    </div>
+
+                    <button id="btn-rf-toggle" class="w-full px-3.5 py-2.5 rounded-lg text-xs font-medium border transition ${simResonance.rfActive ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-200'}">
+                        ${simResonance.rfActive ? 'Spegni Impulso RF (Risonanza Attiva)' : 'Accendi Impulso RF Risonante'}
+                    </button>
+                `;
+
+                document.getElementById('b0-slider').addEventListener('input', (e) => {
+                    simResonance.fieldB0 = Number(e.target.value);
+                    document.getElementById('b0-val').textContent = `${simResonance.fieldB0}%`;
+                });
+                document.getElementById('btn-rf-toggle').addEventListener('click', () => {
+                    simResonance.rfActive = !simResonance.rfActive;
+                    renderControlsForTab('resonance');
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+            if (tab === 'top') {
+                const p = PARTICLES[simTop.particleKey];
+                ui.telemetryBar.innerHTML = `
+                    <span>Particella: <strong style="color:${p.color}">${p.name}</strong></span>
+                    <span>Spin: <strong class="text-sky-300">s = ${p.spinLabel}</strong></span>
+                    <span class="text-slate-400 hidden sm:inline">Classe: ${p.type}</span>
+                `;
+            } else if (tab === 'sg') {
+                const fText = simSG.secondFilter === 'none' ? 'Singolo (Z)' : 'Filtro 2: ' + simSG.secondFilter.toUpperCase();
+                ui.telemetryBar.innerHTML = `
+                    <span>Gradiente: <strong class="text-cyan-300">${simSG.gradient}%</strong></span>
+                    <span>Configurazione: <strong class="text-amber-300">${fText}</strong></span>
+                    <span class="text-slate-400 hidden sm:inline">Atomi in volo: ${simSG.atoms.length}</span>
+                `;
+            } else if (tab === 'pauli') {
+                const rule = simPauli.mode === 'fermion' ? 'Esclusione di Pauli attiva' : 'Condensazione permessa';
+                ui.telemetryBar.innerHTML = `
+                    <span>Famiglia: <strong class="text-sky-300">${simPauli.mode === 'fermion' ? 'Fermioni' : 'Bosoni'}</strong></span>
+                    <span>Particelle: <strong class="text-amber-300">${simPauli.particles.length}</strong></span>
+                    <span class="text-slate-400 hidden sm:inline">${rule}</span>
+                `;
+            } else if (tab === 'resonance') {
+                const prob0 = (Math.pow(Math.cos(simResonance.theta / 2), 2) * 100).toFixed(0);
+                ui.telemetryBar.innerHTML = `
+                    <span>Campo B₀: <strong class="text-cyan-300">${simResonance.fieldB0}%</strong></span>
+                    <span>Impulso RF: <strong class="${simResonance.rfActive ? 'text-amber-300' : 'text-slate-400'}">${simResonance.rfActive ? 'ON' : 'OFF'}</strong></span>
+                    <span class="text-slate-400 hidden sm:inline">Stato |0⟩: ${prob0}%</span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+            if (appState.activeTab === 'top') simTop.init();
+            if (appState.activeTab === 'sg') simSG.init();
+            if (appState.activeTab === 'pauli') simPauli.init();
+            if (appState.activeTab === 'resonance') simResonance.init();
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            ctx.strokeStyle = 'rgba(30, 41, 59, 0.32)';
+            ctx.lineWidth = 1;
+            const step = 40;
+            for (let x = step; x < appState.width; x += step) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, appState.height);
+                ctx.stroke();
+            }
+            for (let y = step; y < appState.height; y += step) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(appState.width, y);
+                ctx.stroke();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                if (appState.activeTab === 'top') simTop.update(dt);
+                if (appState.activeTab === 'sg') simSG.update(dt);
+                if (appState.activeTab === 'pauli') simPauli.update(dt);
+                if (appState.activeTab === 'resonance') simResonance.update(dt);
+            }
+
+            drawBackground();
+
+            if (appState.activeTab === 'top') simTop.draw();
+            if (appState.activeTab === 'sg') simSG.draw();
+            if (appState.activeTab === 'pauli') simPauli.draw();
+            if (appState.activeTab === 'resonance') simResonance.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simTop.init();
+            simSG.init();
+            simPauli.init();
+            simResonance.init();
+            switchTab('top');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

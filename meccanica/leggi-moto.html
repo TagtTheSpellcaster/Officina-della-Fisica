@@ -1,0 +1,1755 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Le Leggi del Moto — Laboratorio Interattivo</title>
+    <!-- Caricamento di Tailwind CSS per la struttura responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Le Leggi del Moto
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Esplora cinematica, moti rettilinei, principi della dinamica e diagrammi delle forze
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (Mobile) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Esperimenti -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="kinematics" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Posizione, Velocità, Accelerazione
+                </button>
+                <button data-tab="motions" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. MRU e MRUA a Confronto
+                </button>
+                <button data-tab="newton" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Le Tre Leggi di Newton
+                </button>
+                <button data-tab="forces" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Forza Risultante e Diagrammi
+                </button>
+            </nav>
+
+            <!-- Controlli globali (Desktop) -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Spiegazioni -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Posizione, Velocità e Accelerazione</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[55%] text-right">
+                        Imposta x₀, v₀, a e osserva il moto e i grafici orari
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[380px] sm:h-[460px] lg:h-[530px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa sta succedendo?" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa sta succedendo?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Curiosità scientifica reale -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LABORATORIO INTERATTIVO: LE LEGGI DEL MOTO
+     * Applicazione didattica a file singolo in italiano con simulazioni fisiche accurate.
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. COSTANTI FISICHE E RIFERIMENTI DOM
+        // =========================================================================
+        const G_ACCEL = 9.81; // Accelerazione di gravità (m/s^2)
+
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'kinematics', // 'kinematics' | 'motions' | 'newton' | 'forces'
+            paused: false,
+            width: 800,
+            height: 520,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0
+        };
+
+        // Funzione di utilità per disegnare vettori con punta a freccia ed etichetta
+        function drawVector(x1, y1, x2, y2, color, label, labelOffset = { x: 0, y: -10 }, dashed = false) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            if (len < 3) return;
+
+            const angle = Math.atan2(dy, dx);
+            const headLen = Math.min(11, Math.max(7, len * 0.25));
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = dashed ? 2.5 : 2.2;
+            if (dashed) ctx.setLineDash([5, 4]);
+
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2 - Math.cos(angle) * (headLen * 0.65), y2 - Math.sin(angle) * (headLen * 0.65));
+            ctx.stroke();
+
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(
+                x2 - headLen * Math.cos(angle - Math.PI / 6),
+                y2 - headLen * Math.sin(angle - Math.PI / 6)
+            );
+            ctx.lineTo(
+                x2 - headLen * Math.cos(angle + Math.PI / 6),
+                y2 - headLen * Math.sin(angle + Math.PI / 6)
+            );
+            ctx.closePath();
+            ctx.fill();
+
+            if (label) {
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                const mx = (x1 + x2) / 2 + labelOffset.x;
+                const my = (y1 + y2) / 2 + labelOffset.y;
+                ctx.fillText(label, mx, my);
+            }
+            ctx.restore();
+        }
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO LABORATORI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            kinematics: {
+                title: '1. Posizione, Velocità e Accelerazione',
+                hint: 'Regola x₀, v₀ e a, poi osserva la pista e i grafici orari sincronizzati',
+                heading: 'Cosa sta succedendo? Come cambiano posizione e velocità nel tempo',
+                body: `
+                    <p>La <strong>posizione x(t)</strong> indica dove si trova il carrello rispetto all'origine O (0 m). La <strong>velocità v(t)</strong> misura la rapidità con cui cambia la posizione nel tempo, mentre l'<strong>accelerazione a(t)</strong> misura quanto rapidamente varia la velocità.</p>
+                    <p>Prova a impostare una <strong>velocità iniziale positiva</strong> (v₀ > 0) e un'<strong>accelerazione negativa</strong> (a < 0): vedrai il carrello rallentare fino a fermarsi (punto di inversione, dove v = 0 e la curva x(t) raggiunge il massimo) per poi tornare indietro!</p>
+                `,
+                didYouKnow: 'In cinematica, il segno negativo dell\'accelerazione non significa sempre "frenare": un corpo frena solo quando il vettore velocità v e il vettore accelerazione a hanno versi opposti. Se entrambi sono negativi, il carrello accelera verso sinistra!'
+            },
+            motions: {
+                title: '2. MRU e MRUA a Confronto',
+                hint: 'Osserva i marcatori stroboscopici lasciati ogni secondo sulle due corsie',
+                heading: 'Cosa sta succedendo? Spazi uguali contro spazi che crescono',
+                body: `
+                    <p>Nella corsia superiore il veicolo si muove di <strong>Moto Rettilineo Uniforme (MRU)</strong>: la velocità v₁ è costante (a = 0) e la legge oraria è lineare: <strong>x₁(t) = v₁ · t</strong>. I marcatori lasciati ogni secondo sono perfettamente equidistanti.</p>
+                    <p>Nella corsia inferiore il veicolo si muove di <strong>Moto Rettilineo Uniformemente Accelerato (MRUA)</strong> partendo da fermo: <strong>x₂(t) = ½ · a₂ · t²</strong>. All'inizio resta indietro, ma poiché la sua velocità cresce continuamente (v₂ = a₂ · t), raggiunge e sorpassa il primo veicolo all'istante <strong>t = 2·v₁ / a₂</strong>.</p>
+                `,
+                didYouKnow: 'Galileo Galilei scoprì la legge del moto uniformemente accelerato facendo rotolare sfere di bronzo lungo piani inclinati e misurando il tempo con un orologio ad acqua. Scoprì così la "legge dei numeri dispari": in intervalli di tempo successivi uguali, gli spazi percorsi stanno tra loro come 1 : 3 : 5 : 7.'
+            },
+            newton: {
+                title: '3. Le Tre Leggi di Newton',
+                hint: 'Seleziona una delle tre leggi della dinamica e avvia l\'esperimento',
+                heading: 'Cosa sta succedendo? Le cause del movimento secondo Isaac Newton',
+                body: `
+                    <p><strong>1ª Legge (Inerzia):</strong> Un corpo mantiene il proprio stato di quiete o di moto rettilineo uniforme finché la forza risultante su di esso è nulla. Sul ghiaccio senza attrito (μ = 0), dopo l'impulso iniziale il blocco prosegue all'infinito a velocità costante.</p>
+                    <p><strong>2ª Legge (F = m · a):</strong> L'accelerazione è direttamente proporzionale alla forza risultante e inversamente proporzionale alla massa. <strong>3ª Legge (Azione e Reazione):</strong> Quando due masse si respingono, esercitano l'una sull'altra forze uguali in modulo e opposte in verso (F_AB = −F_BA).</p>
+                `,
+                didYouKnow: 'Quando cammini o un\'auto accelera sull\'asfalto, è proprio il terzo principio di Newton a spingerti in avanti: il piede o lo pneumatico spingono il terreno all\'indietro, e il terreno reagisce spingendo te in avanti con una forza uguale e contraria.'
+            },
+            forces: {
+                title: '4. Forza Risultante e Diagrammi delle Forze',
+                hint: 'Inclina il piano, modifica forza applicata e attrito per studiare F_ris = ΣF',
+                heading: 'Cosa sta succedendo? La somma vettoriale determina il moto',
+                body: `
+                    <p>Il <strong>diagramma di corpo libero</strong> isola il blocco mostrando tutte le forze che agiscono su di esso: la <strong>Forza Peso (P = m·g)</strong> verticale, la <strong>Reazione Vincolare (N)</strong> perpendicolare al piano, la <strong>Forza Applicata (F_app)</strong> e l'<strong>Attrito Radente (F_a)</strong> che si oppone al moto o alla tendenza al moto.</p>
+                    <p>Su un piano inclinato di angolo θ, il peso si scompone in <strong>P∥ = m·g·sin(θ)</strong> (parallela al piano) e <strong>P⊥ = m·g·cos(θ)</strong>. L'accelerazione lungo il piano dipende unicamente dalla <strong>Forza Risultante F_ris = ΣF</strong>.</p>
+                `,
+                didYouKnow: 'L\'attrito statico massimo (F_s,max = μ · N) è una forza "intelligente" e autoregolante: assume esattamente il valore necessario a mantenere fermo il corpo finché la spinta esterna non supera la soglia critica. Solo allora il blocco inizia a scivolare!'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO LABORATORI
+        // =========================================================================
+
+        // --- LABORATORIO 1: POSIZIONE, VELOCITÀ E ACCELERAZIONE ---
+        const simKinematics = {
+            x0: -10.0,     // Posizione iniziale (m) [-20 .. +20]
+            v0: 8.0,       // Velocità iniziale (m/s) [-15 .. +15]
+            a: -1.6,       // Accelerazione (m/s^2) [-5 .. +5]
+            t: 0,          // Tempo trascorso (s)
+            x: -10.0,      // Posizione istantanea (m)
+            v: 8.0,        // Velocità istantanea (m/s)
+            running: true,
+            maxTime: 14.0, // Durata finestra grafica (s)
+            history: [],   // Campionamento { t, x, v, a }
+            init() {
+                this.t = 0;
+                this.x = this.x0;
+                this.v = this.v0;
+                this.running = true;
+                this.history = [{ t: 0, x: this.x0, v: this.v0, a: this.a }];
+            },
+            update(dt) {
+                if (!this.running) return;
+                this.t += dt;
+                this.v = this.v0 + this.a * this.t;
+                this.x = this.x0 + this.v0 * this.t + 0.5 * this.a * this.t * this.t;
+
+                this.history.push({ t: this.t, x: this.x, v: this.v, a: this.a });
+
+                // Ferma se esce dai limiti della pista (-32 m .. +32 m) o supera maxTime
+                if (Math.abs(this.x) > 32 || this.t >= this.maxTime) {
+                    this.running = false;
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                // Divisione canvas: parte superiore = pista 1D (42%), parte inferiore = grafici orari (58%)
+                const trackAreaH = h * 0.42;
+                const trackY = trackAreaH * 0.56;
+                const trackLeft = w * 0.08;
+                const trackRight = w * 0.92;
+                const trackWidth = trackRight - trackLeft;
+                const minMeters = -30;
+                const maxMeters = 30;
+                const metersSpan = maxMeters - minMeters;
+
+                const mToPx = (m) => trackLeft + ((m - minMeters) / metersSpan) * trackWidth;
+
+                // Titolo sezione superiore
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Pista graduata unidimensionale (Origine O = 0 m)', trackLeft, 24);
+
+                // Righello e tacche metriche
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(trackLeft, trackY + 20);
+                ctx.lineTo(trackRight, trackY + 20);
+                ctx.stroke();
+
+                for (let m = minMeters; m <= maxMeters; m += 5) {
+                    const px = mToPx(m);
+                    const isOrigin = m === 0;
+                    const isMajor = m % 10 === 0;
+
+                    ctx.strokeStyle = isOrigin ? '#38bdf8' : 'rgba(148, 163, 184, 0.35)';
+                    ctx.lineWidth = isOrigin ? 2 : 1;
+                    ctx.beginPath();
+                    ctx.moveTo(px, trackY + 20);
+                    ctx.lineTo(px, trackY + 20 + (isMajor ? 10 : 6));
+                    ctx.stroke();
+
+                    if (isMajor) {
+                        ctx.fillStyle = isOrigin ? '#38bdf8' : '#94a3b8';
+                        ctx.font = isOrigin ? '600 11px "JetBrains Mono", monospace' : '10px "JetBrains Mono", monospace';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(`${m}m`, px, trackY + 42);
+                    }
+                }
+
+                // Segnaposto posizione iniziale x0
+                const x0Px = mToPx(this.x0);
+                ctx.strokeStyle = 'rgba(167, 139, 250, 0.45)';
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(x0Px, trackY - 26);
+                ctx.lineTo(x0Px, trackY + 20);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = '#a78bfa';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('x₀', x0Px, trackY - 31);
+
+                // Carrello sulla pista
+                const clampedX = Math.max(minMeters, Math.min(maxMeters, this.x));
+                const cartX = mToPx(clampedX);
+                const cartW = 44;
+                const cartH = 24;
+
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(cartX - cartW / 2, trackY - cartH + 14, cartW, cartH, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                // Ruote carrello
+                ctx.fillStyle = '#64748b';
+                ctx.beginPath();
+                ctx.arc(cartX - 13, trackY + 16, 4, 0, Math.PI * 2);
+                ctx.arc(cartX + 13, trackY + 16, 4, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Vettore Velocità v (Verde smeraldo) sopra il carrello
+                const vScale = 4.2;
+                if (Math.abs(this.v) > 0.15) {
+                    drawVector(
+                        cartX,
+                        trackY - 18,
+                        cartX + this.v * vScale,
+                        trackY - 18,
+                        '#34d399',
+                        `v = ${this.v.toFixed(1)} m/s`,
+                        { x: 0, y: -11 }
+                    );
+                }
+
+                // Vettore Accelerazione a (Ambra) ancora più in alto
+                const aScale = 11.0;
+                if (Math.abs(this.a) > 0.05) {
+                    drawVector(
+                        cartX,
+                        trackY - 42,
+                        cartX + this.a * aScale,
+                        trackY - 42,
+                        '#fbbf24',
+                        `a = ${this.a.toFixed(1)} m/s²`,
+                        { x: 0, y: -10 }
+                    );
+                }
+
+                // --- PARTE INFERIORE: GRAFICI SINCRONIZZATI x(t), v(t), a(t) ---
+                const graphTop = trackAreaH + 14;
+                const graphBot = h - 24;
+                const graphH = graphBot - graphTop;
+                const gap = 14;
+                const subW = (trackWidth - gap * 2) / 3;
+
+                this.drawTimeGraph(
+                    trackLeft,
+                    graphTop,
+                    subW,
+                    graphH,
+                    'Posizione x(t) [m]',
+                    '#38bdf8',
+                    -30,
+                    30,
+                    (pt) => pt.x
+                );
+
+                this.drawTimeGraph(
+                    trackLeft + subW + gap,
+                    graphTop,
+                    subW,
+                    graphH,
+                    'Velocità v(t) [m/s]',
+                    '#34d399',
+                    -25,
+                    25,
+                    (pt) => pt.v
+                );
+
+                this.drawTimeGraph(
+                    trackLeft + (subW + gap) * 2,
+                    graphTop,
+                    subW,
+                    graphH,
+                    'Accelerazione a(t) [m/s²]',
+                    '#fbbf24',
+                    -6,
+                    6,
+                    (pt) => pt.a
+                );
+            },
+            drawTimeGraph(gx, gy, gw, gh, title, color, minVal, maxVal, selector) {
+                // Box grafico
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.85)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(gx, gy, gw, gh, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                // Titolo grafico
+                ctx.fillStyle = color;
+                ctx.font = '600 10.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(title, gx + 10, gy + 16);
+
+                const plotLeft = gx + 10;
+                const plotRight = gx + gw - 10;
+                const plotTop = gy + 26;
+                const plotBot = gy + gh - 12;
+                const plotW = plotRight - plotLeft;
+                const plotH = plotBot - plotTop;
+
+                // Linea dello zero orizzontale
+                const zeroY = plotTop + (maxVal / (maxVal - minVal)) * plotH;
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(plotLeft, zeroY);
+                ctx.lineTo(plotRight, zeroY);
+                ctx.stroke();
+
+                if (this.history.length < 1) return;
+
+                // Curva temporale
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+
+                let lastPx = plotLeft;
+                let lastPy = zeroY;
+
+                for (let i = 0; i < this.history.length; i++) {
+                    const pt = this.history[i];
+                    const tx = plotLeft + Math.min(1, pt.t / this.maxTime) * plotW;
+                    const rawVal = selector(pt);
+                    const clampedVal = Math.max(minVal, Math.min(maxVal, rawVal));
+                    const ty = plotTop + ((maxVal - clampedVal) / (maxVal - minVal)) * plotH;
+
+                    if (i === 0) ctx.moveTo(tx, ty);
+                    else ctx.lineTo(tx, ty);
+
+                    lastPx = tx;
+                    lastPy = ty;
+                }
+                ctx.stroke();
+
+                // Punto corrente
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.arc(lastPx, lastPy, 3.8, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        };
+
+        // --- LABORATORIO 2: MRU E MRUA A CONFRONTO ---
+        const simMotions = {
+            v1: 10.0,           // Velocità costante MRU (m/s) [2 .. 20]
+            a2: 2.5,            // Accelerazione MRUA (m/s^2) [0.5 .. 6.0]
+            showStrobe: true,   // Marcatori ogni 1 secondo
+            t: 0,
+            x1: 0,
+            x2: 0,
+            v2: 0,
+            running: true,
+            trackMeters: 120,   // Lunghezza totale pista (m)
+            strobeMarkers1: [], // { t, x }
+            strobeMarkers2: [], // { t, x }
+            nextStrobeSec: 1,
+            overtakeTime: null,
+            overtakePos: null,
+            init() {
+                this.t = 0;
+                this.x1 = 0;
+                this.x2 = 0;
+                this.v2 = 0;
+                this.running = true;
+                this.strobeMarkers1 = [{ t: 0, x: 0 }];
+                this.strobeMarkers2 = [{ t: 0, x: 0 }];
+                this.nextStrobeSec = 1;
+                // Calcolo analitico istante di sorpasso: v1 * t = 0.5 * a2 * t^2 => t = 2 * v1 / a2
+                this.overtakeTime = (2 * this.v1) / this.a2;
+                this.overtakePos = this.v1 * this.overtakeTime;
+            },
+            update(dt) {
+                if (!this.running) return;
+                this.t += dt;
+                this.x1 = this.v1 * this.t;
+                this.v2 = this.a2 * this.t;
+                this.x2 = 0.5 * this.a2 * this.t * this.t;
+
+                while (this.t >= this.nextStrobeSec) {
+                    const sec = this.nextStrobeSec;
+                    const sx1 = this.v1 * sec;
+                    const sx2 = 0.5 * this.a2 * sec * sec;
+                    if (sx1 <= this.trackMeters) this.strobeMarkers1.push({ t: sec, x: sx1 });
+                    if (sx2 <= this.trackMeters) this.strobeMarkers2.push({ t: sec, x: sx2 });
+                    this.nextStrobeSec++;
+                }
+
+                if (this.x1 >= this.trackMeters && this.x2 >= this.trackMeters) {
+                    this.running = false;
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                const topLaneY = h * 0.27;
+                const botLaneY = h * 0.63;
+                const leftMargin = w * 0.08;
+                const rightMargin = w * 0.93;
+                const spanPx = rightMargin - leftMargin;
+
+                const mToPx = (m) => leftMargin + (Math.min(m, this.trackMeters) / this.trackMeters) * spanPx;
+
+                // Linea separatrice centrale
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.15)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(leftMargin, h * 0.45);
+                ctx.lineTo(rightMargin, h * 0.45);
+                ctx.stroke();
+
+                // Tacche metriche comuni (ogni 10 m)
+                for (let m = 0; m <= this.trackMeters; m += 10) {
+                    const px = mToPx(m);
+                    const isMajor = m % 20 === 0;
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+                    ctx.beginPath();
+                    ctx.moveTo(px, h * 0.14);
+                    ctx.lineTo(px, h * 0.77);
+                    ctx.stroke();
+
+                    if (isMajor) {
+                        ctx.fillStyle = '#64748b';
+                        ctx.font = '10px "JetBrains Mono", monospace';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(`${m}m`, px, h * 0.80);
+                    }
+                }
+
+                // Linea verticale del punto teorico di sorpasso (se rientra nei 120 m)
+                if (this.overtakePos !== null && this.overtakePos <= this.trackMeters) {
+                    const ovX = mToPx(this.overtakePos);
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.4)';
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(ovX, h * 0.14);
+                    ctx.lineTo(ovX, h * 0.77);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`Sorpasso (${this.overtakePos.toFixed(1)}m)`, ovX, h * 0.12);
+                }
+
+                // --- CORSIA SUPERIORE: MRU ---
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`1. Moto Rettilineo Uniforme (MRU): v₁ = ${this.v1.toFixed(1)} m/s costante, a = 0`, leftMargin, topLaneY - 36);
+
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(leftMargin, topLaneY + 16);
+                ctx.lineTo(rightMargin, topLaneY + 16);
+                ctx.stroke();
+
+                // Marcatori stroboscopici MRU
+                if (this.showStrobe) {
+                    this.strobeMarkers1.forEach(mk => {
+                        const mx = mToPx(mk.x);
+                        ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+                        ctx.beginPath();
+                        ctx.arc(mx, topLaneY + 16, 4, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.fillStyle = '#7dd3fc';
+                        ctx.font = '9.5px "JetBrains Mono", monospace';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(`${mk.t}s`, mx, topLaneY + 31);
+                    });
+                }
+
+                // Veicolo 1 (MRU)
+                const v1X = mToPx(this.x1);
+                this.drawVehicle(v1X, topLaneY, '#38bdf8', `x₁ = ${this.x1.toFixed(1)}m`);
+
+                // --- CORSIA INFERIORE: MRUA ---
+                ctx.fillStyle = '#34d399';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`2. Moto Rettilineo Uniformemente Accelerato (MRUA): v₀ = 0, a₂ = ${this.a2.toFixed(1)} m/s²`, leftMargin, botLaneY - 36);
+
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(leftMargin, botLaneY + 16);
+                ctx.lineTo(rightMargin, botLaneY + 16);
+                ctx.stroke();
+
+                // Marcatori stroboscopici MRUA
+                if (this.showStrobe) {
+                    this.strobeMarkers2.forEach(mk => {
+                        const mx = mToPx(mk.x);
+                        ctx.fillStyle = 'rgba(52, 211, 153, 0.35)';
+                        ctx.beginPath();
+                        ctx.arc(mx, botLaneY + 16, 4, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.fillStyle = '#6ee7b7';
+                        ctx.font = '9.5px "JetBrains Mono", monospace';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(`${mk.t}s`, mx, botLaneY + 31);
+                    });
+                }
+
+                // Veicolo 2 (MRUA)
+                const v2X = mToPx(this.x2);
+                this.drawVehicle(v2X, botLaneY, '#34d399', `x₂ = ${this.x2.toFixed(1)}m`);
+
+                // Riquadro riepilogo formule e sorpasso in basso
+                const cardW = Math.min(500, w * 0.88);
+                const cardH = 44;
+                const cardX = w * 0.5 - cardW / 2;
+                const cardY = h - cardH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(cardX, cardY, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#cbd5e1';
+                const ovText = this.overtakePos <= this.trackMeters
+                    ? `Sorpasso previsto a t = ${this.overtakeTime.toFixed(2)} s (x = ${this.overtakePos.toFixed(1)} m)`
+                    : `Sorpasso previsto a t = ${this.overtakeTime.toFixed(2)} s (oltre i 120 m della pista)`;
+                ctx.fillText(ovText, w * 0.5, cardY + 26);
+            },
+            drawVehicle(cx, cy, color, label) {
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(cx - 20, cy - 10, 40, 22, [5, 10, 4, 4]);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#64748b';
+                ctx.beginPath();
+                ctx.arc(cx - 11, cy + 14, 3.8, 0, Math.PI * 2);
+                ctx.arc(cx + 11, cy + 14, 3.8, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = color;
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(label, cx, cy - 17);
+            }
+        };
+
+        // --- LABORATORIO 3: LE TRE LEGGI DI NEWTON ---
+        const simNewton = {
+            mode: 'law1',         // 'law1' | 'law2' | 'law3'
+            // Parametri Legge 1 (Inerzia)
+            iceMode: true,        // true = mu = 0 (ghiaccio), false = mu = 0.25 (asfalto)
+            impulseTime: 0,       // Timer residuo impulso breve
+            // Parametri Legge 2 (F = m * a)
+            forceF: 40,           // Forza costante (N) [0 .. 100]
+            mass1: 8,             // Massa blocco (kg) [1 .. 20]
+            // Parametri Legge 3 (Azione e Reazione)
+            massA: 4,             // Massa blocco A (kg) [1 .. 20]
+            massB: 12,            // Massa blocco B (kg) [1 .. 20]
+            springForce: 60,      // Forza elastica di repulsione (N)
+            springTimer: 0,       // Durata contatto molla (s)
+            // Stato cinematico
+            x1: 0,
+            v1: 0,
+            a1: 0,
+            xA: -3.2,
+            vA: 0,
+            aA: 0,
+            xB: 3.2,
+            vB: 0,
+            aB: 0,
+            init() {
+                this.impulseTime = 0;
+                this.springTimer = 0;
+                this.x1 = -16;
+                this.v1 = 0;
+                this.a1 = 0;
+                this.xA = -2.4;
+                this.vA = 0;
+                this.aA = 0;
+                this.xB = 2.4;
+                this.vB = 0;
+                this.aB = 0;
+
+                if (this.mode === 'law1') {
+                    this.triggerImpulse();
+                } else if (this.mode === 'law3') {
+                    this.releaseSpring();
+                }
+            },
+            triggerImpulse() {
+                this.x1 = -18;
+                this.v1 = 0;
+                this.impulseTime = 0.45; // Impulso di 0.45 secondi
+            },
+            releaseSpring() {
+                this.xA = -2.4;
+                this.vA = 0;
+                this.aA = 0;
+                this.xB = 2.4;
+                this.vB = 0;
+                this.aB = 0;
+                this.springTimer = 0.55; // Spinta reciproca per 0.55 s
+            },
+            update(dt) {
+                if (this.mode === 'law1') {
+                    const m = 5.0; // kg
+                    let fNet = 0;
+                    if (this.impulseTime > 0) {
+                        fNet += 90; // Spinta iniziale
+                        this.impulseTime = Math.max(0, this.impulseTime - dt);
+                    }
+                    if (!this.iceMode && Math.abs(this.v1) > 0.01) {
+                        // Attrito dinamico opposto al moto
+                        const fFriction = 0.28 * m * G_ACCEL;
+                        fNet -= Math.sign(this.v1) * fFriction;
+                    }
+                    this.a1 = fNet / m;
+                    this.v1 += this.a1 * dt;
+                    if (!this.iceMode && this.impulseTime <= 0 && this.v1 < 0) {
+                        this.v1 = 0;
+                        this.a1 = 0;
+                    }
+                    this.x1 += this.v1 * dt;
+                    if (this.x1 > 22) {
+                        this.x1 = -22; // Ricircolo continuo per mostrare il moto perpetuo sul ghiaccio
+                    }
+                } else if (this.mode === 'law2') {
+                    this.a1 = this.forceF / this.mass1;
+                    this.v1 += this.a1 * dt;
+                    this.x1 += this.v1 * dt;
+                    if (this.x1 > 22) {
+                        this.x1 = -20;
+                        this.v1 = 0;
+                    }
+                } else if (this.mode === 'law3') {
+                    if (this.springTimer > 0) {
+                        this.aA = -this.springForce / this.massA;
+                        this.aB = +this.springForce / this.massB;
+                        this.springTimer = Math.max(0, this.springTimer - dt);
+                    } else {
+                        this.aA = 0;
+                        this.aB = 0;
+                    }
+                    this.vA += this.aA * dt;
+                    this.vB += this.aB * dt;
+                    this.xA += this.vA * dt;
+                    this.xB += this.vB * dt;
+
+                    if (this.xA < -22 || this.xB > 22) {
+                        // Mantiene i blocchi visibili ai bordi
+                        this.xA = Math.max(-22, this.xA);
+                        this.xB = Math.min(22, this.xB);
+                        if (this.xA <= -22) this.vA = 0;
+                        if (this.xB >= 22) this.vB = 0;
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const groundY = h * 0.62;
+                const leftX = w * 0.08;
+                const rightX = w * 0.92;
+                const spanX = rightX - leftX;
+
+                const mToPx = (m) => leftX + ((m + 24) / 48) * spanX;
+
+                // Superficie di appoggio
+                const isIce = this.mode === 'law1' && this.iceMode;
+                ctx.strokeStyle = isIce ? '#38bdf8' : '#33415c';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(leftX, groundY);
+                ctx.lineTo(rightX, groundY);
+                ctx.stroke();
+
+                // Tratteggio terreno
+                ctx.strokeStyle = isIce ? 'rgba(56, 189, 248, 0.25)' : 'rgba(148, 163, 184, 0.2)';
+                ctx.lineWidth = 1;
+                for (let x = leftX; x < rightX; x += 18) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, groundY);
+                    ctx.lineTo(x - 8, groundY + 10);
+                    ctx.stroke();
+                }
+
+                if (this.mode === 'law1' || this.mode === 'law2') {
+                    const m = this.mode === 'law1' ? 5 : this.mass1;
+                    const boxSize = 42 + m * 1.6;
+                    const cx = mToPx(this.x1);
+                    const cy = groundY - boxSize / 2;
+
+                    // Titolo legge attiva
+                    ctx.fillStyle = '#f1f5f9';
+                    ctx.font = '600 13px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    const titleTxt = this.mode === 'law1'
+                        ? (this.iceMode ? '1ª Legge di Newton: Ghiaccio senza attrito (μ = 0) → Velocità costante' : '1ª Legge di Newton: Superficie scabra (μ = 0,28) → L\'attrito frena il blocco')
+                        : `2ª Legge di Newton: F = m · a  →  a = ${this.forceF} N / ${this.mass1} kg = ${this.a1.toFixed(2)} m/s²`;
+                    ctx.fillText(titleTxt, w * 0.5, h * 0.14);
+
+                    // Blocco
+                    ctx.fillStyle = '#151c2a';
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.roundRect(cx - boxSize / 2, groundY - boxSize, boxSize, boxSize, 8);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = '600 12px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`${m} kg`, cx, cy + 4);
+
+                    // Vettori di forza e velocità
+                    if (this.mode === 'law1') {
+                        if (this.impulseTime > 0) {
+                            drawVector(cx + boxSize / 2, cy, cx + boxSize / 2 + 75, cy, '#fbbf24', 'F_impulso', { x: 0, y: -12 });
+                        } else if (!this.iceMode && this.v1 > 0.05) {
+                            drawVector(cx - boxSize / 2, cy, cx - boxSize / 2 - 55, cy, '#fb7185', 'F_attrito', { x: 0, y: -12 });
+                        }
+                        if (this.v1 > 0.05) {
+                            drawVector(cx, groundY - boxSize - 24, cx + this.v1 * 9, groundY - boxSize - 24, '#34d399', `v = ${this.v1.toFixed(1)} m/s`, { x: 0, y: -11 });
+                        }
+                    } else {
+                        // Legge 2: Forza F e Accelerazione a
+                        if (this.forceF > 0) {
+                            drawVector(cx + boxSize / 2, cy, cx + boxSize / 2 + this.forceF * 1.1, cy, '#fbbf24', `F = ${this.forceF} N`, { x: 0, y: -12 });
+                        }
+                        if (this.a1 > 0.05) {
+                            drawVector(cx, groundY - boxSize - 24, cx + this.a1 * 12, groundY - boxSize - 24, '#a78bfa', `a = ${this.a1.toFixed(2)} m/s²`, { x: 0, y: -11 });
+                        }
+                    }
+                } else {
+                    // --- LEGGE 3: AZIONE E REAZIONE (DUE MASSE A E B) ---
+                    ctx.fillStyle = '#f1f5f9';
+                    ctx.font = '600 13px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`3ª Legge di Newton: F_AB = −F_BA (Forze uguali e opposte, accelerazioni inverse alle masse)`, w * 0.5, h * 0.14);
+
+                    const sizeA = 38 + this.massA * 1.5;
+                    const sizeB = 38 + this.massB * 1.5;
+                    const cxA = mToPx(this.xA);
+                    const cxB = mToPx(this.xB);
+                    const cyA = groundY - sizeA / 2;
+                    const cyB = groundY - sizeB / 2;
+
+                    // Molla centrale durante la repulsione
+                    if (this.springTimer > 0) {
+                        const xStart = cxA + sizeA / 2;
+                        const xEnd = cxB - sizeB / 2;
+                        const coils = 8;
+                        ctx.strokeStyle = '#fbbf24';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(xStart, groundY - 22);
+                        for (let i = 1; i < coils; i++) {
+                            const sx = xStart + (i / coils) * (xEnd - xStart);
+                            const sy = groundY - 22 + (i % 2 === 0 ? -8 : 8);
+                            ctx.lineTo(sx, sy);
+                        }
+                        ctx.lineTo(xEnd, groundY - 22);
+                        ctx.stroke();
+                    }
+
+                    // Blocco A (Sinistra)
+                    ctx.fillStyle = '#151c2a';
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.roundRect(cxA - sizeA / 2, groundY - sizeA, sizeA, sizeA, 8);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`A: ${this.massA}kg`, cxA, cyA + 4);
+
+                    // Blocco B (Destra)
+                    ctx.fillStyle = '#151c2a';
+                    ctx.strokeStyle = '#a78bfa';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.roundRect(cxB - sizeB / 2, groundY - sizeB, sizeB, sizeB, 8);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#a78bfa';
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`B: ${this.massB}kg`, cxB, cyB + 4);
+
+                    // Vettori Azione e Reazione uguali in modulo e opposti in verso
+                    if (this.springTimer > 0) {
+                        const fLen = this.springForce * 1.15;
+                        drawVector(cxA - sizeA / 2, cyA, cxA - sizeA / 2 - fLen, cyA, '#fb7185', `F_BA = -${this.springForce} N`, { x: 0, y: -12 });
+                        drawVector(cxB + sizeB / 2, cyB, cxB + sizeB / 2 + fLen, cyB, '#fb7185', `F_AB = +${this.springForce} N`, { x: 0, y: -12 });
+                    }
+
+                    // Etichette velocità risultanti
+                    ctx.fillStyle = '#34d399';
+                    ctx.font = '11px "JetBrains Mono", monospace';
+                    ctx.fillText(`v_A = ${this.vA.toFixed(2)} m/s`, cxA, groundY + 24);
+                    ctx.fillText(`v_B = +${this.vB.toFixed(2)} m/s`, cxB, groundY + 24);
+                }
+            }
+        };
+
+        // --- LABORATORIO 4: FORZA RISULTANTE E DIAGRAMMI DELLE FORZE ---
+        const simForces = {
+            thetaDeg: 20,      // Angolo piano inclinato (gradi) [0 .. 45]
+            fApplied: 65,      // Forza applicata parallela al piano (N) [-150 .. +150]
+            mu: 0.25,          // Coefficiente d'attrito [0.00 .. 0.80]
+            mass: 10,          // Massa blocco (kg) [2 .. 20]
+            s: 0,              // Posizione lungo il piano (m) [-12 .. +12]
+            v: 0,              // Velocità lungo il piano (m/s)
+            init() {
+                this.s = 0;
+                this.v = 0;
+            },
+            computeDynamics() {
+                const rad = (this.thetaDeg * Math.PI) / 180;
+                const weight = this.mass * G_ACCEL;
+                const pPar = -weight * Math.sin(rad); // Componente peso verso il basso del piano (negativa)
+                const pPerp = weight * Math.cos(rad);
+                const normal = pPerp;
+                const maxStaticFriction = this.mu * normal;
+
+                // Forza motrice netta escluso l'attrito
+                const drivingForce = this.fApplied + pPar;
+
+                let friction = 0;
+                let fNet = 0;
+
+                if (Math.abs(this.v) < 0.02) {
+                    // Regime statico
+                    if (Math.abs(drivingForce) <= maxStaticFriction) {
+                        friction = -drivingForce;
+                        fNet = 0;
+                    } else {
+                        friction = -Math.sign(drivingForce) * maxStaticFriction;
+                        fNet = drivingForce + friction;
+                    }
+                } else {
+                    // Regime dinamico
+                    friction = -Math.sign(this.v) * maxStaticFriction;
+                    fNet = drivingForce + friction;
+                }
+
+                const accel = fNet / this.mass;
+                return { rad, weight, pPar, pPerp, normal, friction, fNet, accel };
+            },
+            update(dt) {
+                const dyn = this.computeDynamics();
+                if (Math.abs(dyn.fNet) < 0.01 && Math.abs(this.v) < 0.02) {
+                    this.v = 0;
+                    return;
+                }
+
+                const prevV = this.v;
+                this.v += dyn.accel * dt;
+
+                // Evita inversione spuria dovuta al passo discreto se l'attrito ferma il corpo
+                if (prevV !== 0 && Math.sign(prevV) !== Math.sign(this.v) && Math.abs(this.fApplied + dyn.pPar) <= this.mu * dyn.normal) {
+                    this.v = 0;
+                }
+
+                this.s += this.v * dt;
+                if (this.s > 11) {
+                    this.s = -11;
+                } else if (this.s < -11) {
+                    this.s = 11;
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const dyn = this.computeDynamics();
+
+                const centerX = w * 0.50;
+                const centerY = h * 0.56;
+                const planeLen = Math.min(w * 0.78, 560);
+
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                // Ruota di -thetaDeg in modo che la salita sia verso destra
+                ctx.rotate(-dyn.rad);
+
+                // Piano d'appoggio (inclinato o orizzontale)
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(-planeLen / 2, 0);
+                ctx.lineTo(planeLen / 2, 0);
+                ctx.stroke();
+
+                // Tratteggio sotto il piano
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+                ctx.lineWidth = 1;
+                for (let x = -planeLen / 2; x < planeLen / 2; x += 20) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, 0);
+                    ctx.lineTo(x - 8, 10);
+                    ctx.stroke();
+                }
+
+                // Posizione del blocco lungo il piano
+                const pxPerMeter = (planeLen * 0.75) / 22;
+                const blockX = this.s * pxPerMeter;
+                const blockW = 58;
+                const blockH = 42;
+                const blockCenterY = -blockH / 2;
+
+                // Blocco
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = '#e2e8f0';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(blockX - blockW / 2, -blockH, blockW, blockH, 7);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`${this.mass} kg`, blockX, blockCenterY + 4);
+
+                // --- DIAGRAMMA DI CORPO LIBERO (VETTORI DAL CENTRO DEL BLOCCO) ---
+                const fScale = 0.85; // Pixel per Newton
+
+                // 1. Reazione Vincolare N (perpendicolare al piano verso l'alto) - Verde smeraldo
+                const nLen = dyn.normal * fScale;
+                drawVector(blockX, blockCenterY, blockX, blockCenterY - nLen, '#34d399', `N = ${dyn.normal.toFixed(1)}N`, { x: 42, y: 0 });
+
+                // 2. Forza Applicata F_app (parallela al piano) - Ciano
+                if (Math.abs(this.fApplied) > 0.5) {
+                    const appLen = this.fApplied * fScale;
+                    drawVector(blockX, blockCenterY, blockX + appLen, blockCenterY, '#38bdf8', `F_app = ${this.fApplied.toFixed(0)}N`, { x: 0, y: -14 });
+                }
+
+                // 3. Forza d'Attrito F_a (parallela al piano) - Rosa
+                if (Math.abs(dyn.friction) > 0.5) {
+                    const fricLen = dyn.friction * fScale;
+                    drawVector(blockX, blockCenterY + 7, blockX + fricLen, blockCenterY + 7, '#fb7185', `F_a = ${dyn.friction.toFixed(1)}N`, { x: 0, y: 15 });
+                }
+
+                // 4. Forza Risultante F_ris = Sigma F (vettore evidenziato) - Viola brillante
+                if (Math.abs(dyn.fNet) > 0.5) {
+                    const netLen = dyn.fNet * fScale;
+                    drawVector(blockX, blockCenterY - 26, blockX + netLen, blockCenterY - 26, '#a78bfa', `F_ris = ${dyn.fNet.toFixed(1)}N`, { x: 0, y: -12 }, true);
+                }
+
+                // 5. Forza Peso P (verticale verso il basso nel sistema laboratorio!) - Ambra
+                const gx = Math.sin(-dyn.rad) * (dyn.weight * fScale);
+                const gy = Math.cos(-dyn.rad) * (dyn.weight * fScale);
+                drawVector(blockX, blockCenterY, blockX + gx, blockCenterY + gy, '#fbbf24', `P = ${dyn.weight.toFixed(1)}N`, { x: -42, y: 8 });
+
+                // Componenti tratteggiate del peso se theta > 0
+                if (this.thetaDeg > 0) {
+                    const pPerpLen = dyn.pPerp * fScale;
+                    const pParLen = dyn.pPar * fScale; // negativo
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+                    ctx.setLineDash([3, 3]);
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.moveTo(blockX, blockCenterY);
+                    ctx.lineTo(blockX, blockCenterY + pPerpLen);
+                    ctx.lineTo(blockX + pParLen, blockCenterY + pPerpLen);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                ctx.restore();
+
+                // Indicatore angolo theta in basso a sinistra del canvas
+                if (this.thetaDeg > 0) {
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(`Inclinazione piano: θ = ${this.thetaDeg}°`, 18, h - 18);
+                } else {
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'left';
+                    ctx.fillText('Piano orizzontale: θ = 0° (N = P)', 18, h - 18);
+                }
+
+                // Stato di equilibrio o accelerazione in alto
+                ctx.textAlign = 'center';
+                ctx.font = '600 12px Inter, sans-serif';
+                if (Math.abs(dyn.fNet) < 0.05 && Math.abs(this.v) < 0.02) {
+                    ctx.fillStyle = '#34d399';
+                    ctx.fillText('Equilibrio Statico: Forza Risultante ΣF = 0 N (Il blocco resta fermo)', w * 0.5, 28);
+                } else {
+                    ctx.fillStyle = '#a78bfa';
+                    ctx.fillText(`Moto Accelerato lungo il piano: F_ris = ${dyn.fNet.toFixed(1)} N → a = ${dyn.accel.toFixed(2)} m/s²`, w * 0.5, 28);
+                }
+            }
+        };
+
+        // =========================================================================
+        // 4. CONTROLLI DINAMICI E TELEMETRIA PER CIASCUNA SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'kinematics') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="kin-x0" class="font-medium text-slate-300">Posizione iniziale (x₀)</label>
+                            <span id="kin-x0-val" class="font-mono text-accent-violet">${simKinematics.x0.toFixed(1)} m</span>
+                        </div>
+                        <input id="kin-x0" type="range" min="-20" max="20" step="1" value="${simKinematics.x0}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="kin-v0" class="font-medium text-slate-300">Velocità iniziale (v₀)</label>
+                            <span id="kin-v0-val" class="font-mono text-accent-emerald">${simKinematics.v0.toFixed(1)} m/s</span>
+                        </div>
+                        <input id="kin-v0" type="range" min="-15" max="15" step="0.5" value="${simKinematics.v0}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="kin-a" class="font-medium text-slate-300">Accelerazione (a)</label>
+                            <span id="kin-a-val" class="font-mono text-accent-amber">${simKinematics.a.toFixed(1)} m/s²</span>
+                        </div>
+                        <input id="kin-a" type="range" min="-5" max="5" step="0.2" value="${simKinematics.a}" class="w-full">
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="kin-launch" class="w-full px-4 py-2.5 rounded-lg text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-accent-cyan transition">
+                            Avvia / Rilancia
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('kin-x0').addEventListener('input', (e) => {
+                    simKinematics.x0 = Number(e.target.value);
+                    document.getElementById('kin-x0-val').textContent = `${simKinematics.x0.toFixed(1)} m`;
+                    simKinematics.init();
+                });
+                document.getElementById('kin-v0').addEventListener('input', (e) => {
+                    simKinematics.v0 = Number(e.target.value);
+                    document.getElementById('kin-v0-val').textContent = `${simKinematics.v0.toFixed(1)} m/s`;
+                    simKinematics.init();
+                });
+                document.getElementById('kin-a').addEventListener('input', (e) => {
+                    simKinematics.a = Number(e.target.value);
+                    document.getElementById('kin-a-val').textContent = `${simKinematics.a.toFixed(1)} m/s²`;
+                    simKinematics.init();
+                });
+                document.getElementById('kin-launch').addEventListener('click', () => {
+                    simKinematics.init();
+                });
+            }
+
+            if (tab === 'motions') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="mot-v1" class="font-medium text-slate-300">Velocità MRU (v₁)</label>
+                            <span id="mot-v1-val" class="font-mono text-accent-cyan">${simMotions.v1.toFixed(1)} m/s</span>
+                        </div>
+                        <input id="mot-v1" type="range" min="2" max="20" step="0.5" value="${simMotions.v1}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="mot-a2" class="font-medium text-slate-300">Accelerazione MRUA (a₂)</label>
+                            <span id="mot-a2-val" class="font-mono text-accent-emerald">${simMotions.a2.toFixed(1)} m/s²</span>
+                        </div>
+                        <input id="mot-a2" type="range" min="0.5" max="6.0" step="0.1" value="${simMotions.a2}" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button id="mot-strobe" class="px-3 py-2.5 rounded-lg text-xs font-medium border transition ${simMotions.showStrobe ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                            Marcatori 1s: ${simMotions.showStrobe ? 'ON' : 'OFF'}
+                        </button>
+                        <button id="mot-launch" class="px-3 py-2.5 rounded-lg text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-accent-cyan transition">
+                            Avvia Gara / Confronto
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('mot-v1').addEventListener('input', (e) => {
+                    simMotions.v1 = Number(e.target.value);
+                    document.getElementById('mot-v1-val').textContent = `${simMotions.v1.toFixed(1)} m/s`;
+                    simMotions.init();
+                });
+                document.getElementById('mot-a2').addEventListener('input', (e) => {
+                    simMotions.a2 = Number(e.target.value);
+                    document.getElementById('mot-a2-val').textContent = `${simMotions.a2.toFixed(1)} m/s²`;
+                    simMotions.init();
+                });
+                document.getElementById('mot-strobe').addEventListener('click', () => {
+                    simMotions.showStrobe = !simMotions.showStrobe;
+                    renderControlsForTab('motions');
+                });
+                document.getElementById('mot-launch').addEventListener('click', () => {
+                    simMotions.init();
+                });
+            }
+
+            if (tab === 'newton') {
+                let extraControls = '';
+                if (simNewton.mode === 'law1') {
+                    extraControls = `
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-2">Condizione della superficie</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button id="n1-ice" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simNewton.iceMode ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                    Ghiaccio (μ = 0)
+                                </button>
+                                <button id="n1-rough" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${!simNewton.iceMode ? 'bg-rose-500/20 border-accent-rose text-rose-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                    Attrito (μ = 0,28)
+                                </button>
+                            </div>
+                        </div>
+                        <button id="n-action-btn" class="w-full px-4 py-2.5 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-accent-amber transition">
+                            Applica Impulso Iniziale
+                        </button>
+                    `;
+                } else if (simNewton.mode === 'law2') {
+                    extraControls = `
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="n2-force" class="font-medium text-slate-300">Forza applicata (F)</label>
+                                <span id="n2-force-val" class="font-mono text-accent-amber">${simNewton.forceF} N</span>
+                            </div>
+                            <input id="n2-force" type="range" min="0" max="100" step="5" value="${simNewton.forceF}" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="n2-mass" class="font-medium text-slate-300">Massa del blocco (m)</label>
+                                <span id="n2-mass-val" class="font-mono text-accent-cyan">${simNewton.mass1} kg</span>
+                            </div>
+                            <input id="n2-mass" type="range" min="1" max="20" step="1" value="${simNewton.mass1}" class="w-full">
+                        </div>
+                    `;
+                } else {
+                    extraControls = `
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="n3-massA" class="font-medium text-slate-300">Massa Corpo A (m_A)</label>
+                                <span id="n3-massA-val" class="font-mono text-accent-cyan">${simNewton.massA} kg</span>
+                            </div>
+                            <input id="n3-massA" type="range" min="1" max="20" step="1" value="${simNewton.massA}" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="n3-massB" class="font-medium text-slate-300">Massa Corpo B (m_B)</label>
+                                <span id="n3-massB-val" class="font-mono text-accent-violet">${simNewton.massB} kg</span>
+                            </div>
+                            <input id="n3-massB" type="range" min="1" max="20" step="1" value="${simNewton.massB}" class="w-full">
+                        </div>
+                        <button id="n-action-btn" class="w-full px-4 py-2.5 rounded-lg text-xs font-semibold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-accent-rose transition">
+                            Rilascia Molla (Azione / Reazione)
+                        </button>
+                    `;
+                }
+
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Principio della Dinamica</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button data-nmode="law1" class="nmode-btn px-2 py-2 rounded-lg text-xs font-medium border transition ${simNewton.mode === 'law1' ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                1ª Inerzia
+                            </button>
+                            <button data-nmode="law2" class="nmode-btn px-2 py-2 rounded-lg text-xs font-medium border transition ${simNewton.mode === 'law2' ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                2ª F = m·a
+                            </button>
+                            <button data-nmode="law3" class="nmode-btn px-2 py-2 rounded-lg text-xs font-medium border transition ${simNewton.mode === 'law3' ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                3ª Azione/Reaz.
+                            </button>
+                        </div>
+                    </div>
+                    ${extraControls}
+                `;
+
+                document.querySelectorAll('.nmode-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simNewton.mode = btn.dataset.nmode;
+                        simNewton.init();
+                        renderControlsForTab('newton');
+                    });
+                });
+
+                if (simNewton.mode === 'law1') {
+                    document.getElementById('n1-ice').addEventListener('click', () => {
+                        simNewton.iceMode = true;
+                        simNewton.init();
+                        renderControlsForTab('newton');
+                    });
+                    document.getElementById('n1-rough').addEventListener('click', () => {
+                        simNewton.iceMode = false;
+                        simNewton.init();
+                        renderControlsForTab('newton');
+                    });
+                    document.getElementById('n-action-btn').addEventListener('click', () => {
+                        simNewton.triggerImpulse();
+                    });
+                } else if (simNewton.mode === 'law2') {
+                    document.getElementById('n2-force').addEventListener('input', (e) => {
+                        simNewton.forceF = Number(e.target.value);
+                        document.getElementById('n2-force-val').textContent = `${simNewton.forceF} N`;
+                    });
+                    document.getElementById('n2-mass').addEventListener('input', (e) => {
+                        simNewton.mass1 = Number(e.target.value);
+                        document.getElementById('n2-mass-val').textContent = `${simNewton.mass1} kg`;
+                    });
+                } else {
+                    document.getElementById('n3-massA').addEventListener('input', (e) => {
+                        simNewton.massA = Number(e.target.value);
+                        document.getElementById('n3-massA-val').textContent = `${simNewton.massA} kg`;
+                        simNewton.releaseSpring();
+                    });
+                    document.getElementById('n3-massB').addEventListener('input', (e) => {
+                        simNewton.massB = Number(e.target.value);
+                        document.getElementById('n3-massB-val').textContent = `${simNewton.massB} kg`;
+                        simNewton.releaseSpring();
+                    });
+                    document.getElementById('n-action-btn').addEventListener('click', () => {
+                        simNewton.releaseSpring();
+                    });
+                }
+            }
+
+            if (tab === 'forces') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="f-theta" class="font-medium text-slate-300">Angolo piano inclinato (θ)</label>
+                            <span id="f-theta-val" class="font-mono text-accent-amber">${simForces.thetaDeg}°</span>
+                        </div>
+                        <input id="f-theta" type="range" min="0" max="45" step="1" value="${simForces.thetaDeg}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="f-app" class="font-medium text-slate-300">Forza applicata (F_app)</label>
+                            <span id="f-app-val" class="font-mono text-accent-cyan">${simForces.fApplied} N</span>
+                        </div>
+                        <input id="f-app" type="range" min="-150" max="150" step="5" value="${simForces.fApplied}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="f-mu" class="font-medium text-slate-300">Coefficiente d'attrito (μ)</label>
+                            <span id="f-mu-val" class="font-mono text-accent-rose">${simForces.mu.toFixed(2)}</span>
+                        </div>
+                        <input id="f-mu" type="range" min="0" max="0.80" step="0.05" value="${simForces.mu}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="f-mass" class="font-medium text-slate-300">Massa del blocco (m)</label>
+                            <span id="f-mass-val" class="font-mono text-slate-200">${simForces.mass} kg</span>
+                        </div>
+                        <input id="f-mass" type="range" min="2" max="20" step="1" value="${simForces.mass}" class="w-full">
+                    </div>
+                `;
+
+                document.getElementById('f-theta').addEventListener('input', (e) => {
+                    simForces.thetaDeg = Number(e.target.value);
+                    document.getElementById('f-theta-val').textContent = `${simForces.thetaDeg}°`;
+                });
+                document.getElementById('f-app').addEventListener('input', (e) => {
+                    simForces.fApplied = Number(e.target.value);
+                    document.getElementById('f-app-val').textContent = `${simForces.fApplied} N`;
+                });
+                document.getElementById('f-mu').addEventListener('input', (e) => {
+                    simForces.mu = Number(e.target.value);
+                    document.getElementById('f-mu-val').textContent = simForces.mu.toFixed(2);
+                });
+                document.getElementById('f-mass').addEventListener('input', (e) => {
+                    simForces.mass = Number(e.target.value);
+                    document.getElementById('f-mass-val').textContent = `${simForces.mass} kg`;
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+
+            if (tab === 'kinematics') {
+                ui.telemetryBar.innerHTML = `
+                    <span>t = <strong class="text-slate-100">${simKinematics.t.toFixed(2)} s</strong></span>
+                    <span>x = <strong class="text-sky-300">${simKinematics.x.toFixed(2)} m</strong></span>
+                    <span>v = <strong class="text-emerald-300">${simKinematics.v.toFixed(2)} m/s</strong></span>
+                    <span>a = <strong class="text-amber-300">${simKinematics.a.toFixed(2)} m/s²</strong></span>
+                `;
+            } else if (tab === 'motions') {
+                const ovStr = simMotions.overtakeTime ? `${simMotions.overtakeTime.toFixed(2)} s` : '—';
+                ui.telemetryBar.innerHTML = `
+                    <span>MRU x₁ = <strong class="text-sky-300">${simMotions.x1.toFixed(1)} m</strong></span>
+                    <span>MRUA x₂ = <strong class="text-emerald-300">${simMotions.x2.toFixed(1)} m</strong></span>
+                    <span>v₂ = <strong class="text-emerald-300">${simMotions.v2.toFixed(1)} m/s</strong></span>
+                    <span>Sorpasso: <strong class="text-amber-300">${ovStr}</strong></span>
+                `;
+            } else if (tab === 'newton') {
+                if (simNewton.mode === 'law1' || simNewton.mode === 'law2') {
+                    const m = simNewton.mode === 'law1' ? 5 : simNewton.mass1;
+                    const f = simNewton.mode === 'law1' ? (simNewton.impulseTime > 0 ? 90 : 0) : simNewton.forceF;
+                    ui.telemetryBar.innerHTML = `
+                        <span>Forza F = <strong class="text-amber-300">${f.toFixed(0)} N</strong></span>
+                        <span>Massa m = <strong class="text-sky-300">${m} kg</strong></span>
+                        <span>a = <strong class="text-violet-300">${simNewton.a1.toFixed(2)} m/s²</strong></span>
+                        <span>v = <strong class="text-emerald-300">${simNewton.v1.toFixed(2)} m/s</strong></span>
+                    `;
+                } else {
+                    const fActive = simNewton.springTimer > 0 ? simNewton.springForce : 0;
+                    ui.telemetryBar.innerHTML = `
+                        <span>|F_AB| = |F_BA| = <strong class="text-rose-300">${fActive} N</strong></span>
+                        <span>a_A = <strong class="text-sky-300">${simNewton.aA.toFixed(2)} m/s²</strong></span>
+                        <span>a_B = <strong class="text-violet-300">+${simNewton.aB.toFixed(2)} m/s²</strong></span>
+                    `;
+                }
+            } else if (tab === 'forces') {
+                const dyn = simForces.computeDynamics();
+                ui.telemetryBar.innerHTML = `
+                    <span>F_ris = <strong class="text-violet-300">${dyn.fNet.toFixed(1)} N</strong></span>
+                    <span>F_a = <strong class="text-rose-300">${dyn.friction.toFixed(1)} N</strong></span>
+                    <span>N = <strong class="text-emerald-300">${dyn.normal.toFixed(1)} N</strong></span>
+                    <span>a = <strong class="text-amber-300">${dyn.accel.toFixed(2)} m/s²</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            if (tabName === 'kinematics') simKinematics.init();
+            if (tabName === 'motions') simMotions.init();
+            if (tabName === 'newton') simNewton.init();
+            if (tabName === 'forces') simForces.init();
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+            if (appState.activeTab === 'kinematics') simKinematics.init();
+            if (appState.activeTab === 'motions') simMotions.init();
+            if (appState.activeTab === 'newton') simNewton.init();
+            if (appState.activeTab === 'forces') simForces.init();
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawLabGridBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            // Griglia millimetrata sobria ad alto contrasto
+            ctx.strokeStyle = 'rgba(33, 43, 64, 0.35)';
+            ctx.lineWidth = 1;
+            const step = 36;
+            for (let x = 0; x < appState.width; x += step) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, appState.height);
+                ctx.stroke();
+            }
+            for (let y = 0; y < appState.height; y += step) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(appState.width, y);
+                ctx.stroke();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                if (appState.activeTab === 'kinematics') simKinematics.update(dt);
+                if (appState.activeTab === 'motions') simMotions.update(dt);
+                if (appState.activeTab === 'newton') simNewton.update(dt);
+                if (appState.activeTab === 'forces') simForces.update(dt);
+            }
+
+            drawLabGridBackground();
+
+            if (appState.activeTab === 'kinematics') simKinematics.draw();
+            if (appState.activeTab === 'motions') simMotions.draw();
+            if (appState.activeTab === 'newton') simNewton.draw();
+            if (appState.activeTab === 'forces') simForces.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simKinematics.init();
+            simMotions.init();
+            simNewton.init();
+            simForces.init();
+            switchTab('kinematics');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,2137 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio di Campo Magnetico</title>
+    <!-- Caricamento di Tailwind CSS per il layout responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Laboratorio di Campo Magnetico
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Magneti dipolari, bussola virtuale, campo magnetico terrestre, filo rettilineo, spira e solenoide
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (Mobile) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Esperimenti -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="magnet" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Magneti e Bussola
+                </button>
+                <button data-tab="earth" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Campo Magnetico Terrestre
+                </button>
+                <button data-tab="wire" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Filo Rettilineo (Oersted)
+                </button>
+                <button data-tab="coil" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Spira e Solenoide
+                </button>
+            </nav>
+
+            <!-- Controlli globali (Desktop) -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Spiegazioni -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Magneti e Bussola</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[58%] text-right">
+                        Trascina il magnete o la bussola virtuale; usa i cursori per ruotare o spezzare il magnete
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[380px] sm:h-[470px] lg:h-[540px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa sta succedendo?" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa sta succedendo?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Curiosità scientifica reale -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LABORATORIO DI CAMPO MAGNETICO
+     * Applicazione didattica interattiva a file singolo in italiano.
+     * Calcoli fisici rigorosi nelle unità del Sistema Internazionale (T, mT, uT, A, cm, m).
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. COSTANTI FISICHE E FUNZIONI DI UTILITÀ
+        // =========================================================================
+        const MU_0 = 4 * Math.PI * 1e-7; // Permeabilità magnetica del vuoto (T * m / A)
+
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'magnet', // 'magnet' | 'earth' | 'wire' | 'coil'
+            paused: false,
+            width: 800,
+            height: 540,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0
+        };
+
+        // Formattazione numerica italiana con virgola decimale
+        function fmtIt(num, decimals = 2, showPlus = false) {
+            if (!Number.isFinite(num)) return '0';
+            const clean = Math.abs(num) < Math.pow(10, -decimals - 1) ? 0 : num;
+            const prefix = showPlus && clean > 0 ? '+' : '';
+            return prefix + clean.toFixed(decimals).replace('.', ',');
+        }
+
+        // Formatta automaticamente l'induzione magnetica B in mT o µT
+        function fmtTesla(teslaVal) {
+            const absT = Math.abs(teslaVal);
+            if (absT >= 1e-3) {
+                return `${fmtIt(teslaVal * 1e3, 2)} mT`;
+            }
+            return `${fmtIt(teslaVal * 1e6, 1)} µT`;
+        }
+
+        // Trasformazione metrica sul piano cartesiano (cm <-> pixel)
+        function getPlaneTransform() {
+            const w = appState.width;
+            const h = appState.height;
+            const cx = w * 0.5;
+            const cy = h * 0.48;
+            const pxPerCm = Math.min(w / 72, h / 48);
+            return {
+                cx,
+                cy,
+                pxPerCm,
+                toPxX: (xCm) => cx + xCm * pxPerCm,
+                toPxY: (yCm) => cy - yCm * pxPerCm,
+                toCmX: (px) => (px - cx) / pxPerCm,
+                toCmY: (py) => (cy - py) / pxPerCm
+            };
+        }
+
+        // Disegna la griglia metrica cartesiana di sfondo
+        function drawMetricGrid(tr) {
+            const w = appState.width;
+            const h = appState.height;
+
+            ctx.save();
+            ctx.strokeStyle = 'rgba(33, 43, 64, 0.35)';
+            ctx.lineWidth = 1;
+            const stepCm = 5;
+            const maxX = Math.ceil((w * 0.5) / tr.pxPerCm / stepCm) * stepCm;
+            const maxY = Math.ceil((h * 0.5) / tr.pxPerCm / stepCm) * stepCm;
+
+            for (let xm = -maxX; xm <= maxX; xm += stepCm) {
+                const px = tr.toPxX(xm);
+                ctx.beginPath();
+                ctx.moveTo(px, 0);
+                ctx.lineTo(px, h);
+                ctx.stroke();
+            }
+            for (let ym = -maxY; ym <= maxY; ym += stepCm) {
+                const py = tr.toPxY(ym);
+                ctx.beginPath();
+                ctx.moveTo(0, py);
+                ctx.lineTo(w, py);
+                ctx.stroke();
+            }
+
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(0, tr.cy);
+            ctx.lineTo(w, tr.cy);
+            ctx.moveTo(tr.cx, 0);
+            ctx.lineTo(tr.cx, h);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // Disegna un vettore con punta a freccia ed etichetta
+        function drawVector(x1, y1, x2, y2, color, label, labelOffset = { x: 0, y: -12 }, dashed = false) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            if (len < 3) return;
+
+            const angle = Math.atan2(dy, dx);
+            const headLen = Math.min(10, Math.max(6, len * 0.24));
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = dashed ? 2.0 : 2.4;
+            if (dashed) ctx.setLineDash([4, 4]);
+
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2 - Math.cos(angle) * (headLen * 0.65), y2 - Math.sin(angle) * (headLen * 0.65));
+            ctx.stroke();
+
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(
+                x2 - headLen * Math.cos(angle - Math.PI / 6),
+                y2 - headLen * Math.sin(angle - Math.PI / 6)
+            );
+            ctx.lineTo(
+                x2 - headLen * Math.cos(angle + Math.PI / 6),
+                y2 - headLen * Math.sin(angle + Math.PI / 6)
+            );
+            ctx.closePath();
+            ctx.fill();
+
+            if (label) {
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                const mx = (x1 + x2) / 2 + labelOffset.x;
+                const my = (y1 + y2) / 2 + labelOffset.y;
+                ctx.fillText(label, mx, my);
+            }
+            ctx.restore();
+        }
+
+        // Disegna una bussola virtuale realistica con ago Nord (rosa #fb7185) e Sud (ciano #38bdf8)
+        function drawCompass(px, py, radius, needleAngleCanvasRad, label = '') {
+            ctx.save();
+            // Cassa esterna
+            ctx.fillStyle = 'rgba(13, 17, 26, 0.94)';
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(px, py, radius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Tacche cardinali interne
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+            ctx.lineWidth = 1;
+            for (let k = 0; k < 8; k++) {
+                const a = (k * Math.PI) / 4;
+                ctx.beginPath();
+                ctx.moveTo(px + Math.cos(a) * (radius - 5), py + Math.sin(a) * (radius - 5));
+                ctx.lineTo(px + Math.cos(a) * (radius - 2), py + Math.sin(a) * (radius - 2));
+                ctx.stroke();
+            }
+
+            // Ago magnetico ruotato lungo B locale
+            ctx.translate(px, py);
+            ctx.rotate(needleAngleCanvasRad);
+
+            const needleLen = radius * 0.78;
+            const halfW = Math.max(3.5, radius * 0.16);
+
+            // Punta Nord (Rosa/Rosso)
+            ctx.fillStyle = '#fb7185';
+            ctx.beginPath();
+            ctx.moveTo(needleLen, 0);
+            ctx.lineTo(0, -halfW);
+            ctx.lineTo(0, halfW);
+            ctx.closePath();
+            ctx.fill();
+
+            // Punta Sud (Ciano)
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            ctx.moveTo(-needleLen, 0);
+            ctx.lineTo(0, -halfW);
+            ctx.lineTo(0, halfW);
+            ctx.closePath();
+            ctx.fill();
+
+            // Perno centrale
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath();
+            ctx.arc(0, 0, 2.8, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+
+            if (label) {
+                ctx.save();
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(label, px, py + radius + 14);
+                ctx.restore();
+            }
+        }
+
+        // Disegna una barra magnetica dipolare (metà Nord rosa, metà Sud ciano)
+        function drawBarMagnet(px, py, lengthPx, heightPx, angleCanvasRad, isSelected = false) {
+            ctx.save();
+            ctx.translate(px, py);
+            ctx.rotate(angleCanvasRad);
+
+            const halfL = lengthPx * 0.5;
+            const halfH = heightPx * 0.5;
+
+            // Ombra/alone
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+            ctx.shadowBlur = 12;
+
+            // Metà Sud (sinistra, -x) in Ciano
+            ctx.fillStyle = '#0284c7';
+            ctx.beginPath();
+            ctx.roundRect(-halfL, -halfH, halfL, heightPx, [6, 0, 0, 6]);
+            ctx.fill();
+
+            // Metà Nord (destra, +x) in Rosa/Rosso
+            ctx.fillStyle = '#e11d48';
+            ctx.beginPath();
+            ctx.roundRect(0, -halfH, halfL, heightPx, [0, 6, 6, 0]);
+            ctx.fill();
+
+            ctx.shadowBlur = 0;
+
+            // Bordo esterno
+            ctx.strokeStyle = isSelected ? '#fbbf24' : '#cbd5e1';
+            ctx.lineWidth = isSelected ? 2.4 : 1.5;
+            ctx.beginPath();
+            ctx.roundRect(-halfL, -halfH, lengthPx, heightPx, 6);
+            ctx.stroke();
+
+            // Linea di separazione centrale
+            ctx.strokeStyle = 'rgba(248, 250, 252, 0.45)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(0, -halfH);
+            ctx.lineTo(0, halfH);
+            ctx.stroke();
+
+            // Lettere S e N
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = '700 13px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('S', -halfL * 0.5, 0.5);
+            ctx.fillText('N', +halfL * 0.5, 0.5);
+
+            ctx.restore();
+        }
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO LABORATORI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            magnet: {
+                title: '1. Magneti e Bussola',
+                hint: 'Trascina il magnete o la bussola sul piano; prova a spezzare il magnete a metà',
+                heading: 'Cosa sta succedendo? Campo magnetico dipolare, linee chiuse e assenza di monopoli',
+                body: `
+                    <p>Ogni magnete possiede sempre due polarità inseparabili: un <strong>Polo Nord (N)</strong> e un <strong>Polo Sud (S)</strong>. Le <strong>linee di induzione magnetica B</strong> sono sempre <strong>linee chiuse</strong>: escono dal Polo Nord, attraversano lo spazio esterno entrando nel Polo Sud e proseguono all'interno del magnete da Sud a Nord.</p>
+                    <p>La <strong>bussola virtuale</strong> contiene un piccolo ago magnetico libero di ruotare: la punta <strong>Nord (rossa)</strong> dell'ago viene respinta dal Polo Nord del magnete e attratta dal Polo Sud, orientandosi lungo la tangente alle linee di campo. Se provi a <strong>spezzare il magnete a metà</strong>, non ottieni mai un polo Nord isolato ma <strong>due nuovi dipoli N–S completi</strong>.</p>
+                `,
+                didYouKnow: 'Nonostante decenni di ricerche sperimentali, in natura non è mai stato osservato un monopolo magnetico isolato. Anche scendendo fino alla scala atomica, ogni singolo elettrone possiede un momento di dipolo magnetico intrinseco (spin) con un proprio Polo Nord e Polo Sud.'
+            },
+            earth: {
+                title: '2. Campo Magnetico Terrestre',
+                hint: 'Sposta la latitudine dell\'esploratore dall\'Equatore ai Poli o attiva il magnete locale',
+                heading: 'Cosa sta succedendo? La geodinamo terrestre, l\'inversione dei poli e l\'inclinazione magnetica',
+                body: `
+                    <p>La Terra si comporta come un gigantesco magnete inclinato di circa <strong>11,5°</strong> rispetto all'asse di rotazione geografico. Poiché l'ago <strong>Nord</strong> di una bussola punta verso il Nord geografico e poli opposti si attraggono, in prossimità del <strong>Polo Nord Geografico</strong> si trova fisicamente il <strong>Polo Sud Magnetico</strong> della Terra!</p>
+                    <p>Spostando la <strong>latitudine</strong>, osserva come cambiano le componenti del campo <strong>B</strong> (circa <strong>25–65 µT</strong>): all'<strong>Equatore magnetico</strong> il campo è orizzontale (<strong>inclinazione I = 0°</strong>), alle latitudini italiane (<strong>~44° N</strong>) l'ago punta verso il basso di circa <strong>60°</strong>, mentre ai poli magnetici il campo è quasi verticale (<strong>I ≈ ±90°</strong>) e la bussola orizzontale perde direzionalità.</p>
+                `,
+                didYouKnow: 'Il campo magnetico terrestre è generato dai moti convettivi di ferro e nichel fusi nel nucleo esterno liquido della Terra (effetto geodinamo). Nel corso della storia geologica, il campo terrestre ha invertito più volte la propria polarità: l\'ultima inversione completa (Brunhes-Matuyama) avvenne circa 780.000 anni fa.'
+            },
+            wire: {
+                title: '3. Filo Rettilineo (Oersted)',
+                hint: 'Regola la corrente I, sposta la bussola attorno al filo o passa alla vista prospettica 3D',
+                heading: 'Cosa sta succedendo? Esperienza di Oersted, regola della mano destra e legge di Biot-Savart',
+                body: `
+                    <p>Nel 1820 Hans Christian Oersted scoprì che un <strong>filo percorso da corrente elettrica I</strong> genera nello spazio circostante un <strong>campo magnetico B</strong>, dimostrando il legame profondo tra elettricità e magnetismo.</p>
+                    <p>Le linee di induzione sono <strong>circonferenze concentriche</strong> perpendicolari al filo, il cui verso è dato dalla <strong>regola della mano destra</strong>: puntando il pollice nel verso della corrente convenzionale <strong>I</strong> (<strong>⊙</strong> uscente o <strong>⊗</strong> entrante), le dita si chiudono nel verso del campo <strong>B</strong>. Per la <strong>legge di Biot-Savart</strong>, l'intensità vale <strong>B = (μ₀ · I) / (2π · r)</strong>: è direttamente proporzionale a <strong>I</strong> e inversamente proporzionale alla distanza <strong>r</strong>.</p>
+                `,
+                didYouKnow: 'La scoperta di Oersted avvenne durante una dimostrazione universitaria a Copenaghen: avvicinando un filo percorso da corrente a una bussola posta sul tavolo, vide l\'ago deviare bruscamente fino a disporsi perpendicolarmente al filo, confutando l\'idea che le forze magnetiche potessero agire solo lungo la direzione del moto.'
+            },
+            coil: {
+                title: '4. Spira e Solenoide',
+                hint: 'Confronta Spira e Solenoide, regola spire N e corrente I, e sposta la sonda teslametro',
+                heading: 'Cosa sta succedendo? Dal campo della singola spira al campo uniforme del solenoide',
+                body: `
+                    <p>Avvolgendo un filo conduttore in una <strong>spira circolare</strong> di raggio <strong>R</strong>, i contributi magnetici di tutti gli elementi di corrente si sommano al centro dando <strong>B_spira = (μ₀ · I) / (2R)</strong>. Anche qui vale la <strong>regola della mano destra</strong>: avvolgendo le dita nel verso della corrente, il pollice indica il <strong>Polo Nord</strong> della spira.</p>
+                    <p>Affiancando <strong>N</strong> spire su una lunghezza <strong>L</strong> si ottiene un <strong>solenoide</strong>: all'interno i campi delle singole spire si rinforzano dando un <strong>campo quasi perfettamente uniforme</strong> lungo l'asse di intensità <strong>B_sol = μ₀ · (N / L) · I</strong>, mentre all'esterno il campo è molto debole e simile a quello di una barra magnetica.</p>
+                `,
+                didYouKnow: 'Negli scanner per Risonanza Magnetica (MRI) ospedalieri, un grande solenoide superconduttore raffreddato con elio liquido a −269 °C genera un campo magnetico uniforme di 1,5 T o 3 T (circa 50.000 volte più intenso del campo magnetico terrestre) senza alcuna dissipazione di energia per effetto Joule!'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO LABORATORI
+        // =========================================================================
+
+        // --- LABORATORIO 1: MAGNETI E BUSSOLA ---
+        const simMagnet = {
+            xCm: -4.0,
+            yCm: 0.0,
+            angleDeg: 0,           // Orientamento asse S -> N (gradi)
+            strengthFactor: 1.0,   // Moltiplicatore momento dipolare [0.2 .. 2.0]
+            splitMode: false,      // Se true, spezza il magnete in due dipoli completi
+            showMiniNeedles: false,
+            compassXCm: +11.0,
+            compassYCm: +7.0,
+            needleSmoothAngle: 0,
+            dragging: null,        // 'magnet' | 'compass' | null
+            init() {
+                this.xCm = -4.0;
+                this.yCm = 0.0;
+                this.angleDeg = 0;
+                this.strengthFactor = 1.0;
+                this.splitMode = false;
+                this.showMiniNeedles = false;
+                this.compassXCm = +11.0;
+                this.compassYCm = +7.0;
+                this.dragging = null;
+                const b0 = this.evaluateB(this.compassXCm, this.compassYCm);
+                this.needleSmoothAngle = Math.atan2(-b0.by, b0.bx);
+            },
+            // Restituisce l'elenco dei dipoli attivi (1 magnete intero oppure 2 magneti spezzati)
+            getDipoles() {
+                const rad = (this.angleDeg * Math.PI) / 180;
+                const ux = Math.cos(rad);
+                const uy = Math.sin(rad);
+                // Momento magnetico di riferimento calibrato affinché B a 10 cm sia ~15 mT
+                const baseMoment = 0.15 * this.strengthFactor; // A * m^2
+
+                if (!this.splitMode) {
+                    return [{
+                        xCm: this.xCm,
+                        yCm: this.yCm,
+                        angleDeg: this.angleDeg,
+                        halfLenCm: 5.5,
+                        moment: baseMoment
+                    }];
+                } else {
+                    const offsetCm = 4.6;
+                    return [
+                        {
+                            xCm: this.xCm - ux * offsetCm,
+                            yCm: this.yCm - uy * offsetCm,
+                            angleDeg: this.angleDeg,
+                            halfLenCm: 3.1,
+                            moment: baseMoment * 0.55
+                        },
+                        {
+                            xCm: this.xCm + ux * offsetCm,
+                            yCm: this.yCm + uy * offsetCm,
+                            angleDeg: this.angleDeg,
+                            halfLenCm: 3.1,
+                            moment: baseMoment * 0.55
+                        }
+                    ];
+                }
+            },
+            // Calcola il campo magnetico B = (Bx, By) in Tesla tramite modello a due poli (Coulomb magnetico)
+            // che riproduce fedelmente sia il campo vicino alle estremità sia il dipolo a distanza
+            evaluateB(xCm, yCm) {
+                const dipoles = this.getDipoles();
+                let bx = 0;
+                let by = 0;
+
+                for (let i = 0; i < dipoles.length; i++) {
+                    const d = dipoles[i];
+                    const rad = (d.angleDeg * Math.PI) / 180;
+                    const ux = Math.cos(rad);
+                    const uy = Math.sin(rad);
+                    const poleDistCm = d.halfLenCm * 0.82;
+
+                    const nxCm = d.xCm + ux * poleDistCm;
+                    const nyCm = d.yCm + uy * poleDistCm;
+                    const sxCm = d.xCm - ux * poleDistCm;
+                    const syCm = d.yCm - uy * poleDistCm;
+
+                    // Carica magnetica fittizia q_m = m / d_poli
+                    const qm = d.moment / ((2 * poleDistCm) / 100);
+                    const coeff = (MU_0 * qm) / (4 * Math.PI);
+
+                    // Contributo Polo Nord (uscente)
+                    const dxN = (xCm - nxCm) / 100;
+                    const dyN = (yCm - nyCm) / 100;
+                    const rN = Math.sqrt(dxN * dxN + dyN * dyN + 0.018 * 0.018);
+                    const fN = coeff / (rN * rN * rN);
+                    bx += fN * dxN;
+                    by += fN * dyN;
+
+                    // Contributo Polo Sud (entrante)
+                    const dxS = (xCm - sxCm) / 100;
+                    const dyS = (yCm - syCm) / 100;
+                    const rS = Math.sqrt(dxS * dxS + dyS * dyS + 0.018 * 0.018);
+                    const fS = -coeff / (rS * rS * rS);
+                    bx += fS * dxS;
+                    by += fS * dyS;
+                }
+
+                return { bx, by, bMag: Math.hypot(bx, by) };
+            },
+            update(dt) {
+                const bLocal = this.evaluateB(this.compassXCm, this.compassYCm);
+                if (bLocal.bMag > 1e-9) {
+                    const targetCanvasAngle = Math.atan2(-bLocal.by, bLocal.bx);
+                    let diff = targetCanvasAngle - this.needleSmoothAngle;
+                    while (diff > Math.PI) diff -= Math.PI * 2;
+                    while (diff < -Math.PI) diff += Math.PI * 2;
+                    this.needleSmoothAngle += diff * Math.min(1, dt * 14);
+                }
+            },
+            draw() {
+                const tr = getPlaneTransform();
+                drawMetricGrid(tr);
+
+                const dipoles = this.getDipoles();
+
+                // Griglia opzionale di mini-bussoline sullo sfondo
+                if (this.showMiniNeedles) {
+                    const maxX = Math.floor((appState.width * 0.45) / tr.pxPerCm);
+                    const maxY = Math.floor((appState.height * 0.43) / tr.pxPerCm);
+                    for (let xm = -maxX; xm <= maxX; xm += 5) {
+                        for (let ym = -maxY; ym <= maxY; ym += 5) {
+                            let insideMag = false;
+                            for (let d of dipoles) {
+                                if (Math.hypot(xm - d.xCm, ym - d.yCm) < d.halfLenCm + 1.4) {
+                                    insideMag = true;
+                                    break;
+                                }
+                            }
+                            if (insideMag) continue;
+                            const b = this.evaluateB(xm, ym);
+                            if (b.bMag < 1e-8) continue;
+                            const ang = Math.atan2(-b.by, b.bx);
+                            const px = tr.toPxX(xm);
+                            const py = tr.toPxY(ym);
+                            ctx.save();
+                            ctx.translate(px, py);
+                            ctx.rotate(ang);
+                            ctx.strokeStyle = 'rgba(251, 113, 133, 0.55)';
+                            ctx.lineWidth = 1.6;
+                            ctx.beginPath();
+                            ctx.moveTo(0, 0);
+                            ctx.lineTo(7, 0);
+                            ctx.stroke();
+                            ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+                            ctx.beginPath();
+                            ctx.moveTo(-7, 0);
+                            ctx.lineTo(0, 0);
+                            ctx.stroke();
+                            ctx.restore();
+                        }
+                    }
+                }
+
+                // Linee chiuse di induzione magnetica (uscenti da N ed entranti in S)
+                this.drawDipoleFieldLines(tr, dipoles);
+
+                // Disegno barra magnetica (o due barre spezzate)
+                dipoles.forEach(d => {
+                    const px = tr.toPxX(d.xCm);
+                    const py = tr.toPxY(d.yCm);
+                    const lenPx = d.halfLenCm * 2 * tr.pxPerCm;
+                    const hPx = 28;
+                    drawBarMagnet(px, py, lenPx, hPx, -(d.angleDeg * Math.PI) / 180, this.dragging === 'magnet');
+                });
+
+                // Bussola virtuale trascinabile
+                const cPx = tr.toPxX(this.compassXCm);
+                const cPy = tr.toPxY(this.compassYCm);
+                const bLocal = this.evaluateB(this.compassXCm, this.compassYCm);
+                const angleDegLocal = (Math.atan2(bLocal.by, bLocal.bx) * 180) / Math.PI;
+
+                drawCompass(cPx, cPy, 22, this.needleSmoothAngle, `B = ${fmtTesla(bLocal.bMag)}`);
+
+                // Scheda telemetrica in basso sul canvas
+                const cardW = Math.min(560, appState.width * 0.92);
+                const cardH = 36;
+                const cx = appState.width * 0.5 - cardW / 2;
+                const cy = appState.height - cardH - 10;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(cx, cy, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(
+                    `Sonda Bussola: |B| = ${fmtTesla(bLocal.bMag)}  |  Direzione = ${fmtIt(angleDegLocal, 1, true)}°  |  ${this.splitMode ? '2 Dipoli N-S' : '1 Dipolo N-S'}`,
+                    appState.width * 0.5,
+                    cy + 22
+                );
+            },
+            drawDipoleFieldLines(tr, dipoles) {
+                const maxXCm = (appState.width * 0.56) / tr.pxPerCm;
+                const maxYCm = (appState.height * 0.56) / tr.pxPerCm;
+                const dsCm = 0.5;
+
+                ctx.save();
+                dipoles.forEach(d => {
+                    const rad = (d.angleDeg * Math.PI) / 180;
+                    const ux = Math.cos(rad);
+                    const uy = Math.sin(rad);
+                    const nx = -uy;
+                    const ny = ux;
+
+                    const numLines = 11;
+                    for (let k = 0; k < numLines; k++) {
+                        const frac = (k / (numLines - 1)) * 2 - 1; // [-1 .. +1]
+                        let x = d.xCm + ux * (d.halfLenCm * 0.92) + nx * (frac * 1.15);
+                        let y = d.yCm + uy * (d.halfLenCm * 0.92) + ny * (frac * 1.15);
+
+                        const pts = [{ x: tr.toPxX(x), y: tr.toPxY(y) }];
+                        for (let step = 0; step < 260; step++) {
+                            const f1 = this.evaluateB(x, y);
+                            if (f1.bMag < 1e-9) break;
+                            const u1x = f1.bx / f1.bMag;
+                            const u1y = f1.by / f1.bMag;
+
+                            const f2 = this.evaluateB(x + 0.5 * dsCm * u1x, y + 0.5 * dsCm * u1y);
+                            if (f2.bMag < 1e-9) break;
+                            x += dsCm * (f2.bx / f2.bMag);
+                            y += dsCm * (f2.by / f2.bMag);
+                            pts.push({ x: tr.toPxX(x), y: tr.toPxY(y) });
+
+                            // Arresto quando rientra nel Polo Sud di un magnete
+                            let hitSouth = false;
+                            for (let target of dipoles) {
+                                const tRad = (target.angleDeg * Math.PI) / 180;
+                                const sX = target.xCm - Math.cos(tRad) * (target.halfLenCm * 0.85);
+                                const sY = target.yCm - Math.sin(tRad) * (target.halfLenCm * 0.85);
+                                if (step > 12 && Math.hypot(x - sX, y - sY) < 1.35) {
+                                    hitSouth = true;
+                                    break;
+                                }
+                            }
+                            if (hitSouth || Math.abs(x) > maxXCm || Math.abs(y) > maxYCm) break;
+                        }
+
+                        if (pts.length > 3) {
+                            ctx.strokeStyle = 'rgba(125, 211, 252, 0.55)';
+                            ctx.lineWidth = 1.4;
+                            ctx.beginPath();
+                            ctx.moveTo(pts[0].x, pts[0].y);
+                            for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+                            ctx.stroke();
+
+                            // Freccia direzionale N -> S
+                            const midIdx = Math.floor(pts.length * 0.45);
+                            if (midIdx > 1 && midIdx < pts.length - 1) {
+                                const ang = Math.atan2(pts[midIdx + 1].y - pts[midIdx - 1].y, pts[midIdx + 1].x - pts[midIdx - 1].x);
+                                const ax = pts[midIdx].x;
+                                const ay = pts[midIdx].y;
+                                ctx.fillStyle = '#38bdf8';
+                                ctx.beginPath();
+                                ctx.moveTo(ax + Math.cos(ang) * 4.5, ay + Math.sin(ang) * 4.5);
+                                ctx.lineTo(ax - 5 * Math.cos(ang - 0.55), ay - 5 * Math.sin(ang - 0.55));
+                                ctx.lineTo(ax - 5 * Math.cos(ang + 0.55), ay - 5 * Math.sin(ang + 0.55));
+                                ctx.closePath();
+                                ctx.fill();
+                            }
+                        }
+                    }
+
+                    // Linee interne di chiusura S -> N dentro la barra
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+                    ctx.setLineDash([3, 3]);
+                    [-0.55, 0, 0.55].forEach(off => {
+                        const xStart = d.xCm - ux * (d.halfLenCm * 0.82) + nx * off;
+                        const yStart = d.yCm - uy * (d.halfLenCm * 0.82) + ny * off;
+                        const xEnd = d.xCm + ux * (d.halfLenCm * 0.82) + nx * off;
+                        const yEnd = d.yCm + uy * (d.halfLenCm * 0.82) + ny * off;
+                        ctx.beginPath();
+                        ctx.moveTo(tr.toPxX(xStart), tr.toPxY(yStart));
+                        ctx.lineTo(tr.toPxX(xEnd), tr.toPxY(yEnd));
+                        ctx.stroke();
+                    });
+                    ctx.setLineDash([]);
+                });
+                ctx.restore();
+            },
+            handlePointer(clientX, clientY, isDown) {
+                if (appState.activeTab !== 'magnet') return;
+                const rect = canvas.getBoundingClientRect();
+                const px = clientX - rect.left;
+                const py = clientY - rect.top;
+                const tr = getPlaneTransform();
+
+                if (isDown) {
+                    if (Math.hypot(px - tr.toPxX(this.compassXCm), py - tr.toPxY(this.compassYCm)) < 28) {
+                        this.dragging = 'compass';
+                    } else if (Math.hypot(px - tr.toPxX(this.xCm), py - tr.toPxY(this.yCm)) < 54) {
+                        this.dragging = 'magnet';
+                    }
+                } else if (this.dragging) {
+                    const xCm = Math.max(-28, Math.min(28, Number(tr.toCmX(px).toFixed(1))));
+                    const yCm = Math.max(-18, Math.min(18, Number(tr.toCmY(py).toFixed(1))));
+                    if (this.dragging === 'compass') {
+                        this.compassXCm = xCm;
+                        this.compassYCm = yCm;
+                    } else {
+                        this.xCm = xCm;
+                        this.yCm = yCm;
+                    }
+                }
+            }
+        };
+
+        // --- LABORATORIO 2: CAMPO MAGNETICO TERRESTRE ---
+        const simEarth = {
+            latitudeDeg: 44,       // Latitudine geografica dell'esploratore [-90 .. +90] (44° N = Italia)
+            tiltDeg: 11.5,         // Inclinazione asse dipolo magnetico rispetto all'asse geografico
+            localDisturbance: false, // Simula un magnete locale vicino alla bussola
+            init() {
+                this.latitudeDeg = 44;
+                this.tiltDeg = 11.5;
+                this.localDisturbance = false;
+            },
+            // Modello dipolare del campo magnetico terrestre B_eq ≈ 31 µT (B_poli ≈ 62 µT)
+            getMetrics() {
+                const magLatDeg = Math.max(-90, Math.min(90, this.latitudeDeg + this.tiltDeg * 0.65));
+                const magLatRad = (magLatDeg * Math.PI) / 180;
+                const bEqMicroT = 31.2;
+
+                // Componente orizzontale Bh = Beq * cos(lambda_m) e verticale Bv = 2 * Beq * sin(lambda_m)
+                let bh = bEqMicroT * Math.cos(magLatRad);
+                let bv = 2 * bEqMicroT * Math.sin(magLatRad);
+
+                // Se attivo un disturbo magnetico locale (es. calamita vicina), aggiunge 45 µT trasversali
+                let deflectionDeg = 0;
+                if (this.localDisturbance) {
+                    const bLocal = 45.0;
+                    deflectionDeg = (Math.atan2(bLocal, Math.max(2, bh)) * 180) / Math.PI;
+                    bh = Math.hypot(bh, bLocal);
+                }
+
+                const bTot = Math.hypot(bh, bv);
+                const inclinationDeg = (Math.atan2(bv, Math.max(0.01, bh)) * 180) / Math.PI;
+                return { magLatDeg, bh, bv, bTot, inclinationDeg, deflectionDeg };
+            },
+            update() {
+                // Aggiornamento istantaneo
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const m = this.getMetrics();
+
+                const cx = w * 0.44;
+                const cy = h * 0.50;
+                const rEarth = Math.min(w * 0.25, h * 0.34);
+
+                // 1) Linee della magnetosfera terrestre (dipolo inclinato di tiltDeg)
+                const tiltRad = (this.tiltDeg * Math.PI) / 180;
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(tiltRad);
+
+                // Lobi dipolari r = R_max * cos^2(lambda)
+                [1.45, 1.95, 2.55, 3.25].forEach(lShell => {
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.38)';
+                    ctx.lineWidth = 1.4;
+                    [-1, 1].forEach(side => {
+                        ctx.beginPath();
+                        for (let i = -72; i <= 72; i += 3) {
+                            const lam = (i * Math.PI) / 180;
+                            const r = rEarth * lShell * Math.cos(lam) * Math.cos(lam);
+                            if (r < rEarth * 0.96) continue;
+                            const px = side * r * Math.cos(lam);
+                            const py = -r * Math.sin(lam);
+                            if (i === -72) ctx.moveTo(px, py);
+                            else ctx.lineTo(px, py);
+                        }
+                        ctx.stroke();
+
+                        // Freccia direzionale all'equatore (dal Sud Geografico / Nord Magnetico verso il Nord Geografico / Sud Magnetico)
+                        const eqX = side * rEarth * lShell;
+                        ctx.fillStyle = '#38bdf8';
+                        ctx.beginPath();
+                        ctx.moveTo(eqX, -6);
+                        ctx.lineTo(eqX - 4.5, 4);
+                        ctx.lineTo(eqX + 4.5, 4);
+                        ctx.closePath();
+                        ctx.fill();
+                    });
+                });
+
+                // Piccolo magnete interno rappresentativo (con S in alto e N in basso!)
+                drawBarMagnet(0, 0, rEarth * 0.72, 20, Math.PI / 2, false);
+                ctx.restore();
+
+                // 2) Globo terrestre (crosta, mantello e nucleo fluido geodinamo)
+                ctx.save();
+                const earthGrad = ctx.createRadialGradient(cx - rEarth * 0.25, cy - rEarth * 0.25, rEarth * 0.1, cx, cy, rEarth);
+                earthGrad.addColorStop(0, 'rgba(30, 58, 138, 0.45)');
+                earthGrad.addColorStop(0.75, 'rgba(15, 23, 42, 0.65)');
+                earthGrad.addColorStop(1, 'rgba(56, 189, 248, 0.25)');
+                ctx.fillStyle = earthGrad;
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(cx, cy, rEarth, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Nucleo esterno fluido (geodinamo)
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.4)';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.arc(cx, cy, rEarth * 0.52, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Asse di rotazione geografico verticale
+                ctx.strokeStyle = 'rgba(226, 232, 240, 0.5)';
+                ctx.setLineDash([5, 4]);
+                ctx.beginPath();
+                ctx.moveTo(cx, cy - rEarth - 28);
+                ctx.lineTo(cx, cy + rEarth + 28);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Equatore geografico
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.beginPath();
+                ctx.moveTo(cx - rEarth, cy);
+                ctx.lineTo(cx + rEarth, cy);
+                ctx.stroke();
+
+                // Etichette Poli Geografici vs Poli Magnetici
+                ctx.font = '700 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillText('Polo Nord Geografico', cx, cy - rEarth - 36);
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText('(Polo SUD Magnetico)', cx + 46, cy - rEarth - 16);
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillText('Polo Sud Geografico', cx, cy + rEarth + 42);
+                ctx.fillStyle = '#fb7185';
+                ctx.fillText('(Polo NORD Magnetico)', cx - 46, cy + rEarth + 22);
+                ctx.restore();
+
+                // 3) Posizione dell'esploratore alla latitudine scelta sulla superficie
+                const latRad = (this.latitudeDeg * Math.PI) / 180;
+                const expX = cx + rEarth * Math.cos(latRad);
+                const expY = cy - rEarth * Math.sin(latRad);
+
+                ctx.save();
+                ctx.fillStyle = '#fbbf24';
+                ctx.strokeStyle = '#07090e';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(expX, expY, 6.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+
+                // 4) Pannello strumenti dell'esploratore a destra (Inclinometro verticale + Bussola orizzontale)
+                const panelW = Math.min(220, w * 0.34);
+                const panelX = w - panelW - 14;
+                const panelY = 18;
+                const panelH = h - 36;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(panelX, panelY, panelW, panelH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '700 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Stazione Magnetica Locale', panelX + panelW * 0.5, panelY + 22);
+
+                // Inclinometro (mostra l'angolo I rispetto all'orizzonte locale)
+                const incY = panelY + panelH * 0.30;
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(panelX + 26, incY);
+                ctx.lineTo(panelX + panelW - 26, incY);
+                ctx.stroke();
+
+                drawCompass(panelX + panelW * 0.5, incY, 34, (m.inclinationDeg * Math.PI) / 180, `Inclinazione I = ${fmtIt(m.inclinationDeg, 1, true)}°`);
+
+                // Bussola orizzontale (punta a Nord = alto, salvo disturbo magnetico locale)
+                const compY = panelY + panelH * 0.68;
+                const compAngle = -Math.PI / 2 + (m.deflectionDeg * Math.PI) / 180;
+                drawCompass(panelX + panelW * 0.5, compY, 34, compAngle, this.localDisturbance ? `Deviazione +${fmtIt(m.deflectionDeg, 0)}°!` : 'Bussola -> Nord');
+
+                // Dati numerici in basso nel pannello
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.fillText(`B_h = ${fmtIt(m.bh, 1)} µT | B_v = ${fmtIt(m.bv, 1)} µT`, panelX + panelW * 0.5, panelY + panelH - 14);
+            }
+        };
+
+        // --- LABORATORIO 3: FILO RETTILINEO (ESPERIENZA DI OERSTED E BIOT-SAVART) ---
+        const simWire = {
+            currentA: 10.0,        // Corrente nel filo (A) [-20 .. +20]
+            viewMode: 'top',       // 'top' (Sezione trasversale) | '3d' (Vista prospettica 3D)
+            probeDistCm: 6.0,      // Distanza radiale della sonda/bussola dal filo (cm) [2 .. 16]
+            probeAngleDeg: 35,     // Angolo della sonda attorno al filo (gradi)
+            draggingProbe: false,
+            init() {
+                this.currentA = 10.0;
+                this.viewMode = 'top';
+                this.probeDistCm = 6.0;
+                this.probeAngleDeg = 35;
+                this.draggingProbe = false;
+            },
+            // B(r) = (mu0 * |I|) / (2 * pi * r) in Tesla
+            computeBAtDist(rCm) {
+                const rMeters = Math.max(0.015, rCm / 100);
+                return (MU_0 * Math.abs(this.currentA)) / (2 * Math.PI * rMeters);
+            },
+            update() {
+                // Aggiornamento istantaneo
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                // Sezione sinistra (54%): Vista del filo rettilineo e bussola
+                const leftW = w * 0.54;
+                const cx = leftW * 0.5;
+                const cy = h * 0.49;
+                const pxPerCm = Math.min(leftW / 36, h / 36);
+
+                if (this.viewMode === 'top') {
+                    this.drawTopView(cx, cy, pxPerCm);
+                } else {
+                    this.draw3DPerspectiveView(cx, cy, pxPerCm);
+                }
+
+                // Sezione destra (46%): Grafico cartesiano B(r) = mu0 * I / (2 * pi * r)
+                this.drawBiotSavartPlot(leftW + 6, 22, w - leftW - 20, h - 44);
+            },
+            drawTopView(cx, cy, pxPerCm) {
+                const absI = Math.abs(this.currentA);
+                const dirSign = Math.sign(this.currentA); // +1 = uscente (antiorario), -1 = entrante (orario)
+
+                // Titolo vista
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Sezione Trasversale (Piano perpendicolare al filo)', cx, 20);
+
+                // Circonferenze concentriche di induzione magnetica (spaziatura proporzionale al flusso -> r cresce esponenzialmente / densità ~ 1/r)
+                if (absI > 0.2) {
+                    const numRings = Math.max(3, Math.min(8, Math.round(absI / 2.5)));
+                    for (let k = 1; k <= numRings; k++) {
+                        // Densità di linee ~ 1/r => r_k = r_0 * exp(k / scale)
+                        const rCm = 2.4 * Math.exp((k - 1) * 0.34);
+                        const rPx = rCm * pxPerCm;
+                        if (rPx > Math.min(cx - 14, cy - 28)) break;
+
+                        ctx.strokeStyle = 'rgba(56, 189, 248, 0.42)';
+                        ctx.lineWidth = 1.4;
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, rPx, 0, Math.PI * 2);
+                        ctx.stroke();
+
+                        // Frecce tangenziali lungo le circonferenze (Regola mano destra)
+                        [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2].forEach(ang => {
+                            const ax = cx + Math.cos(ang) * rPx;
+                            const ay = cy - Math.sin(ang) * rPx;
+                            // Verso tangenziale: antiorario (-sin, -cos in canvas) se dirSign > 0
+                            const tangAngle = Math.atan2(-dirSign * Math.cos(ang), -dirSign * Math.sin(ang));
+                            ctx.fillStyle = '#38bdf8';
+                            ctx.beginPath();
+                            ctx.moveTo(ax + Math.cos(tangAngle) * 4.5, ay + Math.sin(tangAngle) * 4.5);
+                            ctx.lineTo(ax - 5 * Math.cos(tangAngle - 0.55), ay - 5 * Math.sin(tangAngle - 0.55));
+                            ctx.lineTo(ax - 5 * Math.cos(tangAngle + 0.55), ay - 5 * Math.sin(tangAngle + 0.55));
+                            ctx.closePath();
+                            ctx.fill();
+                        });
+                    }
+                }
+
+                // Sezione del filo al centro: simbolo Oersted ⊙ (uscente) o ⊗ (entrante)
+                const rWire = 15;
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = absI > 0.1 ? '#fbbf24' : '#64748b';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.arc(cx, cy, rWire, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                if (dirSign > 0) {
+                    // Punto centrale ⊙ (corrente uscente verso l'osservatore)
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 4.2, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (dirSign < 0) {
+                    // Croce ⊗ (corrente entrante nello schermo)
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    ctx.moveTo(cx - 7, cy - 7);
+                    ctx.lineTo(cx + 7, cy + 7);
+                    ctx.moveTo(cx + 7, cy - 7);
+                    ctx.lineTo(cx - 7, cy + 7);
+                    ctx.stroke();
+                }
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                const dirLabel = dirSign > 0 ? 'I uscente (⊙)' : (dirSign < 0 ? 'I entrante (⊗)' : 'I = 0 A');
+                ctx.fillText(dirLabel, cx, cy + rWire + 14);
+
+                // Bussola / Sonda trascinabile a distanza r = probeDistCm
+                const pRad = (this.probeAngleDeg * Math.PI) / 180;
+                const probeX = cx + Math.cos(pRad) * (this.probeDistCm * pxPerCm);
+                const probeY = cy - Math.sin(pRad) * (this.probeDistCm * pxPerCm);
+
+                // Raggio r tratteggiato
+                ctx.strokeStyle = 'rgba(226, 232, 240, 0.35)';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(probeX, probeY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                const bVal = this.computeBAtDist(this.probeDistCm);
+                const needleAngle = absI > 0.1
+                    ? Math.atan2(-dirSign * Math.cos(pRad), -dirSign * Math.sin(pRad))
+                    : -Math.PI / 2;
+
+                drawCompass(probeX, probeY, 19, needleAngle, `r=${fmtIt(this.probeDistCm, 1)}cm`);
+
+                // Vettore tangenziale B applicato alla sonda
+                if (absI > 0.2) {
+                    const vecLen = Math.min(72, Math.max(22, (bVal * 1e6) * 0.6));
+                    drawVector(
+                        probeX,
+                        probeY,
+                        probeX + Math.cos(needleAngle) * vecLen,
+                        probeY + Math.sin(needleAngle) * vecLen,
+                        '#34d399',
+                        `B=${fmtTesla(bVal)}`,
+                        { x: 0, y: -14 }
+                    );
+                }
+            },
+            draw3DPerspectiveView(cx, cy, pxPerCm) {
+                const absI = Math.abs(this.currentA);
+                const dirSign = Math.sign(this.currentA);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Vista Prospettica 3D (Filo verticale e anelli B)', cx, 20);
+
+                // Parte posteriore degli anelli ellittici (dietro al filo)
+                if (absI > 0.2) {
+                    [4, 8, 12].forEach(rCm => {
+                        const rx = rCm * pxPerCm;
+                        const ry = rx * 0.34;
+                        ctx.strokeStyle = 'rgba(56, 189, 248, 0.32)';
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath();
+                        ctx.ellipse(cx, cy, rx, ry, 0, Math.PI, Math.PI * 2);
+                        ctx.stroke();
+                    });
+                }
+
+                // Filo conduttore verticale 3D
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.moveTo(cx, 42);
+                ctx.lineTo(cx, appState.height - 32);
+                ctx.stroke();
+
+                // Freccia verso della corrente I lungo il filo
+                if (absI > 0.2) {
+                    if (dirSign > 0) {
+                        drawVector(cx + 16, cy + 55, cx + 16, cy - 55, '#fbbf24', `I = +${fmtIt(this.currentA, 1)} A (↑)`, { x: 48, y: 0 });
+                    } else {
+                        drawVector(cx + 16, cy - 55, cx + 16, cy + 55, '#fbbf24', `I = ${fmtIt(this.currentA, 1)} A (↓)`, { x: 48, y: 0 });
+                    }
+                }
+
+                // Parte anteriore degli anelli ellittici (davanti al filo)
+                if (absI > 0.2) {
+                    [4, 8, 12].forEach(rCm => {
+                        const rx = rCm * pxPerCm;
+                        const ry = rx * 0.34;
+                        ctx.strokeStyle = 'rgba(56, 189, 248, 0.72)';
+                        ctx.lineWidth = 1.8;
+                        ctx.beginPath();
+                        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI);
+                        ctx.stroke();
+
+                        // Freccia frontale secondo regola mano destra
+                        const fDir = dirSign > 0 ? 1 : -1; // Pollice su -> davanti va verso destra (+1)
+                        ctx.fillStyle = '#38bdf8';
+                        ctx.beginPath();
+                        ctx.moveTo(cx + fDir * 6, cy + ry);
+                        ctx.lineTo(cx - fDir * 4, cy + ry - 4.5);
+                        ctx.lineTo(cx - fDir * 4, cy + ry + 4.5);
+                        ctx.closePath();
+                        ctx.fill();
+                    });
+                }
+
+                // Sonda di misura sul piano orizzontale prospettico
+                const pRad = (this.probeAngleDeg * Math.PI) / 180;
+                const probeX = cx + Math.cos(pRad) * (this.probeDistCm * pxPerCm);
+                const probeY = cy + Math.sin(pRad) * (this.probeDistCm * pxPerCm * 0.34);
+                const bVal = this.computeBAtDist(this.probeDistCm);
+
+                ctx.fillStyle = '#34d399';
+                ctx.strokeStyle = '#07090e';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(probeX, probeY, 7, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#34d399';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`r = ${fmtIt(this.probeDistCm, 1)} cm → B = ${fmtTesla(bVal)}`, probeX, probeY + 18);
+            },
+            drawBiotSavartPlot(gx, gy, gw, gh) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(gx, gy, gw, gh, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Legge di Biot-Savart: B(r) = μ₀·|I| / (2π·r)', gx + 14, gy + 20);
+
+                const pLeft = gx + 46;
+                const pRight = gx + gw - 16;
+                const pTop = gy + 38;
+                const pBot = gy + gh - 34;
+                const pW = pRight - pLeft;
+                const pH = pBot - pTop;
+
+                // Assi r (2..16 cm) e B (0..200 µT)
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(pLeft, pTop);
+                ctx.lineTo(pLeft, pBot);
+                ctx.lineTo(pRight, pBot);
+                ctx.stroke();
+
+                const minR = 2;
+                const maxR = 16;
+                const maxBMicroT = 200;
+
+                ctx.fillStyle = '#64748b';
+                ctx.font = '9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                [2, 6, 10, 14].forEach(rTick => {
+                    const px = pLeft + ((rTick - minR) / (maxR - minR)) * pW;
+                    ctx.fillText(`${rTick}cm`, px, pBot + 14);
+                });
+                ctx.textAlign = 'right';
+                [50, 100, 150, 200].forEach(bTick => {
+                    const py = pBot - (bTick / maxBMicroT) * pH;
+                    ctx.fillText(`${bTick}µT`, pLeft - 6, py + 3);
+                });
+
+                // Curva iperbolica B(r) ~ 1/r
+                if (Math.abs(this.currentA) > 0.1) {
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 2.3;
+                    ctx.beginPath();
+                    const steps = 60;
+                    let started = false;
+                    for (let i = 0; i <= steps; i++) {
+                        const rCm = minR + (i / steps) * (maxR - minR);
+                        const bMicroT = this.computeBAtDist(rCm) * 1e6;
+                        const px = pLeft + ((rCm - minR) / (maxR - minR)) * pW;
+                        const py = pBot - Math.min(1, bMicroT / maxBMicroT) * pH;
+                        if (!started) {
+                            ctx.moveTo(px, py);
+                            started = true;
+                        } else {
+                            ctx.lineTo(px, py);
+                        }
+                    }
+                    ctx.stroke();
+                }
+
+                // Punto corrente della sonda sul grafico
+                const curBMicroT = this.computeBAtDist(this.probeDistCm) * 1e6;
+                const curPx = pLeft + ((this.probeDistCm - minR) / (maxR - minR)) * pW;
+                const curPy = pBot - Math.min(1, curBMicroT / maxBMicroT) * pH;
+
+                ctx.strokeStyle = 'rgba(52, 211, 153, 0.5)';
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(curPx, pBot);
+                ctx.lineTo(curPx, curPy);
+                ctx.lineTo(pLeft, curPy);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#34d399';
+                ctx.beginPath();
+                ctx.arc(curPx, curPy, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#34d399';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(`r = ${fmtIt(this.probeDistCm, 1)} cm → B = ${fmtIt(curBMicroT, 1)} µT`, pLeft + 6, pTop + 14);
+            },
+            handlePointer(clientX, clientY, isDown) {
+                if (appState.activeTab !== 'wire') return;
+                const rect = canvas.getBoundingClientRect();
+                const px = clientX - rect.left;
+                const py = clientY - rect.top;
+
+                const leftW = appState.width * 0.54;
+                const cx = leftW * 0.5;
+                const cy = appState.height * 0.49;
+                const pxPerCm = Math.min(leftW / 36, appState.height / 36);
+
+                if (isDown) {
+                    if (px < leftW) {
+                        this.draggingProbe = true;
+                    }
+                }
+                if (this.draggingProbe && px < leftW) {
+                    const dxCm = (px - cx) / pxPerCm;
+                    const dyCm = this.viewMode === 'top' ? (cy - py) / pxPerCm : (py - cy) / (pxPerCm * 0.34);
+                    const r = Math.max(2.0, Math.min(15.5, Number(Math.hypot(dxCm, dyCm).toFixed(1))));
+                    this.probeDistCm = r;
+                    this.probeAngleDeg = Math.round((Math.atan2(dyCm, dxCm) * 180) / Math.PI);
+
+                    const rSlider = document.getElementById('wir-r');
+                    const rVal = document.getElementById('wir-r-val');
+                    if (rSlider) rSlider.value = this.probeDistCm;
+                    if (rVal) rVal.textContent = `${fmtIt(this.probeDistCm, 1)} cm`;
+                }
+            }
+        };
+
+        // --- LABORATORIO 4: SPIRA E SOLENOIDE ---
+        const simCoil = {
+            mode: 'solenoid',      // 'loop' (Singola Spira) | 'solenoid' (Solenoide Cilindrico)
+            turnsN: 25,            // Numero di spire N [5 .. 60]
+            lengthCm: 16.0,        // Lunghezza solenoide L (cm) [8 .. 24]
+            radiusCm: 4.5,         // Raggio spira/solenoide R (cm) [2 .. 7]
+            currentA: 8.0,         // Corrente elettrica I (A) [-15 .. +15]
+            probeXCm: 0.0,         // Posizione assiale della sonda teslametro (cm) [-22 .. +22]
+            probeYCm: 0.0,         // Posizione radiale della sonda (cm) [-14 .. +14]
+            draggingProbe: false,
+            init() {
+                this.mode = 'solenoid';
+                this.turnsN = 25;
+                this.lengthCm = 16.0;
+                this.radiusCm = 4.5;
+                this.currentA = 8.0;
+                this.probeXCm = 0.0;
+                this.probeYCm = 0.0;
+                this.draggingProbe = false;
+            },
+            // Calcola il campo magnetico B = (Bx, By) in Tesla integrando i singoli anelli di corrente (Biot-Savart 2D assialsimmetrico)
+            // e confronta con le formule analitiche ideali B_spira e B_solenoide
+            getMetrics() {
+                const I = this.currentA;
+                const R_m = this.radiusCm / 100;
+                const L_m = this.lengthCm / 100;
+
+                // Formula analitica al centro della singola spira: B_spira = mu0 * |I| / (2 * R)
+                const bLoopCenterT = (MU_0 * Math.abs(I)) / (2 * R_m);
+                // Formula analitica ideale all'interno del solenoide: B_sol = mu0 * (N / L) * |I|
+                const bSolenoidIdealT = (MU_0 * (this.turnsN / L_m) * Math.abs(I));
+
+                // Campo locale alla posizione della sonda (probeXCm, probeYCm)
+                const bLocal = this.evaluateBAt(this.probeXCm, this.probeYCm);
+                return { bLoopCenterT, bSolenoidIdealT, bLocal };
+            },
+            evaluateBAt(xCm, yCm) {
+                const I = this.currentA;
+                if (Math.abs(I) < 0.05) return { bx: 0, by: 0, bMag: 0 };
+
+                const N = this.mode === 'loop' ? 1 : this.turnsN;
+                const halfLCm = this.mode === 'loop' ? 0 : this.lengthCm * 0.5;
+                const R = this.radiusCm;
+
+                let bx = 0;
+                let by = 0;
+
+                // Somma dei contributi dei fili superiore (y = +R) e inferiore (y = -R) di ciascuna spira
+                // Calibrata per coincidere esattamente con B_spira = mu0*I/(2R) e B_sol = mu0*(N/L)*I sull'asse
+                for (let k = 0; k < N; k++) {
+                    const xLoop = N === 1 ? 0 : -halfLCm + (k / (N - 1)) * (2 * halfLCm);
+                    const dxCm = xCm - xLoop;
+
+                    // Filo superiore (y = +R) e inferiore (y = -R) con regolarizzazione r_core = 0.7 cm
+                    const dyTop = yCm - R;
+                    const rTopSq = dxCm * dxCm + dyTop * dyTop + 0.55;
+                    const dyBot = yCm + R;
+                    const rBotSq = dxCm * dxCm + dyBot * dyBot + 0.55;
+
+                    // Contributo 2D Biot-Savart: filo superiore corrente uscente (+I) -> B = (-dy, dx)/r^2;
+                    // filo inferiore corrente entrante (-I) -> B = (+dy, -dx)/r^2
+                    const normFactor = (MU_0 * I * (R / 100)) / (2 * Math.PI);
+                    bx += normFactor * (-dyTop / (rTopSq * 1e-4) + dyBot / (rBotSq * 1e-4)) * 0.5;
+                    by += normFactor * (dxCm / (rTopSq * 1e-4) - dxCm / (rBotSq * 1e-4)) * 0.5;
+                }
+
+                // Riscalatura esatta sul valore analitico centrale sull'asse
+                const bCenterSim = Math.abs(this.evaluateRawAxisCenter());
+                const targetCenter = this.mode === 'loop'
+                    ? (MU_0 * Math.abs(I)) / (2 * (R / 100))
+                    : (MU_0 * (N / (this.lengthCm / 100)) * Math.abs(I));
+                const scale = bCenterSim > 1e-12 ? (targetCenter / bCenterSim) : 1;
+
+                bx *= scale;
+                by *= scale;
+                return { bx, by, bMag: Math.hypot(bx, by) };
+            },
+            evaluateRawAxisCenter() {
+                const I = this.currentA;
+                const N = this.mode === 'loop' ? 1 : this.turnsN;
+                const halfLCm = this.mode === 'loop' ? 0 : this.lengthCm * 0.5;
+                const R = this.radiusCm;
+                let bx = 0;
+                for (let k = 0; k < N; k++) {
+                    const xLoop = N === 1 ? 0 : -halfLCm + (k / (N - 1)) * (2 * halfLCm);
+                    const rSq = xLoop * xLoop + R * R + 0.55;
+                    const normFactor = (MU_0 * I * (R / 100)) / (2 * Math.PI);
+                    bx += normFactor * (R / (rSq * 1e-4));
+                }
+                return bx;
+            },
+            update() {
+                // Aggiornamento istantaneo
+            },
+            draw() {
+                const tr = getPlaneTransform();
+                drawMetricGrid(tr);
+
+                const m = this.getMetrics();
+                const absI = Math.abs(this.currentA);
+                const dirSign = Math.sign(this.currentA);
+
+                const N = this.mode === 'loop' ? 1 : this.turnsN;
+                const halfLCm = this.mode === 'loop' ? 0 : this.lengthCm * 0.5;
+                const rPx = this.radiusCm * tr.pxPerCm;
+
+                // 1) Linee del campo magnetico B generate dalla corrente
+                if (absI > 0.2) {
+                    this.drawCoilFieldLines(tr, halfLCm);
+                }
+
+                // 2) Sezione trasversale delle spire (fili superiori ⊙ / ⊗ e fili inferiori opposti)
+                const visualTurns = this.mode === 'loop' ? 1 : Math.min(24, Math.max(5, Math.round(N * 0.5)));
+                for (let k = 0; k < visualTurns; k++) {
+                    const xCm = visualTurns === 1 ? 0 : -halfLCm + (k / (visualTurns - 1)) * (2 * halfLCm);
+                    const px = tr.toPxX(xCm);
+                    const pyTop = tr.toPxY(+this.radiusCm);
+                    const pyBot = tr.toPxY(-this.radiusCm);
+
+                    // Avvolgimento posteriore tratteggiato
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(px, pyTop);
+                    ctx.lineTo(px, pyBot);
+                    ctx.stroke();
+
+                    // Sezione filo superiore (⊙ se I > 0 -> Polo Nord a destra; ⊗ se I < 0 -> Polo Nord a sinistra)
+                    this.drawWireCrossSection(px, pyTop, dirSign >= 0);
+                    // Sezione filo inferiore (opposta)
+                    this.drawWireCrossSection(px, pyBot, dirSign < 0);
+                }
+
+                // 3) Indicatori di polarità magnetica N / S alle estremità della bobina (Regola mano destra)
+                if (absI > 0.2) {
+                    const leftEndPx = tr.toPxX(-halfLCm - 2.6);
+                    const rightEndPx = tr.toPxX(+halfLCm + 2.6);
+                    const axisY = tr.cy;
+
+                    ctx.font = '700 13px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+
+                    if (dirSign > 0) {
+                        // Campo interno verso destra (+x) -> Destra = Polo Nord, Sinistra = Polo Sud
+                        ctx.fillStyle = '#38bdf8';
+                        ctx.fillText('S', leftEndPx, axisY - rPx - 14);
+                        ctx.fillStyle = '#fb7185';
+                        ctx.fillText('N', rightEndPx, axisY - rPx - 14);
+                    } else {
+                        ctx.fillStyle = '#fb7185';
+                        ctx.fillText('N', leftEndPx, axisY - rPx - 14);
+                        ctx.fillStyle = '#38bdf8';
+                        ctx.fillText('S', rightEndPx, axisY - rPx - 14);
+                    }
+                }
+
+                // 4) Sonda Teslametro trascinabile dentro e fuori la bobina
+                const sPx = tr.toPxX(this.probeXCm);
+                const sPy = tr.toPxY(this.probeYCm);
+
+                ctx.save();
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.arc(sPx, sPy, 10, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#34d399';
+                ctx.font = '700 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('B', sPx, sPy + 0.5);
+                ctx.restore();
+
+                if (m.bLocal.bMag > 1e-6) {
+                    const vecLen = Math.min(75, Math.max(20, Math.sqrt(m.bLocal.bMag * 1e3) * 28));
+                    const ang = Math.atan2(-m.bLocal.by, m.bLocal.bx);
+                    drawVector(
+                        sPx,
+                        sPy,
+                        sPx + Math.cos(ang) * vecLen,
+                        sPy + Math.sin(ang) * vecLen,
+                        '#34d399',
+                        fmtTesla(m.bLocal.bMag),
+                        { x: 0, y: -14 }
+                    );
+                }
+
+                // 5) Scheda di confronto Spira vs Solenoide in basso sul canvas
+                const cardW = Math.min(590, appState.width * 0.94);
+                const cardH = 38;
+                const cx = appState.width * 0.5 - cardW / 2;
+                const cy = appState.height - cardH - 10;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(cx, cy, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(
+                    `B_spira = ${fmtTesla(m.bLoopCenterT)}  |  B_solenoide (N=${this.turnsN}) = ${fmtTesla(m.bSolenoidIdealT)}  |  Sonda = ${fmtTesla(m.bLocal.bMag)}`,
+                    appState.width * 0.5,
+                    cy + 23
+                );
+            },
+            drawWireCrossSection(px, py, isOutOfPage) {
+                ctx.save();
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.arc(px, py, 5.2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                if (isOutOfPage) {
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.beginPath();
+                    ctx.arc(px, py, 2.0, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.moveTo(px - 2.6, py - 2.6);
+                    ctx.lineTo(px + 2.6, py + 2.6);
+                    ctx.moveTo(px + 2.6, py - 2.6);
+                    ctx.lineTo(px - 2.6, py + 2.6);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            },
+            drawCoilFieldLines(tr, halfLCm) {
+                const maxXCm = (appState.width * 0.55) / tr.pxPerCm;
+                const maxYCm = (appState.height * 0.55) / tr.pxPerCm;
+                const dsCm = 0.55;
+                const yOffsets = [-0.72, -0.36, 0, 0.36, 0.72].map(f => f * this.radiusCm);
+
+                ctx.save();
+                yOffsets.forEach(y0 => {
+                    // Traccia avanti (+1) e indietro (-1) partendo dal centro x = 0 della bobina
+                    const ptsForward = [];
+                    const ptsBackward = [];
+
+                    [1, -1].forEach(dir => {
+                        let x = 0;
+                        let y = y0;
+                        const arr = dir === 1 ? ptsForward : ptsBackward;
+                        for (let step = 0; step < 210; step++) {
+                            const f1 = this.evaluateBAt(x, y);
+                            if (f1.bMag < 1e-8) break;
+                            const u1x = (dir * f1.bx) / f1.bMag;
+                            const u1y = (dir * f1.by) / f1.bMag;
+
+                            const f2 = this.evaluateBAt(x + 0.5 * dsCm * u1x, y + 0.5 * dsCm * u1y);
+                            if (f2.bMag < 1e-8) break;
+                            x += dsCm * ((dir * f2.bx) / f2.bMag);
+                            y += dsCm * ((dir * f2.by) / f2.bMag);
+
+                            arr.push({ x: tr.toPxX(x), y: tr.toPxY(y) });
+                            if (step > 15 && Math.hypot(x, y - y0) < 0.8) break;
+                            if (Math.abs(x) > maxXCm || Math.abs(y) > maxYCm) break;
+                        }
+                    });
+
+                    const fullPts = ptsBackward.reverse().concat([{ x: tr.toPxX(0), y: tr.toPxY(y0) }], ptsForward);
+                    if (fullPts.length > 4) {
+                        ctx.strokeStyle = 'rgba(56, 189, 248, 0.58)';
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath();
+                        ctx.moveTo(fullPts[0].x, fullPts[0].y);
+                        for (let i = 1; i < fullPts.length; i++) ctx.lineTo(fullPts[i].x, fullPts[i].y);
+                        ctx.stroke();
+
+                        // Freccia direzionale centrale (mostra il campo uniforme interno)
+                        const midIdx = Math.floor(fullPts.length * 0.5);
+                        if (midIdx > 1 && midIdx < fullPts.length - 1) {
+                            const ang = Math.atan2(fullPts[midIdx + 1].y - fullPts[midIdx - 1].y, fullPts[midIdx + 1].x - fullPts[midIdx - 1].x);
+                            const ax = fullPts[midIdx].x;
+                            const ay = fullPts[midIdx].y;
+                            ctx.fillStyle = '#38bdf8';
+                            ctx.beginPath();
+                            ctx.moveTo(ax + Math.cos(ang) * 5, ay + Math.sin(ang) * 5);
+                            ctx.lineTo(ax - 5.5 * Math.cos(ang - 0.55), ay - 5.5 * Math.sin(ang - 0.55));
+                            ctx.lineTo(ax - 5.5 * Math.cos(ang + 0.55), ay - 5.5 * Math.sin(ang + 0.55));
+                            ctx.closePath();
+                            ctx.fill();
+                        }
+                    }
+                });
+                ctx.restore();
+            },
+            handlePointer(clientX, clientY, isDown) {
+                if (appState.activeTab !== 'coil') return;
+                const rect = canvas.getBoundingClientRect();
+                const px = clientX - rect.left;
+                const py = clientY - rect.top;
+                const tr = getPlaneTransform();
+
+                if (isDown) {
+                    if (Math.hypot(px - tr.toPxX(this.probeXCm), py - tr.toPxY(this.probeYCm)) < 28) {
+                        this.draggingProbe = true;
+                    }
+                } else if (this.draggingProbe) {
+                    this.probeXCm = Math.max(-28, Math.min(28, Number(tr.toCmX(px).toFixed(1))));
+                    this.probeYCm = Math.max(-18, Math.min(18, Number(tr.toCmY(py).toFixed(1))));
+                }
+            }
+        };
+
+        // =========================================================================
+        // 4. CONTROLLI DINAMICI E TELEMETRIA PER CIASCUNA SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'magnet') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="mag-angle" class="font-medium text-slate-300">Orientamento magnete (θ)</label>
+                            <span id="mag-angle-val" class="font-mono text-accent-cyan">${simMagnet.angleDeg}°</span>
+                        </div>
+                        <input id="mag-angle" type="range" min="-180" max="180" step="5" value="${simMagnet.angleDeg}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="mag-str" class="font-medium text-slate-300">Intensità magnetica (Momento m)</label>
+                            <span id="mag-str-val" class="font-mono text-accent-rose">${fmtIt(simMagnet.strengthFactor, 1)}×</span>
+                        </div>
+                        <input id="mag-str" type="range" min="0.2" max="2.0" step="0.1" value="${simMagnet.strengthFactor}" class="w-full">
+                    </div>
+
+                    <button id="mag-split-btn" class="w-full px-4 py-2.5 rounded-lg text-xs font-semibold border transition ${simMagnet.splitMode ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-sky-500/20 border-accent-cyan text-sky-200'}">
+                        ${simMagnet.splitMode ? 'Ricomponi il Magnete Intero' : 'Spezza il Magnete a Metà (Test Monopoli)'}
+                    </button>
+
+                    <div class="flex items-center justify-between pt-1 border-t border-space-800">
+                        <label for="mag-needles" class="text-xs font-medium text-slate-300 cursor-pointer">Mostra griglia di mini-aghi magnetici</label>
+                        <input id="mag-needles" type="checkbox" ${simMagnet.showMiniNeedles ? 'checked' : ''} class="w-4 h-4 rounded accent-sky-400 cursor-pointer">
+                    </div>
+                `;
+
+                document.getElementById('mag-angle').addEventListener('input', (e) => {
+                    simMagnet.angleDeg = Number(e.target.value);
+                    document.getElementById('mag-angle-val').textContent = `${simMagnet.angleDeg}°`;
+                });
+                document.getElementById('mag-str').addEventListener('input', (e) => {
+                    simMagnet.strengthFactor = Number(e.target.value);
+                    document.getElementById('mag-str-val').textContent = `${fmtIt(simMagnet.strengthFactor, 1)}×`;
+                });
+                document.getElementById('mag-split-btn').addEventListener('click', () => {
+                    simMagnet.splitMode = !simMagnet.splitMode;
+                    renderControlsForTab('magnet');
+                });
+                document.getElementById('mag-needles').addEventListener('change', (e) => {
+                    simMagnet.showMiniNeedles = e.target.checked;
+                });
+            }
+
+            if (tab === 'earth') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="eth-lat" class="font-medium text-slate-300">Latitudine Geografica Esploratore</label>
+                            <span id="eth-lat-val" class="font-mono text-accent-amber">${simEarth.latitudeDeg >= 0 ? `${simEarth.latitudeDeg}° N` : `${Math.abs(simEarth.latitudeDeg)}° S`}</span>
+                        </div>
+                        <input id="eth-lat" type="range" min="-90" max="90" step="1" value="${simEarth.latitudeDeg}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Località di Riferimento</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button data-elat="0" class="eth-loc px-2 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">Equatore (0°)</button>
+                            <button data-elat="44" class="eth-loc px-2 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-sky-300 border border-space-600 transition">Italia (44° N)</button>
+                            <button data-elat="79" class="eth-loc px-2 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-rose-300 border border-space-600 transition">Polo Nord Mag.</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="eth-tilt" class="font-medium text-slate-300">Inclinazione dipolo terrestre</label>
+                            <span id="eth-tilt-val" class="font-mono text-accent-cyan">${fmtIt(simEarth.tiltDeg, 1)}°</span>
+                        </div>
+                        <input id="eth-tilt" type="range" min="0" max="25" step="0.5" value="${simEarth.tiltDeg}" class="w-full">
+                    </div>
+
+                    <div class="flex items-center justify-between pt-1 border-t border-space-800">
+                        <label for="eth-dist" class="text-xs font-medium text-slate-300 cursor-pointer">Avvicina magnete locale alla bussola</label>
+                        <input id="eth-dist" type="checkbox" ${simEarth.localDisturbance ? 'checked' : ''} class="w-4 h-4 rounded accent-rose-400 cursor-pointer">
+                    </div>
+                `;
+
+                document.getElementById('eth-lat').addEventListener('input', (e) => {
+                    simEarth.latitudeDeg = Number(e.target.value);
+                    document.getElementById('eth-lat-val').textContent = simEarth.latitudeDeg >= 0 ? `${simEarth.latitudeDeg}° N` : `${Math.abs(simEarth.latitudeDeg)}° S`;
+                });
+                document.querySelectorAll('.eth-loc').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simEarth.latitudeDeg = Number(btn.dataset.elat);
+                        renderControlsForTab('earth');
+                    });
+                });
+                document.getElementById('eth-tilt').addEventListener('input', (e) => {
+                    simEarth.tiltDeg = Number(e.target.value);
+                    document.getElementById('eth-tilt-val').textContent = `${fmtIt(simEarth.tiltDeg, 1)}°`;
+                });
+                document.getElementById('eth-dist').addEventListener('change', (e) => {
+                    simEarth.localDisturbance = e.target.checked;
+                });
+            }
+
+            if (tab === 'wire') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Modalità di Visualizzazione</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button data-wview="top" class="wir-view px-2.5 py-2 rounded-lg text-xs font-semibold border transition ${simWire.viewMode === 'top' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Sezione Trasversale (⊙/⊗)</button>
+                            <button data-wview="3d" class="wir-view px-2.5 py-2 rounded-lg text-xs font-semibold border transition ${simWire.viewMode === '3d' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Vista Prospettica 3D</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="wir-i" class="font-medium text-slate-300">Corrente elettrica nel filo (I)</label>
+                            <span id="wir-i-val" class="font-mono text-accent-amber">${fmtIt(simWire.currentA, 1, true)} A</span>
+                        </div>
+                        <input id="wir-i" type="range" min="-20" max="20" step="0.5" value="${simWire.currentA}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="wir-r" class="font-medium text-slate-300">Distanza radiale della sonda (r)</label>
+                            <span id="wir-r-val" class="font-mono text-accent-emerald">${fmtIt(simWire.probeDistCm, 1)} cm</span>
+                        </div>
+                        <input id="wir-r" type="range" min="2" max="15.5" step="0.5" value="${simWire.probeDistCm}" class="w-full">
+                    </div>
+
+                    <button id="wir-inv-btn" class="w-full px-4 py-2 rounded-lg text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-accent-amber transition">
+                        Inverti Verso della Corrente (−I)
+                    </button>
+                `;
+
+                document.querySelectorAll('.wir-view').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simWire.viewMode = btn.dataset.wview;
+                        renderControlsForTab('wire');
+                    });
+                });
+                document.getElementById('wir-i').addEventListener('input', (e) => {
+                    simWire.currentA = Number(e.target.value);
+                    document.getElementById('wir-i-val').textContent = `${fmtIt(simWire.currentA, 1, true)} A`;
+                });
+                document.getElementById('wir-r').addEventListener('input', (e) => {
+                    simWire.probeDistCm = Number(e.target.value);
+                    document.getElementById('wir-r-val').textContent = `${fmtIt(simWire.probeDistCm, 1)} cm`;
+                });
+                document.getElementById('wir-inv-btn').addEventListener('click', () => {
+                    simWire.currentA = -simWire.currentA;
+                    renderControlsForTab('wire');
+                });
+            }
+
+            if (tab === 'coil') {
+                const turnsSliderHtml = simCoil.mode === 'solenoid' ? `
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="col-n" class="font-medium text-slate-300">Spire (N)</label>
+                                <span id="col-n-val" class="font-mono text-accent-cyan">${simCoil.turnsN}</span>
+                            </div>
+                            <input id="col-n" type="range" min="5" max="60" step="1" value="${simCoil.turnsN}" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="col-l" class="font-medium text-slate-300">Lunghezza (L)</label>
+                                <span id="col-l-val" class="font-mono text-accent-violet">${fmtIt(simCoil.lengthCm, 0)} cm</span>
+                            </div>
+                            <input id="col-l" type="range" min="8" max="24" step="1" value="${simCoil.lengthCm}" class="w-full">
+                        </div>
+                    </div>
+                ` : '';
+
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Geometria del Conduttore</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button data-cmode="loop" class="col-mode px-2.5 py-2 rounded-lg text-xs font-semibold border transition ${simCoil.mode === 'loop' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Singola Spira (N = 1)</button>
+                            <button data-cmode="solenoid" class="col-mode px-2.5 py-2 rounded-lg text-xs font-semibold border transition ${simCoil.mode === 'solenoid' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Solenoide Cilindrico</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="col-i" class="font-medium text-slate-300">Corrente nella bobina (I)</label>
+                            <span id="col-i-val" class="font-mono text-accent-amber">${fmtIt(simCoil.currentA, 1, true)} A</span>
+                        </div>
+                        <input id="col-i" type="range" min="-15" max="15" step="0.5" value="${simCoil.currentA}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="col-r" class="font-medium text-slate-300">Raggio avvolgimento (R)</label>
+                            <span id="col-r-val" class="font-mono text-accent-emerald">${fmtIt(simCoil.radiusCm, 1)} cm</span>
+                        </div>
+                        <input id="col-r" type="range" min="2.5" max="6.5" step="0.5" value="${simCoil.radiusCm}" class="w-full">
+                    </div>
+
+                    ${turnsSliderHtml}
+                `;
+
+                document.querySelectorAll('.col-mode').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simCoil.mode = btn.dataset.cmode;
+                        renderControlsForTab('coil');
+                    });
+                });
+                document.getElementById('col-i').addEventListener('input', (e) => {
+                    simCoil.currentA = Number(e.target.value);
+                    document.getElementById('col-i-val').textContent = `${fmtIt(simCoil.currentA, 1, true)} A`;
+                });
+                document.getElementById('col-r').addEventListener('input', (e) => {
+                    simCoil.radiusCm = Number(e.target.value);
+                    document.getElementById('col-r-val').textContent = `${fmtIt(simCoil.radiusCm, 1)} cm`;
+                });
+                if (simCoil.mode === 'solenoid') {
+                    document.getElementById('col-n').addEventListener('input', (e) => {
+                        simCoil.turnsN = Number(e.target.value);
+                        document.getElementById('col-n-val').textContent = `${simCoil.turnsN}`;
+                    });
+                    document.getElementById('col-l').addEventListener('input', (e) => {
+                        simCoil.lengthCm = Number(e.target.value);
+                        document.getElementById('col-l-val').textContent = `${fmtIt(simCoil.lengthCm, 0)} cm`;
+                    });
+                }
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+
+            if (tab === 'magnet') {
+                const b = simMagnet.evaluateB(simMagnet.compassXCm, simMagnet.compassYCm);
+                ui.telemetryBar.innerHTML = `
+                    <span>Configurazione: <strong class="text-sky-300">${simMagnet.splitMode ? '2 Dipoli (Spezzato)' : 'Magnete Intero'}</strong></span>
+                    <span>|B| bussola = <strong class="text-amber-300">${fmtTesla(b.bMag)}</strong></span>
+                    <span>Angolo θ = <strong class="text-emerald-300">${simMagnet.angleDeg}°</strong></span>
+                `;
+            } else if (tab === 'earth') {
+                const m = simEarth.getMetrics();
+                ui.telemetryBar.innerHTML = `
+                    <span>B_tot = <strong class="text-sky-300">${fmtIt(m.bTot, 1)} µT</strong></span>
+                    <span>B_orizz = <strong class="text-emerald-300">${fmtIt(m.bh, 1)} µT</strong></span>
+                    <span>Inclinazione I = <strong class="text-amber-300">${fmtIt(m.inclinationDeg, 1, true)}°</strong></span>
+                `;
+            } else if (tab === 'wire') {
+                const b = simWire.computeBAtDist(simWire.probeDistCm);
+                ui.telemetryBar.innerHTML = `
+                    <span>Corrente I = <strong class="text-amber-300">${fmtIt(simWire.currentA, 1, true)} A</strong></span>
+                    <span>Distanza r = <strong class="text-sky-300">${fmtIt(simWire.probeDistCm, 1)} cm</strong></span>
+                    <span>B(r) = <strong class="text-emerald-300">${fmtTesla(b)}</strong></span>
+                `;
+            } else if (tab === 'coil') {
+                const m = simCoil.getMetrics();
+                ui.telemetryBar.innerHTML = `
+                    <span>B_spira = <strong class="text-sky-300">${fmtTesla(m.bLoopCenterT)}</strong></span>
+                    <span>B_solenoide = <strong class="text-amber-300">${fmtTesla(m.bSolenoidIdealT)}</strong></span>
+                    <span>Sonda B = <strong class="text-emerald-300">${fmtTesla(m.bLocal.bMag)}</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            if (tabName === 'magnet') simMagnet.init();
+            if (tabName === 'earth') simEarth.init();
+            if (tabName === 'wire') simWire.init();
+            if (tabName === 'coil') simCoil.init();
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+            if (appState.activeTab === 'magnet') simMagnet.init();
+            if (appState.activeTab === 'earth') simEarth.init();
+            if (appState.activeTab === 'wire') simWire.init();
+            if (appState.activeTab === 'coil') simCoil.init();
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. EVENTI TOUCH/MOUSE SU CANVAS E CICLO DI ANIMAZIONE
+        // =========================================================================
+        canvas.addEventListener('pointerdown', (e) => {
+            simMagnet.handlePointer(e.clientX, e.clientY, true);
+            simWire.handlePointer(e.clientX, e.clientY, true);
+            simCoil.handlePointer(e.clientX, e.clientY, true);
+        });
+        window.addEventListener('pointermove', (e) => {
+            simMagnet.handlePointer(e.clientX, e.clientY, false);
+            simWire.handlePointer(e.clientX, e.clientY, false);
+            simCoil.handlePointer(e.clientX, e.clientY, false);
+        });
+        window.addEventListener('pointerup', () => {
+            simMagnet.dragging = null;
+            simWire.draggingProbe = false;
+            simCoil.draggingProbe = false;
+        });
+
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                if (appState.activeTab === 'magnet') simMagnet.update(dt);
+                if (appState.activeTab === 'earth') simEarth.update(dt);
+                if (appState.activeTab === 'wire') simWire.update(dt);
+                if (appState.activeTab === 'coil') simCoil.update(dt);
+            }
+
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            if (appState.activeTab === 'magnet') simMagnet.draw();
+            if (appState.activeTab === 'earth') simEarth.draw();
+            if (appState.activeTab === 'wire') simWire.draw();
+            if (appState.activeTab === 'coil') simCoil.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simMagnet.init();
+            simEarth.init();
+            simWire.init();
+            simCoil.init();
+            switchTab('magnet');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio di Relatività Ristretta</title>
+    <!-- Caricamento di Tailwind CSS per la struttura responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-violet inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Relatività Ristretta
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Scopri cosa accade a spazio e tempo quando viaggi vicino alla velocità della luce
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (Mobile) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Esperimenti -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="lightspeed" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Velocità della Luce
+                </button>
+                <button data-tab="timedilation" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Orologio a Luce
+                </button>
+                <button data-tab="contraction" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Contrazione Lunghezze
+                </button>
+                <button data-tab="simultaneity" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Simultaneità Relativa
+                </button>
+            </nav>
+
+            <!-- Controlli globali (Desktop) -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Spiegazioni -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. La Velocità della Luce è Assoluta</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[55%] text-right">
+                        Regola la velocità del treno e premi Spara / Avvia
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[350px] sm:h-[440px] lg:h-[515px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa sta succedendo?" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa sta succedendo?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Curiosità scientifica reale -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LABORATORIO DI RELATIVITÀ RISTRETTA
+     * Applicazione educativa interattiva a file singolo in italiano.
+     * Calcoli relativistici accurati con fattore di Lorentz gamma = 1 / sqrt(1 - beta^2).
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. COSTANTI FISICHE E RIFERIMENTI DOM
+        // =========================================================================
+        const SPEED_OF_LIGHT_MS = 299792458; // m/s esatti
+        const SPEED_OF_LIGHT_KMS = 299792.458; // km/s
+
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'lightspeed', // 'lightspeed' | 'timedilation' | 'contraction' | 'simultaneity'
+            paused: false,
+            width: 800,
+            height: 500,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0
+        };
+
+        // Funzione di utilità per calcolare il fattore di Lorentz
+        function calcGamma(beta) {
+            const safeBeta = Math.min(Math.max(beta, 0), 0.995);
+            return 1 / Math.sqrt(1 - safeBeta * safeBeta);
+        }
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO LABORATORI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            lightspeed: {
+                title: '1. La Velocità della Luce è Assoluta',
+                hint: 'Scegli Pallina o Laser, regola v e premi Spara / Avvia',
+                heading: 'Cosa sta succedendo? La luce non somma la velocità del treno',
+                body: `
+                    <p>Nella vita di tutti i giorni le velocità si sommano: se sei su un treno che viaggia a <strong>100 km/h</strong> e lanci una pallina in avanti a <strong>50 km/h</strong>, chi ti guarda dalla banchina la vede sfrecciare a <strong>150 km/h</strong>.</p>
+                    <p>Nel 1905 Albert Einstein formulò il secondo postulato della Relatività Ristretta: <strong>la velocità della luce nel vuoto (c = 299.792.458 m/s) è sempre identica per qualsiasi osservatore</strong>. Anche se accendi un laser da un treno che viaggia al 90% di <em>c</em>, il raggio luminoso non va a 1,9 <em>c</em>: viaggia sempre e comunque a <strong>1,00 c</strong>!</p>
+                `,
+                didYouKnow: 'La luce impiega circa 1,28 secondi per andare dalla Terra alla Luna e 8 minuti e 20 secondi per arrivare dal Sole fino a noi. Poiché nulla nell\'universo dotato di massa può raggiungere o superare la velocità c, osservare le stelle lontane significa letteralmente guardare indietro nel tempo.'
+            },
+            timedilation: {
+                title: '2. L\'Orologio a Luce e il Tempo che Rallenta',
+                hint: 'Aumenta la velocità v dell\'astronave per vedere allungarsi il percorso diagonale',
+                heading: 'Cosa sta succedendo? Un percorso più lungo significa tempo più lento',
+                body: `
+                    <p>Immagina un orologio speciale formato da due specchi paralleli distanti <em>L</em> con un impulso di luce che rimbalza su e giù. Ogni rimbalzo equivale a un "tic". A bordo dell'astronave (in alto), la luce fa un percorso verticale corto.</p>
+                    <p>Per l'osservatore fermo a Terra (in basso), mentre il fotone sale e scende, l'astronave si sposta in avanti: <strong>la luce deve percorrere una diagonale più lunga</strong>. Siccome la velocità <em>c</em> della luce non può aumentare, ogni "tic" impiega più tempo secondo la formula <strong>Δt = γ · Δt₀</strong>, dove il fattore di Lorentz è <strong>γ = 1 / √(1 − v²/c²)</strong>.</p>
+                `,
+                didYouKnow: 'I muoni sono particelle create dai raggi cosmici a 15 km di altezza nell\'atmosfera. Vivono appena 2,2 microsecondi e, anche viaggiando al 99,5% della velocità della luce, dovrebbero disintegrarsi dopo appena 650 metri senza mai toccare il suolo. Invece li rileviamo in gran numero a Terra perché, a causa della dilatazione dei tempi (γ ≈ 10), il loro orologio interno scorre dieci volte più lentamente rispetto al nostro!'
+            },
+            contraction: {
+                title: '3. Contrazione delle Lunghezze',
+                hint: 'Cambia velocità v e confronta il punto di vista della Stazione e dell\'Astronave',
+                heading: 'Cosa sta succedendo? Lo spazio si accorcia lungo la direzione del moto',
+                body: `
+                    <p>Se il tempo si dilata per chi viaggia ad altissima velocità, anche lo spazio deve adattarsi affinché la velocità della luce resti costante. Un oggetto in movimento appare <strong>accorciato lungo la direzione in cui si sposta</strong> secondo la legge <strong>L = L₀ / γ</strong>, mentre la sua altezza rimane invariata.</p>
+                    <p>Usa il selettore per cambiare sistema di riferimento: per chi è nella <strong>Stazione</strong> è l'astronave ad accorciarsi; ma per il pilota dell'<strong>Astronave</strong> è la stazione (e l'intero universo fuori dal finestrino) a venirgli incontro contratta!</p>
+                `,
+                didYouKnow: 'La contrazione delle lunghezze spiega lo stesso fenomeno dei muoni dal loro punto di vista: per il muone il proprio orologio scorre normalmente (2,2 microsecondi), ma i 15 chilometri di atmosfera terrestre gli appaiono contratti a soli 1,5 chilometri, permettendogli di arrivare fino al suolo prima di decadere.'
+            },
+            simultaneity: {
+                title: '4. Simultaneità Relativa (Il Treno di Einstein)',
+                hint: 'Premi Scocca i Fulmini e osserva quale lampo raggiunge per primo il passeggero',
+                heading: 'Cosa sta succedendo? "Nello stesso momento" dipende da come ti muovi',
+                body: `
+                    <p>Due fulmini colpiscono contemporaneamente la testa e la coda del treno. I due lampi di luce viaggiano alla stessa identica velocità <em>c</em> verso il centro.</p>
+                    <p>L'osservatore fermo sulla <strong>banchina</strong> si trova a metà strada tra i punti in cui sono caduti i fulmini, quindi riceve i due segnali <strong>nello stesso istante</strong>. Il passeggero seduto al centro del <strong>treno</strong>, invece, si muove verso il lampo anteriore e scappa da quello posteriore: per lui <strong>il fulmine davanti cade prima di quello dietro</strong>!</p>
+                `,
+                didYouKnow: 'Questo esperimento mentale dimostra che non esiste un "orologio universale" valido per tutto il cosmo. Due eventi separati nello spazio che avvengono nello stesso istante per un osservatore possono avvenire in ordine diverso per un altro osservatore in movimento, senza mai violare il rapporto tra causa ed effetto.'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO LABORATORI
+        // =========================================================================
+
+        // --- LABORATORIO 1: LA VELOCITÀ DELLA LUCE È ASSOLUTA ---
+        const simLightSpeed = {
+            beta: 0.50,          // v / c (0.00 .. 0.90)
+            projectileType: 'laser', // 'ball' | 'laser'
+            running: false,
+            trainX: 0.12,        // Posizione relativa del treno (0..1)
+            projX: 0.12,         // Posizione relativa del proiettile/fotone (0..1)
+            projStartX: 0.12,
+            elapsed: 0,
+            ballRelBeta: 0.25,   // Velocità della pallina rispetto al treno (0.25 c)
+            init() {
+                this.running = false;
+                this.trainX = 0.12;
+                this.projX = 0.12;
+                this.projStartX = 0.12;
+                this.elapsed = 0;
+            },
+            launch() {
+                this.trainX = 0.12;
+                this.projX = this.trainX + 0.085; // Punta del treno
+                this.projStartX = this.projX;
+                this.elapsed = 0;
+                this.running = true;
+            },
+            getMeasuredSpeedBeta() {
+                if (this.projectileType === 'laser') {
+                    return 1.00; // Sempre c!
+                } else {
+                    // Somma classica delle velocità (o relativistica se confrontata con c)
+                    // Mostriamo la somma galileiana classica v_treno + v_pallina per il contrasto didattico
+                    return this.beta + this.ballRelBeta;
+                }
+            },
+            update(dt) {
+                if (!this.running) return;
+                this.elapsed += dt;
+
+                // Scala temporale visiva: c = 0.26 larghezze canvas al secondo
+                const visualC = 0.26;
+                this.trainX += this.beta * visualC * dt;
+
+                const projSpeedBeta = this.getMeasuredSpeedBeta();
+                this.projX += projSpeedBeta * visualC * dt;
+
+                if (this.projX > 0.96 || this.trainX > 0.92) {
+                    this.running = false;
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                // Sfondo diviso in due corsie di confronto:
+                // Corsia superiore: Raggio di riferimento (torcia ferma a terra)
+                // Corsia inferiore: Treno in movimento + lancio (Pallina o Laser)
+                const topLaneY = h * 0.27;
+                const botLaneY = h * 0.69;
+
+                // Linee guida e righello graduato
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.15)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(w * 0.06, h * 0.48);
+                ctx.lineTo(w * 0.94, h * 0.48);
+                ctx.stroke();
+
+                // Tacche metriche lungo il percorso
+                const startPx = w * 0.205;
+                const endPx = w * 0.92;
+                for (let i = 0; i <= 10; i++) {
+                    const tx = startPx + (i / 10) * (endPx - startPx);
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+                    ctx.beginPath();
+                    ctx.moveTo(tx, h * 0.14);
+                    ctx.lineTo(tx, h * 0.85);
+                    ctx.stroke();
+                }
+
+                // --- CORSIA SUPERIORE: LASER DI RIFERIMENTO DA TERRA (v = 0) ---
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Riferimento: Torcia ferma a Terra (v = 0)', w * 0.06, topLaneY - 38);
+
+                // Emettitore fisso a terra
+                const refEmitterX = w * 0.205;
+                ctx.fillStyle = '#334155';
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.roundRect(refEmitterX - 34, topLaneY - 12, 34, 24, 5);
+                ctx.fill();
+                ctx.stroke();
+
+                // Impulso luminoso di riferimento (viaggia sempre a 1.00 c)
+                const refLightX = refEmitterX + this.elapsed * 0.26 * w;
+                const clampedRefX = Math.min(refLightX, w * 0.95);
+
+                if (this.elapsed > 0) {
+                    // Scia luminosa di riferimento
+                    const gradRef = ctx.createLinearGradient(refEmitterX, topLaneY, clampedRefX, topLaneY);
+                    gradRef.addColorStop(0, 'rgba(56, 189, 248, 0.08)');
+                    gradRef.addColorStop(1, 'rgba(56, 189, 248, 0.65)');
+                    ctx.strokeStyle = gradRef;
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(refEmitterX, topLaneY);
+                    ctx.lineTo(clampedRefX, topLaneY);
+                    ctx.stroke();
+
+                    // Fotone di riferimento
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.beginPath();
+                    ctx.arc(clampedRefX, topLaneY, 5.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.font = '11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('1,00 c', clampedRefX, topLaneY - 14);
+                }
+
+                // --- CORSIA INFERIORE: TRENO IN MOVIMENTO ---
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                const modeLabel = this.projectileType === 'laser'
+                    ? `Treno a v = ${this.beta.toFixed(2)} c + Raggio Laser`
+                    : `Treno a v = ${this.beta.toFixed(2)} c + Pallina (lanciata a +0,25 c)`;
+                ctx.fillText(modeLabel, w * 0.06, botLaneY - 52);
+
+                // Binario
+                ctx.strokeStyle = '#334155';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(w * 0.05, botLaneY + 22);
+                ctx.lineTo(w * 0.95, botLaneY + 22);
+                ctx.stroke();
+
+                // Vagone del treno
+                const trainW = Math.min(115, w * 0.16);
+                const trainH = 36;
+                const trainNoseX = this.trainX * w + trainW * 0.55;
+                const trainLeftX = trainNoseX - trainW;
+
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(trainLeftX, botLaneY - 18, trainW, trainH, [6, 14, 4, 4]);
+                ctx.fill();
+                ctx.stroke();
+
+                // Finestrini del treno
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+                for (let k = 0; k < 3; k++) {
+                    ctx.fillRect(trainLeftX + 12 + k * 26, botLaneY - 10, 18, 12);
+                }
+
+                // Ruote
+                ctx.fillStyle = '#64748b';
+                ctx.beginPath();
+                ctx.arc(trainLeftX + 20, botLaneY + 20, 5, 0, Math.PI * 2);
+                ctx.arc(trainNoseX - 20, botLaneY + 20, 5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Etichetta velocità treno
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`v = ${this.beta.toFixed(2)} c`, trainLeftX + trainW / 2, botLaneY + 38);
+
+                // Proiettile o Raggio Laser lanciato dal treno
+                const activeProjX = this.elapsed > 0 ? this.projX * w : trainNoseX;
+                const originX = this.elapsed > 0 ? this.projStartX * w : trainNoseX;
+
+                if (this.projectileType === 'laser') {
+                    // Raggio Laser: resta perfettamente allineato al fotone di riferimento sopra!
+                    if (this.elapsed > 0) {
+                        const gradLaser = ctx.createLinearGradient(originX, botLaneY, activeProjX, botLaneY);
+                        gradLaser.addColorStop(0, 'rgba(251, 191, 36, 0.1)');
+                        gradLaser.addColorStop(1, 'rgba(251, 191, 36, 0.85)');
+                        ctx.strokeStyle = gradLaser;
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        ctx.moveTo(originX, botLaneY);
+                        ctx.lineTo(activeProjX, botLaneY);
+                        ctx.stroke();
+
+                        // Linea verticale tratteggiata di allineamento con il fotone di riferimento
+                        ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+                        ctx.setLineDash([4, 4]);
+                        ctx.beginPath();
+                        ctx.moveTo(activeProjX, topLaneY + 8);
+                        ctx.lineTo(activeProjX, botLaneY - 8);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+                    }
+
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.beginPath();
+                    ctx.arc(activeProjX, botLaneY, 5.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('1,00 c (Non si somma!)', activeProjX, botLaneY - 24);
+                } else {
+                    // Pallina: la velocità si somma (v_treno + 0.25 c)
+                    if (this.elapsed > 0) {
+                        ctx.strokeStyle = 'rgba(52, 211, 153, 0.35)';
+                        ctx.setLineDash([3, 3]);
+                        ctx.beginPath();
+                        ctx.moveTo(originX, botLaneY);
+                        ctx.lineTo(activeProjX, botLaneY);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+                    }
+
+                    ctx.fillStyle = '#34d399';
+                    ctx.beginPath();
+                    ctx.arc(activeProjX, botLaneY, 6.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    const totalBeta = this.getMeasuredSpeedBeta();
+                    ctx.fillStyle = '#34d399';
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`${totalBeta.toFixed(2)} c (v + 0,25 c)`, activeProjX, botLaneY - 24);
+                }
+            }
+        };
+
+        // --- LABORATORIO 2: L'OROLOGIO A LUCE (DILATAZIONE DEI TEMPI) ---
+        const simTimeDilation = {
+            beta: 0.75,      // v / c (0.00 .. 0.99)
+            shipTime: 0,     // Tempo proprio sull'astronave (Delta t_0)
+            earthTime: 0,    // Tempo coordinato misurato da Terra (Delta t = gamma * Delta t_0)
+            trailHistory: [],
+            init() {
+                this.shipTime = 0;
+                this.earthTime = 0;
+                this.trailHistory = [];
+            },
+            update(dt) {
+                const gamma = calcGamma(this.beta);
+                // Il tempo a Terra scorre al ritmo base dt; sull'astronave scorre più lentamente di un fattore gamma
+                this.earthTime += dt;
+                this.shipTime += dt / gamma;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const gamma = calcGamma(this.beta);
+
+                // Dividi il canvas in due fasce orizzontali chiare
+                const topCenterY = h * 0.24;
+                const botCenterY = h * 0.71;
+                const mirrorHalfGap = Math.min(48, h * 0.11);
+
+                // Linea separatrice
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(w * 0.05, h * 0.47);
+                ctx.lineTo(w * 0.95, h * 0.47);
+                ctx.stroke();
+
+                // --- FASCIA SUPERIORE: OROLOGIO A BORDO DELL'ASTRONAVE (Sistema Proprio) ---
+                const shipClockX = w * 0.22;
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText('1. Punto di vista del Pilota (Orologio fermo rispetto all\'astronave)', w * 0.06, topCenterY - mirrorHalfGap - 22);
+
+                // Specchi superiore e inferiore
+                this.drawMirror(shipClockX, topCenterY - mirrorHalfGap, 56, '#38bdf8');
+                this.drawMirror(shipClockX, topCenterY + mirrorHalfGap, 56, '#38bdf8');
+
+                // Quota distanza L tra gli specchi
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.beginPath();
+                ctx.moveTo(shipClockX - 42, topCenterY - mirrorHalfGap);
+                ctx.lineTo(shipClockX - 42, topCenterY + mirrorHalfGap);
+                ctx.stroke();
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                ctx.fillText('L', shipClockX - 47, topCenterY + 4);
+
+                // Moto verticale del fotone (1 semi-periodo = 1 secondo proprio)
+                const shipPhase = this.shipTime % 2; // 0..1 sale, 1..2 scende
+                const normY1 = shipPhase <= 1 ? (1 - shipPhase) : (shipPhase - 1); // 0 = alto, 1 = basso
+                const photon1Y = (topCenterY - mirrorHalfGap) + normY1 * (mirrorHalfGap * 2);
+
+                // Traiettoria verticale
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(shipClockX, topCenterY - mirrorHalfGap);
+                ctx.lineTo(shipClockX, topCenterY + mirrorHalfGap);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Fotone 1
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(shipClockX, photon1Y, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Box lettura tempo proprio (Pilota)
+                const shipTicks = Math.floor(this.shipTime);
+                this.drawTimeReadout(
+                    w * 0.65,
+                    topCenterY,
+                    'Tempo Pilota (Δt₀)',
+                    `${this.shipTime.toFixed(2)} s`,
+                    `Rimbalzi fotone: ${shipTicks}`,
+                    '#38bdf8'
+                );
+
+                // --- FASCIA INFERIORE: OROLOGIO DELL'ASTRONAVE VISTO DA TERRA ---
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(`2. Punto di vista da Terra (Astronave in volo a v = ${this.beta.toFixed(2)} c)`, w * 0.06, botCenterY - mirrorHalfGap - 22);
+
+                // Posizione orizzontale ciclica dell'orologio in movimento sullo schermo
+                const trackStart = w * 0.14;
+                const trackEnd = w * 0.86;
+                const trackSpan = trackEnd - trackStart;
+
+                // Velocità visiva proporzionale a beta
+                const rawPos = (this.earthTime * this.beta * 135) % trackSpan;
+                const movingClockX = trackStart + rawPos;
+
+                // Calcola l'altezza del fotone 2 in funzione di shipTime (lo stesso evento fisico!)
+                const photon2Y = (botCenterY - mirrorHalfGap) + normY1 * (mirrorHalfGap * 2);
+
+                // Disegna la scia a zig-zag del fotone durante il passaggio corrente
+                const cycleIndex = Math.floor((this.earthTime * this.beta * 135) / trackSpan);
+                if (this.beta > 0.01) {
+                    const halfBounceEarthTime = gamma; // Tempo terrestre per 1 rimbalzo (da specchio a specchio)
+                    const halfBounceWidth = halfBounceEarthTime * this.beta * 135;
+
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+
+                    // Disegna i segmenti diagonali dal punto di ingresso a sinistra fino alla posizione attuale
+                    const totalHalfBounces = this.earthTime / halfBounceEarthTime;
+                    const firstBounceInPass = Math.floor((cycleIndex * trackSpan) / Math.max(halfBounceWidth, 1));
+                    const currentBounce = Math.floor(totalHalfBounces);
+
+                    let started = false;
+                    for (let b = Math.max(0, firstBounceInPass); b <= currentBounce; b++) {
+                        const bx = trackStart + ((b * halfBounceWidth) % trackSpan);
+                        const isAtBottom = (b % 2 === 0);
+                        const by = isAtBottom ? (botCenterY + mirrorHalfGap) : (botCenterY - mirrorHalfGap);
+
+                        if (!started) {
+                            ctx.moveTo(bx, by);
+                            started = true;
+                        } else if (bx >= trackStart) {
+                            ctx.lineTo(bx, by);
+                        }
+                    }
+                    ctx.lineTo(movingClockX, photon2Y);
+                    ctx.stroke();
+                } else {
+                    // Se v = 0, percorso verticale identico
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(movingClockX, botCenterY - mirrorHalfGap);
+                    ctx.lineTo(movingClockX, botCenterY + mirrorHalfGap);
+                    ctx.stroke();
+                }
+
+                // Specchi dell'astronave in movimento
+                this.drawMirror(movingClockX, botCenterY - mirrorHalfGap, 56, '#a78bfa');
+                this.drawMirror(movingClockX, botCenterY + mirrorHalfGap, 56, '#a78bfa');
+
+                // Fotone 2
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(movingClockX, photon2Y, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Box lettura tempo terrestre in basso a destra
+                const earthTicks = Math.floor(this.shipTime);
+                this.drawTimeReadout(
+                    w * 0.78,
+                    botCenterY + mirrorHalfGap + 34,
+                    'Tempo a Terra (Δt = γ·Δt₀)',
+                    `${this.earthTime.toFixed(2)} s`,
+                    `Fattore γ = ${gamma.toFixed(2)}x`,
+                    '#a78bfa',
+                    true
+                );
+            },
+            drawMirror(cx, cy, width, color) {
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.roundRect(cx - width / 2, cy - 3, width, 6, 3);
+                ctx.fill();
+            },
+            drawTimeReadout(cx, cy, label, valueText, subText, color, compact = false) {
+                const boxW = compact ? Math.min(210, appState.width * 0.44) : Math.min(215, appState.width * 0.44);
+                const boxH = compact ? 52 : 66;
+                const bx = Math.min(cx - boxW / 2, appState.width - boxW - 14);
+                const by = cy - boxH / 2;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.9)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(label, bx + boxW / 2, by + 17);
+
+                ctx.fillStyle = color;
+                ctx.font = '600 15px "JetBrains Mono", monospace';
+                ctx.fillText(valueText, bx + boxW / 2, by + (compact ? 34 : 39));
+
+                if (!compact) {
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '11px "JetBrains Mono", monospace';
+                    ctx.fillText(subText, bx + boxW / 2, by + 56);
+                }
+            }
+        };
+
+        // --- LABORATORIO 3: CONTRAZIONE DELLE LUNGHEZZE ---
+        const simContraction = {
+            beta: 0.80,            // v / c (0.00 .. 0.99)
+            frame: 'station',      // 'station' | 'ship'
+            pos: 0,                // Posizione relativa animata
+            restLengthMeters: 100, // L_0 = 100 metri per entrambi (astronave e tunnel della stazione)
+            init() {
+                this.pos = 0;
+            },
+            update(dt) {
+                const speed = Math.max(0.08, this.beta * 0.45);
+                this.pos = (this.pos + speed * dt) % 1;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const gamma = calcGamma(this.beta);
+
+                // Lunghezza a riposo visiva L_0 in pixel
+                const L0_px = Math.min(230, w * 0.34);
+                const contracted_px = L0_px / gamma;
+
+                const centerY = h * 0.50;
+                const centerX = w * 0.50;
+
+                // Titolo del sistema di riferimento attivo
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 13px Inter, sans-serif';
+                const frameTitle = this.frame === 'station'
+                    ? 'Sistema di Riferimento: STAZIONE SPAZIALE (La stazione è ferma, l\'astronave sfreccia)'
+                    : 'Sistema di Riferimento: ASTRONAVE (Il pilota si sente fermo, la stazione viene incontro)';
+                ctx.fillText(frameTitle, centerX, h * 0.13);
+
+                if (this.frame === 'station') {
+                    // STAZIONE FERMA (lunghezza L0_px) al centro
+                    const stationW = L0_px;
+                    const shipW = contracted_px;
+
+                    // Astronave si muove da sinistra a destra attraverso il tunnel della stazione
+                    const startX = -shipW - 40;
+                    const endX = w + 40;
+                    const shipCenterX = startX + this.pos * (endX - startX);
+
+                    this.drawStationTunnel(centerX, centerY, stationW, 118, true, this.restLengthMeters);
+                    this.drawSpaceship(shipCenterX, centerY, shipW, 46, false, this.restLengthMeters / gamma, 1);
+                } else {
+                    // ASTRONAVE FERMA (lunghezza L0_px) al centro
+                    const shipW = L0_px;
+                    const stationW = contracted_px;
+
+                    // Stazione si muove da destra a sinistra attorno all'astronave
+                    const startX = w + stationW + 40;
+                    const endX = -stationW - 40;
+                    const stationCenterX = startX + this.pos * (endX - startX);
+
+                    this.drawStationTunnel(stationCenterX, centerY, stationW, 118, false, this.restLengthMeters / gamma);
+                    this.drawSpaceship(centerX, centerY, shipW, 46, true, this.restLengthMeters, -1);
+                }
+
+                // Riquadro comparativo fisso in basso nel canvas
+                const cardW = Math.min(480, w * 0.88);
+                const cardH = 62;
+                const cardX = centerX - cardW / 2;
+                const cardY = h - cardH - 18;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(cardX, cardY, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                const shipLenVal = this.frame === 'station' ? (this.restLengthMeters / gamma).toFixed(1) : this.restLengthMeters.toFixed(1);
+                const statLenVal = this.frame === 'station' ? this.restLengthMeters.toFixed(1) : (this.restLengthMeters / gamma).toFixed(1);
+
+                ctx.font = '12px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText(`Lunghezza Astronave: ${shipLenVal} m`, cardX + cardW * 0.27, cardY + 25);
+
+                ctx.fillStyle = '#a78bfa';
+                ctx.fillText(`Lunghezza Stazione: ${statLenVal} m`, cardX + cardW * 0.73, cardY + 25);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(`Lunghezza a riposo L₀ = 100 m per entrambe · Fattore γ = ${gamma.toFixed(2)}`, centerX, cardY + 47);
+            },
+            drawStationTunnel(cx, cy, width, height, isAtRest, meters) {
+                const left = cx - width / 2;
+                const top = cy - height / 2;
+
+                // Parete superiore e inferiore del tunnel spaziale
+                ctx.fillStyle = 'rgba(167, 139, 250, 0.14)';
+                ctx.strokeStyle = '#a78bfa';
+                ctx.lineWidth = 2;
+
+                // Struttura superiore
+                ctx.beginPath();
+                ctx.roundRect(left, top, width, 18, 4);
+                ctx.fill();
+                ctx.stroke();
+
+                // Struttura inferiore
+                ctx.beginPath();
+                ctx.roundRect(left, top + height - 18, width, 18, 4);
+                ctx.fill();
+                ctx.stroke();
+
+                // Tratteggio verticale ai bordi del tunnel per facilitare il confronto
+                ctx.strokeStyle = 'rgba(167, 139, 250, 0.35)';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(left, top + 18);
+                ctx.lineTo(left, top + height - 18);
+                ctx.moveTo(left + width, top + 18);
+                ctx.lineTo(left + width, top + height - 18);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Quota lunghezza stazione sopra il tunnel
+                this.drawDimensionLine(left, left + width, top - 16, `${meters.toFixed(1)} m (${isAtRest ? 'a riposo L₀' : 'contratta L'})`, '#a78bfa');
+            },
+            drawSpaceship(cx, cy, width, height, isAtRest, meters, flameDir) {
+                const left = cx - width / 2;
+                const top = cy - height / 2;
+
+                // Propulsore
+                if (this.beta > 0.02) {
+                    const flameX = flameDir === 1 ? left : left + width;
+                    const flameSign = flameDir === 1 ? -1 : 1;
+                    ctx.fillStyle = 'rgba(251, 191, 36, 0.75)';
+                    ctx.beginPath();
+                    ctx.moveTo(flameX, cy - 8);
+                    ctx.lineTo(flameX, cy + 8);
+                    ctx.lineTo(flameX + flameSign * Math.max(14, width * 0.22), cy);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                // Scafo aerodinamico dell'astronave (si comprime solo lungo l'asse X!)
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.roundRect(left, top, width, height, [8, 22, 22, 8]);
+                ctx.fill();
+                ctx.stroke();
+
+                // Oblò centrale (anch'esso contratto orizzontalmente!)
+                const winRadiusX = Math.max(2.5, (width * 0.08));
+                const winRadiusY = 8;
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+                ctx.beginPath();
+                ctx.ellipse(cx + width * 0.12, cy, winRadiusX, winRadiusY, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Quota lunghezza astronave sotto lo scafo
+                this.drawDimensionLine(left, left + width, top + height + 24, `${meters.toFixed(1)} m (${isAtRest ? 'a riposo L₀' : 'contratta L'})`, '#38bdf8');
+            },
+            drawDimensionLine(x1, x2, y, label, color) {
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(x1, y - 5);
+                ctx.lineTo(x1, y + 5);
+                ctx.moveTo(x1, y);
+                ctx.lineTo(x2, y);
+                ctx.moveTo(x2, y - 5);
+                ctx.lineTo(x2, y + 5);
+                ctx.stroke();
+
+                ctx.fillStyle = color;
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(label, (x1 + x2) / 2, y - 8);
+            }
+        };
+
+        // --- LABORATORIO 4: SIMULTANEITÀ RELATIVA (IL TRENO DI EINSTEIN) ---
+        const simSimultaneity = {
+            beta: 0.45,          // v / c (0.10 .. 0.75)
+            running: false,
+            slowMo: false,
+            elapsed: 0,
+            strikeTriggered: false,
+            strikeTime: 0.35,    // Istante in cui scoccano i due fulmini simultaneamente per la banchina
+            hitFrontPassengerTime: null,
+            hitRearPassengerTime: null,
+            hitPlatformTime: null,
+            init() {
+                this.running = false;
+                this.elapsed = 0;
+                this.strikeTriggered = false;
+                this.hitFrontPassengerTime = null;
+                this.hitRearPassengerTime = null;
+                this.hitPlatformTime = null;
+            },
+            triggerLightning() {
+                this.init();
+                this.running = true;
+            },
+            update(dt) {
+                if (!this.running) return;
+                const timeScale = this.slowMo ? 0.35 : 1.0;
+                this.elapsed += dt * timeScale;
+
+                if (this.elapsed >= this.strikeTime && !this.strikeTriggered) {
+                    this.strikeTriggered = true;
+                }
+
+                // Calcolo dei tempi esatti di arrivo dei fronti d'onda luminosi
+                if (this.strikeTriggered) {
+                    const dtSinceStrike = this.elapsed - this.strikeTime;
+                    const halfTrainNorm = 0.22; // Semilunghezza treno in unità normalizzate
+                    const cNorm = 0.26;         // Velocità luce normalizzata
+                    const vNorm = this.beta * cNorm;
+
+                    // Per l'osservatore a terra (fermo al centro del punto d'impatto):
+                    // t_terra = halfTrainNorm / cNorm
+                    const tPlatform = halfTrainNorm / cNorm;
+                    if (dtSinceStrike >= tPlatform && this.hitPlatformTime === null) {
+                        this.hitPlatformTime = dtSinceStrike;
+                    }
+
+                    // Per il passeggero sul treno:
+                    // Lampo anteriore viene incontro: velocità relativa di chiusura = c + v
+                    const tFront = halfTrainNorm / (cNorm + vNorm);
+                    if (dtSinceStrike >= tFront && this.hitFrontPassengerTime === null) {
+                        this.hitFrontPassengerTime = dtSinceStrike;
+                    }
+
+                    // Lampo posteriore insegue il passeggero: velocità relativa di chiusura = c - v
+                    const tRear = halfTrainNorm / Math.max(0.02, cNorm - vNorm);
+                    if (dtSinceStrike >= tRear && this.hitRearPassengerTime === null) {
+                        this.hitRearPassengerTime = dtSinceStrike;
+                    }
+
+                    // Ferma l'animazione poco dopo che anche il lampo posteriore ha raggiunto il passeggero
+                    if (dtSinceStrike > tRear + 0.45) {
+                        this.running = false;
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                const cNorm = 0.26;
+                const vNorm = this.beta * cNorm;
+                const halfTrainNorm = 0.22;
+
+                // All'istante strikeTime, il centro del treno passa esattamente davanti all'osservatore sulla banchina (x = 0.50)
+                const trainCenterNorm = 0.50 + (this.elapsed - this.strikeTime) * vNorm;
+                const trainCenterX = trainCenterNorm * w;
+                const halfTrainPx = halfTrainNorm * w;
+                const trainY = h * 0.44;
+                const platformY = h * 0.72;
+
+                // Punti fissi sulla banchina dove cadono i fulmini all'istante strikeTime
+                const strikeLeftX = (0.50 - halfTrainNorm) * w;
+                const strikeRightX = (0.50 + halfTrainNorm) * w;
+                const platformObsX = 0.50 * w;
+
+                // --- BANCHINA FERROVIARIA ---
+                ctx.fillStyle = '#0d111a';
+                ctx.fillRect(w * 0.04, platformY, w * 0.92, 34);
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(w * 0.04, platformY);
+                ctx.lineTo(w * 0.96, platformY);
+                ctx.stroke();
+
+                // Osservatore sulla Banchina (A)
+                ctx.fillStyle = '#34d399';
+                ctx.beginPath();
+                ctx.arc(platformObsX, platformY - 14, 8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#34d399';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Osservatore Banchina (Fermo)', platformObsX, platformY + 21);
+
+                // --- TRENO IN CORSA ---
+                const trainW = halfTrainPx * 2;
+                const trainH = 54;
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(trainCenterX - halfTrainPx, trainY - trainH / 2, trainW, trainH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                // Passeggero al centro del treno (B)
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(trainCenterX, trainY, 8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#bae6fd';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText('Passeggero al centro', trainCenterX, trainY - 36);
+
+                // Etichette Coda e Testa del treno
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillText('CODA', trainCenterX - halfTrainPx + 24, trainY + 4);
+                ctx.fillText('TESTA', trainCenterX + halfTrainPx - 26, trainY + 4);
+
+                // --- SCARICHE DEI FULMINI E FRONTI D'ONDA LUMINOSI ---
+                if (this.strikeTriggered) {
+                    const dtSinceStrike = this.elapsed - this.strikeTime;
+                    const waveRadius = dtSinceStrike * cNorm * w;
+
+                    // Saette visive nei primi 0.25s dall'impatto
+                    if (dtSinceStrike < 0.25) {
+                        this.drawLightningBolt(strikeLeftX, h * 0.12, trainY - trainH / 2);
+                        this.drawLightningBolt(strikeRightX, h * 0.12, trainY - trainH / 2);
+                    }
+
+                    // Segni di bruciatura/impatto fissi sulla banchina
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.beginPath();
+                    ctx.arc(strikeLeftX, platformY, 4, 0, Math.PI * 2);
+                    ctx.arc(strikeRightX, platformY, 4, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Fronte d'onda luminoso dal fulmine di Coda (Sinistra)
+                    ctx.strokeStyle = 'rgba(251, 113, 133, 0.85)'; // Rosa-rosso per lampo posteriore
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.arc(strikeLeftX, trainY, waveRadius, -Math.PI * 0.35, Math.PI * 0.55);
+                    ctx.stroke();
+
+                    // Fronte d'onda luminoso dal fulmine di Testa (Destra)
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.9)'; // Ambra per lampo anteriore
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.arc(strikeRightX, trainY, waveRadius, Math.PI * 0.45, Math.PI * 1.35);
+                    ctx.stroke();
+                }
+
+                // --- PANNELLO ESITO SENSORI IN TEMPO REALE ---
+                const boxW = Math.min(480, w * 0.9);
+                const boxH = 68;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'left';
+                ctx.font = '11px "JetBrains Mono", monospace';
+
+                // Riga 1: Passeggero sul treno
+                const frontTxt = this.hitFrontPassengerTime !== null
+                    ? `1° Lampo TESTA (${this.hitFrontPassengerTime.toFixed(2)}s)`
+                    : 'In attesa lampo Testa...';
+                const rearTxt = this.hitRearPassengerTime !== null
+                    ? `2° Lampo CODA (${this.hitRearPassengerTime.toFixed(2)}s)`
+                    : 'In attesa lampo Coda...';
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText(`Passeggero Treno: ${frontTxt} | ${rearTxt}`, bx + 14, by + 25);
+
+                // Riga 2: Osservatore sulla banchina
+                const platTxt = this.hitPlatformTime !== null
+                    ? `SIMULTANEI! Entrambi a ${this.hitPlatformTime.toFixed(2)}s`
+                    : 'In attesa dei due fronti d\'onda...';
+                ctx.fillStyle = '#34d399';
+                ctx.fillText(`Osservatore Banchina: ${platTxt}`, bx + 14, by + 48);
+            },
+            drawLightningBolt(x, topY, botY) {
+                const midY = (topY + botY) / 2;
+                ctx.strokeStyle = '#fef08a';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(x - 6, topY);
+                ctx.lineTo(x + 8, midY - 8);
+                ctx.lineTo(x - 5, midY + 4);
+                ctx.lineTo(x + 4, botY);
+                ctx.stroke();
+            }
+        };
+
+        // =========================================================================
+        // 4. CONTROLLI DINAMICI E TELEMETRIA PER CIASCUNA SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'lightspeed') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Oggetto lanciato dal treno</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="ls-type-ball" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simLightSpeed.projectileType === 'ball' ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Pallina (+0,25 c)
+                            </button>
+                            <button id="ls-type-laser" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simLightSpeed.projectileType === 'laser' ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Raggio Laser (c)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="ls-beta-slider" class="font-medium text-slate-300">Velocità del Treno (v)</label>
+                            <span id="ls-beta-val" class="font-mono text-accent-cyan">${Math.round(simLightSpeed.beta * 100)}% di c</span>
+                        </div>
+                        <input id="ls-beta-slider" type="range" min="0" max="90" step="5" value="${Math.round(simLightSpeed.beta * 100)}" class="w-full">
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="ls-launch-btn" class="w-full px-4 py-2.5 rounded-lg text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-accent-cyan transition">
+                            Spara / Avvia Confronto
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('ls-type-ball').addEventListener('click', () => {
+                    simLightSpeed.projectileType = 'ball';
+                    simLightSpeed.launch();
+                    renderControlsForTab('lightspeed');
+                });
+                document.getElementById('ls-type-laser').addEventListener('click', () => {
+                    simLightSpeed.projectileType = 'laser';
+                    simLightSpeed.launch();
+                    renderControlsForTab('lightspeed');
+                });
+                document.getElementById('ls-beta-slider').addEventListener('input', (e) => {
+                    simLightSpeed.beta = Number(e.target.value) / 100;
+                    document.getElementById('ls-beta-val').textContent = `${e.target.value}% di c`;
+                });
+                document.getElementById('ls-launch-btn').addEventListener('click', () => {
+                    simLightSpeed.launch();
+                });
+            }
+
+            if (tab === 'timedilation') {
+                const gamma = calcGamma(simTimeDilation.beta);
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="td-beta-slider" class="font-medium text-slate-300">Velocità Astronave (v)</label>
+                            <span id="td-beta-val" class="font-mono text-accent-violet">${Math.round(simTimeDilation.beta * 100)}% di c (γ = ${gamma.toFixed(2)})</span>
+                        </div>
+                        <input id="td-beta-slider" type="range" min="0" max="99" step="1" value="${Math.round(simTimeDilation.beta * 100)}" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 pt-1">
+                        <button data-beta="0" class="td-preset px-2.5 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                            0% c (Ferma)
+                        </button>
+                        <button data-beta="87" class="td-preset px-2.5 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                            87% c (γ = 2)
+                        </button>
+                        <button data-beta="99" class="td-preset px-2.5 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                            99% c (γ = 7,1)
+                        </button>
+                    </div>
+                `;
+
+                const slider = document.getElementById('td-beta-slider');
+                slider.addEventListener('input', (e) => {
+                    simTimeDilation.beta = Number(e.target.value) / 100;
+                    const g = calcGamma(simTimeDilation.beta);
+                    document.getElementById('td-beta-val').textContent = `${e.target.value}% di c (γ = ${g.toFixed(2)})`;
+                });
+
+                document.querySelectorAll('.td-preset').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const pct = Number(btn.dataset.beta);
+                        simTimeDilation.beta = pct / 100;
+                        slider.value = pct;
+                        const g = calcGamma(simTimeDilation.beta);
+                        document.getElementById('td-beta-val').textContent = `${pct}% di c (γ = ${g.toFixed(2)})`;
+                    });
+                });
+            }
+
+            if (tab === 'contraction') {
+                const gamma = calcGamma(simContraction.beta);
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Sistema di Riferimento (Chi osserva?)</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="lc-frame-station" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simContraction.frame === 'station' ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Punto di vista Stazione
+                            </button>
+                            <button id="lc-frame-ship" class="px-3 py-2 rounded-lg text-xs font-medium border transition ${simContraction.frame === 'ship' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Punto di vista Astronave
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="lc-beta-slider" class="font-medium text-slate-300">Velocità Relativa (v)</label>
+                            <span id="lc-beta-val" class="font-mono text-accent-cyan">${Math.round(simContraction.beta * 100)}% di c (γ = ${gamma.toFixed(2)})</span>
+                        </div>
+                        <input id="lc-beta-slider" type="range" min="0" max="99" step="1" value="${Math.round(simContraction.beta * 100)}" class="w-full">
+                    </div>
+                `;
+
+                document.getElementById('lc-frame-station').addEventListener('click', () => {
+                    simContraction.frame = 'station';
+                    renderControlsForTab('contraction');
+                });
+                document.getElementById('lc-frame-ship').addEventListener('click', () => {
+                    simContraction.frame = 'ship';
+                    renderControlsForTab('contraction');
+                });
+                document.getElementById('lc-beta-slider').addEventListener('input', (e) => {
+                    simContraction.beta = Number(e.target.value) / 100;
+                    const g = calcGamma(simContraction.beta);
+                    document.getElementById('lc-beta-val').textContent = `${e.target.value}% di c (γ = ${g.toFixed(2)})`;
+                });
+            }
+
+            if (tab === 'simultaneity') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="sim-beta-slider" class="font-medium text-slate-300">Velocità del Treno (v)</label>
+                            <span id="sim-beta-val" class="font-mono text-accent-cyan">${Math.round(simSimultaneity.beta * 100)}% di c</span>
+                        </div>
+                        <input id="sim-beta-slider" type="range" min="10" max="75" step="5" value="${Math.round(simSimultaneity.beta * 100)}" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button id="sim-trigger-btn" class="px-3.5 py-2.5 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-accent-amber transition">
+                            Scocca i Fulmini
+                        </button>
+                        <button id="sim-slowmo-btn" class="px-3.5 py-2.5 rounded-lg text-xs font-medium border transition ${simSimultaneity.slowMo ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-200'}">
+                            Rallentatore: ${simSimultaneity.slowMo ? 'ATTIVO' : 'OFF'}
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('sim-beta-slider').addEventListener('input', (e) => {
+                    simSimultaneity.beta = Number(e.target.value) / 100;
+                    document.getElementById('sim-beta-val').textContent = `${e.target.value}% di c`;
+                });
+                document.getElementById('sim-trigger-btn').addEventListener('click', () => {
+                    simSimultaneity.triggerLightning();
+                });
+                document.getElementById('sim-slowmo-btn').addEventListener('click', () => {
+                    simSimultaneity.slowMo = !simSimultaneity.slowMo;
+                    renderControlsForTab('simultaneity');
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+
+            if (tab === 'lightspeed') {
+                const measuredBeta = simLightSpeed.getMeasuredSpeedBeta();
+                const speedKmS = Math.round(measuredBeta * SPEED_OF_LIGHT_KMS).toLocaleString('it-IT');
+                ui.telemetryBar.innerHTML = `
+                    <span>Velocità Treno: <strong class="text-sky-300">${simLightSpeed.beta.toFixed(2)} c</strong></span>
+                    <span>Velocità misurata da Terra: <strong class="text-amber-300">${measuredBeta.toFixed(2)} c</strong> (${speedKmS} km/s)</span>
+                `;
+            } else if (tab === 'timedilation') {
+                const gamma = calcGamma(simTimeDilation.beta);
+                ui.telemetryBar.innerHTML = `
+                    <span>Fattore Lorentz γ: <strong class="text-violet-300">${gamma.toFixed(3)}</strong></span>
+                    <span>1 sec pilota = <strong class="text-amber-300">${gamma.toFixed(2)} sec</strong> a Terra</span>
+                `;
+            } else if (tab === 'contraction') {
+                const gamma = calcGamma(simContraction.beta);
+                const contractedMeters = (simContraction.restLengthMeters / gamma).toFixed(1);
+                ui.telemetryBar.innerHTML = `
+                    <span>Formula: <strong class="text-sky-300">L = L₀ / γ</strong></span>
+                    <span>100 m in movimento misurano: <strong class="text-amber-300">${contractedMeters} m</strong></span>
+                `;
+            } else if (tab === 'simultaneity') {
+                ui.telemetryBar.innerHTML = `
+                    <span>Velocità treno: <strong class="text-sky-300">${Math.round(simSimultaneity.beta * 100)}% di c</strong></span>
+                    <span>Velocità entrambi i lampi: <strong class="text-amber-300">1,00 c</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-violet-500/15 border-accent-violet text-violet-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            if (tabName === 'lightspeed') simLightSpeed.launch();
+            if (tabName === 'simultaneity') simSimultaneity.triggerLightning();
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+            if (appState.activeTab === 'lightspeed') simLightSpeed.launch();
+            if (appState.activeTab === 'timedilation') simTimeDilation.init();
+            if (appState.activeTab === 'contraction') simContraction.init();
+            if (appState.activeTab === 'simultaneity') simSimultaneity.triggerLightning();
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawSpaceBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            ctx.fillStyle = 'rgba(226, 232, 240, 0.2)';
+            for (let i = 0; i < 42; i++) {
+                const sx = ((i * 223) % 1000) / 1000 * appState.width;
+                const sy = ((i * 349) % 1000) / 1000 * appState.height;
+                const sr = (i % 3 === 0) ? 1.3 : 0.8;
+                ctx.beginPath();
+                ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                if (appState.activeTab === 'lightspeed') simLightSpeed.update(dt);
+                if (appState.activeTab === 'timedilation') simTimeDilation.update(dt);
+                if (appState.activeTab === 'contraction') simContraction.update(dt);
+                if (appState.activeTab === 'simultaneity') simSimultaneity.update(dt);
+            }
+
+            drawSpaceBackground();
+
+            if (appState.activeTab === 'lightspeed') simLightSpeed.draw();
+            if (appState.activeTab === 'timedilation') simTimeDilation.draw();
+            if (appState.activeTab === 'contraction') simContraction.draw();
+            if (appState.activeTab === 'simultaneity') simSimultaneity.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simLightSpeed.init();
+            simTimeDilation.init();
+            simContraction.init();
+            simSimultaneity.init();
+            switchTab('lightspeed');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

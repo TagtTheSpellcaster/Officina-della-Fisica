@@ -1,0 +1,2143 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio di Campo Elettrico e Potenziale</title>
+    <!-- Caricamento di Tailwind CSS per il layout responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Laboratorio di Campo Elettrico e Potenziale
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Campo elettrostatico, linee di campo, potenziale elettrico, superfici equipotenziali e traiettorie
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (Mobile) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Esperimenti -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="probe" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Campo Elettrico e Sonda
+                </button>
+                <button data-tab="fieldlines" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Linee di Campo e Configurazioni
+                </button>
+                <button data-tab="potential" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Potenziale, d.d.p. ed Equipotenziali
+                </button>
+                <button data-tab="trajectories" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Traiettorie nel Campo Elettrico
+                </button>
+            </nav>
+
+            <!-- Controlli globali (Desktop) -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Spiegazioni -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Campo Elettrico e Sonda</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[58%] text-right">
+                        Trascina la carica sorgente Q o la sonda di prova q₀ sul piano cartesiano
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[360px] sm:h-[450px] lg:h-[525px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa sta succedendo?" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa sta succedendo?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Curiosità scientifica reale -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LABORATORIO DI CAMPO ELETTRICO E POTENZIALE
+     * Applicazione didattica interattiva a file singolo in italiano.
+     * Calcoli fisici rigorosi nelle unità del Sistema Internazionale (nC, cm, V, N/C, kN/C, uN, uJ, eV).
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. COSTANTI FISICHE E FUNZIONI DI UTILITÀ
+        // =========================================================================
+        const K_COULOMB = 8.98755179e9; // Costante di Coulomb (N * m^2 / C^2)
+        const E_CHARGE = 1.60217663e-19;  // Carica elementare (C)
+        const M_PROTON = 1.67262192e-27;  // Massa protone (kg)
+        const M_ELECTRON = 9.10938370e-31;// Massa elettrone (kg)
+        const M_ALPHA = 6.64465733e-27;   // Massa particella alfa (kg)
+
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'probe', // 'probe' | 'fieldlines' | 'potential' | 'trajectories'
+            paused: false,
+            width: 800,
+            height: 525,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0
+        };
+
+        // Formattazione numerica italiana con virgola decimale
+        function fmtIt(num, decimals = 2, showPlus = false) {
+            if (!Number.isFinite(num)) return '0';
+            const clean = Math.abs(num) < Math.pow(10, -decimals - 1) ? 0 : num;
+            const prefix = showPlus && clean > 0 ? '+' : '';
+            return prefix + clean.toFixed(decimals).replace('.', ',');
+        }
+
+        // Formatta automaticamente un campo elettrico in N/C o kN/C
+        function fmtField(eVal) {
+            const absE = Math.abs(eVal);
+            if (absE >= 1000) {
+                return `${fmtIt(eVal / 1000, 2)} kN/C`;
+            }
+            return `${fmtIt(eVal, 1)} N/C`;
+        }
+
+        // Trasformazione metrica sul piano cartesiano (cm <-> pixel)
+        function getPlaneTransform() {
+            const w = appState.width;
+            const h = appState.height;
+            const cx = w * 0.5;
+            const cy = h * 0.49;
+            // 1 cm = circa 10-12 px adattato alle dimensioni del canvas
+            const pxPerCm = Math.min(w / 72, h / 48);
+            return {
+                cx,
+                cy,
+                pxPerCm,
+                toPxX: (xCm) => cx + xCm * pxPerCm,
+                toPxY: (yCm) => cy - yCm * pxPerCm,
+                toCmX: (px) => (px - cx) / pxPerCm,
+                toCmY: (py) => (cy - py) / pxPerCm
+            };
+        }
+
+        // Disegna assi metrici in centimetri sullo sfondo del piano
+        function drawMetricPlaneGrid(tr) {
+            const w = appState.width;
+            const h = appState.height;
+
+            // Griglia ogni 5 cm
+            ctx.save();
+            ctx.strokeStyle = 'rgba(33, 43, 64, 0.35)';
+            ctx.lineWidth = 1;
+            const stepCm = 5;
+            const maxXCm = Math.ceil((w * 0.5) / tr.pxPerCm / stepCm) * stepCm;
+            const maxYCm = Math.ceil((h * 0.5) / tr.pxPerCm / stepCm) * stepCm;
+
+            for (let xm = -maxXCm; xm <= maxXCm; xm += stepCm) {
+                const px = tr.toPxX(xm);
+                ctx.beginPath();
+                ctx.moveTo(px, 0);
+                ctx.lineTo(px, h);
+                ctx.stroke();
+            }
+            for (let ym = -maxYCm; ym <= maxYCm; ym += stepCm) {
+                const py = tr.toPxY(ym);
+                ctx.beginPath();
+                ctx.moveTo(0, py);
+                ctx.lineTo(w, py);
+                ctx.stroke();
+            }
+
+            // Assi principali x e y
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.24)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(0, tr.cy);
+            ctx.lineTo(w, tr.cy);
+            ctx.moveTo(tr.cx, 0);
+            ctx.lineTo(tr.cx, h);
+            ctx.stroke();
+
+            // Tacche numeriche in cm ogni 10 cm
+            ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
+            ctx.font = '9.5px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            for (let xm = -30; xm <= 30; xm += 10) {
+                if (xm === 0) continue;
+                const px = tr.toPxX(xm);
+                if (px > 24 && px < w - 24) {
+                    ctx.fillText(`${xm} cm`, px, tr.cy + 13);
+                }
+            }
+            ctx.textAlign = 'left';
+            for (let ym = -20; ym <= 20; ym += 10) {
+                if (ym === 0) continue;
+                const py = tr.toPxY(ym);
+                if (py > 24 && py < h - 24) {
+                    ctx.fillText(`${ym} cm`, tr.cx + 6, py + 3);
+                }
+            }
+            ctx.restore();
+        }
+
+        // Disegna un vettore con punta a freccia ed etichetta
+        function drawVector(x1, y1, x2, y2, color, label, labelOffset = { x: 0, y: -12 }, dashed = false) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            if (len < 3) return;
+
+            const angle = Math.atan2(dy, dx);
+            const headLen = Math.min(11, Math.max(7, len * 0.24));
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = dashed ? 2.1 : 2.5;
+            if (dashed) ctx.setLineDash([5, 4]);
+
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2 - Math.cos(angle) * (headLen * 0.65), y2 - Math.sin(angle) * (headLen * 0.65));
+            ctx.stroke();
+
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(
+                x2 - headLen * Math.cos(angle - Math.PI / 6),
+                y2 - headLen * Math.sin(angle - Math.PI / 6)
+            );
+            ctx.lineTo(
+                x2 - headLen * Math.cos(angle + Math.PI / 6),
+                y2 - headLen * Math.sin(angle + Math.PI / 6)
+            );
+            ctx.closePath();
+            ctx.fill();
+
+            if (label) {
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                const mx = (x1 + x2) / 2 + labelOffset.x;
+                const my = (y1 + y2) / 2 + labelOffset.y;
+                ctx.fillText(label, mx, my);
+            }
+            ctx.restore();
+        }
+
+        // Disegna una carica puntiforme sorgente sul piano
+        function drawSourceCharge(px, py, qNanoC, label = '', isSelected = false, radius = 17) {
+            const isPos = qNanoC > 0;
+            const isNeg = qNanoC < 0;
+            const mainColor = isPos ? '#fb7185' : (isNeg ? '#38bdf8' : '#94a3b8');
+            const darkColor = isPos ? '#881337' : (isNeg ? '#0c4a6e' : '#1e293b');
+
+            ctx.save();
+            // Alone radiale
+            const halo = ctx.createRadialGradient(px, py, radius * 0.4, px, py, radius * 2.1);
+            halo.addColorStop(0, isPos ? 'rgba(251, 113, 133, 0.28)' : (isNeg ? 'rgba(56, 189, 248, 0.28)' : 'rgba(148, 163, 184, 0.15)'));
+            halo.addColorStop(1, 'rgba(7, 9, 14, 0)');
+            ctx.fillStyle = halo;
+            ctx.beginPath();
+            ctx.arc(px, py, radius * 2.1, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Sfera
+            const grad = ctx.createRadialGradient(px - radius * 0.3, py - radius * 0.3, 2, px, py, radius);
+            grad.addColorStop(0, mainColor);
+            grad.addColorStop(1, darkColor);
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(px, py, radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = isSelected ? '#fbbf24' : mainColor;
+            ctx.lineWidth = isSelected ? 2.6 : 1.8;
+            ctx.stroke();
+
+            // Segno + / -
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = '700 13px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(isPos ? '+' : (isNeg ? '−' : '0'), px, py + 0.5);
+
+            // Etichetta valore
+            if (label) {
+                ctx.fillStyle = mainColor;
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.fillText(label, px, py - radius - 11);
+            }
+            ctx.restore();
+        }
+
+        // Calcola il campo elettrico E = (Ex, Ey) in N/C e il potenziale V (in Volt)
+        // generati da un array di cariche [{ xCm, yCm, qNanoC }] nel punto (xCm, yCm)
+        function evaluateFieldAndPotential(charges, xCm, yCm, softeningCm = 1.6) {
+            let ex = 0;
+            let ey = 0;
+            let vTotal = 0;
+
+            for (let i = 0; i < charges.length; i++) {
+                const c = charges[i];
+                const dxCm = xCm - c.xCm;
+                const dyCm = yCm - c.yCm;
+                const rCmSq = dxCm * dxCm + dyCm * dyCm;
+                const rEffCm = Math.sqrt(rCmSq + softeningCm * softeningCm);
+                const rEffM = rEffCm / 100;
+                const qCoulomb = c.qNanoC * 1e-9;
+
+                // Potenziale V = k_e * q / r
+                vTotal += (K_COULOMB * qCoulomb) / rEffM;
+
+                // Campo E = k_e * q / r^2 * versore(r)
+                const eMag = (K_COULOMB * qCoulomb) / (rEffM * rEffM);
+                ex += eMag * (dxCm / rEffCm);
+                ey += eMag * (dyCm / rEffCm);
+            }
+
+            return { ex, ey, eMag: Math.hypot(ex, ey), v: vTotal };
+        }
+
+        // Disegna la griglia vettoriale debole del campo E sullo sfondo
+        function drawBackgroundVectorGrid(charges, tr, stepCm = 5) {
+            const w = appState.width;
+            const h = appState.height;
+            const maxX = Math.floor((w * 0.46) / tr.pxPerCm);
+            const maxY = Math.floor((h * 0.44) / tr.pxPerCm);
+
+            ctx.save();
+            for (let xm = -maxX; xm <= maxX; xm += stepCm) {
+                for (let ym = -maxY; ym <= maxY; ym += stepCm) {
+                    // Evita sovrapposizione con le cariche sorgenti
+                    let tooClose = false;
+                    for (let i = 0; i < charges.length; i++) {
+                        if (Math.hypot(xm - charges[i].xCm, ym - charges[i].yCm) < 2.6) {
+                            tooClose = true;
+                            break;
+                        }
+                    }
+                    if (tooClose) continue;
+
+                    const res = evaluateFieldAndPotential(charges, xm, ym, 1.5);
+                    if (res.eMag < 5) continue;
+
+                    const angle = Math.atan2(-res.ey, res.ex); // Y canvas invertito
+                    // Opacità modulata logaritmicamente sull'intensità di E
+                    const alpha = Math.max(0.14, Math.min(0.62, Math.log10(res.eMag / 150 + 1) * 0.34));
+                    const len = 14;
+                    const px = tr.toPxX(xm);
+                    const py = tr.toPxY(ym);
+                    const x2 = px + Math.cos(angle) * len;
+                    const y2 = py + Math.sin(angle) * len;
+
+                    ctx.strokeStyle = `rgba(56, 189, 248, ${alpha.toFixed(2)})`;
+                    ctx.fillStyle = `rgba(56, 189, 248, ${alpha.toFixed(2)})`;
+                    ctx.lineWidth = 1.25;
+                    ctx.beginPath();
+                    ctx.moveTo(px - Math.cos(angle) * 5, py - Math.sin(angle) * 5);
+                    ctx.lineTo(x2, y2);
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.moveTo(x2, y2);
+                    ctx.lineTo(x2 - 4.5 * Math.cos(angle - 0.5), y2 - 4.5 * Math.sin(angle - 0.5));
+                    ctx.lineTo(x2 - 4.5 * Math.cos(angle + 0.5), y2 - 4.5 * Math.sin(angle + 0.5));
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            }
+            ctx.restore();
+        }
+
+        // Disegna la mappa cromatica continua del potenziale V(x, y)
+        function drawPotentialHeatmap(charges, tr, vScale = 2200) {
+            const w = appState.width;
+            const h = appState.height;
+            const cellSize = 10; // Griglia 10x10 px per fluidità a 60 fps
+
+            ctx.save();
+            for (let py = 0; py < h; py += cellSize) {
+                const yCm = tr.toCmY(py + cellSize * 0.5);
+                for (let px = 0; px < w; px += cellSize) {
+                    const xCm = tr.toCmX(px + cellSize * 0.5);
+                    const res = evaluateFieldAndPotential(charges, xCm, yCm, 2.2);
+                    // Compressione iperbolica tanh per visualizzare sia vicino alle cariche sia a distanza
+                    const norm = Math.tanh(res.v / vScale);
+                    if (Math.abs(norm) < 0.02) continue;
+
+                    if (norm > 0) {
+                        // V > 0: Rosso/Ambra caldo
+                        const alpha = Math.min(0.42, norm * 0.44);
+                        ctx.fillStyle = `rgba(251, 113, 133, ${alpha.toFixed(3)})`;
+                    } else {
+                        // V < 0: Blu/Ciano freddo
+                        const alpha = Math.min(0.42, -norm * 0.44);
+                        ctx.fillStyle = `rgba(56, 189, 248, ${alpha.toFixed(3)})`;
+                    }
+                    ctx.fillRect(px, py, cellSize, cellSize);
+                }
+            }
+            ctx.restore();
+        }
+
+        // Disegna le linee equipotenziali tramite algoritmo Marching Squares
+        function drawEquipotentialContours(charges, tr, levels) {
+            const w = appState.width;
+            const h = appState.height;
+            const step = 12;
+            const cols = Math.ceil(w / step) + 1;
+            const rows = Math.ceil(h / step) + 1;
+
+            // Calcolo griglia scalare V
+            const grid = new Float32Array(cols * rows);
+            for (let r = 0; r < rows; r++) {
+                const yCm = tr.toCmY(r * step);
+                for (let c = 0; c < cols; c++) {
+                    const xCm = tr.toCmX(c * step);
+                    grid[r * cols + c] = evaluateFieldAndPotential(charges, xCm, yCm, 1.8).v;
+                }
+            }
+
+            ctx.save();
+            ctx.lineWidth = 1.35;
+
+            levels.forEach(levelV => {
+                const isZero = Math.abs(levelV) < 1;
+                if (isZero) {
+                    ctx.strokeStyle = 'rgba(226, 232, 240, 0.58)';
+                    ctx.setLineDash([5, 4]);
+                } else if (levelV > 0) {
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+                    ctx.setLineDash([]);
+                } else {
+                    ctx.strokeStyle = 'rgba(125, 211, 252, 0.55)';
+                    ctx.setLineDash([]);
+                }
+
+                ctx.beginPath();
+                for (let r = 0; r < rows - 1; r++) {
+                    const y0 = r * step;
+                    const y1 = y0 + step;
+                    for (let c = 0; c < cols - 1; c++) {
+                        const x0 = c * step;
+                        const x1 = x0 + step;
+
+                        const v00 = grid[r * cols + c] - levelV;
+                        const v10 = grid[r * cols + (c + 1)] - levelV;
+                        const v11 = grid[(r + 1) * cols + (c + 1)] - levelV;
+                        const v01 = grid[(r + 1) * cols + c] - levelV;
+
+                        const mask =
+                            (v00 > 0 ? 1 : 0) |
+                            (v10 > 0 ? 2 : 0) |
+                            (v11 > 0 ? 4 : 0) |
+                            (v01 > 0 ? 8 : 0);
+
+                        if (mask === 0 || mask === 15) continue;
+
+                        const interp = (a, b) => Math.abs(b - a) < 1e-6 ? 0.5 : -a / (b - a);
+                        const topX = x0 + interp(v00, v10) * step;
+                        const rightY = y0 + interp(v10, v11) * step;
+                        const botX = x0 + interp(v01, v11) * step;
+                        const leftY = y0 + interp(v00, v01) * step;
+
+                        switch (mask) {
+                            case 1:
+                            case 14:
+                                ctx.moveTo(x0, leftY);
+                                ctx.lineTo(topX, y0);
+                                break;
+                            case 2:
+                            case 13:
+                                ctx.moveTo(topX, y0);
+                                ctx.lineTo(x1, rightY);
+                                break;
+                            case 4:
+                            case 11:
+                                ctx.moveTo(x1, rightY);
+                                ctx.lineTo(botX, y1);
+                                break;
+                            case 8:
+                            case 7:
+                                ctx.moveTo(botX, y1);
+                                ctx.lineTo(x0, leftY);
+                                break;
+                            case 3:
+                            case 12:
+                                ctx.moveTo(x0, leftY);
+                                ctx.lineTo(x1, rightY);
+                                break;
+                            case 6:
+                            case 9:
+                                ctx.moveTo(topX, y0);
+                                ctx.lineTo(botX, y1);
+                                break;
+                            case 5:
+                                ctx.moveTo(x0, leftY);
+                                ctx.lineTo(topX, y0);
+                                ctx.moveTo(x1, rightY);
+                                ctx.lineTo(botX, y1);
+                                break;
+                            case 10:
+                                ctx.moveTo(topX, y0);
+                                ctx.lineTo(x1, rightY);
+                                ctx.moveTo(botX, y1);
+                                ctx.lineTo(x0, leftY);
+                                break;
+                        }
+                    }
+                }
+                ctx.stroke();
+            });
+            ctx.restore();
+        }
+
+        // Tracciamento accurato RK2 delle linee di campo elettrico con frecce direzionali
+        function drawFieldLinesRK2(charges, tr, linesPerCharge = 12) {
+            if (charges.length === 0) return;
+
+            const w = appState.width;
+            const h = appState.height;
+            const maxXCm = (w * 0.55) / tr.pxPerCm;
+            const maxYCm = (h * 0.55) / tr.pxPerCm;
+
+            const hasPos = charges.some(c => c.qNanoC > 0.05);
+            const hasNeg = charges.some(c => c.qNanoC < -0.05);
+
+            // Funzione interna di integrazione di una singola linea di campo
+            const traceStreamline = (startXCm, startYCm, directionSign) => {
+                let x = startXCm;
+                let y = startYCm;
+                const dsCm = 0.55; // Passo spaziale in cm
+                const maxSteps = 220;
+                const pts = [{ x: tr.toPxX(x), y: tr.toPxY(y) }];
+
+                for (let step = 0; step < maxSteps; step++) {
+                    const f1 = evaluateFieldAndPotential(charges, x, y, 0.6);
+                    if (f1.eMag < 1e-3) break;
+
+                    const ux1 = (directionSign * f1.ex) / f1.eMag;
+                    const uy1 = (directionSign * f1.ey) / f1.eMag;
+
+                    // Punto intermedio RK2
+                    const midX = x + 0.5 * dsCm * ux1;
+                    const midY = y + 0.5 * dsCm * uy1;
+                    const f2 = evaluateFieldAndPotential(charges, midX, midY, 0.6);
+                    if (f2.eMag < 1e-3) break;
+
+                    const ux2 = (directionSign * f2.ex) / f2.eMag;
+                    const uy2 = (directionSign * f2.ey) / f2.eMag;
+
+                    x += dsCm * ux2;
+                    y += dsCm * uy2;
+
+                    pts.push({ x: tr.toPxX(x), y: tr.toPxY(y) });
+
+                    // Controlla arresto su una carica pozzo o fuori dal bordo
+                    let hitSink = false;
+                    for (let i = 0; i < charges.length; i++) {
+                        const c = charges[i];
+                        if (Math.hypot(x - c.xCm, y - c.yCm) < 1.35) {
+                            hitSink = true;
+                            break;
+                        }
+                    }
+                    if (hitSink || Math.abs(x) > maxXCm || Math.abs(y) > maxYCm) break;
+                }
+
+                if (pts.length < 3) return;
+
+                // Disegna curva continua
+                ctx.strokeStyle = 'rgba(125, 211, 252, 0.65)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(pts[0].x, pts[0].y);
+                for (let i = 1; i < pts.length; i++) {
+                    ctx.lineTo(pts[i].x, pts[i].y);
+                }
+                ctx.stroke();
+
+                // Frecce direzionali lungo la linea (sempre nel verso di E, cioè + -> -)
+                const arrowIndices = [Math.floor(pts.length * 0.28), Math.floor(pts.length * 0.68)];
+                arrowIndices.forEach(idx => {
+                    if (idx > 1 && idx < pts.length - 1) {
+                        const pPrev = pts[idx - 1];
+                        const pNext = pts[idx + 1];
+                        const ang = Math.atan2(
+                            directionSign * (pNext.y - pPrev.y),
+                            directionSign * (pNext.x - pPrev.x)
+                        );
+                        const ax = pts[idx].x;
+                        const ay = pts[idx].y;
+                        ctx.fillStyle = '#38bdf8';
+                        ctx.beginPath();
+                        ctx.moveTo(ax + Math.cos(ang) * 5, ay + Math.sin(ang) * 5);
+                        ctx.lineTo(ax - 5.5 * Math.cos(ang - 0.55), ay - 5.5 * Math.sin(ang - 0.55));
+                        ctx.lineTo(ax - 5.5 * Math.cos(ang + 0.55), ay - 5.5 * Math.sin(ang + 0.55));
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                });
+            };
+
+            ctx.save();
+            // Lancia linee dalle cariche positive (+1) e, se non ci sono cariche positive
+            // (oppure per completare i pozzi negativi isolati), anche a ritroso (-1) dalle negative
+            charges.forEach(c => {
+                if (Math.abs(c.qNanoC) < 0.05) return;
+                const count = Math.max(6, Math.round(linesPerCharge * (Math.abs(c.qNanoC) / 5)));
+                const startR = 1.45; // cm
+
+                if (c.qNanoC > 0) {
+                    for (let k = 0; k < count; k++) {
+                        const theta = (k / count) * Math.PI * 2 + 0.12;
+                        traceStreamline(c.xCm + Math.cos(theta) * startR, c.yCm + Math.sin(theta) * startR, +1);
+                    }
+                } else if (!hasPos || hasNeg) {
+                    // Traccia a ritroso dalle cariche negative per mostrare anche le linee provenienti dall'infinito
+                    const negCount = hasPos ? Math.floor(count * 0.45) : count;
+                    for (let k = 0; k < negCount; k++) {
+                        const theta = (k / negCount) * Math.PI * 2 + 0.37;
+                        traceStreamline(c.xCm + Math.cos(theta) * startR, c.yCm + Math.sin(theta) * startR, -1);
+                    }
+                }
+            });
+            ctx.restore();
+        }
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO LABORATORI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            probe: {
+                title: '1. Campo Elettrico e Sonda',
+                hint: 'Trascina la carica sorgente Q o la sonda di prova q₀ sul piano cartesiano',
+                heading: 'Cosa sta succedendo? Definizione operativa E = F / q₀ e indipendenza dalla sonda',
+                body: `
+                    <p>Il <strong>campo elettrico E</strong> in un punto dello spazio è definito operativamente come il rapporto tra la forza elettrostatica <strong>F</strong> che agisce su una piccola carica di prova <strong>q₀</strong> posta in quel punto e la carica stessa: <strong>E = F / q₀</strong> (misurato in <strong>N/C</strong>).</p>
+                    <p>Osserva il comportamento dei due vettori applicati alla sonda: il vettore <strong>Campo Elettrico E</strong> (ciano) dipende esclusivamente dalla carica sorgente <strong>Q</strong> e dalla distanza <strong>r</strong> (<strong>|E| = k_e |Q| / r²</strong>), quindi <strong>resta identico anche se modifichi q₀ o la porti a zero</strong>. Al contrario, la <strong>Forza Elettrica F = q₀ · E</strong> (ambra/rosa) ha lo stesso verso di <strong>E</strong> se <strong>q₀ &gt; 0</strong>, verso opposto se <strong>q₀ &lt; 0</strong>, e si annulla se <strong>q₀ = 0</strong>.</p>
+                `,
+                didYouKnow: 'Fu Michael Faraday nel 1831 ad introdurre il concetto rivoluzionario di "campo" per superare l\'idea dell\'azione istantanea a distanza: secondo Faraday, una carica elettrica modifica le proprietà dello spazio circostante anche quando non c\'è alcuna seconda carica a subirne la forza.'
+            },
+            fieldlines: {
+                title: '2. Linee di Campo e Configurazioni',
+                hint: 'Trascina le cariche sul piano, seleziona un preset o aggiungi nuove cariche',
+                heading: 'Cosa sta succedendo? Linee di forza e sovrapposizione vettoriale E_tot = Σ E_i',
+                body: `
+                    <p>Le <strong>linee di campo elettrico</strong> sono curve orientate tangenti in ogni punto al vettore campo risultante <strong>E_tot = E₁ + E₂ + … + E_n</strong>. Esse nascono sempre dalle <strong>cariche positive (+)</strong> (sorgenti) e terminano sulle <strong>cariche negative (−)</strong> (pozzi) o all'infinito, senza mai intersecarsi tra loro.</p>
+                    <p>La densità delle linee è proporzionale all'intensità del campo. Nel <strong>Dipolo elettrico</strong> (+Q e −Q) le linee collegano direttamente le due cariche; con <strong>due cariche omonime</strong> (+Q e +Q) le linee si respingono creando un <strong>punto neutro di equilibrio (E = 0)</strong> esattamente al centro.</p>
+                `,
+                didYouKnow: 'In un elettrocardiografo (ECG), i sensori applicati sulla pelle misurano le variazioni del campo elettrico di dipolo generate dalla depolarizzazione e ripolarizzazione ritmica del muscolo cardiaco ad ogni battito!'
+            },
+            potential: {
+                title: '3. Potenziale, d.d.p. ed Equipotenziali',
+                hint: 'Trascina i punti A e B o le cariche; avvia il test del lavoro L_AB tra A e B',
+                heading: 'Cosa sta succedendo? Potenziale scalare V, differenza di potenziale ΔV e campo conservativo',
+                body: `
+                    <p>Il <strong>potenziale elettrico V</strong> (misurato in <strong>Volt, 1 V = 1 J/C</strong>) rappresenta l'energia potenziale elettrica per unità di carica: <strong>V = U / q = Σ (k_e · q_i / r_i)</strong>. Essendo una grandezza <strong>scalare</strong>, il potenziale totale si ottiene per semplice somma algebrica dei contributi delle singole cariche.</p>
+                    <p>Le <strong>linee equipotenziali</strong> uniscono tutti i punti aventi lo stesso valore di <strong>V</strong> e sono <strong>sempre perpendicolari alle linee di campo E</strong>. Spostando una carica <strong>q</strong> da A a B, il lavoro compiuto dalle forze del campo vale <strong>L_AB = −ΔU = q · (V_A − V_B) = −q · ΔV</strong> ed è indipendente dal cammino percorso (campo conservativo): lungo una stessa equipotenziale si ha <strong>ΔV = 0</strong> e quindi <strong>L_AB = 0 J</strong>.</p>
+                `,
+                didYouKnow: 'Durante un temporale, se un fulmine scarica a terra, si creano nel suolo delle superfici equipotenziali concentriche attorno al punto d\'impatto con migliaia di Volt di differenza ogni metro (tensione di passo): per questo motivo in caso di temporale all\'aperto è consigliato tenere i piedi uniti anziché camminare a grandi passi!'
+            },
+            trajectories: {
+                title: '4. Traiettorie nel Campo Elettrico',
+                hint: 'Regola velocità v₀ e angolo θ (o trascina la punta del vettore lancio) e avvia',
+                heading: 'Cosa sta succedendo? Dinamica di una particella carica e conservazione di K + U',
+                body: `
+                    <p>Una particella di massa <strong>m</strong> e carica <strong>q</strong> immersa in un campo elettrico subisce un'accelerazione istantanea <strong>a = F / m = (q / m) · E</strong>. Un protone (<strong>+e</strong>) viene accelerato nel verso del campo elettrico (verso potenziali decrescenti), mentre un elettrone (<strong>−e</strong>) accelera in verso opposto a <strong>E</strong> (risalendo verso potenziali crescenti).</p>
+                    <p>In assenza di attriti, l'<strong>energia meccanica totale E_tot = K + U</strong> si conserva rigorosamente lungo tutta la traiettoria: ogni riduzione dell'energia potenziale elettrica <strong>U = q · V</strong> si converte istantaneamente in energia cinetica <strong>K = ½ m v²</strong>.</p>
+                `,
+                didYouKnow: 'Gli schermi a tubo catodico (CRT) e i primi oscilloscopi analogici funzionavano esattamente come nel preset "Deflessione Condensatore": un fascio di elettroni veniva accelerato e poi deviato verticalmente ed orizzontalmente da placche metalliche cariche prima di colpire lo schermo fluorescente!'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO LABORATORI
+        // =========================================================================
+
+        // --- LABORATORIO 1: CAMPO ELETTRICO E SONDA ---
+        const simProbe = {
+            sourceQNanoC: +6.0,   // Carica sorgente Q (nC) [-10 .. +10]
+            sourceXCm: -8.0,      // Posizione sorgente (cm)
+            sourceYCm: 0.0,
+            probeQ0NanoC: +2.0,   // Carica sonda q0 (nC) [-5 .. +5]
+            probeXCm: +10.0,      // Posizione sonda (cm)
+            probeYCm: +4.0,
+            showBgGrid: true,
+            dragging: null,       // 'source' | 'probe' | null
+            init() {
+                this.sourceQNanoC = +6.0;
+                this.sourceXCm = -8.0;
+                this.sourceYCm = 0.0;
+                this.probeQ0NanoC = +2.0;
+                this.probeXCm = +10.0;
+                this.probeYCm = +4.0;
+                this.showBgGrid = true;
+                this.dragging = null;
+            },
+            getMetrics() {
+                const dxCm = this.probeXCm - this.sourceXCm;
+                const dyCm = this.probeYCm - this.sourceYCm;
+                const rCm = Math.max(2.0, Math.hypot(dxCm, dyCm));
+                const rMeters = rCm / 100;
+
+                const qSourceC = this.sourceQNanoC * 1e-9;
+                const qProbeC = this.probeQ0NanoC * 1e-9;
+
+                // Modulo campo E = k_e * |Q| / r^2 (N/C)
+                const eSigned = (K_COULOMB * qSourceC) / (rMeters * rMeters);
+                const eMag = Math.abs(eSigned);
+                const ux = dxCm / rCm;
+                const uy = dyCm / rCm;
+                const ex = eSigned * ux;
+                const ey = eSigned * uy;
+
+                // Forza sulla sonda F = q0 * E (N e uN)
+                const fx = qProbeC * ex;
+                const fy = qProbeC * ey;
+                const fMagMicroN = Math.hypot(fx, fy) * 1e6;
+
+                // Potenziale V = k_e * Q / r (Volt)
+                const potentialV = (K_COULOMB * qSourceC) / rMeters;
+
+                return { rCm, rMeters, ex, ey, eMag, fx, fy, fMagMicroN, potentialV };
+            },
+            update() {
+                // Aggiornamento istantaneo
+            },
+            draw() {
+                const tr = getPlaneTransform();
+                const m = this.getMetrics();
+
+                drawMetricPlaneGrid(tr);
+
+                const sourceChargeArr = [{ xCm: this.sourceXCm, yCm: this.sourceYCm, qNanoC: this.sourceQNanoC }];
+                if (this.showBgGrid) {
+                    drawBackgroundVectorGrid(sourceChargeArr, tr, 5);
+                }
+
+                const sx = tr.toPxX(this.sourceXCm);
+                const sy = tr.toPxY(this.sourceYCm);
+                const px = tr.toPxX(this.probeXCm);
+                const py = tr.toPxY(this.probeYCm);
+
+                // Linea congiungente tratteggiata e misura distanza r
+                ctx.save();
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1.3;
+                ctx.beginPath();
+                ctx.moveTo(sx, sy);
+                ctx.lineTo(px, py);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`r = ${fmtIt(m.rCm, 1)} cm`, (sx + px) * 0.5, (sy + py) * 0.5 - 10);
+                ctx.restore();
+
+                // Carica sorgente Q
+                drawSourceCharge(
+                    sx,
+                    sy,
+                    this.sourceQNanoC,
+                    `Q = ${fmtIt(this.sourceQNanoC, 1, true)} nC`,
+                    this.dragging === 'source',
+                    19
+                );
+
+                // Sonda di prova q0
+                ctx.save();
+                const probeColor = this.probeQ0NanoC > 0 ? '#fbbf24' : (this.probeQ0NanoC < 0 ? '#a78bfa' : '#94a3b8');
+                ctx.fillStyle = 'rgba(21, 28, 42, 0.95)';
+                ctx.strokeStyle = this.dragging === 'probe' ? '#f8fafc' : probeColor;
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.arc(px, py, 12, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = probeColor;
+                ctx.font = '700 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('q₀', px, py + 0.5);
+                ctx.fillText(`q₀ = ${fmtIt(this.probeQ0NanoC, 1, true)} nC`, px, py + 23);
+                ctx.restore();
+
+                // --- VETTORI APPLICATI ALLA SONDA: CAMPO E (CIANO) E FORZA F = q0 * E (AMBRA/VIOLA) ---
+                if (m.eMag > 1) {
+                    const eVisualLen = Math.max(28, Math.min(130, 56 * Math.sqrt(m.eMag / 1600)));
+                    const eAngle = Math.atan2(-m.ey, m.ex);
+                    const exTip = px + Math.cos(eAngle) * eVisualLen;
+                    const eyTip = py + Math.sin(eAngle) * eVisualLen;
+
+                    // Vettore Campo Elettrico E (sempre presente, indipendente da q0)
+                    drawVector(
+                        px,
+                        py,
+                        exTip,
+                        eyTip,
+                        '#38bdf8',
+                        `E = ${fmtField(m.eMag)}`,
+                        { x: 0, y: -14 }
+                    );
+
+                    // Vettore Forza Elettrica F = q0 * E (leggermente sfalsato per renderlo ben visibile anche quando parallelo a E)
+                    if (Math.abs(this.probeQ0NanoC) > 0.05) {
+                        const fVisualLen = Math.max(22, Math.min(135, eVisualLen * (Math.abs(this.probeQ0NanoC) / 2.5)));
+                        const fAngle = Math.atan2(-m.fy, m.fx);
+                        const perpX = -Math.sin(fAngle) * 6;
+                        const perpY = Math.cos(fAngle) * 6;
+                        const fxStart = px + perpX;
+                        const fyStart = py + perpY;
+                        const fxTip = fxStart + Math.cos(fAngle) * fVisualLen;
+                        const fyTip = fyStart + Math.sin(fAngle) * fVisualLen;
+
+                        drawVector(
+                            fxStart,
+                            fyStart,
+                            fxTip,
+                            fyTip,
+                            probeColor,
+                            `F = ${fmtIt(m.fMagMicroN, 2)} µN`,
+                            { x: 0, y: 15 }
+                        );
+                    }
+                }
+
+                // Legenda didattica in basso sul canvas
+                const cardW = Math.min(560, appState.width * 0.92);
+                const cardH = 38;
+                const cx = appState.width * 0.5 - cardW / 2;
+                const cy = appState.height - cardH - 10;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(cx, cy, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(
+                    `E = F / q₀ = ${fmtField(m.eMag)} (Invariante rispetto a q₀)  |  V(r) = ${fmtIt(m.potentialV, 1, true)} V`,
+                    appState.width * 0.5,
+                    cy + 23
+                );
+            },
+            handlePointer(clientX, clientY, isDown) {
+                if (appState.activeTab !== 'probe') return;
+                const rect = canvas.getBoundingClientRect();
+                const px = clientX - rect.left;
+                const py = clientY - rect.top;
+                const tr = getPlaneTransform();
+
+                if (isDown) {
+                    if (Math.hypot(px - tr.toPxX(this.probeXCm), py - tr.toPxY(this.probeYCm)) < 28) {
+                        this.dragging = 'probe';
+                    } else if (Math.hypot(px - tr.toPxX(this.sourceXCm), py - tr.toPxY(this.sourceYCm)) < 30) {
+                        this.dragging = 'source';
+                    }
+                } else if (this.dragging) {
+                    const xCm = Math.max(-30, Math.min(30, Number(tr.toCmX(px).toFixed(1))));
+                    const yCm = Math.max(-20, Math.min(20, Number(tr.toCmY(py).toFixed(1))));
+                    if (this.dragging === 'probe') {
+                        this.probeXCm = xCm;
+                        this.probeYCm = yCm;
+                    } else {
+                        this.sourceXCm = xCm;
+                        this.sourceYCm = yCm;
+                    }
+                }
+            }
+        };
+
+        // --- LABORATORIO 2: LINEE DI CAMPO E CONFIGURAZIONI ---
+        const simFieldLines = {
+            preset: 'dipole', // 'dipole' | 'same' | 'quadrupole' | 'capacitor'
+            charges: [],
+            lineDensity: 14,
+            showVectorGrid: false,
+            draggingIdx: -1,
+            init() {
+                this.lineDensity = 14;
+                this.showVectorGrid = false;
+                this.draggingIdx = -1;
+                this.applyPreset('dipole');
+            },
+            applyPreset(name) {
+                this.preset = name;
+                this.draggingIdx = -1;
+                if (name === 'dipole') {
+                    this.charges = [
+                        { xCm: -10, yCm: 0, qNanoC: +5 },
+                        { xCm: +10, yCm: 0, qNanoC: -5 }
+                    ];
+                } else if (name === 'same') {
+                    this.charges = [
+                        { xCm: -10, yCm: 0, qNanoC: +5 },
+                        { xCm: +10, yCm: 0, qNanoC: +5 }
+                    ];
+                } else if (name === 'quadrupole') {
+                    this.charges = [
+                        { xCm: -9, yCm: +8, qNanoC: +5 },
+                        { xCm: +9, yCm: +8, qNanoC: -5 },
+                        { xCm: +9, yCm: -8, qNanoC: +5 },
+                        { xCm: -9, yCm: -8, qNanoC: -5 }
+                    ];
+                } else if (name === 'capacitor') {
+                    // Due armature piane parallele con campo uniforme centrale
+                    this.charges = [
+                        { xCm: -11, yCm: +9, qNanoC: +4 },
+                        { xCm: -11, yCm: 0,  qNanoC: +4 },
+                        { xCm: -11, yCm: -9, qNanoC: +4 },
+                        { xCm: +11, yCm: +9, qNanoC: -4 },
+                        { xCm: +11, yCm: 0,  qNanoC: -4 },
+                        { xCm: +11, yCm: -9, qNanoC: -4 }
+                    ];
+                }
+            },
+            addCharge(qVal) {
+                if (this.charges.length >= 6) return;
+                const offsetAngle = this.charges.length * 1.1;
+                this.charges.push({
+                    xCm: Number((Math.cos(offsetAngle) * 7).toFixed(1)),
+                    yCm: Number((Math.sin(offsetAngle) * 7).toFixed(1)),
+                    qNanoC: qVal
+                });
+            },
+            removeLastCharge() {
+                if (this.charges.length > 1) {
+                    this.charges.pop();
+                }
+            },
+            update() {
+                // Aggiornamento interattivo immediato
+            },
+            draw() {
+                const tr = getPlaneTransform();
+                drawMetricPlaneGrid(tr);
+
+                if (this.showVectorGrid) {
+                    drawBackgroundVectorGrid(this.charges, tr, 5);
+                }
+
+                // Tracciamento linee di campo RK2
+                drawFieldLinesRK2(this.charges, tr, this.lineDensity);
+
+                // Se configurazione "same" (due cariche identiche simmetriche), evidenzia il punto neutro E = 0
+                if (this.charges.length === 2 && Math.abs(this.charges[0].qNanoC - this.charges[1].qNanoC) < 0.1) {
+                    const midXCm = (this.charges[0].xCm + this.charges[1].xCm) * 0.5;
+                    const midYCm = (this.charges[0].yCm + this.charges[1].yCm) * 0.5;
+                    const resMid = evaluateFieldAndPotential(this.charges, midXCm, midYCm, 1.0);
+                    if (resMid.eMag < 80) {
+                        const nx = tr.toPxX(midXCm);
+                        const ny = tr.toPxY(midYCm);
+                        ctx.save();
+                        ctx.strokeStyle = '#34d399';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.arc(nx, ny, 7, 0, Math.PI * 2);
+                        ctx.stroke();
+                        ctx.fillStyle = '#34d399';
+                        ctx.font = '600 10px "JetBrains Mono", monospace';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('Punto Neutro (E = 0)', nx, ny - 14);
+                        ctx.restore();
+                    }
+                }
+
+                // Disegno cariche sorgenti
+                this.charges.forEach((c, idx) => {
+                    drawSourceCharge(
+                        tr.toPxX(c.xCm),
+                        tr.toPxY(c.yCm),
+                        c.qNanoC,
+                        `${fmtIt(c.qNanoC, 0, true)} nC`,
+                        this.draggingIdx === idx,
+                        16
+                    );
+                });
+            },
+            handlePointer(clientX, clientY, isDown) {
+                if (appState.activeTab !== 'fieldlines') return;
+                const rect = canvas.getBoundingClientRect();
+                const px = clientX - rect.left;
+                const py = clientY - rect.top;
+                const tr = getPlaneTransform();
+
+                if (isDown) {
+                    for (let i = this.charges.length - 1; i >= 0; i--) {
+                        const c = this.charges[i];
+                        if (Math.hypot(px - tr.toPxX(c.xCm), py - tr.toPxY(c.yCm)) < 26) {
+                            this.draggingIdx = i;
+                            break;
+                        }
+                    }
+                } else if (this.draggingIdx >= 0) {
+                    const c = this.charges[this.draggingIdx];
+                    c.xCm = Math.max(-30, Math.min(30, Number(tr.toCmX(px).toFixed(1))));
+                    c.yCm = Math.max(-20, Math.min(20, Number(tr.toCmY(py).toFixed(1))));
+                }
+            }
+        };
+
+        // --- LABORATORIO 3: POTENZIALE, D.D.P. ED EQUIPOTENZIALI ---
+        const simPotential = {
+            preset: 'dipole',    // 'single' | 'dipole' | 'capacitor'
+            charges: [],
+            pointA: { xCm: -4.0, yCm: +6.0 },
+            pointB: { xCm: +12.0, yCm: -4.0 },
+            qTestNanoC: +2.0,    // Carica spostata da A a B (nC) [-5 .. +5]
+            showHeatmap: true,
+            showEquipotentials: true,
+            showFieldLines: true,
+            animatingMove: false,
+            moveProgress: 0,     // [0 .. 1]
+            draggingItem: null,  // 'A' | 'B' | number (indice carica)
+            init() {
+                this.showHeatmap = true;
+                this.showEquipotentials = true;
+                this.showFieldLines = true;
+                this.qTestNanoC = +2.0;
+                this.animatingMove = false;
+                this.moveProgress = 0;
+                this.draggingItem = null;
+                this.applyPreset('dipole');
+            },
+            applyPreset(name) {
+                this.preset = name;
+                this.animatingMove = false;
+                this.moveProgress = 0;
+                if (name === 'single') {
+                    this.charges = [{ xCm: 0, yCm: 0, qNanoC: +6 }];
+                    this.pointA = { xCm: -8.0, yCm: 0.0 };
+                    this.pointB = { xCm: 0.0, yCm: +8.0 }; // Stessa equipotenziale (r=8 cm -> ΔV=0, L_AB=0)
+                } else if (name === 'dipole') {
+                    this.charges = [
+                        { xCm: -10, yCm: 0, qNanoC: +6 },
+                        { xCm: +10, yCm: 0, qNanoC: -6 }
+                    ];
+                    this.pointA = { xCm: -5.0, yCm: +5.0 };
+                    this.pointB = { xCm: +5.0, yCm: -4.0 };
+                } else if (name === 'capacitor') {
+                    this.charges = [
+                        { xCm: -11, yCm: +8, qNanoC: +4 },
+                        { xCm: -11, yCm: 0,  qNanoC: +4 },
+                        { xCm: -11, yCm: -8, qNanoC: +4 },
+                        { xCm: +11, yCm: +8, qNanoC: -4 },
+                        { xCm: +11, yCm: 0,  qNanoC: -4 },
+                        { xCm: +11, yCm: -8, qNanoC: -4 }
+                    ];
+                    this.pointA = { xCm: -6.0, yCm: 0.0 };
+                    this.pointB = { xCm: +6.0, yCm: 0.0 };
+                }
+            },
+            getMetrics() {
+                const resA = evaluateFieldAndPotential(this.charges, this.pointA.xCm, this.pointA.yCm, 1.6);
+                const resB = evaluateFieldAndPotential(this.charges, this.pointB.xCm, this.pointB.yCm, 1.6);
+                const vA = resA.v;
+                const vB = resB.v;
+                const deltaV = vB - vA; // d.d.p. V_B - V_A (Volt)
+                const qC = this.qTestNanoC * 1e-9;
+                // Lavoro forze del campo L_AB = -ΔU = q * (V_A - V_B) = -q * ΔV (in microJoule)
+                const workFieldMicroJ = qC * (vA - vB) * 1e6;
+                return { vA, vB, deltaV, workFieldMicroJ };
+            },
+            update(dt) {
+                if (this.animatingMove) {
+                    this.moveProgress += dt * 0.55;
+                    if (this.moveProgress >= 1) {
+                        this.moveProgress = 1;
+                        this.animatingMove = false;
+                    }
+                }
+            },
+            draw() {
+                const tr = getPlaneTransform();
+                const m = this.getMetrics();
+
+                if (this.showHeatmap) {
+                    drawPotentialHeatmap(this.charges, tr, 1800);
+                }
+                drawMetricPlaneGrid(tr);
+
+                if (this.showFieldLines) {
+                    drawFieldLinesRK2(this.charges, tr, 10);
+                }
+
+                if (this.showEquipotentials) {
+                    const levels = [-1500, -900, -500, -250, 0, 250, 500, 900, 1500];
+                    drawEquipotentialContours(this.charges, tr, levels);
+                }
+
+                // Disegno cariche sorgenti
+                this.charges.forEach((c, idx) => {
+                    drawSourceCharge(
+                        tr.toPxX(c.xCm),
+                        tr.toPxY(c.yCm),
+                        c.qNanoC,
+                        `${fmtIt(c.qNanoC, 0, true)} nC`,
+                        this.draggingItem === idx,
+                        15
+                    );
+                });
+
+                const ax = tr.toPxX(this.pointA.xCm);
+                const ay = tr.toPxY(this.pointA.yCm);
+                const bx = tr.toPxX(this.pointB.xCm);
+                const by = tr.toPxY(this.pointB.yCm);
+
+                // Cammino da A a B (linea tratteggiata con freccia)
+                drawVector(ax, ay, bx, by, 'rgba(226, 232, 240, 0.75)', '', { x: 0, y: 0 }, true);
+
+                // Sonda Punto A
+                this.drawPotentialPin(ax, ay, 'A', m.vA, '#fbbf24', this.draggingItem === 'A');
+                // Sonda Punto B
+                this.drawPotentialPin(bx, by, 'B', m.vB, '#34d399', this.draggingItem === 'B');
+
+                // Particella esploratrice animata lungo il percorso A -> B
+                if (this.animatingMove || this.moveProgress > 0) {
+                    const curX = ax + (bx - ax) * this.moveProgress;
+                    const curY = ay + (by - ay) * this.moveProgress;
+                    ctx.save();
+                    ctx.fillStyle = '#a78bfa';
+                    ctx.strokeStyle = '#f8fafc';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(curX, curY, 7.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Barra riepilogo d.d.p. e Lavoro L_AB in basso
+                const cardW = Math.min(580, appState.width * 0.92);
+                const cardH = 38;
+                const cx = appState.width * 0.5 - cardW / 2;
+                const cy = appState.height - cardH - 10;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(cx, cy, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(
+                    `ΔV = V_B − V_A = ${fmtIt(m.deltaV, 1, true)} V  |  L_AB = q·(V_A − V_B) = ${fmtIt(m.workFieldMicroJ, 2, true)} µJ`,
+                    appState.width * 0.5,
+                    cy + 23
+                );
+            },
+            drawPotentialPin(px, py, letter, vVal, color, isSelected) {
+                ctx.save();
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = isSelected ? '#f8fafc' : color;
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.arc(px, py, 11, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = color;
+                ctx.font = '700 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(letter, px, py + 0.5);
+
+                ctx.fillText(`V_${letter} = ${fmtIt(vVal, 0, true)} V`, px, py - 19);
+                ctx.restore();
+            },
+            handlePointer(clientX, clientY, isDown) {
+                if (appState.activeTab !== 'potential') return;
+                const rect = canvas.getBoundingClientRect();
+                const px = clientX - rect.left;
+                const py = clientY - rect.top;
+                const tr = getPlaneTransform();
+
+                if (isDown) {
+                    if (Math.hypot(px - tr.toPxX(this.pointA.xCm), py - tr.toPxY(this.pointA.yCm)) < 24) {
+                        this.draggingItem = 'A';
+                    } else if (Math.hypot(px - tr.toPxX(this.pointB.xCm), py - tr.toPxY(this.pointB.yCm)) < 24) {
+                        this.draggingItem = 'B';
+                    } else {
+                        for (let i = this.charges.length - 1; i >= 0; i--) {
+                            const c = this.charges[i];
+                            if (Math.hypot(px - tr.toPxX(c.xCm), py - tr.toPxY(c.yCm)) < 26) {
+                                this.draggingItem = i;
+                                break;
+                            }
+                        }
+                    }
+                } else if (this.draggingItem !== null) {
+                    const xCm = Math.max(-30, Math.min(30, Number(tr.toCmX(px).toFixed(1))));
+                    const yCm = Math.max(-20, Math.min(20, Number(tr.toCmY(py).toFixed(1))));
+                    if (this.draggingItem === 'A') {
+                        this.pointA.xCm = xCm;
+                        this.pointA.yCm = yCm;
+                    } else if (this.draggingItem === 'B') {
+                        this.pointB.xCm = xCm;
+                        this.pointB.yCm = yCm;
+                    } else {
+                        this.charges[this.draggingItem].xCm = xCm;
+                        this.charges[this.draggingItem].yCm = yCm;
+                    }
+                }
+            }
+        };
+
+        // --- LABORATORIO 4: TRAIETTORIE NEL CAMPO ELETTRICO (INTEGRAZIONE RK4) ---
+        const PARTICLES_CATALOG = {
+            electron: { name: 'Elettrone (e⁻)', q: -E_CHARGE, m: M_ELECTRON, color: '#38bdf8', vScaleFactor: 1e7, vDefault: 1.8 },
+            proton:   { name: 'Protone (p⁺)',   q: +E_CHARGE, m: M_PROTON,   color: '#fb7185', vScaleFactor: 2.5e5, vDefault: 1.6 },
+            alpha:    { name: 'Particella α (+2e)', q: +2 * E_CHARGE, m: M_ALPHA, color: '#fbbf24', vScaleFactor: 2.0e5, vDefault: 1.6 }
+        };
+
+        const simTrajectories = {
+            preset: 'capacitor',  // 'capacitor' | 'slingshot' | 'orbit' | 'barrier'
+            particleType: 'electron',
+            v0Unit: 1.8,          // Moltiplicatore velocità iniziale [0.5 .. 3.5]
+            angleDeg: 0,          // Angolo di lancio (gradi) [-60 .. +60]
+            showPotentialBg: true,
+            showFieldLinesBg: false,
+            charges: [],
+            launchPos: { xCm: -24, yCm: 0 },
+            particle: { xCm: -24, yCm: 0, vx: 0, vy: 0, active: false, trail: [], initialETotJ: 0 },
+            draggingTarget: null, // 'launch' | 'aim' | number (carica)
+            init() {
+                this.showPotentialBg = true;
+                this.showFieldLinesBg = false;
+                this.draggingTarget = null;
+                this.applyPreset('capacitor');
+            },
+            applyPreset(name) {
+                this.preset = name;
+                this.draggingTarget = null;
+                if (name === 'capacitor') {
+                    this.particleType = 'electron';
+                    this.v0Unit = 2.0;
+                    this.angleDeg = 0;
+                    this.launchPos = { xCm: -24, yCm: 0 };
+                    // Placche superiore (+) e inferiore (-) che deflettono verso l'alto l'elettrone
+                    this.charges = [
+                        { xCm: -6, yCm: +10, qNanoC: +5 },
+                        { xCm:  0, yCm: +10, qNanoC: +5 },
+                        { xCm: +6, yCm: +10, qNanoC: +5 },
+                        { xCm: -6, yCm: -10, qNanoC: -5 },
+                        { xCm:  0, yCm: -10, qNanoC: -5 },
+                        { xCm: +6, yCm: -10, qNanoC: -5 }
+                    ];
+                } else if (name === 'slingshot') {
+                    this.particleType = 'electron';
+                    this.v0Unit = 1.7;
+                    this.angleDeg = -18;
+                    this.launchPos = { xCm: -24, yCm: +8 };
+                    this.charges = [{ xCm: 0, yCm: 0, qNanoC: +8 }];
+                } else if (name === 'orbit') {
+                    this.particleType = 'electron';
+                    this.v0Unit = 1.65;
+                    this.angleDeg = 90;
+                    this.launchPos = { xCm: -11, yCm: 0 };
+                    this.charges = [{ xCm: 0, yCm: 0, qNanoC: +9 }];
+                } else if (name === 'barrier') {
+                    this.particleType = 'proton';
+                    this.v0Unit = 1.4;
+                    this.angleDeg = 8;
+                    this.launchPos = { xCm: -24, yCm: -1 };
+                    this.charges = [{ xCm: +4, yCm: 0, qNanoC: +9 }];
+                }
+                this.resetParticleAtLaunch();
+            },
+            getV0MetersPerSec() {
+                const pDef = PARTICLES_CATALOG[this.particleType];
+                return this.v0Unit * pDef.vScaleFactor;
+            },
+            resetParticleAtLaunch() {
+                const pDef = PARTICLES_CATALOG[this.particleType];
+                const v0 = this.getV0MetersPerSec();
+                const rad = (this.angleDeg * Math.PI) / 180;
+                const vx = v0 * Math.cos(rad);
+                const vy = v0 * Math.sin(rad);
+                const field0 = evaluateFieldAndPotential(this.charges, this.launchPos.xCm, this.launchPos.yCm, 1.5);
+                const k0 = 0.5 * pDef.m * (vx * vx + vy * vy);
+                const u0 = pDef.q * field0.v;
+
+                this.particle = {
+                    xCm: this.launchPos.xCm,
+                    yCm: this.launchPos.yCm,
+                    vx,
+                    vy,
+                    active: true,
+                    trail: [{ xCm: this.launchPos.xCm, yCm: this.launchPos.yCm }],
+                    initialETotJ: k0 + u0
+                };
+            },
+            getEnergyMetrics() {
+                const pDef = PARTICLES_CATALOG[this.particleType];
+                const vSq = this.particle.vx * this.particle.vx + this.particle.vy * this.particle.vy;
+                const kJ = 0.5 * pDef.m * vSq;
+                const fHere = evaluateFieldAndPotential(this.charges, this.particle.xCm, this.particle.yCm, 1.5);
+                const uJ = pDef.q * fHere.v;
+                const eTotJ = kJ + uJ;
+                // Conversione in elettronvolt (1 eV = 1.602e-19 J)
+                return {
+                    kEv: kJ / E_CHARGE,
+                    uEv: uJ / E_CHARGE,
+                    eTotEv: eTotJ / E_CHARGE,
+                    speedMs: Math.sqrt(vSq)
+                };
+            },
+            update(dtReal) {
+                if (!this.particle.active) return;
+
+                const pDef = PARTICLES_CATALOG[this.particleType];
+                const qOverM = pDef.q / pDef.m;
+
+                // Passo temporale fisico scalato affinché la particella attraversi lo schermo in ~1.8 secondi
+                const v0 = this.getV0MetersPerSec();
+                const physTimeScale = 0.28 / Math.max(1e4, v0);
+                const totalPhysDt = dtReal * physTimeScale;
+                const subSteps = 16;
+                const h = totalPhysDt / subSteps;
+
+                const accelAt = (xCm, yCm) => {
+                    const f = evaluateFieldAndPotential(this.charges, xCm, yCm, 1.5);
+                    return { ax: qOverM * f.ex, ay: qOverM * f.ey };
+                };
+
+                for (let i = 0; i < subSteps; i++) {
+                    const p = this.particle;
+                    const a1 = accelAt(p.xCm, p.yCm);
+
+                    const k1_x = p.vx * 100; // m/s -> cm/s
+                    const k1_y = p.vy * 100;
+                    const k1_vx = a1.ax;
+                    const k1_vy = a1.ay;
+
+                    const a2 = accelAt(p.xCm + 0.5 * h * k1_x, p.yCm + 0.5 * h * k1_y);
+                    const k2_x = (p.vx + 0.5 * h * k1_vx) * 100;
+                    const k2_y = (p.vy + 0.5 * h * k1_vy) * 100;
+                    const k2_vx = a2.ax;
+                    const k2_vy = a2.ay;
+
+                    const a3 = accelAt(p.xCm + 0.5 * h * k2_x, p.yCm + 0.5 * h * k2_y);
+                    const k3_x = (p.vx + 0.5 * h * k2_vx) * 100;
+                    const k3_y = (p.vy + 0.5 * h * k2_vy) * 100;
+                    const k3_vx = a3.ax;
+                    const k3_vy = a3.ay;
+
+                    const a4 = accelAt(p.xCm + h * k3_x, p.yCm + h * k3_y);
+                    const k4_x = (p.vx + h * k3_vx) * 100;
+                    const k4_y = (p.vy + h * k3_vy) * 100;
+                    const k4_vx = a4.ax;
+                    const k4_vy = a4.ay;
+
+                    p.xCm += (h / 6) * (k1_x + 2 * k2_x + 2 * k3_x + k4_x);
+                    p.yCm += (h / 6) * (k1_y + 2 * k2_y + 2 * k3_y + k4_y);
+                    p.vx += (h / 6) * (k1_vx + 2 * k2_vx + 2 * k3_vx + k4_vx);
+                    p.vy += (h / 6) * (k1_vy + 2 * k2_vy + 2 * k3_vy + k4_vy);
+
+                    // Arresto se colpisce una carica sorgente o esce dal bordo del laboratorio
+                    let collided = false;
+                    for (let cIdx = 0; cIdx < this.charges.length; cIdx++) {
+                        const c = this.charges[cIdx];
+                        if (Math.hypot(p.xCm - c.xCm, p.yCm - c.yCm) < 1.6) {
+                            collided = true;
+                            break;
+                        }
+                    }
+                    if (collided || Math.abs(p.xCm) > 36 || Math.abs(p.yCm) > 25) {
+                        p.active = false;
+                        break;
+                    }
+                }
+
+                this.particle.trail.push({ xCm: this.particle.xCm, yCm: this.particle.yCm });
+                if (this.particle.trail.length > 320) {
+                    this.particle.trail.shift();
+                }
+            },
+            draw() {
+                const tr = getPlaneTransform();
+                const pDef = PARTICLES_CATALOG[this.particleType];
+
+                if (this.showPotentialBg) {
+                    drawPotentialHeatmap(this.charges, tr, 1800);
+                }
+                drawMetricPlaneGrid(tr);
+
+                if (this.showFieldLinesBg) {
+                    drawFieldLinesRK2(this.charges, tr, 10);
+                }
+
+                // Disegno cariche sorgenti
+                this.charges.forEach((c, idx) => {
+                    drawSourceCharge(
+                        tr.toPxX(c.xCm),
+                        tr.toPxY(c.yCm),
+                        c.qNanoC,
+                        `${fmtIt(c.qNanoC, 0, true)} nC`,
+                        this.draggingTarget === idx,
+                        15
+                    );
+                });
+
+                // Cannone / Punto di lancio e vettore velocità iniziale v0
+                const lx = tr.toPxX(this.launchPos.xCm);
+                const ly = tr.toPxY(this.launchPos.yCm);
+                const rad = (this.angleDeg * Math.PI) / 180;
+                const aimLen = 28 + this.v0Unit * 16;
+                const aimX = lx + Math.cos(rad) * aimLen;
+                const aimY = ly - Math.sin(rad) * aimLen;
+
+                drawVector(lx, ly, aimX, aimY, 'rgba(52, 211, 153, 0.75)', `v₀ (${this.angleDeg}°)`, { x: 0, y: -12 }, true);
+
+                ctx.save();
+                ctx.fillStyle = '#0d111a';
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(lx, ly, 7, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+
+                // Scia luminosa della traiettoria
+                if (this.particle.trail.length > 1) {
+                    ctx.save();
+                    ctx.strokeStyle = pDef.color;
+                    ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    for (let i = 0; i < this.particle.trail.length; i++) {
+                        const pt = this.particle.trail[i];
+                        const px = tr.toPxX(pt.xCm);
+                        const py = tr.toPxY(pt.yCm);
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Particella carica in movimento
+                const curPx = tr.toPxX(this.particle.xCm);
+                const curPy = tr.toPxY(this.particle.yCm);
+                ctx.save();
+                ctx.fillStyle = pDef.color;
+                ctx.strokeStyle = '#f8fafc';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(curPx, curPy, 7, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+
+                // Barra bilancio energetico K + U = E_tot
+                const en = this.getEnergyMetrics();
+                const cardW = Math.min(580, appState.width * 0.92);
+                const cardH = 38;
+                const cx = appState.width * 0.5 - cardW / 2;
+                const cy = appState.height - cardH - 10;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(cx, cy, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(
+                    `K = ${fmtIt(en.kEv, 0)} eV  |  U = qV = ${fmtIt(en.uEv, 0, true)} eV  |  E_tot = K + U = ${fmtIt(en.eTotEv, 0, true)} eV`,
+                    appState.width * 0.5,
+                    cy + 23
+                );
+            },
+            handlePointer(clientX, clientY, isDown) {
+                if (appState.activeTab !== 'trajectories') return;
+                const rect = canvas.getBoundingClientRect();
+                const px = clientX - rect.left;
+                const py = clientY - rect.top;
+                const tr = getPlaneTransform();
+
+                const lx = tr.toPxX(this.launchPos.xCm);
+                const ly = tr.toPxY(this.launchPos.yCm);
+                const rad = (this.angleDeg * Math.PI) / 180;
+                const aimLen = 28 + this.v0Unit * 16;
+                const aimX = lx + Math.cos(rad) * aimLen;
+                const aimY = ly - Math.sin(rad) * aimLen;
+
+                if (isDown) {
+                    if (Math.hypot(px - aimX, py - aimY) < 24) {
+                        this.draggingTarget = 'aim';
+                    } else if (Math.hypot(px - lx, py - ly) < 22) {
+                        this.draggingTarget = 'launch';
+                    } else {
+                        for (let i = this.charges.length - 1; i >= 0; i--) {
+                            const c = this.charges[i];
+                            if (Math.hypot(px - tr.toPxX(c.xCm), py - tr.toPxY(c.yCm)) < 26) {
+                                this.draggingTarget = i;
+                                break;
+                            }
+                        }
+                    }
+                } else if (this.draggingTarget !== null) {
+                    if (this.draggingTarget === 'aim') {
+                        const dx = px - lx;
+                        const dy = ly - py;
+                        const deg = Math.round((Math.atan2(dy, dx) * 180) / Math.PI);
+                        this.angleDeg = Math.max(-180, Math.min(180, deg));
+                        const slider = document.getElementById('trj-angle');
+                        const valEl = document.getElementById('trj-angle-val');
+                        if (slider) slider.value = this.angleDeg;
+                        if (valEl) valEl.textContent = `${this.angleDeg}°`;
+                        this.resetParticleAtLaunch();
+                    } else if (this.draggingTarget === 'launch') {
+                        this.launchPos.xCm = Math.max(-30, Math.min(30, Number(tr.toCmX(px).toFixed(1))));
+                        this.launchPos.yCm = Math.max(-20, Math.min(20, Number(tr.toCmY(py).toFixed(1))));
+                        this.resetParticleAtLaunch();
+                    } else {
+                        const c = this.charges[this.draggingTarget];
+                        c.xCm = Math.max(-30, Math.min(30, Number(tr.toCmX(px).toFixed(1))));
+                        c.yCm = Math.max(-20, Math.min(20, Number(tr.toCmY(py).toFixed(1))));
+                        this.resetParticleAtLaunch();
+                    }
+                }
+            }
+        };
+
+        // =========================================================================
+        // 4. CONTROLLI DINAMICI E TELEMETRIA PER CIASCUNA SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'probe') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="prb-qsrc" class="font-medium text-slate-300">Carica sorgente (Q)</label>
+                            <span id="prb-qsrc-val" class="font-mono text-accent-rose">${fmtIt(simProbe.sourceQNanoC, 1, true)} nC</span>
+                        </div>
+                        <input id="prb-qsrc" type="range" min="-10" max="10" step="0.5" value="${simProbe.sourceQNanoC}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="prb-q0" class="font-medium text-slate-300">Carica sonda di prova (q₀)</label>
+                            <span id="prb-q0-val" class="font-mono text-accent-amber">${fmtIt(simProbe.probeQ0NanoC, 1, true)} nC</span>
+                        </div>
+                        <input id="prb-q0" type="range" min="-5" max="5" step="0.5" value="${simProbe.probeQ0NanoC}" class="w-full">
+                    </div>
+
+                    <div class="flex items-center justify-between pt-1 border-t border-space-800">
+                        <label for="prb-grid" class="text-xs font-medium text-slate-300 cursor-pointer">Mostra griglia vettori E sullo sfondo</label>
+                        <input id="prb-grid" type="checkbox" ${simProbe.showBgGrid ? 'checked' : ''} class="w-4 h-4 rounded accent-sky-400 cursor-pointer">
+                    </div>
+                `;
+
+                document.getElementById('prb-qsrc').addEventListener('input', (e) => {
+                    simProbe.sourceQNanoC = Number(e.target.value);
+                    document.getElementById('prb-qsrc-val').textContent = `${fmtIt(simProbe.sourceQNanoC, 1, true)} nC`;
+                });
+                document.getElementById('prb-q0').addEventListener('input', (e) => {
+                    simProbe.probeQ0NanoC = Number(e.target.value);
+                    document.getElementById('prb-q0-val').textContent = `${fmtIt(simProbe.probeQ0NanoC, 1, true)} nC`;
+                });
+                document.getElementById('prb-grid').addEventListener('change', (e) => {
+                    simProbe.showBgGrid = e.target.checked;
+                });
+            }
+
+            if (tab === 'fieldlines') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Configurazioni Notevoli</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button data-fpreset="dipole" class="fl-preset px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${simFieldLines.preset === 'dipole' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Dipolo (+Q / −Q)</button>
+                            <button data-fpreset="same" class="fl-preset px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${simFieldLines.preset === 'same' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Omonime (+Q / +Q)</button>
+                            <button data-fpreset="quadrupole" class="fl-preset px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${simFieldLines.preset === 'quadrupole' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Quadrupolo</button>
+                            <button data-fpreset="capacitor" class="fl-preset px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${simFieldLines.preset === 'capacitor' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Condensatore Piano</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Aggiungi o rimuovi cariche (max 6)</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button id="fl-add-pos" class="px-2 py-2 rounded-lg text-xs font-semibold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-accent-rose transition">+ Carica (+5nC)</button>
+                            <button id="fl-add-neg" class="px-2 py-2 rounded-lg text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-accent-cyan transition">+ Carica (−5nC)</button>
+                            <button id="fl-rem-last" class="px-2 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-300 border border-space-600 transition">Cancella Ultima</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="fl-dens" class="font-medium text-slate-300">Densità linee di campo</label>
+                            <span id="fl-dens-val" class="font-mono text-accent-cyan">${simFieldLines.lineDensity} linee</span>
+                        </div>
+                        <input id="fl-dens" type="range" min="8" max="24" step="2" value="${simFieldLines.lineDensity}" class="w-full">
+                    </div>
+
+                    <div class="flex items-center justify-between pt-1 border-t border-space-800">
+                        <label for="fl-vgrid" class="text-xs font-medium text-slate-300 cursor-pointer">Mostra anche griglia vettoriale E</label>
+                        <input id="fl-vgrid" type="checkbox" ${simFieldLines.showVectorGrid ? 'checked' : ''} class="w-4 h-4 rounded accent-sky-400 cursor-pointer">
+                    </div>
+                `;
+
+                document.querySelectorAll('.fl-preset').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simFieldLines.applyPreset(btn.dataset.fpreset);
+                        renderControlsForTab('fieldlines');
+                    });
+                });
+                document.getElementById('fl-add-pos').addEventListener('click', () => {
+                    simFieldLines.addCharge(+5);
+                });
+                document.getElementById('fl-add-neg').addEventListener('click', () => {
+                    simFieldLines.addCharge(-5);
+                });
+                document.getElementById('fl-rem-last').addEventListener('click', () => {
+                    simFieldLines.removeLastCharge();
+                });
+                document.getElementById('fl-dens').addEventListener('input', (e) => {
+                    simFieldLines.lineDensity = Number(e.target.value);
+                    document.getElementById('fl-dens-val').textContent = `${simFieldLines.lineDensity} linee`;
+                });
+                document.getElementById('fl-vgrid').addEventListener('change', (e) => {
+                    simFieldLines.showVectorGrid = e.target.checked;
+                });
+            }
+
+            if (tab === 'potential') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Distribuzione di Carica</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button data-ppreset="single" class="pot-preset px-2 py-1.5 rounded-lg text-xs font-medium border transition ${simPotential.preset === 'single' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Carica Singola</button>
+                            <button data-ppreset="dipole" class="pot-preset px-2 py-1.5 rounded-lg text-xs font-medium border transition ${simPotential.preset === 'dipole' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Dipolo</button>
+                            <button data-ppreset="capacitor" class="pot-preset px-2 py-1.5 rounded-lg text-xs font-medium border transition ${simPotential.preset === 'capacitor' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Condensatore</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="pot-qtest" class="font-medium text-slate-300">Carica spostata da A a B (q)</label>
+                            <span id="pot-qtest-val" class="font-mono text-accent-violet">${fmtIt(simPotential.qTestNanoC, 1, true)} nC</span>
+                        </div>
+                        <input id="pot-qtest" type="range" min="-5" max="5" step="0.5" value="${simPotential.qTestNanoC}" class="w-full">
+                    </div>
+
+                    <div class="space-y-2 pt-1 border-t border-space-800 text-xs">
+                        <label class="flex items-center justify-between text-slate-300 cursor-pointer">
+                            <span>Mappa cromatica del potenziale V(x,y)</span>
+                            <input id="pot-heatmap" type="checkbox" ${simPotential.showHeatmap ? 'checked' : ''} class="w-4 h-4 rounded accent-rose-400 cursor-pointer">
+                        </label>
+                        <label class="flex items-center justify-between text-slate-300 cursor-pointer">
+                            <span>Linee equipotenziali (V = costante)</span>
+                            <input id="pot-equi" type="checkbox" ${simPotential.showEquipotentials ? 'checked' : ''} class="w-4 h-4 rounded accent-amber-400 cursor-pointer">
+                        </label>
+                        <label class="flex items-center justify-between text-slate-300 cursor-pointer">
+                            <span>Linee di campo elettrico E (⊥ equipotenziali)</span>
+                            <input id="pot-flines" type="checkbox" ${simPotential.showFieldLines ? 'checked' : ''} class="w-4 h-4 rounded accent-sky-400 cursor-pointer">
+                        </label>
+                    </div>
+
+                    <button id="pot-move-btn" class="w-full px-4 py-2.5 rounded-lg text-xs font-semibold bg-violet-500/20 hover:bg-violet-500/30 text-violet-200 border border-accent-violet transition">
+                        Sposta Carica q da A a B (Calcola L_AB)
+                    </button>
+                `;
+
+                document.querySelectorAll('.pot-preset').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simPotential.applyPreset(btn.dataset.ppreset);
+                        renderControlsForTab('potential');
+                    });
+                });
+                document.getElementById('pot-qtest').addEventListener('input', (e) => {
+                    simPotential.qTestNanoC = Number(e.target.value);
+                    document.getElementById('pot-qtest-val').textContent = `${fmtIt(simPotential.qTestNanoC, 1, true)} nC`;
+                });
+                document.getElementById('pot-heatmap').addEventListener('change', (e) => {
+                    simPotential.showHeatmap = e.target.checked;
+                });
+                document.getElementById('pot-equi').addEventListener('change', (e) => {
+                    simPotential.showEquipotentials = e.target.checked;
+                });
+                document.getElementById('pot-flines').addEventListener('change', (e) => {
+                    simPotential.showFieldLines = e.target.checked;
+                });
+                document.getElementById('pot-move-btn').addEventListener('click', () => {
+                    simPotential.moveProgress = 0;
+                    simPotential.animatingMove = true;
+                });
+            }
+
+            if (tab === 'trajectories') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Scenario Sperimentale</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button data-tpreset="capacitor" class="trj-preset px-2 py-1.5 rounded-lg text-xs font-medium border transition ${simTrajectories.preset === 'capacitor' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Deflessione Condensatore</button>
+                            <button data-tpreset="slingshot" class="trj-preset px-2 py-1.5 rounded-lg text-xs font-medium border transition ${simTrajectories.preset === 'slingshot' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Fionda Elettrostatica</button>
+                            <button data-tpreset="orbit" class="trj-preset px-2 py-1.5 rounded-lg text-xs font-medium border transition ${simTrajectories.preset === 'orbit' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Orbita attorno a +Q</button>
+                            <button data-tpreset="barrier" class="trj-preset px-2 py-1.5 rounded-lg text-xs font-medium border transition ${simTrajectories.preset === 'barrier' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Barriera Repulsiva</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Particella Lanciata</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button data-ptype="electron" class="trj-ptype px-2 py-1.5 rounded-lg text-xs font-medium border transition ${simTrajectories.particleType === 'electron' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Elettrone (−e)</button>
+                            <button data-ptype="proton" class="trj-ptype px-2 py-1.5 rounded-lg text-xs font-medium border transition ${simTrajectories.particleType === 'proton' ? 'bg-rose-500/20 border-accent-rose text-rose-200' : 'bg-space-800 border-space-600 text-slate-300'}">Protone (+e)</button>
+                            <button data-ptype="alpha" class="trj-ptype px-2 py-1.5 rounded-lg text-xs font-medium border transition ${simTrajectories.particleType === 'alpha' ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 border-space-600 text-slate-300'}">Alfa (+2e)</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="trj-v0" class="font-medium text-slate-300">Velocità v₀</label>
+                                <span id="trj-v0-val" class="font-mono text-accent-emerald">${fmtIt(simTrajectories.v0Unit, 1)}×</span>
+                            </div>
+                            <input id="trj-v0" type="range" min="0.6" max="3.2" step="0.1" value="${simTrajectories.v0Unit}" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="trj-angle" class="font-medium text-slate-300">Angolo θ</label>
+                                <span id="trj-angle-val" class="font-mono text-accent-cyan">${simTrajectories.angleDeg}°</span>
+                            </div>
+                            <input id="trj-angle" type="range" min="-90" max="90" step="2" value="${simTrajectories.angleDeg}" class="w-full">
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-1 border-t border-space-800 text-xs">
+                        <label class="flex items-center gap-2 text-slate-300 cursor-pointer">
+                            <input id="trj-potbg" type="checkbox" ${simTrajectories.showPotentialBg ? 'checked' : ''} class="w-4 h-4 rounded accent-rose-400 cursor-pointer">
+                            <span>Mappa Potenziale</span>
+                        </label>
+                        <label class="flex items-center gap-2 text-slate-300 cursor-pointer">
+                            <input id="trj-flbg" type="checkbox" ${simTrajectories.showFieldLinesBg ? 'checked' : ''} class="w-4 h-4 rounded accent-sky-400 cursor-pointer">
+                            <span>Linee di Campo</span>
+                        </label>
+                    </div>
+
+                    <button id="trj-launch-btn" class="w-full px-4 py-2.5 rounded-lg text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-accent-emerald transition">
+                        Lancia Particella
+                    </button>
+                `;
+
+                document.querySelectorAll('.trj-preset').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simTrajectories.applyPreset(btn.dataset.tpreset);
+                        renderControlsForTab('trajectories');
+                    });
+                });
+                document.querySelectorAll('.trj-ptype').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simTrajectories.particleType = btn.dataset.ptype;
+                        simTrajectories.resetParticleAtLaunch();
+                        renderControlsForTab('trajectories');
+                    });
+                });
+                document.getElementById('trj-v0').addEventListener('input', (e) => {
+                    simTrajectories.v0Unit = Number(e.target.value);
+                    document.getElementById('trj-v0-val').textContent = `${fmtIt(simTrajectories.v0Unit, 1)}×`;
+                    simTrajectories.resetParticleAtLaunch();
+                });
+                document.getElementById('trj-angle').addEventListener('input', (e) => {
+                    simTrajectories.angleDeg = Number(e.target.value);
+                    document.getElementById('trj-angle-val').textContent = `${simTrajectories.angleDeg}°`;
+                    simTrajectories.resetParticleAtLaunch();
+                });
+                document.getElementById('trj-potbg').addEventListener('change', (e) => {
+                    simTrajectories.showPotentialBg = e.target.checked;
+                });
+                document.getElementById('trj-flbg').addEventListener('change', (e) => {
+                    simTrajectories.showFieldLinesBg = e.target.checked;
+                });
+                document.getElementById('trj-launch-btn').addEventListener('click', () => {
+                    simTrajectories.resetParticleAtLaunch();
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+
+            if (tab === 'probe') {
+                const m = simProbe.getMetrics();
+                ui.telemetryBar.innerHTML = `
+                    <span>r = <strong class="text-slate-200">${fmtIt(m.rCm, 1)} cm</strong></span>
+                    <span>|E| = <strong class="text-sky-300">${fmtField(m.eMag)}</strong></span>
+                    <span>|F| = <strong class="text-amber-300">${fmtIt(m.fMagMicroN, 2)} µN</strong></span>
+                    <span>V = <strong class="text-emerald-300">${fmtIt(m.potentialV, 1, true)} V</strong></span>
+                `;
+            } else if (tab === 'fieldlines') {
+                const qTot = simFieldLines.charges.reduce((acc, c) => acc + c.qNanoC, 0);
+                const centerField = evaluateFieldAndPotential(simFieldLines.charges, 0, 0, 1.5);
+                ui.telemetryBar.innerHTML = `
+                    <span>Cariche attive: <strong class="text-sky-300">${simFieldLines.charges.length}</strong></span>
+                    <span>Carica netta Q_tot = <strong class="text-amber-300">${fmtIt(qTot, 1, true)} nC</strong></span>
+                    <span>|E(0,0)| = <strong class="text-emerald-300">${fmtField(centerField.eMag)}</strong></span>
+                `;
+            } else if (tab === 'potential') {
+                const m = simPotential.getMetrics();
+                ui.telemetryBar.innerHTML = `
+                    <span>V_A = <strong class="text-amber-300">${fmtIt(m.vA, 0, true)} V</strong></span>
+                    <span>V_B = <strong class="text-emerald-300">${fmtIt(m.vB, 0, true)} V</strong></span>
+                    <span>ΔV = <strong class="text-sky-300">${fmtIt(m.deltaV, 1, true)} V</strong></span>
+                    <span>L_AB = <strong class="text-violet-300">${fmtIt(m.workFieldMicroJ, 2, true)} µJ</strong></span>
+                `;
+            } else if (tab === 'trajectories') {
+                const en = simTrajectories.getEnergyMetrics();
+                const pDef = PARTICLES_CATALOG[simTrajectories.particleType];
+                ui.telemetryBar.innerHTML = `
+                    <span>Particella: <strong style="color:${pDef.color}">${pDef.name.split(' ')[0]}</strong></span>
+                    <span>K = <strong class="text-emerald-300">${fmtIt(en.kEv, 0)} eV</strong></span>
+                    <span>U = <strong class="text-amber-300">${fmtIt(en.uEv, 0, true)} eV</strong></span>
+                    <span>E_tot = <strong class="text-sky-300">${fmtIt(en.eTotEv, 0, true)} eV</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            if (tabName === 'probe') simProbe.init();
+            if (tabName === 'fieldlines') simFieldLines.init();
+            if (tabName === 'potential') simPotential.init();
+            if (tabName === 'trajectories') simTrajectories.init();
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+            if (appState.activeTab === 'probe') simProbe.init();
+            if (appState.activeTab === 'fieldlines') simFieldLines.init();
+            if (appState.activeTab === 'potential') simPotential.init();
+            if (appState.activeTab === 'trajectories') simTrajectories.init();
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. EVENTI TOUCH/MOUSE SU CANVAS E CICLO DI ANIMAZIONE
+        // =========================================================================
+        canvas.addEventListener('pointerdown', (e) => {
+            simProbe.handlePointer(e.clientX, e.clientY, true);
+            simFieldLines.handlePointer(e.clientX, e.clientY, true);
+            simPotential.handlePointer(e.clientX, e.clientY, true);
+            simTrajectories.handlePointer(e.clientX, e.clientY, true);
+        });
+        window.addEventListener('pointermove', (e) => {
+            simProbe.handlePointer(e.clientX, e.clientY, false);
+            simFieldLines.handlePointer(e.clientX, e.clientY, false);
+            simPotential.handlePointer(e.clientX, e.clientY, false);
+            simTrajectories.handlePointer(e.clientX, e.clientY, false);
+        });
+        window.addEventListener('pointerup', () => {
+            simProbe.dragging = null;
+            simFieldLines.draggingIdx = -1;
+            simPotential.draggingItem = null;
+            simTrajectories.draggingTarget = null;
+        });
+
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                if (appState.activeTab === 'probe') simProbe.update(dt);
+                if (appState.activeTab === 'fieldlines') simFieldLines.update(dt);
+                if (appState.activeTab === 'potential') simPotential.update(dt);
+                if (appState.activeTab === 'trajectories') simTrajectories.update(dt);
+            }
+
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            if (appState.activeTab === 'probe') simProbe.draw();
+            if (appState.activeTab === 'fieldlines') simFieldLines.draw();
+            if (appState.activeTab === 'potential') simPotential.draw();
+            if (appState.activeTab === 'trajectories') simTrajectories.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simProbe.init();
+            simFieldLines.init();
+            simPotential.init();
+            simTrajectories.init();
+            switchTab('probe');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

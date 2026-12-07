@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio sul Principio Olografico</title>
+    <!-- Caricamento di Tailwind CSS per la struttura responsive e il design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Stili essenziali per slider, scrollbar e canvas senza sbavature */
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        /* Scrollbar sobria per il pannello laterale */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Principio Olografico
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Scopri come l'informazione di un volume tridimensionale può essere codificata sul suo confine bidimensionale
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (visibili su mobile in alto) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Esperimenti -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="hologram" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Ologramma 2D → 3D
+                </button>
+                <button data-tab="entropy" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Entropia dei Buchi Neri
+                </button>
+                <button data-tab="adscft" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Corrispondenza AdS/CFT
+                </button>
+                <button data-tab="bound" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Limite di Informazione
+                </button>
+            </nav>
+
+            <!-- Controlli globali Desktop -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Spiegazioni -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7/8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Ologramma 2D → 3D</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[60%] text-right">
+                        Trascina per ruotare la ricostruzione 3D dalla lastra 2D
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[340px] sm:h-[430px] lg:h-[510px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS per ciascun modulo -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (5/4 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente per il modulo attivo -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa succede" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa succede?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico chiaro -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Collegamento alla realtà -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LABORATORIO SUL PRINCIPIO OLOGRAFICO
+     * Applicazione educativa interattiva a file singolo.
+     * Gestisce 4 simulazioni fisiche su Canvas HTML5 con supporto mouse e touch.
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. STATO GLOBALE E RIFERIMENTI DOM
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'hologram', // 'hologram' | 'entropy' | 'adscft' | 'bound'
+            paused: false,
+            width: 800,
+            height: 500,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            pointer: {
+                isDown: false,
+                startX: 0,
+                startY: 0,
+                currX: 0,
+                currY: 0,
+                lastX: 0,
+                lastY: 0
+            }
+        };
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO MODULI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            hologram: {
+                title: '1. Ologramma 2D → 3D (Interferenza e Proiezione)',
+                hint: 'Trascina sul canvas per ruotare l\'oggetto 3D ricostruito',
+                heading: 'Cosa succede? Come una superficie 2D contiene un mondo 3D',
+                body: `
+                    <p>Una fotografia tradizionale registra solo l'intensità della luce: se la guardi di lato, resta piatta. Un <strong>ologramma</strong>, invece, incide su una lastra bidimensionale (2D) le <em>frange di interferenza</em> tra due fasci laser, memorizzando sia l'ampiezza sia la fase delle onde luminose.</p>
+                    <p>Quando un fascio di lettura illumina la lastra piatta, quelle microscopiche trame ricostruiscono nello spazio un <strong>oggetto tridimensionale completo (3D)</strong>, dotato di profondità e prospettiva. Il Principio Olografico suggerisce che l'intero universo funzioni in modo analogo: tutto ciò che accade in un volume 3D è codificato su un confine bidimensionale lontano.</p>
+                `,
+                didYouKnow: 'In un vero ologramma ottico l\'informazione è distribuita in modo non-locale: se tagli a metà una lastra olografica e la illumini, non vedrai solo metà dell\'oggetto, ma continuerai a vedere l\'intero oggetto 3D da una finestra leggermente più stretta (con una risoluzione appena inferiore).'
+            },
+            entropy: {
+                title: '2. Entropia dei Buchi Neri (Area contro Volume)',
+                hint: 'Aumenta il raggio per confrontare i bit nel volume e sulla superficie',
+                heading: 'Cosa succede? L\'informazione si misura in Area, non in Volume',
+                body: `
+                    <p>Nella fisica quotidiana, se raddoppi il lato di una stanza, il suo volume cresce di 8 volte (r³) e puoi stiparci 8 volte più libri o hard disk. Per decenni i fisici hanno pensato che la capacità massima di informazione di una regione crescesse con il suo <strong>Volume</strong>.</p>
+                    <p>Negli anni '70, Jacob Bekenstein e Stephen Hawking scoprirono che l'entropia (cioè il numero massimo di bit) di un buco nero è proporzionale all'<strong>Area della sua superficie</strong> (l'orizzonte degli eventi, che cresce come r²), divisa in minuscoli tasselli grandi quanto l'<em>area di Planck</em>.</p>
+                `,
+                didYouKnow: 'Un singolo centimetro quadrato di orizzonte degli eventi di un buco nero contiene circa 10⁶⁶ bit di informazione: un numero immensamente superiore a tutti i dati mai prodotti dall\'intera umanità dall\'invenzione della scrittura fino a oggi.'
+            },
+            adscft: {
+                title: '3. Corrispondenza AdS/CFT (La Lattina Cosmica)',
+                hint: 'Clicca nel volume interno o regola la profondità per osservare il bordo',
+                heading: 'Cosa succede? Un universo con gravità equivale a un bordo senza gravità',
+                body: `
+                    <p>Nel 1997 il fisico Juan Maldacena formulò la <strong>corrispondenza AdS/CFT</strong>, la realizzazione matematica più precisa del Principio Olografico. Immagina l'universo come una "lattina": all'interno (il <em>Bulk</em>) esiste uno spaziotempo curvo con <strong>gravità</strong> in 3 dimensioni.</p>
+                    <p>Sulla parete cilindrica esterna (il <em>Boundary</em> in 2 dimensioni) non c'è alcuna gravità, ma solo particelle quantistiche che interagiscono. Ogni evento nel volume interno si traduce in un'onda sul bordo: <strong>più un oggetto è vicino al centro della lattina, più grande e diffusa è la sua impronta sul bordo</strong>.</p>
+                `,
+                didYouKnow: 'La corrispondenza AdS/CFT è diventata uno strumento pratico per i fisici teorici: quando un problema quantistico sul bordo (come il comportamento del plasma di quark e gluoni o dei superconduttori ad alta temperatura) è troppo difficile da calcolare, lo traducono in un problema di gravità nel volume interno, lo risolvono e ritraducono il risultato.'
+            },
+            bound: {
+                title: '4. Limite di Informazione (Soglia Olografica)',
+                hint: 'Aggiungi bit di dati nella regione fino a superare il limite superficiale',
+                heading: 'Cosa succede? Troppa informazione crea un buco nero',
+                body: `
+                    <p>Secondo il <strong>limite di Bekenstein</strong>, non è possibile stipare una quantità infinita di informazione (e quindi di energia) dentro una regione finita di spazio. Ogni bit occupa fisicamente un minimo di energia e deforma leggermente lo spaziotempo.</p>
+                    <p>Finché i bit interni sono inferiori alla capacità della superficie esterna, lo spazio resta ordinario. Ma nel momento in cui il numero di bit supera la capienza massima della superficie, la gravità prende il sopravvento: <strong>la regione collassa in un buco nero</strong>, convertendo tutto il volume in pura informazione superficiale.</p>
+                `,
+                didYouKnow: 'Se provassi a costruire un computer sferico sempre più grande mantenendo costante la densità dei chip di memoria, il volume (r³) crescerebbe più in fretta della superficie (r²). Prima di raggiungere le dimensioni del Sistema Solare, il computer supererebbe il limite olografico e collasserebbe inevitabilmente in un buco nero.'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO MODULI DI SIMULAZIONE
+        // =========================================================================
+
+        // --- Modulo 1: Ologramma 2D -> 3D ---
+        const simHologram = {
+            rotY: 0.55,
+            rotX: 0.32,
+            autoRotate: true,
+            shapeType: 'icosahedron', // 'icosahedron' | 'torus' | 'dna'
+            laserIntensity: 0.85,
+            wavePhase: 0,
+            vertices: [],
+            edges: [],
+            init() {
+                this.rotY = 0.55;
+                this.rotX = 0.32;
+                this.autoRotate = true;
+                this.buildGeometry();
+            },
+            buildGeometry() {
+                this.vertices = [];
+                this.edges = [];
+
+                if (this.shapeType === 'icosahedron') {
+                    const t = (1 + Math.sqrt(5)) / 2;
+                    const raw = [
+                        [-1,  t,  0], [ 1,  t,  0], [-1, -t,  0], [ 1, -t,  0],
+                        [ 0, -1,  t], [ 0,  1,  t], [ 0, -1, -t], [ 0,  1, -t],
+                        [ t,  0, -1], [ t,  0,  1], [-t,  0, -1], [-t,  0,  1]
+                    ];
+                    const scale = 0.54;
+                    this.vertices = raw.map(v => ({ x: v[0] * scale, y: v[1] * scale, z: v[2] * scale }));
+                    this.edges = [
+                        [0,11],[0,5],[0,1],[0,7],[0,10],
+                        [1,5],[5,11],[11,10],[10,7],[7,1],
+                        [3,9],[3,4],[3,2],[3,6],[3,8],
+                        [4,9],[2,4],[6,2],[8,6],[9,8],
+                        [4,5],[9,1],[8,7],[6,10],[2,11],
+                        [1,9],[5,4],[11,2],[10,6],[7,8]
+                    ];
+                } else if (this.shapeType === 'torus') {
+                    const rings = 14;
+                    const segs = 10;
+                    const R = 0.65;
+                    const r = 0.28;
+                    for (let i = 0; i < rings; i++) {
+                        const u = (i / rings) * Math.PI * 2;
+                        for (let j = 0; j < segs; j++) {
+                            const v = (j / segs) * Math.PI * 2;
+                            const x = (R + r * Math.cos(v)) * Math.cos(u);
+                            const y = r * Math.sin(v);
+                            const z = (R + r * Math.cos(v)) * Math.sin(u);
+                            this.vertices.push({ x, y, z });
+
+                            const curr = i * segs + j;
+                            const nextSeg = i * segs + ((j + 1) % segs);
+                            const nextRing = ((i + 1) % rings) * segs + j;
+                            this.edges.push([curr, nextSeg]);
+                            this.edges.push([curr, nextRing]);
+                        }
+                    }
+                } else {
+                    // Doppia elica / spirale 3D
+                    const steps = 18;
+                    for (let i = 0; i < steps; i++) {
+                        const t = (i / (steps - 1)) * 2 - 1; // -1..1
+                        const ang = t * Math.PI * 2.2;
+                        const rad = 0.55;
+                        this.vertices.push({ x: Math.cos(ang) * rad, y: t * 0.85, z: Math.sin(ang) * rad });
+                        this.vertices.push({ x: Math.cos(ang + Math.PI) * rad, y: t * 0.85, z: Math.sin(ang + Math.PI) * rad });
+                        const idx = i * 2;
+                        this.edges.push([idx, idx + 1]); // Piolo centrale
+                        if (i < steps - 1) {
+                            this.edges.push([idx, idx + 2]);
+                            this.edges.push([idx + 1, idx + 3]);
+                        }
+                    }
+                }
+            },
+            projectVertex(v, cx, cy, scale) {
+                // Rotazione attorno a Y e X
+                const cosY = Math.cos(this.rotY);
+                const sinY = Math.sin(this.rotY);
+                const x1 = v.x * cosY - v.z * sinY;
+                const z1 = v.x * sinY + v.z * cosY;
+
+                const cosX = Math.cos(this.rotX);
+                const sinX = Math.sin(this.rotX);
+                const y2 = v.y * cosX - z1 * sinX;
+                const z2 = v.y * sinX + z1 * cosX;
+
+                // Prospettiva morbida
+                const fov = 3.2;
+                const factor = fov / (fov + z2);
+                return {
+                    x: cx + x1 * scale * factor,
+                    y: cy + y2 * scale * factor,
+                    z: z2,
+                    factor
+                };
+            },
+            update(dt) {
+                this.wavePhase += dt * 3.5;
+                if (this.autoRotate && !appState.pointer.isDown) {
+                    this.rotY += dt * 0.55;
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                // A sinistra: Lastra Olografica 2D (Superficie piatta con frange di interferenza)
+                // A destra: Proiezione 3D ricostruita nello spazio
+                const plateCx = w * 0.24;
+                const plateCy = h * 0.52;
+                const plateW = Math.min(130, w * 0.22);
+                const plateH = Math.min(220, h * 0.52);
+
+                const objCx = w * 0.70;
+                const objCy = h * 0.50;
+                const objScale = Math.min(w * 0.22, h * 0.34);
+
+                // --- 1. LASTRA OLOGRAFICA 2D A SINISTRA ---
+                // Disegna la cornice inclinata in assonometria
+                const skew = 22;
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(plateCx - plateW * 0.5, plateCy - plateH * 0.5 + skew);
+                ctx.lineTo(plateCx + plateW * 0.5, plateCy - plateH * 0.5 - skew);
+                ctx.lineTo(plateCx + plateW * 0.5, plateCy + plateH * 0.5 - skew);
+                ctx.lineTo(plateCx - plateW * 0.5, plateCy + plateH * 0.5 + skew);
+                ctx.closePath();
+
+                ctx.fillStyle = '#0d111a';
+                ctx.fill();
+                ctx.clip();
+
+                // Disegna le frange di interferenza 2D dinamiche legate alla rotazione dell'oggetto 3D
+                const fringeCount = 26;
+                for (let i = 0; i < fringeCount; i++) {
+                    const u = (i / fringeCount) * 2 - 1;
+                    const waveOffset = Math.sin(u * 9 + this.rotY * 2.5 + this.wavePhase * 0.4) * 14;
+                    const rx = plateW * (0.15 + Math.abs(u) * 0.55);
+                    const ry = plateH * (0.15 + Math.abs(u) * 0.48);
+
+                    ctx.strokeStyle = i % 2 === 0
+                        ? `rgba(56, 189, 248, ${0.15 + this.laserIntensity * 0.35})`
+                        : `rgba(167, 139, 250, ${0.12 + this.laserIntensity * 0.28})`;
+                    ctx.lineWidth = 1.3;
+                    ctx.beginPath();
+                    ctx.ellipse(plateCx + waveOffset * 0.4, plateCy + u * 28, rx, ry, -0.35, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                ctx.restore();
+
+                // Bordo lastra 2D
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(plateCx - plateW * 0.5, plateCy - plateH * 0.5 + skew);
+                ctx.lineTo(plateCx + plateW * 0.5, plateCy - plateH * 0.5 - skew);
+                ctx.lineTo(plateCx + plateW * 0.5, plateCy + plateH * 0.5 - skew);
+                ctx.lineTo(plateCx - plateW * 0.5, plateCy + plateH * 0.5 + skew);
+                ctx.closePath();
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Lastra Olografica (2D)', plateCx, plateCy - plateH * 0.5 - 26);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText('Solo dati di interferenza piatti', plateCx, plateCy + plateH * 0.5 + 34);
+
+                // --- 2. FASCI DI PROIEZIONE / RICOSTRUZIONE ---
+                const projected = this.vertices.map(v => this.projectVertex(v, objCx, objCy, objScale));
+
+                if (this.laserIntensity > 0.05) {
+                    ctx.strokeStyle = `rgba(56, 189, 248, ${this.laserIntensity * 0.14})`;
+                    ctx.lineWidth = 1;
+                    // Collega alcuni punti chiave della lastra ai vertici 3D
+                    for (let i = 0; i < projected.length; i += Math.max(1, Math.floor(projected.length / 10))) {
+                        const p = projected[i];
+                        const anchorY = plateCy + ((i % 5) - 2) * (plateH * 0.16);
+                        ctx.beginPath();
+                        ctx.moveTo(plateCx + plateW * 0.35, anchorY);
+                        ctx.lineTo(p.x, p.y);
+                        ctx.stroke();
+                    }
+                }
+
+                // --- 3. OGGETTO 3D RICOSTRUITO NELLO SPAZIO ---
+                if (this.laserIntensity > 0.05) {
+                    // Disegna gli spigoli dell'oggetto 3D con luminosità proporzionale alla profondità Z
+                    for (const [idxA, idxB] of this.edges) {
+                        const a = projected[idxA];
+                        const b = projected[idxB];
+                        if (!a || !b) continue;
+                        const avgZ = (a.z + b.z) * 0.5;
+                        const depthAlpha = Math.max(0.18, Math.min(0.95, 0.65 - avgZ * 0.45)) * this.laserIntensity;
+
+                        ctx.strokeStyle = avgZ < 0
+                            ? `rgba(56, 189, 248, ${depthAlpha})`
+                            : `rgba(167, 139, 250, ${depthAlpha * 0.7})`;
+                        ctx.lineWidth = avgZ < 0 ? 2 : 1.2;
+                        ctx.beginPath();
+                        ctx.moveTo(a.x, a.y);
+                        ctx.lineTo(b.x, b.y);
+                        ctx.stroke();
+                    }
+
+                    // Nodi vertici
+                    for (const p of projected) {
+                        const alpha = Math.max(0.25, Math.min(1, 0.75 - p.z * 0.4)) * this.laserIntensity;
+                        ctx.fillStyle = `rgba(251, 191, 36, ${alpha})`;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, 2.6 * p.factor, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                } else {
+                    ctx.fillStyle = '#64748b';
+                    ctx.font = '12px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Fascio di lettura spento: nessuna proiezione 3D visibile', objCx, objCy);
+                }
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Oggetto Ricostruito (3D)', objCx, plateCy - plateH * 0.5 - 26);
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText('Volume virtuale generato dal bordo 2D', objCx, plateCy + plateH * 0.5 + 34);
+            }
+        };
+
+        // --- Modulo 2: Entropia dei Buchi Neri (Area contro Volume) ---
+        const simEntropy = {
+            radiusUnits: 2, // 1 .. 5 (moltiplicatore del raggio R)
+            pulsePhase: 0,
+            init() {
+                this.radiusUnits = 2;
+            },
+            getMetrics() {
+                const r = this.radiusUnits;
+                // Capacità volumetrica ordinaria ~ r^3 (unità arbitrarie didattiche)
+                const volumeBits = Math.pow(r, 3) * 12;
+                // Capacità olografica di Bekenstein-Hawking ~ r^2 (area superficiale)
+                const areaBits = Math.pow(r, 2) * 16;
+                return { r, volumeBits, areaBits };
+            },
+            update(dt) {
+                this.pulsePhase += dt * 2.2;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const { r, volumeBits, areaBits } = this.getMetrics();
+
+                const leftCx = w * 0.28;
+                const rightCx = w * 0.72;
+                const cy = h * 0.48;
+                const baseR = Math.min(w, h) * 0.068;
+                const currentR = baseR * (0.65 + r * 0.36);
+
+                // --- LATO SINISTRO: VISIONE CLASSICA (VOLUME r³) ---
+                // Sfera semitrasparente riempita di celle cubiche/punti interni
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(leftCx, cy, currentR, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Disegna griglia tridimensionale interna di "bit volumetrici"
+                const step = Math.max(12, currentR * 0.36);
+                ctx.fillStyle = '#38bdf8';
+                for (let dx = -currentR + step * 0.5; dx < currentR; dx += step) {
+                    for (let dy = -currentR + step * 0.5; dy < currentR; dy += step) {
+                        const dist = Math.hypot(dx, dy);
+                        if (dist < currentR - 6) {
+                            ctx.beginPath();
+                            ctx.arc(leftCx + dx, cy + dy, 2.2, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    }
+                }
+
+                // Quota raggio
+                ctx.strokeStyle = '#94a3b8';
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(leftCx, cy);
+                ctx.lineTo(leftCx + currentR, cy);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 13px Inter, sans-serif';
+                ctx.fillText('Fisica Ordinaria (Volume)', leftCx, cy - currentR - 26);
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.fillText(`Capienza ∝ R³ (${volumeBits} unità)`, leftCx, cy - currentR - 10);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText('Bit distribuiti in tutto l\'interno', leftCx, cy + currentR + 24);
+
+                // --- LATO DESTRO: BUCO NERO / PRINCIPIO OLOGRAFICO (AREA r²) ---
+                // Interno completamente nero (nessun bit immagazzinato nel volume interno)
+                const halo = ctx.createRadialGradient(rightCx, cy, currentR * 0.9, rightCx, cy, currentR * 1.35);
+                halo.addColorStop(0, 'rgba(251, 191, 36, 0.45)');
+                halo.addColorStop(1, 'rgba(251, 191, 36, 0)');
+                ctx.fillStyle = halo;
+                ctx.beginPath();
+                ctx.arc(rightCx, cy, currentR * 1.35, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#04060a';
+                ctx.beginPath();
+                ctx.arc(rightCx, cy, currentR, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Tasselli / Bit di Planck disposti esclusivamente sulla superficie (orizzonte degli eventi)
+                const surfaceNodes = Math.floor(14 * r);
+                for (let i = 0; i < surfaceNodes; i++) {
+                    const ang = (i / surfaceNodes) * Math.PI * 2 + this.pulsePhase * 0.15;
+                    const px = rightCx + Math.cos(ang) * currentR;
+                    const py = cy + Math.sin(ang) * currentR;
+
+                    ctx.fillStyle = i % 2 === 0 ? '#fbbf24' : '#a78bfa';
+                    ctx.beginPath();
+                    ctx.arc(px, py, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Reticolo geodetico sulla superficie per evidenziare l'Area 2D
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.38)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.ellipse(rightCx, cy, currentR, currentR * 0.35, 0, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.ellipse(rightCx, cy, currentR * 0.35, currentR, 0, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(rightCx, cy, currentR, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 13px Inter, sans-serif';
+                ctx.fillText('Orizzonte Olografico (Area)', rightCx, cy - currentR - 26);
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.fillText(`Entropia S ∝ A ∝ R² (${areaBits} bit Planck)`, rightCx, cy - currentR - 10);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText('Bit codificati solo sulla superficie', rightCx, cy + currentR + 24);
+            }
+        };
+
+        // --- Modulo 3: Corrispondenza AdS/CFT (La Lattina Cosmica) ---
+        const simAdSCFT = {
+            radialPos: 0.35, // 0 (centro del bulk, massima profondità) .. 0.88 (vicino al bordo)
+            anglePos: 0.4,   // Angolo nel cilindro
+            orbitSpeed: 0.85,
+            waveTime: 0,
+            init() {
+                this.radialPos = 0.35;
+                this.anglePos = 0.4;
+                this.orbitSpeed = 0.85;
+            },
+            update(dt) {
+                this.waveTime += dt * 4;
+                this.anglePos += this.orbitSpeed * dt;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                // Layout: Cilindro AdS (Bulk 3D interno + Bordo 2D esterno) centrato
+                const cx = w * 0.5;
+                const cy = h * 0.52;
+                const cylR = Math.min(w * 0.32, h * 0.36);
+                const cylPersp = 0.34; // Schiacciamento verticale dell'ellisse
+                const cylHeight = Math.min(180, h * 0.38);
+
+                const topY = cy - cylHeight * 0.42;
+                const botY = cy + cylHeight * 0.42;
+
+                // --- 1. PARETE CILINDRICA ESTERNA (BORDO CFT 2D SENZA GRAVITÀ) ---
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.75)';
+                ctx.beginPath();
+                ctx.ellipse(cx, botY, cylR, cylR * cylPersp, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.ellipse(cx, botY, cylR, cylR * cylPersp, 0, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Linee verticali laterali del cilindro
+                ctx.beginPath();
+                ctx.moveTo(cx - cylR, topY);
+                ctx.lineTo(cx - cylR, botY);
+                ctx.moveTo(cx + cylR, topY);
+                ctx.lineTo(cx + cylR, botY);
+                ctx.stroke();
+
+                // Griglia iperbolica sul disco superiore (geometria Anti-de Sitter: più fitta verso il bordo)
+                const hyperbolicRings = [0.35, 0.62, 0.82, 0.94, 1.0];
+                for (let i = 0; i < hyperbolicRings.length; i++) {
+                    const frac = hyperbolicRings[i];
+                    ctx.strokeStyle = i === hyperbolicRings.length - 1
+                        ? '#38bdf8'
+                        : 'rgba(167, 139, 250, 0.22)';
+                    ctx.lineWidth = i === hyperbolicRings.length - 1 ? 2.2 : 1;
+                    ctx.beginPath();
+                    ctx.ellipse(cx, topY, cylR * frac, cylR * cylPersp * frac, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                // Raggi interni del Bulk
+                ctx.strokeStyle = 'rgba(167, 139, 250, 0.14)';
+                ctx.lineWidth = 1;
+                for (let k = 0; k < 8; k++) {
+                    const a = (k / 8) * Math.PI * 2;
+                    ctx.beginPath();
+                    ctx.moveTo(cx, topY);
+                    ctx.lineTo(cx + Math.cos(a) * cylR, topY + Math.sin(a) * cylR * cylPersp);
+                    ctx.stroke();
+                }
+
+                // --- 2. PARTICELLA NEL BULK 3D INTERNO (CON GRAVITÀ) ---
+                const bx = cx + Math.cos(this.anglePos) * (cylR * this.radialPos);
+                const by = topY + Math.sin(this.anglePos) * (cylR * cylPersp * this.radialPos);
+
+                // --- 3. IMPRONTA / ONDA OLOGRAFICA SUL BORDO CFT ---
+                // Regola fondamentale AdS/CFT: più radialPos è piccolo (vicino al centro),
+                // più l'impronta sul bordo è larga e delocalizzata!
+                const spreadAngle = 0.22 + (1 - this.radialPos) * 1.15;
+                const wallX = cx + Math.cos(this.anglePos) * cylR;
+                const wallY = topY + Math.sin(this.anglePos) * (cylR * cylPersp);
+
+                // Fascio di correlazione dal Bulk al Bordo
+                const grad = ctx.createLinearGradient(bx, by, wallX, wallY);
+                grad.addColorStop(0, 'rgba(251, 191, 36, 0.65)');
+                grad.addColorStop(1, 'rgba(52, 211, 153, 0.12)');
+
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.moveTo(bx, by);
+                const arcSteps = 20;
+                for (let s = 0; s <= arcSteps; s++) {
+                    const a = (this.anglePos - spreadAngle * 0.5) + (s / arcSteps) * spreadAngle;
+                    const px = cx + Math.cos(a) * cylR;
+                    const py = topY + Math.sin(a) * (cylR * cylPersp);
+                    ctx.lineTo(px, py);
+                }
+                ctx.closePath();
+                ctx.fill();
+
+                // Onde quantistiche sulla parete cilindrica esterna corrispondenti alla regione eccitata
+                for (let wRow = 0; wRow <= 4; wRow++) {
+                    const rowY = topY + (wRow / 4) * (botY - topY);
+                    ctx.strokeStyle = `rgba(52, 211, 153, ${0.85 - wRow * 0.14})`;
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    for (let s = 0; s <= arcSteps; s++) {
+                        const u = s / arcSteps;
+                        const a = (this.anglePos - spreadAngle * 0.5) + u * spreadAngle;
+                        const ripple = Math.sin(u * Math.PI) * Math.sin(this.waveTime - wRow * 0.9) * 5;
+                        const px = cx + Math.cos(a) * cylR;
+                        const py = rowY + Math.sin(a) * (cylR * cylPersp) + ripple;
+                        if (s === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+                }
+
+                // Disegna la particella gravitazionale nel Bulk
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(bx, by, 7, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#07090e';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                // Etichette didattiche chiare
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText('Bulk Interno (3D con Gravità)', cx, topY - cylR * cylPersp - 26);
+
+                ctx.fillStyle = '#34d399';
+                ctx.fillText('Bordo Cilindrico CFT (2D senza Gravità)', cx, botY + cylR * cylPersp + 26);
+            }
+        };
+
+        // --- Modulo 4: Limite di Informazione (Soglia Olografica) ---
+        const simBound = {
+            maxCapacity: 64,   // Capacità massima di bit della superficie esterna
+            storedBits: 20,    // Bit attualmente inseriti nel volume
+            collapsed: false,  // Se true, il volume è collassato in un buco nero
+            collapseAnim: 0,   // 0 .. 1
+            bitNodes: [],
+            init() {
+                this.storedBits = 20;
+                this.collapsed = false;
+                this.collapseAnim = 0;
+                this.regenerateNodes();
+            },
+            regenerateNodes() {
+                // Posizioni deterministiche dentro il cerchio unitario
+                this.bitNodes = [];
+                for (let i = 0; i < 90; i++) {
+                    const ang = i * 2.39996; // Angolo aureo (fillotassi)
+                    const rad = Math.sqrt((i + 0.5) / 90) * 0.86;
+                    this.bitNodes.push({
+                        x: Math.cos(ang) * rad,
+                        y: Math.sin(ang) * rad
+                    });
+                }
+            },
+            addBits(amount) {
+                if (this.collapsed) return;
+                this.storedBits = Math.min(80, this.storedBits + amount);
+                if (this.storedBits > this.maxCapacity) {
+                    this.collapsed = true;
+                }
+            },
+            update(dt) {
+                if (this.collapsed && this.collapseAnim < 1) {
+                    this.collapseAnim = Math.min(1, this.collapseAnim + dt * 1.6);
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const cx = w * 0.5;
+                const cy = h * 0.48;
+                const regionR = Math.min(w, h) * 0.28;
+
+                const ratio = this.storedBits / this.maxCapacity;
+
+                // --- 1. CONFINE SUPERFICIALE DELLA REGIONE (CAPACITÀ MASSIMA) ---
+                // Disegna i 64 slot di informazione disponibili sul perimetro
+                for (let i = 0; i < this.maxCapacity; i++) {
+                    const ang = (i / this.maxCapacity) * Math.PI * 2 - Math.PI / 2;
+                    const sx = cx + Math.cos(ang) * regionR;
+                    const sy = cy + Math.sin(ang) * regionR;
+
+                    const isFilled = i < this.storedBits;
+                    ctx.fillStyle = this.collapsed
+                        ? '#fbbf24'
+                        : (isFilled ? (ratio > 0.85 ? '#fb7185' : '#38bdf8') : '#212b40');
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, isFilled ? 3.2 : 2.2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Cerchio di confine della regione
+                ctx.strokeStyle = this.collapsed
+                    ? '#fbbf24'
+                    : (ratio > 0.85 ? '#fb7185' : 'rgba(56, 189, 248, 0.45)');
+                ctx.lineWidth = this.collapsed ? 2.5 : 1.5;
+                ctx.beginPath();
+                ctx.arc(cx, cy, regionR, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // --- 2. CONTENUTO INTERNO (PRIMA E DOPO IL COLLASSO) ---
+                if (!this.collapsed) {
+                    // Sfondo interno leggermente colorato in base alla saturazione
+                    ctx.fillStyle = ratio > 0.85
+                        ? 'rgba(251, 113, 133, 0.08)'
+                        : 'rgba(56, 189, 248, 0.05)';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, regionR - 4, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Disegna i bit interni
+                    const count = Math.min(this.storedBits, this.bitNodes.length);
+                    for (let i = 0; i < count; i++) {
+                        const node = this.bitNodes[i];
+                        const nx = cx + node.x * regionR;
+                        const ny = cy + node.y * regionR;
+
+                        ctx.fillStyle = ratio > 0.85 ? '#fb7185' : '#38bdf8';
+                        ctx.beginPath();
+                        ctx.arc(nx, ny, 4, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = '600 13px Inter, sans-serif';
+                    ctx.fillText('Regione di Spazio Ordinario', cx, cy - regionR - 24);
+
+                    ctx.fillStyle = ratio > 0.85 ? '#fb7185' : '#94a3b8';
+                    ctx.font = '11px "JetBrains Mono", monospace';
+                    ctx.fillText(
+                        ratio > 0.85 ? 'ATTENZIONE: Vicino al limite olografico!' : 'Spazio interno disponibile',
+                        cx,
+                        cy + regionR + 24
+                    );
+                } else {
+                    // Collasso in Buco Nero: tutti i bit interni migrano sul bordo e l'interno diventa vuoto/nero
+                    const t = this.collapseAnim;
+                    const bhR = regionR * (1 - t * 0.02);
+
+                    const halo = ctx.createRadialGradient(cx, cy, bhR * 0.85, cx, cy, bhR * 1.3);
+                    halo.addColorStop(0, 'rgba(251, 191, 36, 0.55)');
+                    halo.addColorStop(1, 'rgba(251, 191, 36, 0)');
+                    ctx.fillStyle = halo;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, bhR * 1.3, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#04060a';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, bhR, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, bhR, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    // Anelli di proiezione mentre i bit vengono spinti sulla superficie
+                    if (t < 1) {
+                        const count = Math.min(this.storedBits, this.bitNodes.length);
+                        for (let i = 0; i < count; i++) {
+                            const node = this.bitNodes[i];
+                            const dist = Math.hypot(node.x, node.y) || 0.01;
+                            const targetX = (node.x / dist) * 0.98;
+                            const targetY = (node.y / dist) * 0.98;
+
+                            const curX = node.x * (1 - t) + targetX * t;
+                            const curY = node.y * (1 - t) + targetY * t;
+
+                            ctx.fillStyle = '#fbbf24';
+                            ctx.beginPath();
+                            ctx.arc(cx + curX * bhR, cy + curY * bhR, 3.5, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    }
+
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = '600 13px Inter, sans-serif';
+                    ctx.fillText('Collasso Gravitazionale: Buco Nero Formato', cx, cy - bhR - 24);
+
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = '11px Inter, sans-serif';
+                    ctx.fillText('Limite superato: tutta l\'informazione è ora codificata sulla superficie', cx, cy + bhR + 24);
+                }
+            }
+        };
+
+        // =========================================================================
+        // 4. GESTIONE INTERFACCIA E CONTROLLI DINAMICI PER SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'hologram') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Oggetto Codificato nella Lastra</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button data-shape="icosahedron" class="holo-shape-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simHologram.shapeType === 'icosahedron' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Poliedro
+                            </button>
+                            <button data-shape="torus" class="holo-shape-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simHologram.shapeType === 'torus' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Toroide
+                            </button>
+                            <button data-shape="dna" class="holo-shape-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition ${simHologram.shapeType === 'dna' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Doppia Elica
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="holo-laser-slider" class="font-medium text-slate-300">Intensità Fascio di Lettura</label>
+                            <span id="holo-laser-val" class="font-mono text-accent-cyan">${Math.round(simHologram.laserIntensity * 100)}%</span>
+                        </div>
+                        <input id="holo-laser-slider" type="range" min="0" max="100" value="${Math.round(simHologram.laserIntensity * 100)}" class="w-full">
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="btn-holo-autorot" class="w-full px-3 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                            ${simHologram.autoRotate ? 'Ferma Rotazione Automatica' : 'Avvia Rotazione Automatica'}
+                        </button>
+                    </div>
+                `;
+
+                document.querySelectorAll('.holo-shape-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simHologram.shapeType = btn.dataset.shape;
+                        simHologram.buildGeometry();
+                        renderControlsForTab('hologram');
+                    });
+                });
+                document.getElementById('holo-laser-slider').addEventListener('input', (e) => {
+                    simHologram.laserIntensity = Number(e.target.value) / 100;
+                    document.getElementById('holo-laser-val').textContent = `${e.target.value}%`;
+                });
+                document.getElementById('btn-holo-autorot').addEventListener('click', () => {
+                    simHologram.autoRotate = !simHologram.autoRotate;
+                    renderControlsForTab('hologram');
+                });
+            }
+
+            if (tab === 'entropy') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="entropy-radius-slider" class="font-medium text-slate-300">Raggio della Regione (R)</label>
+                            <span id="entropy-radius-val" class="font-mono text-accent-amber">${simEntropy.radiusUnits} R₀</span>
+                        </div>
+                        <input id="entropy-radius-slider" type="range" min="1" max="5" step="1" value="${simEntropy.radiusUnits}" class="w-full">
+                        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                            <span>1 R₀ (Compatto)</span>
+                            <span>5 R₀ (Esteso)</span>
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded-lg bg-space-800/80 border border-space-700 text-xs text-slate-300 space-y-1 font-mono">
+                        <div class="flex justify-between">
+                            <span>Scala Volume (R³):</span>
+                            <span id="ent-scale-vol" class="text-accent-cyan">${Math.pow(simEntropy.radiusUnits, 3)}x</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Scala Area Orizzonte (R²):</span>
+                            <span id="ent-scale-area" class="text-accent-amber">${Math.pow(simEntropy.radiusUnits, 2)}x</span>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('entropy-radius-slider').addEventListener('input', (e) => {
+                    simEntropy.radiusUnits = Number(e.target.value);
+                    document.getElementById('entropy-radius-val').textContent = `${simEntropy.radiusUnits} R₀`;
+                    document.getElementById('ent-scale-vol').textContent = `${Math.pow(simEntropy.radiusUnits, 3)}x`;
+                    document.getElementById('ent-scale-area').textContent = `${Math.pow(simEntropy.radiusUnits, 2)}x`;
+                });
+            }
+
+            if (tab === 'adscft') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="ads-radial-slider" class="font-medium text-slate-300">Posizione nel Bulk (Centro → Bordo)</label>
+                            <span id="ads-radial-val" class="font-mono text-accent-violet">${Math.round(simAdSCFT.radialPos * 100)}%</span>
+                        </div>
+                        <input id="ads-radial-slider" type="range" min="8" max="90" value="${Math.round(simAdSCFT.radialPos * 100)}" class="w-full">
+                        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                            <span>Centro Bulk (Onda larga)</span>
+                            <span>Vicino Bordo (Onda stretta)</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="ads-speed-slider" class="font-medium text-slate-300">Velocità Orbitale nel Bulk</label>
+                            <span id="ads-speed-val" class="font-mono text-accent-cyan">${simAdSCFT.orbitSpeed.toFixed(1)} rad/s</span>
+                        </div>
+                        <input id="ads-speed-slider" type="range" min="0" max="20" value="${Math.round(simAdSCFT.orbitSpeed * 10)}" class="w-full">
+                    </div>
+                `;
+
+                document.getElementById('ads-radial-slider').addEventListener('input', (e) => {
+                    simAdSCFT.radialPos = Number(e.target.value) / 100;
+                    document.getElementById('ads-radial-val').textContent = `${e.target.value}%`;
+                });
+                document.getElementById('ads-speed-slider').addEventListener('input', (e) => {
+                    simAdSCFT.orbitSpeed = Number(e.target.value) / 10;
+                    document.getElementById('ads-speed-val').textContent = `${simAdSCFT.orbitSpeed.toFixed(1)} rad/s`;
+                });
+            }
+
+            if (tab === 'bound') {
+                ui.controlsContainer.innerHTML = `
+                    <p class="text-xs text-slate-400">
+                        Inserisci nuovi bit/materia nella regione di spazio. Superati i <strong class="text-slate-200">${simBound.maxCapacity} bit</strong> consentiti dall'area esterna, lo spazio collassa:
+                    </p>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button id="btn-add-4" ${simBound.collapsed ? 'disabled' : ''} class="px-3 py-2.5 rounded-lg text-xs font-medium bg-sky-500/20 hover:bg-sky-500/30 disabled:opacity-40 text-sky-200 border border-accent-cyan transition">
+                            + 4 Bit di Dati
+                        </button>
+                        <button id="btn-add-12" ${simBound.collapsed ? 'disabled' : ''} class="px-3 py-2.5 rounded-lg text-xs font-medium bg-amber-500/20 hover:bg-amber-500/30 disabled:opacity-40 text-amber-200 border border-accent-amber transition">
+                            + 12 Bit (Pacchetto Denso)
+                        </button>
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="btn-bound-reset" class="w-full px-3 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                            Svuota Regione e Ripristina Spazio
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('btn-add-4').addEventListener('click', () => {
+                    simBound.addBits(4);
+                    renderControlsForTab('bound');
+                });
+                document.getElementById('btn-add-12').addEventListener('click', () => {
+                    simBound.addBits(12);
+                    renderControlsForTab('bound');
+                });
+                document.getElementById('btn-bound-reset').addEventListener('click', () => {
+                    simBound.init();
+                    renderControlsForTab('bound');
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+            if (tab === 'hologram') {
+                const shapeNames = { icosahedron: 'Poliedro 3D', torus: 'Toroide 3D', dna: 'Doppia Elica 3D' };
+                ui.telemetryBar.innerHTML = `
+                    <span>Sorgente: <strong class="text-sky-300">Lastra 2D</strong></span>
+                    <span>Proiezione: <strong class="text-violet-300">${shapeNames[simHologram.shapeType]}</strong></span>
+                    <span>Angolo Y: <strong class="text-amber-300">${Math.round((simHologram.rotY * 180 / Math.PI) % 360)}°</strong></span>
+                `;
+            } else if (tab === 'entropy') {
+                const m = simEntropy.getMetrics();
+                ui.telemetryBar.innerHTML = `
+                    <span>Raggio: <strong class="text-slate-200">${m.r} R₀</strong></span>
+                    <span>Capacità Volume (R³): <strong class="text-sky-300">${m.volumeBits} bit</strong></span>
+                    <span>Limite Orizzonte (R²): <strong class="text-amber-300">${m.areaBits} bit Planck</strong></span>
+                `;
+            } else if (tab === 'adscft') {
+                const depthLabel = simAdSCFT.radialPos < 0.35 ? 'Profondo (Centro)' : (simAdSCFT.radialPos > 0.7 ? 'Superficiale (Vicino Bordo)' : 'Intermedio');
+                ui.telemetryBar.innerHTML = `
+                    <span>Profondità Bulk: <strong class="text-amber-300">${depthLabel}</strong></span>
+                    <span>Distanza radiale: <strong class="text-violet-300">${Math.round(simAdSCFT.radialPos * 100)}%</strong></span>
+                    <span class="text-emerald-300">Dualità Bulk 3D ↔ Bordo 2D attiva</span>
+                `;
+            } else if (tab === 'bound') {
+                const status = simBound.collapsed ? 'COLLASSATO IN BUCO NERO' : 'Spazio Ordinario Stabile';
+                const statusColor = simBound.collapsed ? 'text-amber-300' : 'text-emerald-300';
+                ui.telemetryBar.innerHTML = `
+                    <span>Bit inseriti: <strong class="text-sky-300">${simBound.storedBits} / ${simBound.maxCapacity}</strong></span>
+                    <span>Stato regione: <strong class="${statusColor}">${status}</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+            if (appState.activeTab === 'hologram') {
+                simHologram.shapeType = 'icosahedron';
+                simHologram.laserIntensity = 0.85;
+                simHologram.init();
+            }
+            if (appState.activeTab === 'entropy') {
+                simEntropy.init();
+            }
+            if (appState.activeTab === 'adscft') {
+                simAdSCFT.init();
+            }
+            if (appState.activeTab === 'bound') {
+                simBound.init();
+            }
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. GESTIONE INTERAZIONI MOUSE / TOUCH SUL CANVAS
+        // =========================================================================
+        function getCanvasCoords(evt) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function onPointerDown(evt) {
+            const pos = getCanvasCoords(evt);
+            appState.pointer.isDown = true;
+            appState.pointer.startX = pos.x;
+            appState.pointer.startY = pos.y;
+            appState.pointer.currX = pos.x;
+            appState.pointer.currY = pos.y;
+            appState.pointer.lastX = pos.x;
+            appState.pointer.lastY = pos.y;
+
+            // Nel modulo 3 (AdS/CFT), cliccando nel disco superiore si sposta radialmente la particella nel Bulk
+            if (appState.activeTab === 'adscft') {
+                updateAdSFromPointer(pos.x, pos.y);
+            }
+        }
+
+        function onPointerMove(evt) {
+            if (!appState.pointer.isDown) return;
+            const pos = getCanvasCoords(evt);
+            const dx = pos.x - appState.pointer.lastX;
+            const dy = pos.y - appState.pointer.lastY;
+            appState.pointer.lastX = pos.x;
+            appState.pointer.lastY = pos.y;
+            appState.pointer.currX = pos.x;
+            appState.pointer.currY = pos.y;
+
+            // Nel modulo 1 (Ologramma), trascinare ruota l'oggetto 3D ricostruito
+            if (appState.activeTab === 'hologram') {
+                simHologram.rotY += dx * 0.012;
+                simHologram.rotX = Math.max(-1.2, Math.min(1.2, simHologram.rotX + dy * 0.012));
+            }
+
+            if (appState.activeTab === 'adscft') {
+                updateAdSFromPointer(pos.x, pos.y);
+            }
+        }
+
+        function onPointerUp() {
+            appState.pointer.isDown = false;
+        }
+
+        function updateAdSFromPointer(px, py) {
+            const cx = appState.width * 0.5;
+            const cy = appState.height * 0.52;
+            const cylR = Math.min(appState.width * 0.32, appState.height * 0.36);
+            const cylPersp = 0.34;
+            const cylHeight = Math.min(180, appState.height * 0.38);
+            const topY = cy - cylHeight * 0.42;
+
+            const nx = (px - cx) / cylR;
+            const ny = (py - topY) / (cylR * cylPersp);
+            const dist = Math.hypot(nx, ny);
+            if (dist <= 1.25) {
+                simAdSCFT.radialPos = Math.max(0.08, Math.min(0.90, dist));
+                simAdSCFT.anglePos = Math.atan2(ny, nx);
+                const slider = document.getElementById('ads-radial-slider');
+                const valEl = document.getElementById('ads-radial-val');
+                if (slider && valEl) {
+                    const pct = Math.round(simAdSCFT.radialPos * 100);
+                    slider.value = pct;
+                    valEl.textContent = `${pct}%`;
+                }
+            }
+        }
+
+        canvas.addEventListener('mousedown', onPointerDown);
+        window.addEventListener('mousemove', onPointerMove);
+        window.addEventListener('mouseup', onPointerUp);
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.target === canvas) e.preventDefault();
+            onPointerDown(e);
+        }, { passive: false });
+        window.addEventListener('touchmove', (e) => {
+            if (appState.pointer.isDown) onPointerMove(e);
+        }, { passive: false });
+        window.addEventListener('touchend', onPointerUp);
+
+        // =========================================================================
+        // 6. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawStarfieldBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            ctx.fillStyle = 'rgba(226, 232, 240, 0.22)';
+            for (let i = 0; i < 45; i++) {
+                const sx = ((i * 197) % 1000) / 1000 * appState.width;
+                const sy = ((i * 313) % 1000) / 1000 * appState.height;
+                const sr = (i % 3 === 0) ? 1.3 : 0.8;
+                ctx.beginPath();
+                ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                if (appState.activeTab === 'hologram') simHologram.update(dt);
+                if (appState.activeTab === 'entropy') simEntropy.update(dt);
+                if (appState.activeTab === 'adscft') simAdSCFT.update(dt);
+                if (appState.activeTab === 'bound') simBound.update(dt);
+            }
+
+            drawStarfieldBackground();
+
+            if (appState.activeTab === 'hologram') simHologram.draw();
+            if (appState.activeTab === 'entropy') simEntropy.draw();
+            if (appState.activeTab === 'adscft') simAdSCFT.draw();
+            if (appState.activeTab === 'bound') simBound.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simHologram.init();
+            simEntropy.init();
+            simAdSCFT.init();
+            simBound.init();
+            switchTab('hologram');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

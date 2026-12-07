@@ -1,0 +1,2014 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Il Bosone di Higgs: Laboratorio Interattivo</title>
+    <!-- Caricamento di Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono via Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-amber inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Il Bosone di Higgs
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Scopri come nasce la massa delle particelle, l'esperimento LHC al CERN e la storia della "Particella di Dio"
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (Mobile) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Moduli -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="field" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Il Campo di Higgs
+                </button>
+                <button data-tab="boson" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. L'Onda del Campo (Il Bosone)
+                </button>
+                <button data-tab="lhc" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. La Scoperta al CERN (2012)
+                </button>
+                <button data-tab="nickname" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Perché "Particella di Dio"?
+                </button>
+            </nav>
+
+            <!-- Controlli globali (Desktop) -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Spiegazioni -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Il Campo di Higgs</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[60%] text-right">
+                        Scegli una particella e applica un impulso di forza per osservare l'inerzia
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[350px] sm:h-[440px] lg:h-[515px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione "Cosa sta succedendo?" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa sta succedendo?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Curiosità scientifica reale -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * IL BOSONE DI HIGGS: LABORATORIO INTERATTIVO
+     * Applicazione educativa interattiva a file singolo in lingua italiana.
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. RIFERIMENTI DOM E UTILITÀ DI FORMATTAZIONE / GRAFICA
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'field', // 'field' | 'boson' | 'lhc' | 'nickname'
+            paused: false,
+            width: 800,
+            height: 500,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            time: 0,
+            stars: []
+        };
+
+        function initStars() {
+            appState.stars = [];
+            for (let i = 0; i < 65; i++) {
+                appState.stars.push({
+                    x: Math.random(),
+                    y: Math.random(),
+                    r: Math.random() * 1.1 + 0.3,
+                    alpha: Math.random() * 0.45 + 0.12
+                });
+            }
+        }
+
+        function formatIt(num, decimals = 2) {
+            if (!Number.isFinite(num)) return '∞';
+            return num.toFixed(decimals).replace('.', ',');
+        }
+
+        function drawArrow(x1, y1, x2, y2, color, lineWidth = 2, headSize = 7) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            if (len < 2) return;
+            const ang = Math.atan2(dy, dx);
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = lineWidth;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - headSize * Math.cos(ang - 0.42), y2 - headSize * Math.sin(ang - 0.42));
+            ctx.lineTo(x2 - headSize * Math.cos(ang + 0.42), y2 - headSize * Math.sin(ang + 0.42));
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawPhotonWave(x1, y1, x2, y2, color, coils = 7, amp = 4.5, lineWidth = 2, phase = 0) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            if (len < 4) return;
+            const ux = dx / len;
+            const uy = dy / len;
+            const nx = -uy;
+            const ny = ux;
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = lineWidth;
+            ctx.beginPath();
+            const steps = Math.max(24, Math.floor(len / 3));
+            for (let i = 0; i <= steps; i++) {
+                const t = i / steps;
+                const offset = Math.sin(t * Math.PI * 2 * coils - phase) * amp;
+                const px = x1 + dx * t + nx * offset;
+                const py = y1 + dy * t + ny * offset;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawWrappedText(text, x, y, maxWidth, lineHeight, maxLines = 4) {
+            const words = text.split(' ');
+            let line = '';
+            let linesDrawn = 0;
+
+            for (let n = 0; n < words.length; n++) {
+                const testLine = line + words[n] + ' ';
+                const metrics = ctx.measureText(testLine);
+                if (metrics.width > maxWidth && n > 0) {
+                    if (linesDrawn === maxLines - 1) {
+                        ctx.fillText(line.trim() + '...', x, y + linesDrawn * lineHeight);
+                        return;
+                    }
+                    ctx.fillText(line.trim(), x, y + linesDrawn * lineHeight);
+                    line = words[n] + ' ';
+                    linesDrawn++;
+                } else {
+                    line = testLine;
+                }
+            }
+            if (linesDrawn < maxLines && line.trim()) {
+                ctx.fillText(line.trim(), x, y + linesDrawn * lineHeight);
+            }
+        }
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO MODULI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            field: {
+                title: '1. Il Campo di Higgs',
+                hint: 'Scegli una particella e applica un impulso di forza per osservare l\'inerzia',
+                heading: 'Cosa sta succedendo? La massa nasce dall\'interazione con il vuoto',
+                body: `
+                    <p>Immagina che l'intero Universo, persino lo spazio vuoto più profondo, sia riempito da una sostanza invisibile chiamata <strong>Campo di Higgs</strong> (con un valore di fondo costante pari a <strong>v = 246 GeV</strong>). Secondo il meccanismo formulato nel 1964 da <strong>Brout, Englert e Higgs</strong>, le particelle elementari non possiedono una massa "innata", ma la acquisiscono interagendo con questo campo.</p>
+                    <p>Il <strong>fotone (γ)</strong> non interagisce affatto con il campo di Higgs: attraversa lo spazio senza alcuna resistenza, ha <strong>massa zero</strong> e viaggia sempre alla velocità della luce <em>c</em>. Al contrario, l'<strong>elettrone</strong>, i <strong>bosoni W/Z</strong> e soprattutto il <strong>quark top</strong> interagiscono intensamente: i quanti del campo si addensano attorno a loro creando <strong>inerzia</strong> (resistenza a cambiare velocità, cioè <strong>massa</strong>).</p>
+                `,
+                didYouKnow: 'La massa di un essere umano (composto da protoni, neutroni ed elettroni) deriva dal campo di Higgs solo per circa l\'1%: il campo di Higgs dà infatti tutta la massa agli elettroni e una piccola massa ai quark up e down, mentre il restante 99% della massa dei protoni e dei neutroni proviene dall\'energia che tiene legati i quark tramite i gluoni.'
+            },
+            boson: {
+                title: '2. L\'Onda del Campo (Il Bosone)',
+                hint: 'Varia la temperatura cosmica o premi "Eccita il Campo" per creare un H⁰',
+                heading: 'Cosa sta succedendo? Dal potenziale a cappello messicano al Bosone H⁰',
+                body: `
+                    <p>Qual è la differenza tra <strong>Campo di Higgs</strong> e <strong>Bosone di Higgs</strong>? Pensa al mare e a un'onda: il Campo di Higgs è l'oceano che riempie sempre tutto lo spazio, mentre il <strong>Bosone di Higgs (H⁰)</strong> è una piccola increspatura localizzata prodotta concentrando moltissima energia in un punto, con <strong>massa 125,1 GeV/c²</strong>, <strong>spin 0</strong> e <strong>carica elettrica 0</strong>.</p>
+                    <p>A sinistra osservi il celebre <strong>potenziale a cappello messicano</strong>: nei primissimi istanti dopo il Big Bang (temperatura superiore a 10¹⁵ K) il campo era in equilibrio instabile sulla cima centrale (simmetria intatta, particelle senza massa). Raffreddandosi, l'Universo è "caduto" nella valle circolare (<strong>v = 246 GeV</strong>), rompendo spontaneamente la simmetria: le oscillazioni radiali lungo le pareti della valle sono proprio i bosoni di Higgs.</p>
+                `,
+                didYouKnow: 'Il bosone di Higgs è talmente instabile che vive in media appena 1,56 × 10⁻²² secondi (un decimillesimo di miliardesimo di miliardesimo di secondo): in questo tempo minuscolo percorre meno della larghezza di un nucleo atomico prima di trasformarsi in particelle più leggere come due fotoni (H → γγ) o quattro leptoni (H → ZZ* → 4ℓ).'
+            },
+            lhc: {
+                title: '3. La Scoperta al CERN (2012)',
+                hint: 'Accumula collisioni protone-protone fino a superare la soglia di 5 sigma (5σ)',
+                heading: 'Cosa sta succedendo? Come si scova una particella che sparisce subito',
+                body: `
+                    <p>Poiché il bosone di Higgs decade istantaneamente, i grandi rivelatori <strong>ATLAS</strong> e <strong>CMS</strong> lungo l'anello sotterraneo di 27 km del <strong>Large Hadron Collider (LHC)</strong> al CERN di Ginevra non lo fotografano direttamente: misurano invece con estrema precisione l'energia e la direzione delle particelle figlie (ad esempio due fotoni ad alta energia o quattro leptoni).</p>
+                    <p>Combinando energia e quantità di moto dei prodotti rivelati, i fisici calcolano la cosiddetta <strong>massa invariante</strong>. Su miliardi di collisioni casuali di fondo, i bosoni di Higgs prodotti fanno emergere un piccolo picco ("bump") esattamente attorno a <strong>125,1 GeV/c²</strong>: il <strong>4 luglio 2012</strong> il segnale ha superato la soglia aurea di <strong>5 sigma (5σ)</strong>, corrispondente a meno di 1 probabilità su 3,5 milioni che fosse un caso statistico.</p>
+                `,
+                didYouKnow: 'Per scoprire il bosone di Higgs all\'LHC è stato necessario produrre circa un quadrilione (10¹⁵) di collisioni protone-protone: si forma infatti un solo bosone di Higgs ogni circa 10 miliardi di urti, e soltanto uno su 450 decade nel limpido canale a due fotoni (H → γγ) osservato con chiarezza da ATLAS e CMS.'
+            },
+            nickname: {
+                title: '4. Perché "Particella di Dio"?',
+                hint: 'Esplora le tappe storiche (1964–2013) e confronta i due titoli del libro del 1993',
+                heading: 'Cosa sta succedendo? La vera storia editoriale dietro un celebre soprannome',
+                body: `
+                    <p>Nonostante il suo nome sensazionalistico nei giornali, il bosone di Higgs <strong>non ha alcun significato religioso, mistico o teologico</strong>. Il soprannome nacque nel <strong>1993</strong> da un aneddoto editoriale legato al fisico premio Nobel <strong>Leon Lederman</strong>, allora impegnato a scrivere un libro divulgativo sulla ricerca di questa particella elusiva.</p>
+                    <p>Lederman voleva intitolare il volume <strong>"The Goddamn Particle"</strong> (<em>"La particella maledetta"</em>) per esprimere tutta la frustrazione dei fisici davanti a una particella così sfuggente e costosa da cercare (proprio nel 1993 il Congresso USA cancellò il super-acceleratore SSC). L'editore giudicò l'imprecazione poco adatta alle librerie e tagliò "damn", pubblicando <strong>"The God Particle"</strong> (<em>"La particella di Dio"</em>).</p>
+                `,
+                didYouKnow: 'Peter Higgs, scienziato riservato e ateo dichiarato, non amava affatto l\'espressione "particella di Dio", temendo che potesse offendere le persone religiose e confondere il pubblico sul ruolo puramente fisico del campo di Higgs; lui stesso preferiva chiamarlo semplicemente "il bosone scalare" o "il bosone previsto dal meccanismo BEH".'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO MODULI SPERIMENTALI
+        // =========================================================================
+
+        // --- TAB 1: IL CAMPO DI HIGGS (MECCANISMO DI MASSA E INERZIA) ---
+        const FIELD_PARTICLES = {
+            photon: {
+                id: 'photon',
+                symbol: 'γ',
+                name: 'Fotone',
+                massStr: '0 MeV/c²',
+                couplingStr: '0 (Nessuna interazione)',
+                couplingStrength: 0.0,
+                effectiveMass: 0.05, // Massa inerziale minima visiva per risposta istantanea
+                baseSpeedC: 1.00,
+                color: '#38bdf8'
+            },
+            neutrino: {
+                id: 'neutrino',
+                symbol: 'ν_e',
+                name: 'Neutrino Elettronico',
+                massStr: '< 0,8 eV/c²',
+                couplingStr: '~10⁻¹² (Minima)',
+                couplingStrength: 0.08,
+                effectiveMass: 0.14,
+                baseSpeedC: 0.999999,
+                color: '#34d399'
+            },
+            electron: {
+                id: 'electron',
+                symbol: 'e⁻',
+                name: 'Elettrone',
+                massStr: '0,511 MeV/c²',
+                couplingStr: '2,9 · 10⁻⁶ (Debole)',
+                couplingStrength: 0.36,
+                effectiveMass: 0.45,
+                baseSpeedC: 0.74,
+                color: '#a78bfa'
+            },
+            wz: {
+                id: 'wz',
+                symbol: 'W/Z',
+                name: 'Bosoni W± / Z⁰',
+                massStr: '80,4 / 91,2 GeV/c²',
+                couplingStr: 'g ≈ 0,65 (Forte)',
+                couplingStrength: 0.76,
+                effectiveMass: 1.35,
+                baseSpeedC: 0.38,
+                color: '#fbbf24'
+            },
+            top: {
+                id: 'top',
+                symbol: 't',
+                name: 'Quark Top',
+                massStr: '172,7 GeV/c²',
+                couplingStr: 'y_t ≈ 1,00 (Massimo)',
+                couplingStrength: 1.00,
+                effectiveMass: 2.30,
+                baseSpeedC: 0.22,
+                color: '#fb7185'
+            }
+        };
+
+        const simField = {
+            particleKey: 'electron',
+            higgsEnabled: true,
+            posX: 60,
+            velPx: 180,
+            impulseTimer: 0,      // Durata residua dell'impulso di forza esterna (s)
+            lastAccelMs2: 0,      // Accelerazione relativa istantanea
+            simTime: 0,
+            init() {
+                this.particleKey = 'electron';
+                this.higgsEnabled = true;
+                this.impulseTimer = 0;
+                this.lastAccelMs2 = 0;
+                this.simTime = 0;
+                this.resetMotion();
+            },
+            getParticle() {
+                return FIELD_PARTICLES[this.particleKey] || FIELD_PARTICLES.electron;
+            },
+            getMaxSpeedC() {
+                if (!this.higgsEnabled) return 1.00;
+                return this.getParticle().baseSpeedC;
+            },
+            resetMotion() {
+                this.posX = 52;
+                const speedC = this.getMaxSpeedC();
+                this.velPx = speedC * 235;
+                this.impulseTimer = 0;
+                this.lastAccelMs2 = 0;
+            },
+            triggerForceImpulse() {
+                // Parte da velocità bassa (o metà regime) e applica una forza esterna costante F
+                this.posX = 52;
+                this.velPx = 45;
+                this.impulseTimer = 1.65;
+            },
+            update(dt) {
+                this.simTime += dt;
+                const w = appState.width;
+                const p = this.getParticle();
+                const maxV = this.getMaxSpeedC() * 235;
+
+                if (this.impulseTimer > 0) {
+                    this.impulseTimer = Math.max(0, this.impulseTimer - dt);
+                    // Seconda legge di Newton: a = F / m_eff (se Higgs spento, massa minima)
+                    const mEff = this.higgsEnabled ? p.effectiveMass : 0.08;
+                    const force = 155;
+                    const accel = force / mEff;
+                    this.lastAccelMs2 = accel;
+                    this.velPx = Math.min(maxV, this.velPx + accel * dt);
+                } else {
+                    this.lastAccelMs2 = 0;
+                    // Ritorno fluido alla velocità di crociera caratteristica
+                    this.velPx += (maxV - this.velPx) * Math.min(1, dt * 4);
+                }
+
+                this.posX += this.velPx * dt;
+                if (this.posX > w - 34) {
+                    this.posX = 52;
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const p = this.getParticle();
+                const speedC = this.velPx / 235;
+
+                const topY = 38;
+                const botY = h - 82;
+                const midY = (topY + botY) * 0.5;
+                const leftX = 28;
+                const rightX = w - 28;
+
+                // 1. Reticolo dinamico del Campo di Higgs
+                const cols = Math.max(16, Math.floor((rightX - leftX) / 28));
+                const rows = Math.max(8, Math.floor((botY - topY) / 28));
+                const stepX = (rightX - leftX) / (cols - 1);
+                const stepY = (botY - topY) / (rows - 1);
+
+                const coupling = this.higgsEnabled ? p.couplingStrength : 0;
+
+                if (this.higgsEnabled) {
+                    // Alone di polarizzazione/addensamento del campo attorno alla particella
+                    if (coupling > 0.04) {
+                        const haloR = 34 + coupling * 64;
+                        const grad = ctx.createRadialGradient(this.posX, midY, 4, this.posX, midY, haloR);
+                        grad.addColorStop(0, `rgba(251, 191, 36, ${0.14 + coupling * 0.28})`);
+                        grad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+                        ctx.fillStyle = grad;
+                        ctx.beginPath();
+                        ctx.arc(this.posX, midY, haloR, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    for (let r = 0; r < rows; r++) {
+                        for (let c = 0; c < cols; c++) {
+                            const gx0 = leftX + c * stepX;
+                            const gy0 = topY + r * stepY;
+
+                            // Valore di aspettazione nel vuoto v = 246 GeV (oscillazione di fondo)
+                            const qx = Math.cos(this.simTime * 2.2 + c * 0.65 + r * 0.5) * 2.0;
+                            const qy = Math.sin(this.simTime * 2.2 + c * 0.5 + r * 0.75) * 2.0;
+
+                            const dx = this.posX - gx0;
+                            const dy = midY - gy0;
+                            const dist = Math.hypot(dx, dy);
+                            const infR = 46 + coupling * 78;
+
+                            let pullX = 0;
+                            let pullY = 0;
+                            let exc = 0;
+                            if (coupling > 0.02 && dist < infR && dist > 1) {
+                                const falloff = Math.pow(1 - dist / infR, 1.55);
+                                exc = coupling * falloff;
+                                pullX = (dx / dist) * exc * 15;
+                                pullY = (dy / dist) * exc * 15;
+                            }
+
+                            const nx = gx0 + qx + pullX;
+                            const ny = gy0 + qy + pullY;
+
+                            ctx.fillStyle = exc > 0.10
+                                ? `rgba(251, 191, 36, ${0.34 + exc * 0.66})`
+                                : 'rgba(251, 191, 36, 0.24)';
+                            ctx.beginPath();
+                            ctx.arc(nx, ny, 2.0 + exc * 2.8, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    }
+
+                    ctx.fillStyle = 'rgba(251, 191, 36, 0.75)';
+                    ctx.font = '600 10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'left';
+                    ctx.fillText('Campo di Higgs attivo nel vuoto: v = 246 GeV', leftX + 4, topY - 12);
+                } else {
+                    ctx.strokeStyle = 'rgba(51, 65, 92, 0.35)';
+                    ctx.lineWidth = 1;
+                    ctx.setLineDash([4, 5]);
+                    ctx.beginPath();
+                    ctx.moveTo(leftX, midY);
+                    ctx.lineTo(rightX, midY);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.fillStyle = '#fb7185';
+                    ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('CAMPO DI HIGGS SPENTO (v = 0): Simmetria intatta, tutte le particelle hanno massa 0 e viaggiano a c', w * 0.5, topY - 10);
+                }
+
+                // 2. Scia della particella
+                const trailLen = 30 + Math.min(115, speedC * 105);
+                const trailGrad = ctx.createLinearGradient(this.posX - trailLen, midY, this.posX, midY);
+                trailGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+                trailGrad.addColorStop(1, p.color);
+                ctx.strokeStyle = trailGrad;
+                ctx.lineWidth = 3.2;
+                ctx.beginPath();
+                ctx.moveTo(Math.max(leftX, this.posX - trailLen), midY);
+                ctx.lineTo(this.posX, midY);
+                ctx.stroke();
+
+                // 3. Disegno della particella
+                const pRad = 15 + (this.higgsEnabled ? coupling * 6 : 0);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(this.posX, midY, pRad, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.fillStyle = '#07090e';
+                ctx.font = '700 12px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(p.symbol, this.posX, midY + 4);
+
+                // Vettore velocità sopra e freccia forza esterna se impulso attivo
+                const vArrowLen = Math.max(14, speedC * 68);
+                drawArrow(this.posX, midY - pRad - 12, this.posX + vArrowLen, midY - pRad - 12, '#38bdf8', 2.2, 6);
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                const speedDisp = speedC > 0.995 && this.higgsEnabled && p.id === 'neutrino'
+                    ? '0,999999'
+                    : formatIt(Math.min(1.0, speedC), 2);
+                ctx.fillText(`v = ${speedDisp} c`, this.posX + vArrowLen * 0.5, midY - pRad - 19);
+
+                if (this.impulseTimer > 0) {
+                    drawArrow(this.posX + pRad + 6, midY, this.posX + pRad + 48, midY, '#fbbf24', 2.6, 7);
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = '600 10px "JetBrains Mono", monospace';
+                    ctx.fillText('Forza F applicata (a = F/m)', this.posX + pRad + 28, midY + 18);
+                }
+
+                // 4. Barra comparativa dell'inerzia (Massa acquisita) in alto a destra
+                const meterW = Math.min(185, w * 0.34);
+                const meterX = rightX - meterW;
+                const meterY = topY - 22;
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.85)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(meterX, meterY, meterW, 16, 4);
+                ctx.fill();
+                ctx.stroke();
+
+                const fillFrac = this.higgsEnabled ? coupling : 0;
+                if (fillFrac > 0.01) {
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.roundRect(meterX + 2, meterY + 2, (meterW - 4) * fillFrac, 12, 3);
+                    ctx.fill();
+                }
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 9px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`Inerzia / Massa: ${Math.round(fillFrac * 100)}%`, meterX + meterW * 0.5, meterY + 11);
+
+                // 5. Scheda informativa inferiore
+                const boxW = Math.min(560, w * 0.92);
+                const boxH = 54;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = this.higgsEnabled ? p.color : '#fb7185';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = this.higgsEnabled ? p.color : '#fb7185';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(
+                    this.higgsEnabled
+                        ? `${p.name} (${p.symbol}) · Accoppiamento: ${p.couplingStr} · Massa = ${p.massStr}`
+                        : `${p.name} (${p.symbol}) · Campo SPENTO → Massa = 0 MeV/c² · Velocità = 1,00 c`,
+                    w * 0.5,
+                    by + 20
+                );
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(
+                    this.higgsEnabled
+                        ? (coupling === 0
+                            ? 'Il fotone non si accoppia al campo di Higgs: nessuna resistenza, accelera istantaneamente a c.'
+                            : 'Maggiore è l\'addensamento del campo attorno alla particella, maggiore è la sua massa inerziale.')
+                        : 'Senza il campo di Higgs nessuna particella avrebbe massa: non esisterebbero atomi né stelle.',
+                    w * 0.5,
+                    by + 40
+                );
+            }
+        };
+
+        // --- TAB 2: L'ONDA DEL CAMPO (IL BOSONE E CAPPELLO MESSICANO) ---
+        const simBoson = {
+            tempSlider: 0.15,        // 0.0 (Universo freddo attuale T ~ 2.7 K) .. 1.0 (Big Bang caldo T > 10^15 K)
+            decayChannel: 'yy',      // 'yy' (H -> gamma gamma) | '4l' (H -> ZZ* -> 4l)
+            bosonWave: null,         // { active, phase, timer, decayed, decayTimer, particles }
+            radialOscAmp: 0,
+            simTime: 0,
+            init() {
+                this.tempSlider = 0.15;
+                this.decayChannel = 'yy';
+                this.bosonWave = null;
+                this.radialOscAmp = 0;
+                this.simTime = 0;
+            },
+            exciteBoson() {
+                // Porta l'Universo allo stato freddo (valle a v = 246 GeV) ed eccita un bosone H0
+                if (this.tempSlider > 0.55) {
+                    this.tempSlider = 0.15;
+                }
+                this.radialOscAmp = 1.0;
+                this.bosonWave = {
+                    active: true,
+                    timer: 0,
+                    lifespan: 1.5, // Secondi visivi prima del decadimento
+                    decayed: false,
+                    decayTimer: 0
+                };
+            },
+            update(dt) {
+                this.simTime += dt;
+                if (this.radialOscAmp > 0) {
+                    this.radialOscAmp = Math.max(0, this.radialOscAmp - dt * 0.42);
+                }
+
+                if (this.bosonWave && this.bosonWave.active) {
+                    if (!this.bosonWave.decayed) {
+                        this.bosonWave.timer += dt;
+                        if (this.bosonWave.timer >= this.bosonWave.lifespan) {
+                            this.bosonWave.decayed = true;
+                            this.bosonWave.decayTimer = 0;
+                        }
+                    } else {
+                        this.bosonWave.decayTimer += dt;
+                        if (this.bosonWave.decayTimer >= 2.2) {
+                            this.bosonWave.active = false;
+                        }
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const topY = 34;
+                const botY = h - 78;
+                const gap = 14;
+                const leftW = Math.floor((w - 40 - gap) * 0.49);
+                const rightW = w - 40 - gap - leftW;
+                const leftX = 20;
+                const rightX = leftX + leftW + gap;
+
+                // Vista Sinistra: Potenziale a Cappello Messicano V(phi)
+                this.drawMexicanHatPanel(leftX, topY, leftW, botY - topY);
+
+                // Vista Destra: Eccitazione del Campo -> Bosone H0 -> Decadimento
+                this.drawBosonRipplePanel(rightX, topY, rightW, botY - topY);
+
+                // Scheda informativa inferiore
+                const isHot = this.tempSlider > 0.55;
+                const boxW = Math.min(560, w * 0.92);
+                const boxH = 52;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(
+                    'Bosone di Higgs (H⁰) · Massa = 125,1 GeV/c² · Spin = 0 · Carica = 0 · Vita media = 1,56 × 10⁻²² s',
+                    w * 0.5,
+                    by + 20
+                );
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(
+                    isHot
+                        ? 'Universo primordiale (T > 10¹⁵ K): simmetria elettrodebole intatta sul picco centrale (v = 0).'
+                        : (this.decayChannel === 'yy'
+                            ? 'Rottura spontanea nella valle (v = 246 GeV): l\'eccitazione H⁰ decade in due fotoni (H → γγ).'
+                            : 'Rottura spontanea nella valle (v = 246 GeV): l\'eccitazione H⁰ decade in 4 leptoni (H → ZZ* → 4ℓ).'),
+                    w * 0.5,
+                    by + 39
+                );
+            },
+            drawMexicanHatPanel(px, py, pw, ph) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.68)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.8)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Potenziale "Cappello Messicano" V(φ)', px + pw * 0.5, py + 17);
+
+                const cx = px + pw * 0.5;
+                const cy = py + ph * 0.54;
+                const rxMax = pw * 0.39;
+                const ryMax = ph * 0.16;
+
+                // Profilo potenziale: V(u) = -2*u^2 + u^4 (u in [-1.35, 1.35]), minimi a u = ±1 (v = 246 GeV)
+                const temp = this.tempSlider;
+                // Quando temp -> 1 (caldo), la gobba centrale si appiattisce (ripristino simmetria)
+                const bumpFactor = Math.max(0.05, 1 - temp * 1.15);
+
+                const evalV = (u) => {
+                    // u in [-1.32, 1.32], minimo normalizzato a u = ±1
+                    return (-2 * bumpFactor * u * u + u * u * u * u) * (ph * 0.15);
+                };
+
+                // Ellisse posteriore del bordo superiore e della valle circolare
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.ellipse(cx, cy + evalV(1.0), rxMax * 0.75, ryMax * 0.72, 0, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Profilo 2D in sezione del potenziale V(φ)
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                const steps = 110;
+                for (let i = 0; i <= steps; i++) {
+                    const u = -1.32 + (i / steps) * 2.64;
+                    const vx = cx + (u / 1.32) * rxMax;
+                    const vy = cy + evalV(u);
+                    if (i === 0) ctx.moveTo(vx, vy);
+                    else ctx.lineTo(vx, vy);
+                }
+                ctx.stroke();
+
+                // Etichette v = 0 e valle v = 246 GeV
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9.5px "JetBrains Mono", monospace';
+                ctx.fillText('φ = 0 (Simmetria)', cx, cy + evalV(0) - 12);
+                ctx.fillStyle = '#34d399';
+                ctx.fillText('Valle v = 246 GeV', cx, cy + evalV(1.0) + 24);
+
+                // Posizione della pallina (stato del vuoto)
+                let ballU;
+                if (temp > 0.55) {
+                    // Universo caldo: oscilla attorno alla cima centrale u = 0
+                    ballU = Math.sin(this.simTime * 3.5) * 0.12;
+                } else {
+                    // Universo freddo: cade nella valle u = +1 e oscilla radialmente se eccitata (Bosone H0!)
+                    const radialOsc = this.radialOscAmp * Math.sin(this.simTime * 14) * 0.22;
+                    ballU = 1.0 + radialOsc;
+                }
+
+                const bx = cx + (ballU / 1.32) * rxMax;
+                const by = cy + evalV(ballU) - 6;
+
+                // Se oscilla radialmente, evidenzia la modalità Bosone di Higgs
+                if (this.radialOscAmp > 0.05 && temp <= 0.55) {
+                    drawArrow(bx - 16, by - 14, bx + 16, by - 14, '#fbbf24', 1.8, 5);
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = '600 9px "JetBrains Mono", monospace';
+                    ctx.fillText('Oscillazione H⁰', bx, by - 22);
+                }
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(bx, by, 7, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.6;
+                ctx.stroke();
+            },
+            drawBosonRipplePanel(px, py, pw, ph) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.68)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.8)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Eccitazione del Campo → Bosone H⁰', px + pw * 0.5, py + 17);
+
+                const cx = px + pw * 0.5;
+                const cy = py + ph * 0.52;
+
+                // Reticolo locale del campo di Higgs
+                const cols = 11;
+                const rows = 8;
+                const marginX = 22;
+                const marginY = 34;
+                const dx = (pw - marginX * 2) / (cols - 1);
+                const dy = (ph - marginY * 1.6) / (rows - 1);
+
+                const bw = this.bosonWave;
+                const isBosonAlive = bw && bw.active && !bw.decayed;
+                const pulseProgress = isBosonAlive ? (bw.timer / bw.lifespan) : 0;
+
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        const gx = px + marginX + c * dx;
+                        const gy = py + marginY + r * dy;
+                        const dist = Math.hypot(gx - cx, gy - cy);
+                        let dispY = Math.sin(this.simTime * 2.5 + c * 0.6 + r * 0.5) * 2;
+                        let rad = 2.0;
+                        let alpha = 0.25;
+
+                        if (isBosonAlive) {
+                            const waveFront = pulseProgress * Math.min(pw, ph) * 0.55;
+                            const ringDiff = Math.abs(dist - waveFront);
+                            if (ringDiff < 26) {
+                                const env = Math.cos((ringDiff / 26) * (Math.PI * 0.5));
+                                dispY += Math.sin(this.simTime * 18 - dist * 0.2) * 7 * env;
+                                rad += 2.4 * env;
+                                alpha = 0.35 + 0.65 * env;
+                            }
+                        }
+
+                        ctx.fillStyle = `rgba(251, 191, 36, ${alpha})`;
+                        ctx.beginPath();
+                        ctx.arc(gx, gy + dispY, rad, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                if (!bw || !bw.active) {
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '11px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Campo quieto (nessun bosone libero)', cx, cy - 6);
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.font = '600 10.5px Inter, sans-serif';
+                    ctx.fillText('Premi "Eccita il Campo" per concentrare energia', cx, cy + 12);
+                } else if (!bw.decayed) {
+                    // Bosone di Higgs H0 appena creato al centro
+                    const glowR = 24 + Math.sin(this.simTime * 16) * 5;
+                    const grad = ctx.createRadialGradient(cx, cy, 3, cx, cy, glowR);
+                    grad.addColorStop(0, 'rgba(251, 191, 36, 0.75)');
+                    grad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, glowR, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 15, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#07090e';
+                    ctx.font = '700 12px Inter, sans-serif';
+                    ctx.fillText('H⁰', cx, cy + 4);
+
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = '600 10px "JetBrains Mono", monospace';
+                    ctx.fillText('Eccitazione quantistica H⁰ (125,1 GeV)', cx, cy + 30);
+                } else {
+                    // Decadimento istantaneo nei prodotti figli
+                    const u = Math.min(1, bw.decayTimer / 1.8);
+                    const maxReach = Math.min(pw, ph) * 0.38 * u;
+
+                    if (this.decayChannel === 'yy') {
+                        // Due fotoni back-to-back (H -> gamma gamma)
+                        const x1 = cx - maxReach * 0.92;
+                        const y1 = cy - maxReach * 0.38;
+                        const x2 = cx + maxReach * 0.92;
+                        const y2 = cy + maxReach * 0.38;
+
+                        drawPhotonWave(cx, cy, x1, y1, '#34d399', 6, 4, 2.2, this.simTime * 10);
+                        drawPhotonWave(cx, cy, x2, y2, '#34d399', 6, 4, 2.2, this.simTime * 10);
+
+                        ctx.fillStyle = '#34d399';
+                        ctx.font = '700 11px "JetBrains Mono", monospace';
+                        ctx.fillText('γ₁', x1 - 12, y1 - 4);
+                        ctx.fillText('γ₂', x2 + 12, y2 + 8);
+                        ctx.fillText('Decadimento H⁰ → γ γ', cx, py + ph - 14);
+                    } else {
+                        // Quattro leptoni (H -> ZZ* -> e+ e- mu+ mu-)
+                        const angles = [-2.55, -0.55, 0.65, 2.45];
+                        const labels = ['e⁻', 'e⁺', 'μ⁻', 'μ⁺'];
+                        const cols = ['#38bdf8', '#38bdf8', '#a78bfa', '#a78bfa'];
+                        angles.forEach((ang, idx) => {
+                            const lx = cx + Math.cos(ang) * maxReach;
+                            const ly = cy + Math.sin(ang) * maxReach;
+                            drawArrow(cx, cy, lx, ly, cols[idx], 2.2, 6);
+                            ctx.fillStyle = cols[idx];
+                            ctx.font = '700 10.5px "JetBrains Mono", monospace';
+                            ctx.fillText(labels[idx], lx + Math.cos(ang) * 14, ly + Math.sin(ang) * 14 + 3);
+                        });
+                        ctx.fillStyle = '#a78bfa';
+                        ctx.font = '700 11px "JetBrains Mono", monospace';
+                        ctx.fillText('Decadimento H⁰ → ZZ* → 4ℓ', cx, py + ph - 14);
+                    }
+                }
+            }
+        };
+
+        // --- TAB 3: LA SCOPERTA AL CERN (2012) - RIVELATORE + ISTOGRAMMA 5 SIGMA ---
+        const simLhc = {
+            beamRunning: true,
+            luminosity: 1.0,        // 0.4 .. 2.5
+            showDecomposition: true,
+            totalCollisionsBillions: 0,
+            bins: [],               // 30 bin da 100 a 160 GeV (larghezza 2 GeV ciascuno)
+            signalBins: [],         // Solo eventi di segnale H -> gamma gamma
+            bgBins: [],             // Eventi di fondo continuo
+            collisionFlash: 0,
+            lastEventType: 'yy',    // 'yy' | '4l'
+            accumTimer: 0,
+            init() {
+                this.beamRunning = true;
+                this.luminosity = 1.0;
+                this.showDecomposition = true;
+                this.totalCollisionsBillions = 0;
+                this.bins = new Array(30).fill(0);
+                this.signalBins = new Array(30).fill(0);
+                this.bgBins = new Array(30).fill(0);
+                this.collisionFlash = 0;
+                this.lastEventType = 'yy';
+                this.accumTimer = 0;
+                // Inizializza con un primo campione statistico visibile (~1.8 sigma)
+                this.injectEvents(140);
+            },
+            // Fondo atteso decrescente con la massa invariante m (100 .. 160 GeV)
+            getExpectedBgDensity(mGeV) {
+                return 34 * Math.exp(-(mGeV - 100) / 36);
+            },
+            // Segnale gaussiano del bosone di Higgs centrato a 125.1 GeV (risoluzione ~1.8 GeV)
+            getExpectedSignalDensity(mGeV) {
+                const dm = (mGeV - 125.1) / 1.85;
+                return 19.5 * Math.exp(-0.5 * dm * dm);
+            },
+            injectEvents(count) {
+                this.totalCollisionsBillions += count * 1.4;
+                this.collisionFlash = 1.0;
+                this.lastEventType = Math.random() < 0.65 ? 'yy' : '4l';
+
+                for (let k = 0; k < count; k++) {
+                    // Estrai massa invariante m in [100, 160] secondo distribuzione Fondo + Segnale
+                    let accepted = false;
+                    while (!accepted) {
+                        const m = 100 + Math.random() * 60;
+                        const bg = this.getExpectedBgDensity(m);
+                        const sig = this.getExpectedSignalDensity(m);
+                        const tot = bg + sig;
+                        if (Math.random() * 48 < tot) {
+                            const binIdx = Math.min(29, Math.max(0, Math.floor((m - 100) / 2)));
+                            this.bins[binIdx] += 1;
+                            if (Math.random() < sig / tot) {
+                                this.signalBins[binIdx] += 1;
+                            } else {
+                                this.bgBins[binIdx] += 1;
+                            }
+                            accepted = true;
+                        }
+                    }
+                }
+            },
+            getSignificanceSigma() {
+                // Calcolo semplificato della significatività statistica Z ~ S / sqrt(B) nella finestra [122, 128] GeV (bin 11, 12, 13)
+                let sSum = 0;
+                let bSum = 0;
+                for (let b = 11; b <= 13; b++) {
+                    sSum += this.signalBins[b];
+                    bSum += Math.max(1, this.bgBins[b]);
+                }
+                const sigma = sSum / Math.sqrt(bSum);
+                return Math.min(7.5, sigma);
+            },
+            update(dt) {
+                if (this.collisionFlash > 0) {
+                    this.collisionFlash = Math.max(0, this.collisionFlash - dt * 2.5);
+                }
+                if (this.beamRunning) {
+                    this.accumTimer += dt * this.luminosity;
+                    while (this.accumTimer >= 0.16) {
+                        this.accumTimer -= 0.16;
+                        this.injectEvents(16);
+                    }
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const topY = 30;
+                const botY = h - 78;
+                const gap = 14;
+
+                const detW = Math.floor((w - 40 - gap) * 0.44);
+                const histW = w - 40 - gap - detW;
+                const detX = 20;
+                const histX = detX + detW + gap;
+
+                // 1. Sezione trasversale rivelatore ATLAS/CMS
+                this.drawDetectorPanel(detX, topY, detW, botY - topY);
+
+                // 2. Istogramma Massa Invariante m_γγ (100 .. 160 GeV)
+                this.drawHistogramPanel(histX, topY, histW, botY - topY);
+
+                // 3. Scheda informativa inferiore
+                const sigma = this.getSignificanceSigma();
+                const discovered = sigma >= 5.0;
+                const boxW = Math.min(560, w * 0.92);
+                const boxH = 52;
+                const bx = w * 0.5 - boxW / 2;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = discovered ? '#34d399' : '#38bdf8';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = discovered ? '#34d399' : '#38bdf8';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(
+                    discovered
+                        ? `SCOPERTA CONFERMATA (${formatIt(sigma, 1)}σ ≥ 5,0σ)! Picco di massa invariante a 125,1 GeV/c²`
+                        : `Raccolta dati LHC: significatività attuale = ${formatIt(sigma, 1)}σ (Soglia scoperta = 5,0σ)`,
+                    w * 0.5,
+                    by + 20
+                );
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(
+                    'I rivelatori ATLAS e CMS ricostruiscono m_γγ dai due fotoni (scie verdi) fermati nel calorimetro ECAL.',
+                    w * 0.5,
+                    by + 39
+                );
+            },
+            drawDetectorPanel(px, py, pw, ph) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.68)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.8)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Rivelatore ATLAS / CMS (Sezione)', px + pw * 0.5, py + 17);
+
+                const cx = px + pw * 0.5;
+                const cy = py + ph * 0.50;
+                const maxR = Math.min(pw * 0.41, (ph - 62) * 0.46);
+
+                // Strati concentrici del rivelatore
+                const layers = [
+                    { r: maxR * 1.00, stroke: 'rgba(167, 139, 250, 0.55)', fill: 'rgba(167, 139, 250, 0.06)', label: 'Camere Muoni' },
+                    { r: maxR * 0.74, stroke: 'rgba(251, 191, 36, 0.55)', fill: 'rgba(251, 191, 36, 0.07)', label: 'HCAL' },
+                    { r: maxR * 0.50, stroke: 'rgba(52, 211, 153, 0.65)', fill: 'rgba(52, 211, 153, 0.09)', label: 'ECAL' },
+                    { r: maxR * 0.27, stroke: 'rgba(56, 189, 248, 0.55)', fill: 'rgba(56, 189, 248, 0.08)', label: 'Tracker' }
+                ];
+
+                layers.forEach(ly => {
+                    ctx.fillStyle = ly.fill;
+                    ctx.strokeStyle = ly.stroke;
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, ly.r, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                });
+
+                // Fasci di protoni incidenti (orizzontali simbolici al punto di collisione)
+                drawArrow(cx - maxR * 1.08, cy, cx - 10, cy, '#fb7185', 2, 5);
+                drawArrow(cx + maxR * 1.08, cy, cx + 10, cy, '#fb7185', 2, 5);
+
+                // Flash collisione p-p al centro
+                if (this.collisionFlash > 0.05) {
+                    ctx.fillStyle = `rgba(251, 191, 36, ${this.collisionFlash * 0.75})`;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 8 + this.collisionFlash * 10, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Tracce morbide di particelle di fondo nel tracker
+                const bgAngles = [-2.2, -1.1, 0.85, 2.05];
+                bgAngles.forEach(ang => {
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.quadraticCurveTo(
+                        cx + Math.cos(ang + 0.25) * maxR * 0.22,
+                        cy + Math.sin(ang + 0.25) * maxR * 0.22,
+                        cx + Math.cos(ang) * maxR * 0.42,
+                        cy + Math.sin(ang) * maxR * 0.42
+                    );
+                    ctx.stroke();
+                });
+
+                // Segnale Higgs: 2 fotoni ad alta energia che rilasciano grandi depositi nel calorimetro ECAL
+                const ang1 = -0.58 + Math.sin(this.simTime * 0.7) * 0.12;
+                const ang2 = ang1 + Math.PI;
+                const ecalR = maxR * 0.50;
+
+                [ang1, ang2].forEach(ang => {
+                    const ex = cx + Math.cos(ang) * ecalR;
+                    const ey = cy + Math.sin(ang) * ecalR;
+                    drawPhotonWave(cx, cy, ex, ey, '#34d399', 5, 3, 2, this.simTime * 8);
+
+                    // Torre di energia depositata nel calorimetro elettromagnetico ECAL
+                    const towerLen = maxR * 0.22;
+                    ctx.strokeStyle = '#34d399';
+                    ctx.lineWidth = 6;
+                    ctx.beginPath();
+                    ctx.moveTo(ex, ey);
+                    ctx.lineTo(cx + Math.cos(ang) * (ecalR + towerLen), cy + Math.sin(ang) * (ecalR + towerLen));
+                    ctx.stroke();
+                });
+
+                // Legenda strati in basso nel pannello rivelatore
+                ctx.font = '9px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#34d399';
+                ctx.fillText('ECAL: depositi Fotoni γ (H → γγ)', cx, py + ph - 10);
+            },
+            drawHistogramPanel(px, py, pw, ph) {
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.68)';
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.8)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Massa Invariante m_γγ (100 – 160 GeV)', px + pw * 0.5, py + 17);
+
+                const left = px + 34;
+                const right = px + pw - 16;
+                const top = py + 32;
+                const bot = py + ph - 30;
+                const plotW = right - left;
+                const plotH = bot - top;
+
+                // Assi X e Y
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(left, top);
+                ctx.lineTo(left, bot);
+                ctx.lineTo(right, bot);
+                ctx.stroke();
+
+                const maxCount = Math.max(25, ...this.bins) * 1.15;
+                const binW = plotW / 30;
+                const totalEvents = this.bins.reduce((a, b) => a + b, 0);
+                // Fattore di scala per sovrapporre le curve teoriche ai conteggi accumulati
+                const integralTheory = 30 * (18.5 + 3.2);
+                const curveScale = totalEvents / Math.max(1, integralTheory);
+
+                // Evidenziazione verticale attorno a 125.1 GeV
+                const x125 = left + ((125.1 - 100) / 60) * plotW;
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(x125, top);
+                ctx.lineTo(x125, bot);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                if (this.showDecomposition && totalEvents > 20) {
+                    // Curva tratteggiata del solo Fondo atteso (senza Higgs)
+                    ctx.strokeStyle = '#fb7185';
+                    ctx.lineWidth = 1.8;
+                    ctx.setLineDash([5, 4]);
+                    ctx.beginPath();
+                    for (let i = 0; i <= 60; i++) {
+                        const m = 100 + i;
+                        const yVal = this.getExpectedBgDensity(m) * curveScale;
+                        const cx = left + (i / 60) * plotW;
+                        const cy = bot - Math.min(plotH, (yVal / maxCount) * plotH);
+                        if (i === 0) ctx.moveTo(cx, cy);
+                        else ctx.lineTo(cx, cy);
+                    }
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // Curva continua Fondo + Segnale Higgs (125.1 GeV)
+                    ctx.strokeStyle = '#34d399';
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    for (let i = 0; i <= 60; i++) {
+                        const m = 100 + i;
+                        const yVal = (this.getExpectedBgDensity(m) + this.getExpectedSignalDensity(m)) * curveScale;
+                        const cx = left + (i / 60) * plotW;
+                        const cy = bot - Math.min(plotH, (yVal / maxCount) * plotH);
+                        if (i === 0) ctx.moveTo(cx, cy);
+                        else ctx.lineTo(cx, cy);
+                    }
+                    ctx.stroke();
+                }
+
+                // Punti dati sperimentali con barre d'errore poissoniane ±sqrt(N)
+                for (let b = 0; b < 30; b++) {
+                    const count = this.bins[b];
+                    const bx = left + (b + 0.5) * binW;
+                    const by = bot - (count / maxCount) * plotH;
+                    const errPx = (Math.sqrt(Math.max(1, count)) / maxCount) * plotH;
+
+                    const isPeakBin = (b >= 11 && b <= 13);
+                    ctx.strokeStyle = isPeakBin ? '#fbbf24' : '#cbd5e1';
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.moveTo(bx, Math.max(top, by - errPx));
+                    ctx.lineTo(bx, Math.min(bot, by + errPx));
+                    ctx.stroke();
+
+                    ctx.fillStyle = isPeakBin ? '#fbbf24' : '#38bdf8';
+                    ctx.beginPath();
+                    ctx.arc(bx, by, 2.7, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Etichette asse X (100, 115, 125, 140, 160 GeV)
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                [100, 115, 125, 140, 160].forEach(mVal => {
+                    const tx = left + ((mVal - 100) / 60) * plotW;
+                    ctx.fillStyle = mVal === 125 ? '#fbbf24' : '#94a3b8';
+                    ctx.fillText(`${mVal}`, tx, bot + 13);
+                });
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillText('Massa invariante [GeV/c²]', left + plotW * 0.5, bot + 24);
+            }
+        };
+
+        // --- TAB 4: PERCHÉ "PARTICELLA DI DIO"? (STORIA E VERITÀ SCIENTIFICA) ---
+        const TIMELINE_STEPS = [
+            {
+                id: '1964',
+                year: '1964',
+                shortTitle: '1964: La Teoria',
+                people: 'Englert, Brout e Higgs',
+                headline: 'Tre articoli teorici spiegano come le particelle acquisiscono massa',
+                detail: 'Nel 1964 Robert Brout e François Englert (a Bruxelles) e Peter Higgs (a Edimburgo) pubblicano indipendentemente il meccanismo di rottura spontanea di simmetria che dà massa ai bosoni vettori e prevede un nuovo bosone scalare.',
+                accent: '#38bdf8'
+            },
+            {
+                id: '1993',
+                year: '1993',
+                shortTitle: '1993: Il Libro di Lederman',
+                people: 'Leon Lederman e l\'Editore',
+                headline: 'Da "The Goddamn Particle" a "The God Particle" per ragioni editoriali',
+                detail: 'Il premio Nobel Leon Lederman scrive con Dick Teresi un libro divulgativo. Voleva intitolarlo "The Goddamn Particle" ("La particella maledetta") perché era introvabile e costosa, ma l\'editore tagliò "damn" trasformandolo in "The God Particle".',
+                accent: '#fbbf24'
+            },
+            {
+                id: '2012',
+                year: '2012',
+                shortTitle: '2012: La Scoperta al CERN',
+                people: 'Collaborazioni ATLAS e CMS',
+                headline: '4 luglio 2012: osservato a Ginevra il nuovo bosone a 125,1 GeV/c²',
+                detail: 'Dopo quasi mezzo secolo di ricerche, gli esperimenti ATLAS e CMS al Large Hadron Collider (LHC) annunciano la scoperta di una nuova particella compatibile con il bosone di Higgs con significatività statistica di 5 sigma.',
+                accent: '#34d399'
+            },
+            {
+                id: '2013',
+                year: '2013',
+                shortTitle: '2013: Il Premio Nobel',
+                people: 'François Englert e Peter Higgs',
+                headline: 'Premio Nobel per la Fisica assegnato a Englert e Higgs (Brout scomparso nel 2011)',
+                detail: 'L\'Accademia Reale Svedese delle Scienze assegna il Nobel per la scoperta teorica del meccanismo che contribuisce alla comprensione dell\'origine della massa delle particelle subatomiche, confermato al CERN.',
+                accent: '#a78bfa'
+            }
+        ];
+
+        const simNickname = {
+            stepIndex: 1,            // Default su 1993: Il Libro di Lederman
+            showOriginalDraft: true, // true = Bozza Originale ("Goddamn"), false = Titolo Pubblicato ("God")
+            stepBoxes: [],
+            simTime: 0,
+            init() {
+                this.stepIndex = 1;
+                this.showOriginalDraft = true;
+                this.simTime = 0;
+            },
+            handleCanvasClick(px, py) {
+                for (let i = 0; i < this.stepBoxes.length; i++) {
+                    const b = this.stepBoxes[i];
+                    if (px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h) {
+                        this.stepIndex = i;
+                        renderControlsForTab('nickname');
+                        updateTelemetry();
+                        return;
+                    }
+                }
+            },
+            update(dt) {
+                this.simTime += dt;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const step = TIMELINE_STEPS[this.stepIndex];
+
+                // 1. Linea del Tempo Storica Interattiva in alto (1964 -> 1993 -> 2012 -> 2013)
+                const tlY = 48;
+                const leftX = Math.max(46, w * 0.11);
+                const rightX = w - leftX;
+                const spanX = rightX - leftX;
+
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.moveTo(leftX, tlY);
+                ctx.lineTo(rightX, tlY);
+                ctx.stroke();
+
+                this.stepBoxes = [];
+                TIMELINE_STEPS.forEach((st, idx) => {
+                    const nx = leftX + (idx / (TIMELINE_STEPS.length - 1)) * spanX;
+                    const isActive = idx === this.stepIndex;
+
+                    this.stepBoxes.push({ x: nx - 44, y: tlY - 24, w: 88, h: 52 });
+
+                    if (isActive) {
+                        ctx.fillStyle = 'rgba(251, 191, 36, 0.20)';
+                        ctx.beginPath();
+                        ctx.arc(nx, tlY, 17, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    ctx.fillStyle = isActive ? st.accent : '#151c2a';
+                    ctx.beginPath();
+                    ctx.arc(nx, tlY, isActive ? 9 : 6.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = isActive ? '#ffffff' : st.accent;
+                    ctx.lineWidth = 1.8;
+                    ctx.stroke();
+
+                    ctx.fillStyle = isActive ? '#ffffff' : '#94a3b8';
+                    ctx.font = `${isActive ? '700' : '600'} 11px "JetBrains Mono", monospace`;
+                    ctx.textAlign = 'center';
+                    ctx.fillText(st.year, nx, tlY - 14);
+
+                    if (w >= 460) {
+                        ctx.fillStyle = isActive ? st.accent : '#64748b';
+                        ctx.font = '9.5px Inter, sans-serif';
+                        ctx.fillText(st.shortTitle.split(': ')[1], nx, tlY + 23);
+                    }
+                });
+
+                // 2. Area centrale: Confronto editoriale Bozza di Lederman vs Copertina Editore
+                const midTop = 88;
+                const midBot = h - 142;
+                const midH = midBot - midTop;
+                const gap = 14;
+                const cardW = (w - 40 - gap) * 0.5;
+                const leftCardX = 20;
+                const rightCardX = leftCardX + cardW + gap;
+
+                // Scheda A: Bozza originale di Leon Lederman (1993)
+                const origActive = this.showOriginalDraft;
+                ctx.fillStyle = origActive ? 'rgba(251, 191, 36, 0.12)' : 'rgba(13, 17, 26, 0.72)';
+                ctx.strokeStyle = origActive ? '#fbbf24' : 'rgba(51, 65, 92, 0.75)';
+                ctx.lineWidth = origActive ? 2 : 1.2;
+                ctx.beginPath();
+                ctx.roundRect(leftCardX, midTop, cardW, midH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.fillText('BOZZA ORIGINALE DI LEON LEDERMAN (1993)', leftCardX + cardW * 0.5, midTop + 18);
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = `700 ${w < 500 ? 13 : 16}px Inter, sans-serif`;
+                ctx.fillText('"The Goddamn Particle"', leftCardX + cardW * 0.5, midTop + 42);
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText('("La particella maledetta")', leftCardX + cardW * 0.5, midTop + 60);
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '10.5px Inter, sans-serif';
+                drawWrappedText(
+                    'Scelto per ironia sulla frustrazione dei fisici: una particella così sfuggente e costosa da richiedere miliardi di dollari per essere scovata.',
+                    leftCardX + cardW * 0.5,
+                    midTop + 82,
+                    cardW - 22,
+                    14,
+                    4
+                );
+
+                // Scheda B: Taglio editoriale pubblicato
+                const pubActive = !this.showOriginalDraft;
+                ctx.fillStyle = pubActive ? 'rgba(251, 113, 133, 0.12)' : 'rgba(13, 17, 26, 0.72)';
+                ctx.strokeStyle = pubActive ? '#fb7185' : 'rgba(51, 65, 92, 0.75)';
+                ctx.lineWidth = pubActive ? 2 : 1.2;
+                ctx.beginPath();
+                ctx.roundRect(rightCardX, midTop, cardW, midH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#fb7185';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.fillText('TAGLIO DELL\'EDITORE (TITOLO PUBBLICATO)', rightCardX + cardW * 0.5, midTop + 18);
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = `700 ${w < 500 ? 13 : 16}px Inter, sans-serif`;
+                ctx.fillText('"The God Particle"', rightCardX + cardW * 0.5, midTop + 42);
+
+                ctx.fillStyle = '#fb7185';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText('("La particella di Dio" - taglio di "damn")', rightCardX + cardW * 0.5, midTop + 60);
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '10.5px Inter, sans-serif';
+                drawWrappedText(
+                    'L\'editore temeva che "Goddamn" offendesse i lettori o venisse censurato. Il titolo accorciato divenne uno slogan mediatico, pur non avendo legami religiosi.',
+                    rightCardX + cardW * 0.5,
+                    midTop + 82,
+                    cardW - 22,
+                    14,
+                    4
+                );
+
+                // 3. Scheda inferiore: Sintesi chiara "Cosa NON è vs Cosa È davvero" + Dettaglio tappa storica
+                const boxW = w - 40;
+                const boxH = 118;
+                const bx = 20;
+                const by = h - boxH - 12;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.94)';
+                ctx.strokeStyle = step.accent;
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = step.accent;
+                ctx.font = '700 11.5px Inter, sans-serif';
+                ctx.fillText(`Tappa ${step.year} — ${step.headline}`, bx + 14, by + 20);
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '10.5px Inter, sans-serif';
+                drawWrappedText(step.detail, bx + 14, by + 37, boxW - 28, 14, 2);
+
+                // Riquadro di confronto rapido "Cosa NON è" vs "Cosa È davvero"
+                const subY = by + 72;
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.7)';
+                ctx.beginPath();
+                ctx.moveTo(bx + 12, subY - 5);
+                ctx.lineTo(bx + boxW - 12, subY - 5);
+                ctx.stroke();
+
+                ctx.fillStyle = '#fb7185';
+                ctx.font = '600 10.5px Inter, sans-serif';
+                ctx.fillText('Cosa NON è: Non ha nulla a che vedere con la religione, né è la particella che "ha creato l\'Universo".', bx + 14, subY + 11);
+
+                ctx.fillStyle = '#34d399';
+                ctx.fillText('Cosa È davvero: È la prova sperimentale del Campo di Higgs, che conferisce massa alle particelle elementari.', bx + 14, subY + 29);
+            }
+        };
+
+        // =========================================================================
+        // 4. CONTROLLI DINAMICI E TELEMETRIA PER CIASCUNA SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'field') {
+                const pKeys = ['photon', 'neutrino', 'electron', 'wz', 'top'];
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Particella da Lanciare nel Campo</label>
+                        <div class="grid grid-cols-1 gap-1.5">
+                            ${pKeys.map(k => {
+                                const p = FIELD_PARTICLES[k];
+                                const active = simField.particleKey === k;
+                                return `
+                                    <button data-fp="${k}" class="fd-part-btn py-1.5 px-2.5 rounded-lg text-xs font-medium border transition flex items-center justify-between ${active ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                        <span><strong>${p.symbol}</strong> · ${p.name}</span>
+                                        <span class="font-mono text-[10.5px] text-slate-400">${p.massStr}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 pt-1">
+                        <button id="fd-toggle-btn" class="w-full py-2.5 px-3 rounded-lg text-xs font-semibold border transition ${simField.higgsEnabled ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-rose-500/20 border-accent-rose text-rose-200'}">
+                            ${simField.higgsEnabled ? 'Campo di Higgs: ATTIVO (Universo attuale)' : 'Campo di Higgs: SPENTO (Simmetria intatta)'}
+                        </button>
+
+                        <button id="fd-impulse-btn" class="w-full py-2 px-3 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 border border-space-600 text-slate-200 transition">
+                            Impulso di Forza (Testa Inerzia = Massa)
+                        </button>
+                    </div>
+                `;
+
+                document.querySelectorAll('.fd-part-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simField.particleKey = btn.dataset.fp;
+                        simField.resetMotion();
+                        renderControlsForTab('field');
+                    });
+                });
+
+                document.getElementById('fd-toggle-btn').addEventListener('click', () => {
+                    simField.higgsEnabled = !simField.higgsEnabled;
+                    simField.resetMotion();
+                    renderControlsForTab('field');
+                });
+
+                document.getElementById('fd-impulse-btn').addEventListener('click', () => {
+                    simField.triggerForceImpulse();
+                });
+            }
+
+            if (tab === 'boson') {
+                const tempLabel = simBoson.tempSlider > 0.55
+                    ? 'Universo Caldo (T > 10¹⁵ K)'
+                    : 'Universo Freddo Attuale (2,7 K)';
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="bs-temp-slider" class="font-medium text-slate-300">Temperatura Cosmica</label>
+                            <span id="bs-temp-val" class="font-mono text-accent-cyan text-[11px]">${tempLabel}</span>
+                        </div>
+                        <input id="bs-temp-slider" type="range" min="0.00" max="1.00" step="0.02" value="${simBoson.tempSlider}" class="w-full">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Canale di Decadimento Osservato</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button data-ch="yy" class="bs-ch-btn py-2 px-2 rounded-lg text-xs font-medium border transition ${simBoson.decayChannel === 'yy' ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                H → γγ (Due Fotoni)
+                            </button>
+                            <button data-ch="4l" class="bs-ch-btn py-2 px-2 rounded-lg text-xs font-medium border transition ${simBoson.decayChannel === '4l' ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                H → ZZ* → 4ℓ
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="pt-1">
+                        <button id="bs-excite-btn" class="w-full py-2.5 px-3 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 border border-accent-amber text-amber-200 transition">
+                            Eccita il Campo (Crea Bosone H⁰)
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('bs-temp-slider').addEventListener('input', (e) => {
+                    simBoson.tempSlider = Number(e.target.value);
+                    document.getElementById('bs-temp-val').textContent = simBoson.tempSlider > 0.55
+                        ? 'Universo Caldo (T > 10¹⁵ K)'
+                        : 'Universo Freddo Attuale (2,7 K)';
+                });
+
+                document.querySelectorAll('.bs-ch-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simBoson.decayChannel = btn.dataset.ch;
+                        renderControlsForTab('boson');
+                    });
+                });
+
+                document.getElementById('bs-excite-btn').addEventListener('click', () => {
+                    simBoson.exciteBoson();
+                    renderControlsForTab('boson');
+                });
+            }
+
+            if (tab === 'lhc') {
+                ui.controlsContainer.innerHTML = `
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="lhc-beam-btn" class="py-2 px-2.5 rounded-lg text-xs font-semibold border transition ${simLhc.beamRunning ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                            ${simLhc.beamRunning ? 'Fascio LHC: ATTIVO' : 'Avvia Fascio LHC'}
+                        </button>
+                        <button id="lhc-inject-btn" class="py-2 px-2.5 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 border border-accent-amber text-amber-200 transition">
+                            Inietta +500 Collisioni
+                        </button>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="lhc-lum-slider" class="font-medium text-slate-300">Luminosità / Velocità Acquisizione</label>
+                            <span id="lhc-lum-val" class="font-mono text-accent-cyan">${formatIt(simLhc.luminosity, 1)}×</span>
+                        </div>
+                        <input id="lhc-lum-slider" type="range" min="0.4" max="2.5" step="0.1" value="${simLhc.luminosity}" class="w-full">
+                    </div>
+
+                    <div class="pt-0.5">
+                        <button id="lhc-curve-btn" class="w-full py-2 px-3 rounded-lg text-xs font-medium border transition ${simLhc.showDecomposition ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                            ${simLhc.showDecomposition ? 'Curva Fondo vs Segnale: VISIBILE' : 'Curva Fondo vs Segnale: NASCOSTA'}
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('lhc-beam-btn').addEventListener('click', () => {
+                    simLhc.beamRunning = !simLhc.beamRunning;
+                    renderControlsForTab('lhc');
+                });
+
+                document.getElementById('lhc-inject-btn').addEventListener('click', () => {
+                    simLhc.injectEvents(500);
+                    updateTelemetry();
+                });
+
+                document.getElementById('lhc-lum-slider').addEventListener('input', (e) => {
+                    simLhc.luminosity = Number(e.target.value);
+                    document.getElementById('lhc-lum-val').textContent = `${formatIt(simLhc.luminosity, 1)}×`;
+                });
+
+                document.getElementById('lhc-curve-btn').addEventListener('click', () => {
+                    simLhc.showDecomposition = !simLhc.showDecomposition;
+                    renderControlsForTab('lhc');
+                });
+            }
+
+            if (tab === 'nickname') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Tappe Storiche della Scoperta</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            ${TIMELINE_STEPS.map((st, idx) => `
+                                <button data-st="${idx}" class="nk-step-btn py-1.5 px-2.5 rounded-lg text-xs font-medium border transition text-left ${simNickname.stepIndex === idx ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 hover:bg-space-700 border-space-600 text-slate-300'}">
+                                    ${st.shortTitle}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="pt-1">
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Confronto Editoriale (Libro 1993)</label>
+                        <button id="nk-draft-btn" class="w-full py-2.5 px-3 rounded-lg text-xs font-semibold border transition ${simNickname.showOriginalDraft ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-rose-500/20 border-accent-rose text-rose-200'}">
+                            ${simNickname.showOriginalDraft ? 'Attivo: Bozza di Lederman ("Goddamn Particle")' : 'Attivo: Titolo dell\'Editore ("God Particle")'}
+                        </button>
+                    </div>
+                `;
+
+                document.querySelectorAll('.nk-step-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simNickname.stepIndex = Number(btn.dataset.st);
+                        renderControlsForTab('nickname');
+                        updateTelemetry();
+                    });
+                });
+
+                document.getElementById('nk-draft-btn').addEventListener('click', () => {
+                    simNickname.showOriginalDraft = !simNickname.showOriginalDraft;
+                    renderControlsForTab('nickname');
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+
+            if (tab === 'field') {
+                const p = simField.getParticle();
+                const maxC = simField.getMaxSpeedC();
+                ui.telemetryBar.innerHTML = `
+                    <span>Accoppiamento: <strong style="color:${p.color}">${p.couplingStr}</strong></span>
+                    <span>Massa: <strong class="text-amber-300">${simField.higgsEnabled ? p.massStr : '0 MeV/c²'}</strong></span>
+                    <span>Vel. max: <strong class="text-sky-300">${maxC === 0.999999 ? '0,999999' : formatIt(maxC, 2)} c</strong></span>
+                `;
+            } else if (tab === 'boson') {
+                ui.telemetryBar.innerHTML = `
+                    <span>Massa H⁰: <strong class="text-amber-300">125,1 GeV/c²</strong></span>
+                    <span>Vita media: <strong class="text-sky-300">1,56 × 10⁻²² s</strong></span>
+                    <span>Proprietà: <strong class="text-emerald-300">Spin 0 · Carica 0</strong></span>
+                `;
+            } else if (tab === 'lhc') {
+                const sigma = simLhc.getSignificanceSigma();
+                const isDisc = sigma >= 5.0;
+                ui.telemetryBar.innerHTML = `
+                    <span>Collisioni: <strong class="text-sky-300">${Math.round(simLhc.totalCollisionsBillions)} mld p-p</strong></span>
+                    <span>Significatività: <strong class="${isDisc ? 'text-emerald-300' : 'text-amber-300'}">${formatIt(sigma, 1)}σ ${isDisc ? '(SCOPERTA)' : ''}</strong></span>
+                    <span>Picco: <strong class="text-violet-300">125,1 GeV/c²</strong></span>
+                `;
+            } else if (tab === 'nickname') {
+                const st = TIMELINE_STEPS[simNickname.stepIndex];
+                ui.telemetryBar.innerHTML = `
+                    <span>Anno: <strong style="color:${st.accent}">${st.year}</strong></span>
+                    <span>Protagonisti: <strong class="text-sky-300">${st.people}</strong></span>
+                    <span>Realtà fisica: <strong class="text-emerald-300">Meccanismo di massa</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+
+            if (appState.activeTab === 'field') simField.init();
+            if (appState.activeTab === 'boson') simBoson.init();
+            if (appState.activeTab === 'lhc') simLhc.init();
+            if (appState.activeTab === 'nickname') simNickname.init();
+
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. INTERAZIONE SUL CANVAS, RIDIMENSIONAMENTO E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function getCanvasCoords(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        canvas.addEventListener('click', (e) => {
+            if (appState.activeTab === 'nickname') {
+                const pt = getCanvasCoords(e.clientX, e.clientY);
+                simNickname.handleCanvasClick(pt.x, pt.y);
+            }
+        });
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (appState.activeTab === 'nickname' && e.touches.length > 0) {
+                const pt = getCanvasCoords(e.touches[0].clientX, e.touches[0].clientY);
+                simNickname.handleCanvasClick(pt.x, pt.y);
+            }
+        }, { passive: true });
+
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawSpaceBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            for (let i = 0; i < appState.stars.length; i++) {
+                const s = appState.stars[i];
+                ctx.fillStyle = `rgba(226, 232, 240, ${s.alpha})`;
+                ctx.beginPath();
+                ctx.arc(s.x * appState.width, s.y * appState.height, s.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.strokeStyle = 'rgba(33, 43, 64, 0.25)';
+            ctx.lineWidth = 1;
+            const gridStep = 40;
+            for (let gx = gridStep; gx < appState.width; gx += gridStep) {
+                ctx.beginPath();
+                ctx.moveTo(gx, 0);
+                ctx.lineTo(gx, appState.height);
+                ctx.stroke();
+            }
+            for (let gy = gridStep; gy < appState.height; gy += gridStep) {
+                ctx.beginPath();
+                ctx.moveTo(0, gy);
+                ctx.lineTo(appState.width, gy);
+                ctx.stroke();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                appState.time += dt;
+                if (appState.activeTab === 'field') simField.update(dt);
+                if (appState.activeTab === 'boson') simBoson.update(dt);
+                if (appState.activeTab === 'lhc') simLhc.update(dt);
+                if (appState.activeTab === 'nickname') simNickname.update(dt);
+            }
+
+            drawSpaceBackground();
+
+            if (appState.activeTab === 'field') simField.draw();
+            if (appState.activeTab === 'boson') simBoson.draw();
+            if (appState.activeTab === 'lhc') simLhc.draw();
+            if (appState.activeTab === 'nickname') simNickname.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            initStars();
+            resizeCanvas();
+            simField.init();
+            simBoson.init();
+            simLhc.init();
+            simNickname.init();
+            switchTab('field');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

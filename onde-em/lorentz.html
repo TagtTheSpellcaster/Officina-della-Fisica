@@ -1,0 +1,1782 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forza di Lorentz e Moto delle Particelle Cariche</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Header Sticky con 4 Tab e Pulsanti Pausa/Reset -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Forza di Lorentz e Moto delle Particelle Cariche
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Laboratorio Interattivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Forza elettromagnetica, regola della mano destra, moto circolare ed elicoidale 3D, filtro di Wien e spettrometro
+                    </p>
+                </div>
+
+                <!-- Controlli globali (Mobile) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4 Tab di Navigazione -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="lorentz" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Forza di Lorentz e Mano Destra
+                </button>
+                <button data-tab="circular" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Moto Circolare e Curvatura
+                </button>
+                <button data-tab="helical" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Traiettoria Elicoidale 3D
+                </button>
+                <button data-tab="selector" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Selettore di Velocità e Spettrometro
+                </button>
+            </nav>
+
+            <!-- Controlli globali (Desktop) -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Architettura Responsive a 12 Colonne -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Area Canvas Interattivo + Barra Telemetria (8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Forza di Lorentz e Mano Destra</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[58%] text-right">
+                        Regola velocità v, angolo θ tra v e B e intensità dei campi E e B
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[380px] sm:h-[470px] lg:h-[540px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Barra Telemetria Sottostante -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli Dinamici + Spiegazione + Lo sapevi che (4 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Controlli dell'Esperimento -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente -->
+                </div>
+            </div>
+
+            <!-- Spiegazione "Cosa sta succedendo?" -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa sta succedendo?
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo didattico -->
+                </div>
+            </div>
+
+            <!-- Riquadro "Lo sapevi che..." -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Lo sapevi che...
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Curiosità scientifica reale -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LABORATORIO: FORZA DI LORENTZ E MOTO DELLE PARTICELLE CARICHE
+     * Applicazione didattica interattiva a file singolo in italiano.
+     * Calcoli fisici rigorosi nelle unità del Sistema Internazionale (C, kg, T, mT, kV/m, km/s, m/s, N, cm, MHz).
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. COSTANTI FISICHE E CATALOGO PARTICELLE
+        // =========================================================================
+        const E_CHARGE = 1.602176634e-19; // Carica elementare (C)
+        const M_PROTON = 1.67262192e-27;  // Massa protone (kg)
+        const M_ELECTRON = 9.10938370e-31;// Massa elettrone (kg)
+        const M_ALPHA = 6.64465733e-27;   // Massa particella alfa He2+ (kg)
+        const U_ATOMIC = 1.66053907e-27;  // Unità di massa atomica (kg)
+
+        const PARTICLES = {
+            proton: {
+                id: 'proton',
+                name: 'Protone (p+)',
+                short: 'p+',
+                q: +E_CHARGE,
+                m: M_PROTON,
+                color: '#fb7185',
+                signLabel: '+e'
+            },
+            electron: {
+                id: 'electron',
+                name: 'Elettrone (e-)',
+                short: 'e-',
+                q: -E_CHARGE,
+                m: M_ELECTRON,
+                color: '#38bdf8',
+                signLabel: '-e'
+            },
+            alpha: {
+                id: 'alpha',
+                name: 'Particella Alfa (He2+)',
+                short: 'Alfa',
+                q: +2 * E_CHARGE,
+                m: M_ALPHA,
+                color: '#fbbf24',
+                signLabel: '+2e'
+            },
+            positron: {
+                id: 'positron',
+                name: 'Positrone (e+)',
+                short: 'e+',
+                q: +E_CHARGE,
+                m: M_ELECTRON,
+                color: '#a78bfa',
+                signLabel: '+e'
+            }
+        };
+
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'lorentz', // 'lorentz' | 'circular' | 'helical' | 'selector'
+            paused: false,
+            width: 800,
+            height: 540,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0
+        };
+
+        // Formattazione numerica italiana con virgola decimale
+        function fmtIt(num, decimals = 2, showPlus = false) {
+            if (!Number.isFinite(num)) return '0';
+            const clean = Math.abs(num) < Math.pow(10, -decimals - 1) ? 0 : num;
+            const prefix = showPlus && clean > 0 ? '+' : '';
+            return prefix + clean.toFixed(decimals).replace('.', ',');
+        }
+
+        // Formatta numeri in notazione scientifica leggibile (es. 3,20 x 10^-14)
+        function fmtSci(val, decimals = 2) {
+            if (!Number.isFinite(val) || Math.abs(val) < 1e-35) return '0';
+            const exp = Math.floor(Math.log10(Math.abs(val)));
+            const mant = val / Math.pow(10, exp);
+            const supMap = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+            const expStr = String(exp).split('').map(ch => supMap[ch] || ch).join('');
+            return `${fmtIt(mant, decimals)} × 10${expStr}`;
+        }
+
+        // Disegna un vettore con punta a freccia ed etichetta
+        function drawVector(x1, y1, x2, y2, color, label, labelOffset = { x: 0, y: -12 }, dashed = false) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            if (len < 3) return;
+
+            const angle = Math.atan2(dy, dx);
+            const headLen = Math.min(11, Math.max(6.5, len * 0.24));
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = dashed ? 2.0 : 2.5;
+            if (dashed) ctx.setLineDash([5, 4]);
+
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2 - Math.cos(angle) * (headLen * 0.65), y2 - Math.sin(angle) * (headLen * 0.65));
+            ctx.stroke();
+
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(
+                x2 - headLen * Math.cos(angle - Math.PI / 6),
+                y2 - headLen * Math.sin(angle - Math.PI / 6)
+            );
+            ctx.lineTo(
+                x2 - headLen * Math.cos(angle + Math.PI / 6),
+                y2 - headLen * Math.sin(angle + Math.PI / 6)
+            );
+            ctx.closePath();
+            ctx.fill();
+
+            if (label) {
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                const mx = (x1 + x2) / 2 + labelOffset.x;
+                const my = (y1 + y2) / 2 + labelOffset.y;
+                ctx.fillText(label, mx, my);
+            }
+            ctx.restore();
+        }
+
+        // Disegna la griglia di campo magnetico uniforme perpendicolare al piano (x = entrante, . = uscente)
+        function drawPerpendicularBGrid(x0, y0, w, h, bDirSign, bNormIntensity, spacing = 46) {
+            if (Math.abs(bNormIntensity) < 0.01) return;
+            const alpha = Math.min(0.45, 0.14 + Math.abs(bNormIntensity) * 0.25);
+            ctx.save();
+            ctx.strokeStyle = `rgba(56, 189, 248, ${alpha.toFixed(2)})`;
+            ctx.fillStyle = `rgba(56, 189, 248, ${alpha.toFixed(2)})`;
+            ctx.lineWidth = 1.3;
+
+            for (let x = x0 + spacing * 0.5; x < x0 + w - 10; x += spacing) {
+                for (let y = y0 + spacing * 0.5; y < y0 + h - 10; y += spacing) {
+                    if (bDirSign > 0) {
+                        // Campo USCENTE (.): cerchio con punto centrale
+                        ctx.beginPath();
+                        ctx.arc(x, y, 5.5, 0, Math.PI * 2);
+                        ctx.stroke();
+                        ctx.beginPath();
+                        ctx.arc(x, y, 1.8, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        // Campo ENTRANTE (x): croce
+                        ctx.beginPath();
+                        ctx.moveTo(x - 4.2, y - 4.2);
+                        ctx.lineTo(x + 4.2, y + 4.2);
+                        ctx.moveTo(x + 4.2, y - 4.2);
+                        ctx.lineTo(x - 4.2, y + 4.2);
+                        ctx.stroke();
+                    }
+                }
+            }
+            ctx.restore();
+        }
+
+        // =========================================================================
+        // 2. CONTENUTI DIDATTICI DEI QUATTRO LABORATORI
+        // =========================================================================
+        const MODULES_CONTENT = {
+            lorentz: {
+                title: '1. Forza di Lorentz e Mano Destra',
+                hint: 'Regola velocità v (km/s), angolo θ tra v e B e intensità dei campi E (kV/m) e B (mT)',
+                heading: 'Cosa sta succedendo? Forza di Lorentz F = q(E + v × B) e Regola della Mano Destra',
+                body: `
+                    <p>Una particella di carica <strong>q</strong> che si muove con velocità <strong>v</strong> in una regione dove sono presenti un campo elettrico <strong>E</strong> e un campo magnetico <strong>B</strong> subisce la <strong>Forza di Lorentz</strong>: <strong>F = q · E + q · (v × B)</strong>.</p>
+                    <p>Mentre la componente elettrica <strong>F_e = q · E</strong> agisce anche su cariche ferme ed è parallela a <strong>E</strong>, la componente magnetica ha modulo <strong>F_m = |q| · v · B · sin(θ)</strong> (si annulla se <strong>v = 0</strong> oppure se <strong>v</strong> è parallela a <strong>B</strong>, cioè <strong>θ = 0°</strong> o <strong>180°</strong>) ed è <strong>sempre perpendicolare</strong> sia a <strong>v</strong> sia a <strong>B</strong>. Per una carica negativa come l'<strong>elettrone (-e)</strong>, il verso della forza è <strong>opposto</strong> a quello previsto per una carica positiva.</p>
+                `,
+                didYouKnow: 'Poiché la forza magnetica F_m = q(v × B) è sempre perpendicolare alla velocità istantanea v, il prodotto scalare F_m · v è identicamente nullo: il campo magnetico non compie mai lavoro meccanico e non può variare il modulo della velocità né l\'energia cinetica della particella, ma ne curva esclusivamente la traiettoria!'
+            },
+            circular: {
+                title: '2. Moto Circolare e Curvatura',
+                hint: 'Confronta particelle positive e negative, modifica B e v, osserva r e frequenza di ciclotrone',
+                heading: 'Cosa sta succedendo? Moto circolare uniforme e frequenza di ciclotrone',
+                body: `
+                    <p>Quando una particella entra perpendicolarmente (<strong>θ = 90°</strong>) in un campo magnetico uniforme <strong>B</strong>, la forza magnetica agisce come forza centripeta costante: <strong>|q| · v · B = m · v² / r</strong>. La traiettoria è una <strong>circonferenza</strong> di raggio <strong>r = (m · v) / (|q| · B)</strong>.</p>
+                    <p>Particelle con carica opposta (es. <strong>Protone +e</strong> ed <strong>Elettrone -e</strong>, oppure <strong>Positrone +e</strong> ed <strong>Elettrone -e</strong>) curvano in <strong>versi opposti</strong> (orario vs antiorario). Il periodo di rivoluzione <strong>T = 2πr / v = (2π · m) / (|q| · B)</strong> e la <strong>frequenza di ciclotrone f_c = (|q| · B) / (2π · m)</strong> sono indipendenti dalla velocità: proprio su questo principio si basano i <strong>ciclotroni</strong>!</p>
+                `,
+                didYouKnow: 'Nel Large Hadron Collider (LHC) del CERN, lungo un anello sotterraneo di 27 km di circonferenza, oltre 1.200 magneti dipolari superconduttori generano un campo magnetico di 8,33 Tesla per curvare i fasci di protoni che viaggiano al 99,9999991% della velocità della luce!'
+            },
+            helical: {
+                title: '3. Traiettoria Elicoidale 3D',
+                hint: 'Trascina la vista 3D con mouse/touch o usa gli slider per modificare angolo α e campo B',
+                heading: 'Cosa sta succedendo? Composizione di moto circolare e traslazione uniforme: l\'elica',
+                body: `
+                    <p>Se la velocità iniziale <strong>v</strong> forma un angolo arbitrario <strong>α</strong> (angolo di <em>pitch</em>) rispetto alle linee del campo magnetico <strong>B</strong> (diretto lungo l'asse X), possiamo scomporre <strong>v</strong> in due componenti ortogonali:</p>
+                    <p><strong>v_∥ = v · cos(α)</strong> parallela a <strong>B</strong> (su cui non agisce alcuna forza magnetica, generando un <strong>moto rettilineo uniforme</strong>) e <strong>v_⊥ = v · sin(α)</strong> perpendicolare a <strong>B</strong> (che produce un <strong>moto circolare uniforme</strong> di raggio <strong>r = m · v_⊥ / (|q| · B)</strong>). La sovrapposizione dei due moti genera una <strong>traiettoria elicoidale cilindrica</strong> di passo <strong>p = v_∥ · T</strong>.</p>
+                `,
+                didYouKnow: 'Le spettacolari Aurore Boreali e Australi nascono proprio dal moto elicoidale di protoni ed elettroni del vento solare intrappolati lungo le linee del campo magnetico terrestre: le particelle spiraleggiano verso i poli magnetici (effetto bottiglia magnetica) fino a collidere con gli atomi di ossigeno e azoto dell\'alta atmosfera, facendoli brillare!'
+            },
+            selector: {
+                title: '4. Selettore di Velocità e Spettrometro',
+                hint: 'Regola E e B₁ per selezionare la velocità risonante v = E/B₁ e osserva la separazione in B₂',
+                heading: 'Cosa sta succedendo? Filtro di Wien (v = E/B) e iniezione negli acceleratori di particelle',
+                body: `
+                    <p>Nel <strong>Selettore di Velocità (Filtro di Wien)</strong> agiscono simultaneamente un campo elettrico <strong>E</strong> e un campo magnetico <strong>B₁</strong> perpendicolari tra loro e al fascio entrante. La forza elettrica <strong>F_e = q · E</strong> e quella magnetica <strong>F_m = q · v · B₁</strong> hanno versi opposti e si bilanciano esattamente solo per le particelle aventi velocità <strong>v_sel = E / B₁</strong>.</p>
+                    <p>Le particelle troppo lente (<strong>v &lt; E/B₁</strong>) deviano verso <strong>F_e</strong>, mentre quelle troppo veloci (<strong>v &gt; E/B₁</strong>) deviano verso <strong>F_m</strong> e vengono bloccate dal collimatore. Il fascio monocromatico uscente entra poi nel campo magnetico <strong>B₂</strong> dello <strong>spettrometro di massa</strong>, dove particelle con diverso rapporto massa/carica impattano a raggi diversi <strong>r = (m · v_sel) / (|q| · B₂)</strong>.</p>
+                `,
+                didYouKnow: 'J.J. Thomson utilizzò proprio un selettore di velocità a campi E e B incrociati nel 1897 per misurare il rapporto carica/massa (e/m) dei raggi catodici, scoprendo così l\'elettrone, la prima particella subatomica della storia!'
+            }
+        };
+
+        // =========================================================================
+        // 3. STATO E LOGICA DEI QUATTRO LABORATORI
+        // =========================================================================
+
+        // --- LABORATORIO 1: FORZA DI LORENTZ E REGOLA DELLA MANO DESTRA ---
+        const simLorentz = {
+            particleKey: 'proton', // 'proton' | 'electron' | 'alpha'
+            speedKmS: 1500,        // Velocità v in km/s [0 .. 4000]
+            thetaDeg: 90,          // Angolo tra v e B [0 .. 180]
+            bFieldMT: 500,         // Campo magnetico B in mT [0 .. 1500]
+            bSign: -1,             // -1 = Entrante (x), +1 = Uscente (.)
+            eFieldKVm: 400,        // Campo elettrico E in kV/m [-1200 .. +1200] (diretto lungo Y)
+            pulsePhase: 0,
+            init() {
+                this.particleKey = 'proton';
+                this.speedKmS = 1500;
+                this.thetaDeg = 90;
+                this.bFieldMT = 500;
+                this.bSign = -1;
+                this.eFieldKVm = 400;
+                this.pulsePhase = 0;
+            },
+            getMetrics() {
+                const p = PARTICLES[this.particleKey];
+                const v = this.speedKmS * 1e3; // m/s
+                const thetaRad = (this.thetaDeg * Math.PI) / 180;
+                const sinTheta = Math.sin(thetaRad);
+                const B = this.bFieldMT * 1e-3; // Tesla
+                const E = this.eFieldKVm * 1e3; // V/m
+
+                // Modulo forza magnetica Fm = |q| * v * B * sin(theta)
+                const fmMag = Math.abs(p.q) * v * B * sinTheta;
+                // Modulo forza elettrica Fe = |q| * |E|
+                const feMag = Math.abs(p.q) * Math.abs(E);
+
+                // Direzione vettori sul piano XY:
+                // v diretto verso destra (+x), B lungo z (bSign = +1 uscente, -1 entrante)
+                const qSign = Math.sign(p.q);
+                const fmDirY = qSign * (-this.bSign); // +1 = alto, -1 = basso
+                const feDirY = qSign * Math.sign(E);   // +1 = alto, -1 = basso
+
+                const fyNet = fmDirY * fmMag + feDirY * feMag;
+                const fNetMag = Math.abs(fyNet);
+
+                return { p, v, B, E, thetaRad, sinTheta, fmMag, feMag, fmDirY, feDirY, fyNet, fNetMag };
+            },
+            update(dt) {
+                this.pulsePhase = (this.pulsePhase + dt * 2.2) % (Math.PI * 2);
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const m = this.getMetrics();
+
+                // Sezione sinistra (58%): Spazio con campi E e B e diagramma vettoriale
+                const leftW = w * 0.58;
+                const cx = leftW * 0.48;
+                const cy = h * 0.50;
+
+                // Griglia campo magnetico B
+                drawPerpendicularBGrid(12, 12, leftW - 20, h - 24, this.bSign, this.bFieldMT / 1000, 48);
+
+                // Linee campo elettrico E verticale
+                if (Math.abs(this.eFieldKVm) > 20) {
+                    const eSign = Math.sign(this.eFieldKVm);
+                    ctx.save();
+                    for (let x = 44; x < leftW - 30; x += 64) {
+                        const yStart = eSign > 0 ? h - 42 : 42;
+                        const yEnd = eSign > 0 ? 42 : h - 42;
+                        drawVector(x, yStart, x, yEnd, 'rgba(251, 191, 36, 0.22)', '', { x: 0, y: 0 }, true);
+                    }
+                    ctx.restore();
+                }
+
+                // Indicatore direzione campo B (se theta != 90°)
+                const bAngleCanvas = -((90 - this.thetaDeg) * Math.PI) / 180;
+                const bLen = 45 + (this.bFieldMT / 1500) * 32;
+                if (this.thetaDeg !== 90) {
+                    drawVector(
+                        cx,
+                        cy,
+                        cx + Math.cos(bAngleCanvas) * bLen,
+                        cy + Math.sin(bAngleCanvas) * bLen,
+                        '#38bdf8',
+                        `B (θ=${this.thetaDeg}°)`,
+                        { x: 18, y: -12 },
+                        true
+                    );
+                }
+
+                // Vettore Velocità v (verso destra)
+                const vLen = 35 + (this.speedKmS / 4000) * 78;
+                if (this.speedKmS > 10) {
+                    drawVector(cx, cy, cx + vLen, cy, '#34d399', `v = ${this.speedKmS} km/s`, { x: 22, y: 16 });
+                }
+
+                // Scala grafica unificata per le forze (1e-13 N -> ~65 px)
+                const forceScale = 6.5e14;
+                const clampForceLen = (fN) => fN < 1e-17 ? 0 : Math.max(18, Math.min(125, fN * forceScale));
+
+                // Vettore Forza Elettrica Fe = qE (Ambra)
+                const feLen = clampForceLen(m.feMag);
+                if (feLen > 0) {
+                    const feTipY = cy - m.feDirY * feLen;
+                    drawVector(cx - 8, cy, cx - 8, feTipY, '#fbbf24', 'F_e = qE', { x: -34, y: 0 });
+                }
+
+                // Vettore Forza Magnetica Fm = q(v x B) (Viola)
+                const fmLen = clampForceLen(m.fmMag);
+                if (fmLen > 0) {
+                    const fmTipY = cy - m.fmDirY * fmLen;
+                    drawVector(cx + 8, cy, cx + 8, fmTipY, '#a78bfa', 'F_m = q(v×B)', { x: 46, y: 0 });
+                }
+
+                // Vettore Risultante Forza di Lorentz F_tot = Fe + Fm (Rosa acceso)
+                const fNetLen = clampForceLen(m.fNetMag);
+                if (fNetLen > 0) {
+                    const netSign = Math.sign(m.fyNet);
+                    const fNetTipY = cy - netSign * fNetLen;
+                    drawVector(cx, cy, cx, fNetTipY, '#fb7185', 'F_tot', { x: -34, y: -netSign * 10 });
+                }
+
+                // Particella al centro
+                ctx.save();
+                const pulseR = 15 + Math.sin(this.pulsePhase) * 1.5;
+                ctx.fillStyle = m.p.color;
+                ctx.strokeStyle = '#f8fafc';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.arc(cx, cy, pulseR, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#07090e';
+                ctx.font = '700 11.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(m.p.short, cx, cy + 0.5);
+                ctx.restore();
+
+                // --- SEZIONE DESTRA: SCHEMA REGOLA DELLA MANO DESTRA E CALCOLI ---
+                const panelX = leftW + 6;
+                const panelW = w - panelX - 14;
+                const panelY = 16;
+                const panelH = h - 32;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(panelX, panelY, panelW, panelH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '700 11.5px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Regola della Mano Destra (Forza Magnetica)', panelX + panelW * 0.5, panelY + 22);
+
+                const rcx = panelX + panelW * 0.5;
+                const rcy = panelY + panelH * 0.34;
+
+                ctx.strokeStyle = 'rgba(51, 65, 92, 0.6)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.arc(rcx, rcy, 58, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Pollice: verso di q*v
+                const qSign = Math.sign(m.p.q);
+                const thumbDirX = qSign;
+                drawVector(
+                    rcx,
+                    rcy,
+                    rcx + thumbDirX * 52,
+                    rcy,
+                    '#34d399',
+                    qSign > 0 ? 'Pollice: +v' : 'Pollice: -v (e-)',
+                    { x: 0, y: 16 }
+                );
+
+                // Dita: verso di B
+                const bDiagX = this.bSign > 0 ? -26 : +26;
+                const bDiagY = this.bSign > 0 ? +26 : -26;
+                drawVector(
+                    rcx,
+                    rcy,
+                    rcx + bDiagX,
+                    rcy + bDiagY,
+                    '#38bdf8',
+                    this.bSign > 0 ? 'Dita: B (.)' : 'Dita: B (x)',
+                    { x: bDiagX * 0.9, y: bDiagY * 0.7 }
+                );
+
+                // Palmo: verso di Fm = q(v x B)
+                const palmDirY = m.fmDirY;
+                drawVector(
+                    rcx,
+                    rcy,
+                    rcx,
+                    rcy - palmDirY * 52,
+                    '#a78bfa',
+                    'Palmo: F_m',
+                    { x: 0, y: -palmDirY * 14 }
+                );
+
+                // Riquadro analitico
+                const boxY = panelY + panelH * 0.58;
+                const boxH = panelH - (boxY - panelY) - 12;
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = '#33415c';
+                ctx.beginPath();
+                ctx.roundRect(panelX + 12, boxY, panelW - 24, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'left';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                const tx = panelX + 20;
+
+                ctx.fillStyle = '#a78bfa';
+                ctx.fillText(`F_m = |q|·v·B·sin(${this.thetaDeg}°) = ${fmtSci(m.fmMag)} N`, tx, boxY + 22);
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillText(`F_e = |q|·|E| = ${fmtSci(m.feMag)} N`, tx, boxY + 42);
+
+                ctx.fillStyle = '#fb7185';
+                ctx.fillText(`F_tot = ${fmtSci(m.fNetMag)} N`, tx, boxY + 62);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px Inter, sans-serif';
+                const statusTxt = m.fNetMag < 1e-17
+                    ? 'Equilibrio F_e + F_m = 0: moto rettilineo uniforme!'
+                    : (m.fmMag === 0 ? 'Forza magnetica nulla (v parallela a B o v = 0).' : 'Forza magnetica sempre perpendicolare a v e B.');
+                ctx.fillText(statusTxt, tx, boxY + 84);
+            }
+        };
+
+        // --- LABORATORIO 2: MOTO CIRCOLARE E CURVATURA ---
+        const simCircular = {
+            particleKey: 'proton', // 'proton' | 'electron' | 'alpha' | 'positron'
+            compareSymmetric: true,// Confronto simmetrico simultaneo positiva vs negativa
+            speedUnit: 2.0,        // Velocità v (x 10^6 m/s per ioni, x 2.2e7 m/s per leptoni)
+            bFieldT: 0.5,          // Campo magnetico B (Tesla) [0.1 .. 1.5]
+            bSign: -1,             // -1 = Entrante (x), +1 = Uscente (.)
+            angle1: 0,
+            angle2: 0,
+            init() {
+                this.particleKey = 'proton';
+                this.compareSymmetric = true;
+                this.speedUnit = 2.0;
+                this.bFieldT = 0.5;
+                this.bSign = -1;
+                this.resetOrbits();
+            },
+            resetOrbits() {
+                this.angle1 = -Math.PI * 0.5;
+                this.angle2 = -Math.PI * 0.5;
+            },
+            getParticleDynamics(pKey) {
+                const p = PARTICLES[pKey];
+                const isLepton = p.m < 1e-29;
+                const v = this.speedUnit * (isLepton ? 2.2e7 : 1.0e6);
+                const B = Math.max(0.05, this.bFieldT);
+                const rMeters = (p.m * v) / (Math.abs(p.q) * B);
+                const periodSec = (2 * Math.PI * p.m) / (Math.abs(p.q) * B);
+                const freqHz = 1 / periodSec;
+                const qSign = Math.sign(p.q);
+                const rotSign = -qSign * this.bSign;
+                return { p, v, B, rMeters, periodSec, freqHz, rotSign };
+            },
+            getCompareKey() {
+                if (this.particleKey === 'proton') return 'electron';
+                if (this.particleKey === 'electron') return 'positron';
+                if (this.particleKey === 'alpha') return 'electron';
+                return 'electron';
+            },
+            update(dt) {
+                const d1 = this.getParticleDynamics(this.particleKey);
+                const d2 = this.getParticleDynamics(this.getCompareKey());
+
+                const visSpeed1 = d1.rotSign * (2.4 * (this.bFieldT / 0.5) * (2.0 / this.speedUnit));
+                const visSpeed2 = d2.rotSign * (2.4 * (this.bFieldT / 0.5) * (2.0 / this.speedUnit));
+
+                this.angle1 += visSpeed1 * dt;
+                this.angle2 += visSpeed2 * dt;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const d1 = this.getParticleDynamics(this.particleKey);
+                const d2 = this.getParticleDynamics(this.getCompareKey());
+
+                drawPerpendicularBGrid(12, 12, w - 24, h - 24, this.bSign, this.bFieldT, 52);
+
+                const cx = w * 0.5;
+                const cy = h * 0.48;
+                const maxRadiusPx = Math.min(w * 0.34, h * 0.36);
+
+                const baseRPx = 115 * (this.speedUnit / 2.0) * (0.5 / Math.max(0.1, this.bFieldT));
+                const rPx1 = Math.max(26, Math.min(maxRadiusPx, baseRPx));
+                const orbitCenter1Y = cy - d1.rotSign * rPx1;
+
+                // Orbita circolare 1
+                ctx.save();
+                ctx.strokeStyle = d1.p.color;
+                ctx.globalAlpha = 0.35;
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 4]);
+                ctx.beginPath();
+                ctx.arc(cx, orbitCenter1Y, rPx1, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+
+                const theta1 = (d1.rotSign > 0 ? Math.PI * 0.5 : -Math.PI * 0.5) + (this.angle1 + Math.PI * 0.5);
+                const p1x = cx + Math.cos(theta1) * rPx1;
+                const p1y = orbitCenter1Y + Math.sin(theta1) * rPx1;
+
+                // Quota dinamica raggio di curvatura r
+                ctx.save();
+                ctx.strokeStyle = 'rgba(226, 232, 240, 0.55)';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.moveTo(cx, orbitCenter1Y);
+                ctx.lineTo(p1x, p1y);
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.beginPath();
+                ctx.arc(cx, orbitCenter1Y, 3.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`r = ${fmtIt(d1.rMeters * 100, 2)} cm`, (cx + p1x) * 0.5, (orbitCenter1Y + p1y) * 0.5 - 8);
+                ctx.restore();
+
+                // Vettori ortogonali v e Fm
+                const tangAngle1 = theta1 + d1.rotSign * (Math.PI * 0.5);
+                const centAngle1 = theta1 + Math.PI;
+                drawVector(p1x, p1y, p1x + Math.cos(tangAngle1) * 44, p1y + Math.sin(tangAngle1) * 44, '#34d399', 'v', { x: 0, y: -12 });
+                drawVector(p1x, p1y, p1x + Math.cos(centAngle1) * 40, p1y + Math.sin(centAngle1) * 40, '#a78bfa', 'F_m', { x: 0, y: -12 });
+
+                this.drawParticleDot(p1x, p1y, d1.p.color, d1.p.short);
+
+                // Confronto simmetrico particella opposta
+                if (this.compareSymmetric) {
+                    const ratio = Math.min(1.0, Math.max(0.32, (d2.p.m / Math.abs(d2.p.q)) / (d1.p.m / Math.abs(d1.p.q))));
+                    const rPx2 = Math.max(20, rPx1 * ratio);
+                    const orbitCenter2Y = cy - d2.rotSign * rPx2;
+
+                    ctx.save();
+                    ctx.strokeStyle = d2.p.color;
+                    ctx.globalAlpha = 0.35;
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    ctx.arc(cx, orbitCenter2Y, rPx2, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    const theta2 = (d2.rotSign > 0 ? Math.PI * 0.5 : -Math.PI * 0.5) + (this.angle2 + Math.PI * 0.5);
+                    const p2x = cx + Math.cos(theta2) * rPx2;
+                    const p2y = orbitCenter2Y + Math.sin(theta2) * rPx2;
+
+                    this.drawParticleDot(p2x, p2y, d2.p.color, d2.p.short);
+                }
+
+                // Punto di iniezione
+                ctx.save();
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                ctx.fillText('Iniezione Fascio', cx - 10, cy + 3);
+                ctx.restore();
+
+                // Scheda telemetrica
+                const cardW = Math.min(600, w * 0.94);
+                const cardH = 38;
+                const bx = w * 0.5 - cardW / 2;
+                const by = h - cardH - 10;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                const freqMHz = d1.freqHz / 1e6;
+                ctx.fillText(
+                    `${d1.p.name}: r = ${fmtIt(d1.rMeters * 100, 2)} cm  |  f_c = ${fmtIt(freqMHz, 2)} MHz  |  K = cost.`,
+                    w * 0.5,
+                    by + 23
+                );
+            },
+            drawParticleDot(px, py, color, label) {
+                ctx.save();
+                ctx.fillStyle = color;
+                ctx.strokeStyle = '#f8fafc';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(px, py, 11, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#07090e';
+                ctx.font = '700 9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(label, px, py + 0.5);
+                ctx.restore();
+            }
+        };
+
+        // --- LABORATORIO 3: TRAIETTORIA ELICOIDALE 3D ---
+        const simHelical = {
+            particleKey: 'proton', // 'proton' | 'electron'
+            pitchDeg: 55,          // Angolo alpha tra v e B [0 .. 90]
+            bFieldT: 0.8,          // Campo magnetico B lungo l'asse X [0.2 .. 1.6]
+            camYawDeg: 26,         // Rotazione azimutale camera 3D [-65 .. +65]
+            camPitchDeg: 22,       // Inclinazione elevazione camera 3D [5 .. 60]
+            simTime: 0,
+            draggingCam: false,
+            lastPointer: { x: 0, y: 0 },
+            init() {
+                this.particleKey = 'proton';
+                this.pitchDeg = 55;
+                this.bFieldT = 0.8;
+                this.camYawDeg = 26;
+                this.camPitchDeg = 22;
+                this.simTime = 0;
+                this.draggingCam = false;
+            },
+            getMetrics() {
+                const p = PARTICLES[this.particleKey];
+                const vTot = 2.0e6; // m/s
+                const alphaRad = (this.pitchDeg * Math.PI) / 180;
+                const vPar = vTot * Math.cos(alphaRad);
+                const vPerp = vTot * Math.sin(alphaRad);
+                const B = Math.max(0.1, this.bFieldT);
+
+                const rMeters = (p.m * vPerp) / (Math.abs(p.q) * B);
+                const periodSec = (2 * Math.PI * p.m) / (Math.abs(p.q) * B);
+                const pitchStepMeters = vPar * periodSec;
+
+                return { p, vTot, vPar, vPerp, rMeters, periodSec, pitchStepMeters };
+            },
+            project3D(x3, y3, z3, cx, cy) {
+                const yaw = (this.camYawDeg * Math.PI) / 180;
+                const pitch = (this.camPitchDeg * Math.PI) / 180;
+
+                const x1 = x3 * Math.cos(yaw) + z3 * Math.sin(yaw);
+                const z1 = -x3 * Math.sin(yaw) + z3 * Math.cos(yaw);
+
+                const y2 = y3 * Math.cos(pitch) - z1 * Math.sin(pitch);
+                const z2 = y3 * Math.sin(pitch) + z1 * Math.cos(pitch);
+
+                const fov = 620;
+                const scale = fov / (fov + z2);
+                return {
+                    px: cx + x1 * scale,
+                    py: cy - y2 * scale,
+                    scale
+                };
+            },
+            update(dt) {
+                this.simTime += dt * 1.15;
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const m = this.getMetrics();
+                const cx = w * 0.48;
+                const cy = h * 0.48;
+
+                const rVis = 78 * Math.sin((this.pitchDeg * Math.PI) / 180) * (0.8 / this.bFieldT);
+                const rClamped = Math.max(4, Math.min(115, rVis));
+                const vxVis = 95 * Math.cos((this.pitchDeg * Math.PI) / 180);
+                const omegaVis = 3.8 * (this.bFieldT / 0.8);
+                const qSign = Math.sign(m.p.q);
+
+                // Linee campo B parallele all'asse X
+                const axisHalfLen = Math.min(w * 0.38, 250);
+                ctx.save();
+                [-75, 0, 75].forEach(yOff => {
+                    [-75, 75].forEach(zOff => {
+                        const pA = this.project3D(-axisHalfLen, yOff, zOff, cx, cy);
+                        const pB = this.project3D(+axisHalfLen, yOff, zOff, cx, cy);
+                        ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+                        ctx.lineWidth = 1.2;
+                        ctx.beginPath();
+                        ctx.moveTo(pA.px, pA.py);
+                        ctx.lineTo(pB.px, pB.py);
+                        ctx.stroke();
+                    });
+                });
+
+                const axStart = this.project3D(-axisHalfLen, 0, 0, cx, cy);
+                const axEnd = this.project3D(+axisHalfLen, 0, 0, cx, cy);
+                drawVector(axStart.px, axStart.py, axEnd.px, axEnd.py, '#38bdf8', 'Campo Magnetico B (Asse X)', { x: 0, y: -14 }, true);
+                ctx.restore();
+
+                // Elica cilindrica 3D
+                const spanX = axisHalfLen * 1.75;
+                const xStart = -axisHalfLen * 0.88;
+                const travelDuration = vxVis > 5 ? (spanX / vxVis) : 5.5;
+                const curT = this.simTime % travelDuration;
+
+                const numSamples = 260;
+                ctx.save();
+                ctx.strokeStyle = m.p.color;
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                for (let i = 0; i <= numSamples; i++) {
+                    const t = (i / numSamples) * curT;
+                    const x3 = xStart + vxVis * t;
+                    const phase = qSign * omegaVis * t;
+                    const y3 = rClamped * Math.cos(phase);
+                    const z3 = rClamped * Math.sin(phase);
+                    const proj = this.project3D(x3, y3, z3, cx, cy);
+                    if (i === 0) ctx.moveTo(proj.px, proj.py);
+                    else ctx.lineTo(proj.px, proj.py);
+                }
+                ctx.stroke();
+                ctx.restore();
+
+                const curX3 = xStart + vxVis * curT;
+                const curPhase = qSign * omegaVis * curT;
+                const curY3 = rClamped * Math.cos(curPhase);
+                const curZ3 = rClamped * Math.sin(curPhase);
+                const pCur = this.project3D(curX3, curY3, curZ3, cx, cy);
+
+                // Sezione circolare YZ istantanea
+                ctx.save();
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                for (let a = 0; a <= 40; a++) {
+                    const ang = (a / 40) * Math.PI * 2;
+                    const pt = this.project3D(curX3, rClamped * Math.cos(ang), rClamped * Math.sin(ang), cx, cy);
+                    if (a === 0) ctx.moveTo(pt.px, pt.py);
+                    else ctx.lineTo(pt.px, pt.py);
+                }
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.restore();
+
+                // Scomposizione v_parallela e v_perpendicolare
+                if (this.pitchDeg < 88) {
+                    const pParTip = this.project3D(curX3 + 48 * Math.cos((this.pitchDeg * Math.PI) / 180), curY3, curZ3, cx, cy);
+                    drawVector(pCur.px, pCur.py, pParTip.px, pParTip.py, '#34d399', 'v_par', { x: 0, y: -12 });
+                }
+                if (this.pitchDeg > 2) {
+                    const vyPerp = -qSign * Math.sin(curPhase);
+                    const vzPerp = qSign * Math.cos(curPhase);
+                    const pPerpTip = this.project3D(curX3, curY3 + vyPerp * 42, curZ3 + vzPerp * 42, cx, cy);
+                    drawVector(pCur.px, pCur.py, pPerpTip.px, pPerpTip.py, '#fbbf24', 'v_perp', { x: 14, y: 0 });
+                }
+
+                // Particella 3D
+                ctx.save();
+                ctx.fillStyle = m.p.color;
+                ctx.strokeStyle = '#f8fafc';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(pCur.px, pCur.py, 9 * pCur.scale, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+
+                // Scheda telemetrica
+                const cardW = Math.min(600, w * 0.94);
+                const cardH = 38;
+                const bx = w * 0.5 - cardW / 2;
+                const by = h - cardH - 10;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(
+                    `Pitch α = ${this.pitchDeg}°  |  Raggio r = ${fmtIt(m.rMeters * 100, 2)} cm  |  Passo elica p = ${fmtIt(m.pitchStepMeters * 100, 2)} cm`,
+                    w * 0.5,
+                    by + 23
+                );
+            },
+            handlePointer(clientX, clientY, isDown) {
+                if (appState.activeTab !== 'helical') return;
+                if (isDown) {
+                    this.draggingCam = true;
+                    this.lastPointer = { x: clientX, y: clientY };
+                } else if (this.draggingCam) {
+                    const dx = clientX - this.lastPointer.x;
+                    const dy = clientY - this.lastPointer.y;
+                    this.lastPointer = { x: clientX, y: clientY };
+                    this.camYawDeg = Math.max(-65, Math.min(65, Math.round(this.camYawDeg + dx * 0.35)));
+                    this.camPitchDeg = Math.max(5, Math.min(60, Math.round(this.camPitchDeg + dy * 0.35)));
+
+                    const yawEl = document.getElementById('hel-yaw');
+                    const pitchEl = document.getElementById('hel-pitch');
+                    if (yawEl) yawEl.value = this.camYawDeg;
+                    if (pitchEl) pitchEl.value = this.camPitchDeg;
+                }
+            }
+        };
+
+        // --- LABORATORIO 4: SELETTORE DI VELOCITÀ E SPETTROMETRO ---
+        const simSelector = {
+            eFieldKVm: 500,        // Campo elettrico E (kV/m) [100 .. 1000]
+            b1FieldT: 0.5,         // Campo magnetico B1 nel filtro di Wien (Tesla) [0.1 .. 1.0]
+            b2FieldT: 0.6,         // Campo magnetico B2 nella camera di deflessione (Tesla) [0.2 .. 1.2]
+            isotopeMode: 'pd',     // 'pd' (Protone vs Deuterone) | 'c12c13' (Carbonio-12 vs Carbonio-13)
+            particles: [],
+            spawnTimer: 0,
+            init() {
+                this.eFieldKVm = 500;
+                this.b1FieldT = 0.5;
+                this.b2FieldT = 0.6;
+                this.isotopeMode = 'pd';
+                this.particles = [];
+                this.spawnTimer = 0;
+                this.spawnBurst();
+            },
+            getResonantSpeed() {
+                return (this.eFieldKVm * 1e3) / Math.max(0.05, this.b1FieldT);
+            },
+            getIsotopePair() {
+                if (this.isotopeMode === 'pd') {
+                    return [
+                        { label: 'Protone (1H+)', m: 1.007 * U_ATOMIC, q: +E_CHARGE, color: '#38bdf8' },
+                        { label: 'Deuterone (2H+)', m: 2.014 * U_ATOMIC, q: +E_CHARGE, color: '#fbbf24' }
+                    ];
+                }
+                return [
+                    { label: 'Carbonio-12 (12C+)', m: 12.0 * U_ATOMIC, q: +E_CHARGE, color: '#34d399' },
+                    { label: 'Carbonio-13 (13C+)', m: 13.0 * U_ATOMIC, q: +E_CHARGE, color: '#a78bfa' }
+                ];
+            },
+            spawnBurst() {
+                const pair = this.getIsotopePair();
+                // Lancia particelle con 3 velocità: lenta (0.65e6), risonante standard (1.0e6), veloce (1.45e6)
+                const speeds = [0.65e6, 1.0e6, 1.45e6];
+                speeds.forEach((v0, sIdx) => {
+                    pair.forEach((iso, iIdx) => {
+                        this.particles.push({
+                            xNorm: 0.06,
+                            yNorm: 0.50 + (iIdx === 0 ? -0.008 : 0.008),
+                            vx: v0,
+                            vy: 0,
+                            m: iso.m,
+                            q: iso.q,
+                            color: iso.color,
+                            label: iso.label,
+                            speedClass: sIdx,
+                            passedSlit: false,
+                            stopped: false,
+                            trail: [{ xNorm: 0.06, yNorm: 0.50 }]
+                        });
+                    });
+                });
+            },
+            update(dt) {
+                this.spawnTimer += dt;
+                if (this.spawnTimer > 1.8) {
+                    this.spawnTimer = 0;
+                    this.spawnBurst();
+                }
+
+                const E = this.eFieldKVm * 1e3;
+                const B1 = this.b1FieldT;
+                const B2 = this.b2FieldT;
+                const physScale = 1.6e-7;
+
+                for (let i = this.particles.length - 1; i >= 0; i--) {
+                    const p = this.particles[i];
+                    if (p.stopped) continue;
+
+                    if (p.xNorm < 0.50) {
+                        let ay = 0;
+                        if (p.xNorm >= 0.14) {
+                            const fNetY = p.q * (E - p.vx * B1);
+                            ay = fNetY / p.m;
+                        }
+                        p.vy += ay * dt * physScale * 1.4e7;
+                        p.xNorm += (p.vx * dt * physScale) * 0.55;
+                        p.yNorm -= (p.vy * dt * physScale) * 0.55;
+
+                        if (p.yNorm < 0.24 || p.yNorm > 0.76) {
+                            p.stopped = true;
+                        }
+                        if (p.xNorm >= 0.50) {
+                            if (Math.abs(p.yNorm - 0.50) < 0.036) {
+                                p.passedSlit = true;
+                                p.yNorm = 0.50;
+                                p.vy = 0;
+                            } else {
+                                p.stopped = true;
+                            }
+                        }
+                    } else {
+                        const omega = (p.q * B2) / p.m;
+                        const dTheta = omega * dt * 1.1e-7;
+                        const vCur = Math.hypot(p.vx, p.vy);
+                        const curAng = Math.atan2(p.vy, p.vx);
+                        const nextAng = curAng + dTheta;
+                        p.vx = vCur * Math.cos(nextAng);
+                        p.vy = vCur * Math.sin(nextAng);
+
+                        p.xNorm += (p.vx * dt * physScale) * 0.55;
+                        p.yNorm -= (p.vy * dt * physScale) * 0.55;
+
+                        if (p.yNorm <= 0.14 || p.xNorm >= 0.95 || p.xNorm <= 0.505) {
+                            p.stopped = true;
+                        }
+                    }
+
+                    p.trail.push({ xNorm: p.xNorm, yNorm: p.yNorm });
+                    if (p.trail.length > 90) p.trail.shift();
+                }
+
+                if (this.particles.length > 24) {
+                    this.particles.splice(0, this.particles.length - 24);
+                }
+            },
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const vRes = this.getResonantSpeed();
+                const pair = this.getIsotopePair();
+
+                // 1) Selettore di Velocità (Filtro di Wien)
+                const wienX1 = w * 0.14;
+                const wienX2 = w * 0.48;
+                const plateTopY = h * 0.22;
+                const plateBotY = h * 0.78;
+
+                drawPerpendicularBGrid(wienX1, plateTopY + 10, wienX2 - wienX1, plateBotY - plateTopY - 20, -1, this.b1FieldT, 42);
+
+                ctx.fillStyle = '#0284c7';
+                ctx.fillRect(wienX1, plateTopY - 8, wienX2 - wienX1, 8);
+                ctx.fillStyle = '#e11d48';
+                ctx.fillRect(wienX1, plateBotY, wienX2 - wienX1, 8);
+
+                [0.24, 0.38].forEach(xf => {
+                    drawVector(w * xf, plateBotY - 12, w * xf, plateTopY + 14, 'rgba(251, 191, 36, 0.35)', 'E', { x: 10, y: 0 }, true);
+                });
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 10.5px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('1. Filtro di Wien (E perp. B1)', (wienX1 + wienX2) * 0.5, plateTopY - 18);
+
+                // 2) Collimatore con fenditura
+                const slitX = w * 0.50;
+                const slitY = h * 0.50;
+                ctx.fillStyle = '#33415c';
+                ctx.fillRect(slitX - 4, h * 0.12, 8, slitY - h * 0.12 - 18);
+                ctx.fillRect(slitX - 4, slitY + 18, 8, h * 0.86 - (slitY + 18));
+
+                // 3) Camera Spettrometro B2 e Rivelatore Graduato
+                const specX1 = w * 0.52;
+                const specW = w * 0.43;
+                drawPerpendicularBGrid(specX1, h * 0.14, specW, h * 0.72, -1, this.b2FieldT, 46);
+
+                const detY = h * 0.14;
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 2;
+                ctx.fillRect(specX1, detY - 10, specW, 10);
+                ctx.strokeRect(specX1, detY - 10, specW, 10);
+
+                // Tacche graduate sul rivelatore
+                ctx.strokeStyle = 'rgba(52, 211, 153, 0.65)';
+                ctx.lineWidth = 1;
+                for (let gx = specX1 + 14; gx < specX1 + specW - 8; gx += 16) {
+                    ctx.beginPath();
+                    ctx.moveTo(gx, detY - 10);
+                    ctx.lineTo(gx, detY - 3);
+                    ctx.stroke();
+                }
+
+                ctx.fillStyle = '#34d399';
+                ctx.font = '600 10.5px Inter, sans-serif';
+                ctx.fillText('2. Camera B2 e Rivelatore Graduato', specX1 + specW * 0.5, detY - 18);
+
+                // Sorgente ionica
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.roundRect(12, slitY - 18, w * 0.08, 36, 6);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                ctx.fillText('Sorgente', 12 + w * 0.04, slitY + 3);
+
+                // Scie e particelle
+                this.particles.forEach(p => {
+                    if (p.trail.length > 1) {
+                        ctx.save();
+                        ctx.strokeStyle = p.color;
+                        ctx.globalAlpha = p.passedSlit ? 0.85 : 0.45;
+                        ctx.lineWidth = p.passedSlit ? 2.2 : 1.5;
+                        ctx.beginPath();
+                        p.trail.forEach((pt, idx) => {
+                            const px = pt.xNorm * w;
+                            const py = pt.yNorm * h;
+                            if (idx === 0) ctx.moveTo(px, py);
+                            else ctx.lineTo(px, py);
+                        });
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    const curX = p.xNorm * w;
+                    const curY = p.yNorm * h;
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(curX, curY, p.passedSlit ? 4.8 : 3.6, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                // Scheda telemetrica
+                const r1Cm = ((pair[0].m * vRes) / (pair[0].q * this.b2FieldT)) * 100;
+                const r2Cm = ((pair[1].m * vRes) / (pair[1].q * this.b2FieldT)) * 100;
+
+                const cardW = Math.min(620, w * 0.94);
+                const cardH = 38;
+                const bx = w * 0.5 - cardW / 2;
+                const by = h - cardH - 10;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, cardW, cardH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 10.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(
+                    `v_sel = E/B1 = ${fmtIt(vRes / 1e6, 2)}×10⁶ m/s  |  r1 = ${fmtIt(r1Cm, 2)} cm  |  r2 = ${fmtIt(r2Cm, 2)} cm`,
+                    w * 0.5,
+                    by + 23
+                );
+            }
+        };
+
+        // =========================================================================
+        // 4. CONTROLLI DINAMICI E TELEMETRIA PER CIASCUNA SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'lorentz') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Particella Carica</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button data-lpart="proton" class="lor-part px-2 py-1.5 rounded-lg text-xs font-semibold border transition ${simLorentz.particleKey === 'proton' ? 'bg-rose-500/20 border-accent-rose text-rose-200' : 'bg-space-800 border-space-600 text-slate-300'}">Protone (+e)</button>
+                            <button data-lpart="electron" class="lor-part px-2 py-1.5 rounded-lg text-xs font-semibold border transition ${simLorentz.particleKey === 'electron' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Elettrone (-e)</button>
+                            <button data-lpart="alpha" class="lor-part px-2 py-1.5 rounded-lg text-xs font-semibold border transition ${simLorentz.particleKey === 'alpha' ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 border-space-600 text-slate-300'}">Alfa (+2e)</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="lor-v" class="font-medium text-slate-300">Velocità v</label>
+                                <span id="lor-v-val" class="font-mono text-accent-emerald">${simLorentz.speedKmS} km/s</span>
+                            </div>
+                            <input id="lor-v" type="range" min="0" max="4000" step="100" value="${simLorentz.speedKmS}" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="lor-th" class="font-medium text-slate-300">Angolo θ (v, B)</label>
+                                <span id="lor-th-val" class="font-mono text-accent-cyan">${simLorentz.thetaDeg}°</span>
+                            </div>
+                            <input id="lor-th" type="range" min="0" max="180" step="5" value="${simLorentz.thetaDeg}" class="w-full">
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="lor-b" class="font-medium text-slate-300">Campo Magnetico (B)</label>
+                            <span id="lor-b-val" class="font-mono text-accent-cyan">${simLorentz.bFieldMT} mT</span>
+                        </div>
+                        <input id="lor-b" type="range" min="0" max="1500" step="50" value="${simLorentz.bFieldMT}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="lor-e" class="font-medium text-slate-300">Campo Elettrico (E)</label>
+                            <span id="lor-e-val" class="font-mono text-accent-amber">${fmtIt(simLorentz.eFieldKVm, 0, true)} kV/m</span>
+                        </div>
+                        <input id="lor-e" type="range" min="-1200" max="1200" step="50" value="${simLorentz.eFieldKVm}" class="w-full">
+                    </div>
+
+                    <button id="lor-bsign" class="w-full px-4 py-2 rounded-lg text-xs font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 border border-accent-cyan transition">
+                        Verso Campo B: ${simLorentz.bSign > 0 ? 'Uscente (.)' : 'Entrante (x)'}
+                    </button>
+                `;
+
+                document.querySelectorAll('.lor-part').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simLorentz.particleKey = btn.dataset.lpart;
+                        renderControlsForTab('lorentz');
+                    });
+                });
+                document.getElementById('lor-v').addEventListener('input', (e) => {
+                    simLorentz.speedKmS = Number(e.target.value);
+                    document.getElementById('lor-v-val').textContent = `${simLorentz.speedKmS} km/s`;
+                });
+                document.getElementById('lor-th').addEventListener('input', (e) => {
+                    simLorentz.thetaDeg = Number(e.target.value);
+                    document.getElementById('lor-th-val').textContent = `${simLorentz.thetaDeg}°`;
+                });
+                document.getElementById('lor-b').addEventListener('input', (e) => {
+                    simLorentz.bFieldMT = Number(e.target.value);
+                    document.getElementById('lor-b-val').textContent = `${simLorentz.bFieldMT} mT`;
+                });
+                document.getElementById('lor-e').addEventListener('input', (e) => {
+                    simLorentz.eFieldKVm = Number(e.target.value);
+                    document.getElementById('lor-e-val').textContent = `${fmtIt(simLorentz.eFieldKVm, 0, true)} kV/m`;
+                });
+                document.getElementById('lor-bsign').addEventListener('click', () => {
+                    simLorentz.bSign = -simLorentz.bSign;
+                    renderControlsForTab('lorentz');
+                });
+            }
+
+            if (tab === 'circular') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Particella Principale</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button data-cpart="proton" class="cir-part px-2 py-1.5 rounded-lg text-xs font-semibold border transition ${simCircular.particleKey === 'proton' ? 'bg-rose-500/20 border-accent-rose text-rose-200' : 'bg-space-800 border-space-600 text-slate-300'}">Protone (+e)</button>
+                            <button data-cpart="electron" class="cir-part px-2 py-1.5 rounded-lg text-xs font-semibold border transition ${simCircular.particleKey === 'electron' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Elettrone (-e)</button>
+                            <button data-cpart="alpha" class="cir-part px-2 py-1.5 rounded-lg text-xs font-semibold border transition ${simCircular.particleKey === 'alpha' ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 border-space-600 text-slate-300'}">Particella Alfa (+2e)</button>
+                            <button data-cpart="positron" class="cir-part px-2 py-1.5 rounded-lg text-xs font-semibold border transition ${simCircular.particleKey === 'positron' ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 border-space-600 text-slate-300'}">Positrone (+e)</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="cir-b" class="font-medium text-slate-300">Campo B</label>
+                                <span id="cir-b-val" class="font-mono text-accent-cyan">${fmtIt(simCircular.bFieldT, 2)} T</span>
+                            </div>
+                            <input id="cir-b" type="range" min="0.1" max="1.5" step="0.1" value="${simCircular.bFieldT}" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="cir-v" class="font-medium text-slate-300">Velocità v0</label>
+                                <span id="cir-v-val" class="font-mono text-accent-emerald">${fmtIt(simCircular.speedUnit, 1)}×</span>
+                            </div>
+                            <input id="cir-v" type="range" min="0.8" max="3.2" step="0.2" value="${simCircular.speedUnit}" class="w-full">
+                        </div>
+                    </div>
+
+                    <button id="cir-bsign" class="w-full px-4 py-2 rounded-lg text-xs font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 border border-accent-cyan transition">
+                        Verso Campo B: ${simCircular.bSign > 0 ? 'Uscente (.)' : 'Entrante (x)'}
+                    </button>
+
+                    <div class="flex items-center justify-between pt-1 border-t border-space-800">
+                        <label for="cir-comp" class="text-xs font-medium text-slate-300 cursor-pointer">Confronta con particella di carica opposta</label>
+                        <input id="cir-comp" type="checkbox" ${simCircular.compareSymmetric ? 'checked' : ''} class="w-4 h-4 rounded accent-violet-400 cursor-pointer">
+                    </div>
+                `;
+
+                document.querySelectorAll('.cir-part').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simCircular.particleKey = btn.dataset.cpart;
+                        simCircular.resetOrbits();
+                        renderControlsForTab('circular');
+                    });
+                });
+                document.getElementById('cir-b').addEventListener('input', (e) => {
+                    simCircular.bFieldT = Number(e.target.value);
+                    document.getElementById('cir-b-val').textContent = `${fmtIt(simCircular.bFieldT, 2)} T`;
+                });
+                document.getElementById('cir-v').addEventListener('input', (e) => {
+                    simCircular.speedUnit = Number(e.target.value);
+                    document.getElementById('cir-v-val').textContent = `${fmtIt(simCircular.speedUnit, 1)}×`;
+                });
+                document.getElementById('cir-bsign').addEventListener('click', () => {
+                    simCircular.bSign = -simCircular.bSign;
+                    renderControlsForTab('circular');
+                });
+                document.getElementById('cir-comp').addEventListener('change', (e) => {
+                    simCircular.compareSymmetric = e.target.checked;
+                });
+            }
+
+            if (tab === 'helical') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Particella in Moto 3D</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button data-hpart="proton" class="hel-part px-2.5 py-2 rounded-lg text-xs font-semibold border transition ${simHelical.particleKey === 'proton' ? 'bg-rose-500/20 border-accent-rose text-rose-200' : 'bg-space-800 border-space-600 text-slate-300'}">Protone (+e)</button>
+                            <button data-hpart="electron" class="hel-part px-2.5 py-2 rounded-lg text-xs font-semibold border transition ${simHelical.particleKey === 'electron' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Elettrone (-e)</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="hel-alpha" class="font-medium text-slate-300">Angolo di Pitch α (tra v e B)</label>
+                            <span id="hel-alpha-val" class="font-mono text-accent-amber">${simHelical.pitchDeg}°</span>
+                        </div>
+                        <input id="hel-alpha" type="range" min="0" max="90" step="5" value="${simHelical.pitchDeg}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="hel-b" class="font-medium text-slate-300">Intensità Campo B (Asse X)</label>
+                            <span id="hel-b-val" class="font-mono text-accent-cyan">${fmtIt(simHelical.bFieldT, 2)} T</span>
+                        </div>
+                        <input id="hel-b" type="range" min="0.2" max="1.6" step="0.1" value="${simHelical.bFieldT}" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 pt-1 border-t border-space-800">
+                        <div>
+                            <div class="flex justify-between text-[11px] mb-1">
+                                <label for="hel-yaw" class="text-slate-300">Rotazione 3D</label>
+                                <span class="font-mono text-slate-400">${simHelical.camYawDeg}°</span>
+                            </div>
+                            <input id="hel-yaw" type="range" min="-60" max="60" step="2" value="${simHelical.camYawDeg}" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px] mb-1">
+                                <label for="hel-pitch" class="text-slate-300">Inclinazione 3D</label>
+                                <span class="font-mono text-slate-400">${simHelical.camPitchDeg}°</span>
+                            </div>
+                            <input id="hel-pitch" type="range" min="5" max="55" step="2" value="${simHelical.camPitchDeg}" class="w-full">
+                        </div>
+                    </div>
+                `;
+
+                document.querySelectorAll('.hel-part').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simHelical.particleKey = btn.dataset.hpart;
+                        renderControlsForTab('helical');
+                    });
+                });
+                document.getElementById('hel-alpha').addEventListener('input', (e) => {
+                    simHelical.pitchDeg = Number(e.target.value);
+                    document.getElementById('hel-alpha-val').textContent = `${simHelical.pitchDeg}°`;
+                });
+                document.getElementById('hel-b').addEventListener('input', (e) => {
+                    simHelical.bFieldT = Number(e.target.value);
+                    document.getElementById('hel-b-val').textContent = `${fmtIt(simHelical.bFieldT, 2)} T`;
+                });
+                document.getElementById('hel-yaw').addEventListener('input', (e) => {
+                    simHelical.camYawDeg = Number(e.target.value);
+                });
+                document.getElementById('hel-pitch').addEventListener('input', (e) => {
+                    simHelical.camPitchDeg = Number(e.target.value);
+                });
+            }
+
+            if (tab === 'selector') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Coppia di Isotopi nel Fascio</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button data-siso="pd" class="sel-iso px-2.5 py-2 rounded-lg text-xs font-semibold border transition ${simSelector.isotopeMode === 'pd' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">Protone vs Deuterone</button>
+                            <button data-siso="c12c13" class="sel-iso px-2.5 py-2 rounded-lg text-xs font-semibold border transition ${simSelector.isotopeMode === 'c12c13' ? 'bg-emerald-500/20 border-accent-emerald text-emerald-200' : 'bg-space-800 border-space-600 text-slate-300'}">Carbonio-12 vs C-13</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="sel-e" class="font-medium text-slate-300">Campo Elettrico Filtro (E)</label>
+                            <span id="sel-e-val" class="font-mono text-accent-amber">${simSelector.eFieldKVm} kV/m</span>
+                        </div>
+                        <input id="sel-e" type="range" min="100" max="1000" step="50" value="${simSelector.eFieldKVm}" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="sel-b1" class="font-medium text-slate-300">Campo B1 (Filtro)</label>
+                                <span id="sel-b1-val" class="font-mono text-accent-cyan">${fmtIt(simSelector.b1FieldT, 2)} T</span>
+                            </div>
+                            <input id="sel-b1" type="range" min="0.1" max="1.0" step="0.05" value="${simSelector.b1FieldT}" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="sel-b2" class="font-medium text-slate-300">Campo B2 (Camera)</label>
+                                <span id="sel-b2-val" class="font-mono text-accent-emerald">${fmtIt(simSelector.b2FieldT, 2)} T</span>
+                            </div>
+                            <input id="sel-b2" type="range" min="0.2" max="1.2" step="0.1" value="${simSelector.b2FieldT}" class="w-full">
+                        </div>
+                    </div>
+
+                    <button id="sel-burst" class="w-full px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-accent-emerald transition">
+                        Inietta Nuovo Impulso di Ioni
+                    </button>
+                `;
+
+                document.querySelectorAll('.sel-iso').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simSelector.isotopeMode = btn.dataset.siso;
+                        simSelector.particles = [];
+                        simSelector.spawnBurst();
+                        renderControlsForTab('selector');
+                    });
+                });
+                document.getElementById('sel-e').addEventListener('input', (e) => {
+                    simSelector.eFieldKVm = Number(e.target.value);
+                    document.getElementById('sel-e-val').textContent = `${simSelector.eFieldKVm} kV/m`;
+                });
+                document.getElementById('sel-b1').addEventListener('input', (e) => {
+                    simSelector.b1FieldT = Number(e.target.value);
+                    document.getElementById('sel-b1-val').textContent = `${fmtIt(simSelector.b1FieldT, 2)} T`;
+                });
+                document.getElementById('sel-b2').addEventListener('input', (e) => {
+                    simSelector.b2FieldT = Number(e.target.value);
+                    document.getElementById('sel-b2-val').textContent = `${fmtIt(simSelector.b2FieldT, 2)} T`;
+                });
+                document.getElementById('sel-burst').addEventListener('click', () => {
+                    simSelector.spawnBurst();
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+
+            if (tab === 'lorentz') {
+                const m = simLorentz.getMetrics();
+                ui.telemetryBar.innerHTML = `
+                    <span>F_m = <strong class="text-violet-300">${fmtSci(m.fmMag)} N</strong></span>
+                    <span>F_e = <strong class="text-amber-300">${fmtSci(m.feMag)} N</strong></span>
+                    <span>F_tot = <strong class="text-rose-300">${fmtSci(m.fNetMag)} N</strong></span>
+                `;
+            } else if (tab === 'circular') {
+                const d1 = simCircular.getParticleDynamics(simCircular.particleKey);
+                ui.telemetryBar.innerHTML = `
+                    <span>Raggio r = <strong class="text-sky-300">${fmtIt(d1.rMeters * 100, 2)} cm</strong></span>
+                    <span>Periodo T = <strong class="text-amber-300">${fmtSci(d1.periodSec)} s</strong></span>
+                    <span>f_c = <strong class="text-emerald-300">${fmtIt(d1.freqHz / 1e6, 2)} MHz</strong></span>
+                `;
+            } else if (tab === 'helical') {
+                const m = simHelical.getMetrics();
+                ui.telemetryBar.innerHTML = `
+                    <span>v_par = <strong class="text-emerald-300">${fmtIt(m.vPar / 1e6, 2)}×10⁶ m/s</strong></span>
+                    <span>v_perp = <strong class="text-amber-300">${fmtIt(m.vPerp / 1e6, 2)}×10⁶ m/s</strong></span>
+                    <span>Passo p = <strong class="text-sky-300">${fmtIt(m.pitchStepMeters * 100, 2)} cm</strong></span>
+                `;
+            } else if (tab === 'selector') {
+                const vRes = simSelector.getResonantSpeed();
+                ui.telemetryBar.innerHTML = `
+                    <span>v_selezionata = E/B1 = <strong class="text-emerald-300">${fmtIt(vRes / 1e6, 2)}×10⁶ m/s</strong></span>
+                    <span>Filtro E = <strong class="text-amber-300">${simSelector.eFieldKVm} kV/m</strong></span>
+                    <span>B1 = <strong class="text-sky-300">${fmtIt(simSelector.b1FieldT, 2)} T</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            if (tabName === 'lorentz') simLorentz.init();
+            if (tabName === 'circular') simCircular.init();
+            if (tabName === 'helical') simHelical.init();
+            if (tabName === 'selector') simSelector.init();
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+            if (appState.activeTab === 'lorentz') simLorentz.init();
+            if (appState.activeTab === 'circular') simCircular.init();
+            if (appState.activeTab === 'helical') simHelical.init();
+            if (appState.activeTab === 'selector') simSelector.init();
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 5. EVENTI TOUCH/MOUSE SU CANVAS E CICLO DI ANIMAZIONE
+        // =========================================================================
+        canvas.addEventListener('pointerdown', (e) => {
+            simHelical.handlePointer(e.clientX, e.clientY, true);
+        });
+        window.addEventListener('pointermove', (e) => {
+            simHelical.handlePointer(e.clientX, e.clientY, false);
+        });
+        window.addEventListener('pointerup', () => {
+            simHelical.draggingCam = false;
+        });
+
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawLabGridBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            ctx.strokeStyle = 'rgba(33, 43, 64, 0.35)';
+            ctx.lineWidth = 1;
+            const step = 36;
+            for (let x = 0; x < appState.width; x += step) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, appState.height);
+                ctx.stroke();
+            }
+            for (let y = 0; y < appState.height; y += step) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(appState.width, y);
+                ctx.stroke();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                if (appState.activeTab === 'lorentz') simLorentz.update(dt);
+                if (appState.activeTab === 'circular') simCircular.update(dt);
+                if (appState.activeTab === 'helical') simHelical.update(dt);
+                if (appState.activeTab === 'selector') simSelector.update(dt);
+            }
+
+            drawLabGridBackground();
+
+            if (appState.activeTab === 'lorentz') simLorentz.draw();
+            if (appState.activeTab === 'circular') simCircular.draw();
+            if (appState.activeTab === 'helical') simHelical.draw();
+            if (appState.activeTab === 'selector') simSelector.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simLorentz.init();
+            simCircular.init();
+            simHelical.init();
+            simSelector.init();
+            switchTab('lorentz');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>

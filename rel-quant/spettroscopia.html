@@ -1,0 +1,2185 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio di Spettroscopia e Quantizzazione</title>
+    <!-- Caricamento di Tailwind CSS per la struttura responsive e il design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter e JetBrains Mono per massima leggibilità e numeri tabellari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2a',
+                            700: '#212b40',
+                            600: '#33415c',
+                        },
+                        accent: {
+                            cyan: '#38bdf8',
+                            amber: '#fbbf24',
+                            violet: '#a78bfa',
+                            emerald: '#34d399',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07090e;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+            font-variant-numeric: tabular-nums;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            margin-top: -6px;
+            border: 2px solid #0d111a;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #212b40;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0d111a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #212b40;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #33415c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Intestazione e Barra di Navigazione dei Moduli -->
+    <header class="bg-space-900 border-b border-space-700/80 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan inline-block"></span>
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-100">
+                            Laboratorio di Spettroscopia e Quantizzazione
+                        </h1>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-space-800 text-slate-400 border border-space-700">
+                            Fisica Quantistica &amp; Ottica
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+                        Effetto fotoelettrico, livelli energetici di Bohr, leggi di Kirchhoff e spettri atomici ad alta risoluzione
+                    </p>
+                </div>
+
+                <!-- Controlli globali di riproduzione (visibili su mobile in alto) -->
+                <div class="flex items-center gap-2 lg:hidden">
+                    <button id="btn-pause-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Pausa
+                    </button>
+                    <button id="btn-reset-mobile" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schede (Tab) dei 4 Moduli Sperimentali -->
+            <nav aria-label="Moduli sperimentali" class="flex overflow-x-auto pb-1 lg:pb-0 gap-1.5 no-scrollbar">
+                <button data-tab="photoelectric" class="tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    1. Effetto Fotoelettrico
+                </button>
+                <button data-tab="bohr" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    2. Livelli Energetici (Atomo di Bohr)
+                </button>
+                <button data-tab="kirchhoff" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    3. Emissione e Assorbimento (Legge di Kirchhoff)
+                </button>
+                <button data-tab="spectra" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border">
+                    4. Spettri Atomici (Impronte Digitali)
+                </button>
+            </nav>
+
+            <!-- Controlli globali Desktop -->
+            <div class="hidden lg:flex items-center gap-2">
+                <button id="btn-pause" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition min-w-[78px]">
+                    Pausa
+                </button>
+                <button id="btn-reset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Area Principale: Canvas Interattivo + Pannello Controlli e Teoria -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- Contenitore Canvas (7-8 colonne su desktop) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+            <div class="relative w-full bg-space-900 rounded-xl border border-space-700/90 overflow-hidden shadow-xl">
+                <!-- Barra informativa superiore del Canvas -->
+                <div class="flex items-center justify-between px-4 py-2.5 bg-space-950/60 border-b border-space-800 text-xs">
+                    <span id="canvas-title" class="font-medium text-slate-300">1. Effetto Fotoelettrico — Fotoni, Lavoro di Estrazione e Potenziale d'Arresto</span>
+                    <span id="canvas-hint" class="text-slate-400 font-mono text-[11px] truncate max-w-[60%] text-right">
+                        Regola λ, intensità e tensione V per studiare l'estrazione degli elettroni
+                    </span>
+                </div>
+                
+                <!-- Area Canvas Responsive -->
+                <div id="canvas-wrapper" class="relative w-full h-[380px] sm:h-[470px] lg:h-[540px] bg-space-950">
+                    <canvas id="sim-canvas" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Telemetria / Dati in tempo reale sotto al canvas -->
+                <div id="telemetry-bar" class="px-4 py-2.5 bg-space-900 border-t border-space-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+                    <!-- Popolato dinamicamente da JS per ciascun modulo -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pannello Laterale: Controlli e Teoria (4-5 colonne su desktop) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            
+            <!-- Scheda Controlli Specifici del Modulo -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-accent-cyan mb-3.5">
+                    Controlli dell'Esperimento
+                </h2>
+                <div id="controls-container" class="space-y-4">
+                    <!-- Controlli generati dinamicamente per il modulo attivo -->
+                </div>
+            </div>
+
+            <!-- Scheda Spiegazione Teorica ("Cosa succede?") -->
+            <div class="bg-space-900 rounded-xl border border-space-700/90 p-4 sm:p-5">
+                <h2 id="exp-heading" class="text-base font-semibold text-slate-100 mb-2">
+                    Cosa succede? Quantizzazione della Luce e Soglia Fotoelettrica
+                </h2>
+                <div id="exp-body" class="text-sm text-slate-300 leading-relaxed space-y-2.5">
+                    <!-- Testo tecnico e formule -->
+                </div>
+            </div>
+
+            <!-- Riquadro Approfondimento / "Nota Tecnica & Applicazioni" -->
+            <div class="bg-space-800/70 rounded-xl border border-space-600/80 p-4 sm:p-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-1.5 h-4 rounded-full bg-accent-amber"></span>
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-accent-amber font-semibold">
+                        Nota Tecnica &amp; Applicazioni
+                    </h3>
+                </div>
+                <p id="did-you-know-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <!-- Collegamento storico e osservativo -->
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+    /**
+     * LABORATORIO DI SPETTROSCOPIA E QUANTIZZAZIONE
+     * Applicazione educativa interattiva a file singolo con 4 moduli sperimentali:
+     * 1. Effetto Fotoelettrico: catodo metallico, fotoni E=hf, K_max = hf - W_0, potenziale d'arresto V_0 e grafico K_max(f)
+     * 2. Livelli Energetici (Atomo di Bohr): orbite n=1..5, salti quantici in assorbimento ed emissione, serie Lyman/Balmer/Paschen
+     * 3. Emissione e Assorbimento (Legge di Kirchhoff): banco ottico con sorgente continua, nube di gas, prisma e spettrografo
+     * 4. Spettri Atomici (Impronte Digitali): spettrometro 380-750 nm (H, He, Na, Hg, Ne), cursore interattivo e modalità gas incognito
+     */
+    (function () {
+        'use strict';
+
+        // =========================================================================
+        // 1. COSTANTI FISICHE E CONVERSIONE SPETTRALE
+        // =========================================================================
+        const HC_EV_NM = 1239.84198;      // h * c in eV * nm
+        const H_EV_S = 4.135667696e-15;   // Costante di Planck h in eV * s
+        const C_NM_S = 2.99792458e17;     // Velocità della luce c in nm / s
+
+        /**
+         * Converte una lunghezza d'onda λ [nm] nel corrispondente colore RGB visibile
+         * o in una rappresentazione cromatica coerente per UV (< 380 nm) e IR (> 750 nm).
+         */
+        function wavelengthToColor(lambdaNm, alpha = 1.0) {
+            let r = 0, g = 0, b = 0;
+
+            if (lambdaNm < 380) {
+                // Ultravioletto (UV): violetto elettrico intenso
+                r = 0.58;
+                g = 0.30;
+                b = 1.0;
+            } else if (lambdaNm < 440) {
+                r = -(lambdaNm - 440) / (440 - 380);
+                g = 0.0;
+                b = 1.0;
+            } else if (lambdaNm < 490) {
+                r = 0.0;
+                g = (lambdaNm - 440) / (490 - 440);
+                b = 1.0;
+            } else if (lambdaNm < 510) {
+                r = 0.0;
+                g = 1.0;
+                b = -(lambdaNm - 510) / (510 - 490);
+            } else if (lambdaNm < 580) {
+                r = (lambdaNm - 510) / (580 - 510);
+                g = 1.0;
+                b = 0.0;
+            } else if (lambdaNm < 645) {
+                r = 1.0;
+                g = -(lambdaNm - 645) / (645 - 580);
+                b = 0.0;
+            } else if (lambdaNm <= 750) {
+                r = 1.0;
+                g = 0.0;
+                b = 0.0;
+            } else {
+                // Infrarosso (IR): rosso cupo termico
+                r = 0.72;
+                g = 0.14;
+                b = 0.22;
+            }
+
+            // Attenuazione fisiologica ai margini dello spettro visibile
+            let factor = 1.0;
+            if (lambdaNm >= 380 && lambdaNm < 420) {
+                factor = 0.35 + 0.65 * (lambdaNm - 380) / (420 - 380);
+            } else if (lambdaNm > 700 && lambdaNm <= 750) {
+                factor = 0.35 + 0.65 * (750 - lambdaNm) / (750 - 700);
+            }
+
+            const red = Math.round(255 * Math.pow(r * factor, 0.85));
+            const green = Math.round(255 * Math.pow(g * factor, 0.85));
+            const blue = Math.round(255 * Math.pow(b * factor, 0.85));
+            return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
+        }
+
+        function getSpectralBandLabel(lambdaNm) {
+            if (lambdaNm < 380) return 'Ultravioletto (UV)';
+            if (lambdaNm < 450) return 'Visibile (Violetto)';
+            if (lambdaNm < 495) return 'Visibile (Blu)';
+            if (lambdaNm < 570) return 'Visibile (Verde)';
+            if (lambdaNm < 590) return 'Visibile (Giallo)';
+            if (lambdaNm < 620) return 'Visibile (Arancione)';
+            if (lambdaNm <= 750) return 'Visibile (Rosso)';
+            return 'Infrarosso (IR)';
+        }
+
+        // =========================================================================
+        // 2. STATO GLOBALE E RIFERIMENTI DOM
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const ui = {
+            tabs: document.querySelectorAll('.tab-btn'),
+            btnPause: document.getElementById('btn-pause'),
+            btnReset: document.getElementById('btn-reset'),
+            btnPauseMobile: document.getElementById('btn-pause-mobile'),
+            btnResetMobile: document.getElementById('btn-reset-mobile'),
+            canvasTitle: document.getElementById('canvas-title'),
+            canvasHint: document.getElementById('canvas-hint'),
+            telemetryBar: document.getElementById('telemetry-bar'),
+            controlsContainer: document.getElementById('controls-container'),
+            expHeading: document.getElementById('exp-heading'),
+            expBody: document.getElementById('exp-body'),
+            didYouKnowBody: document.getElementById('did-you-know-body'),
+        };
+
+        const appState = {
+            activeTab: 'photoelectric', // 'photoelectric' | 'bohr' | 'kirchhoff' | 'spectra'
+            paused: false,
+            width: 800,
+            height: 520,
+            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            lastTime: 0,
+            pointer: {
+                isDown: false,
+                currX: 0,
+                currY: 0
+            }
+        };
+
+        // =========================================================================
+        // 3. CONTENUTI TEORICI DEI QUATTRO MODULI ("Cosa succede?" e "Nota Tecnica")
+        // =========================================================================
+        const MODULES_CONTENT = {
+            photoelectric: {
+                title: '1. Effetto Fotoelettrico — Fotoni, Lavoro di Estrazione e Potenziale d\'Arresto',
+                hint: 'Regola λ, intensità e tensione V per studiare l\'estrazione degli elettroni',
+                heading: 'Cosa succede? Quantizzazione della Luce e Soglia Fotoelettrica',
+                body: `
+                    <p>Nell'effetto fotoelettrico, un fascio di luce monocromatica colpisce una lastra metallica (<strong>catodo</strong>) provocando l'emissione istantanea di elettroni (<em>fotoelettroni</em>) solo se la frequenza <strong>f</strong> della radiazione supera una <strong>frequenza di soglia f<sub>0</sub></strong> caratteristica del metallo:</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        E<sub>fotone</sub> = h&middot;f = h&middot;c / &lambda; &nbsp;&nbsp;|&nbsp;&nbsp; K<sub>max</sub> = h&middot;f &minus; W<sub>0</sub> = e&middot;V<sub>0</sub>
+                    </p>
+                    <p>Secondo l'ipotesi di <strong>Albert Einstein (1905)</strong>, l'energia luminosa è concentrata in quanti discreti detti <strong>fotoni</strong>. Aumentare l'intensità della luce incrementa il <em>numero di fotoni</em> (e quindi la fotocorrente se f &ge; f<sub>0</sub>), ma non aumenta l'energia cinetica massima K<sub>max</sub> dei singoli elettroni, che dipende esclusivamente da <strong>f</strong> e dal <strong>lavoro di estrazione W<sub>0</sub></strong>.</p>
+                `,
+                didYouKnow: 'La pendenza della retta K_max(f) nel grafico sperimentale è universale per tutti i metalli e coincide esattamente con la costante di Planck h = 6,626 × 10⁻³⁴ J·s (4,136 × 10⁻¹⁵ eV·s). Robert Millikan verificò sperimentalmente questa relazione lineare nel 1916.'
+            },
+            bohr: {
+                title: '2. Livelli Energetici (Atomo di Bohr) — Orbite Discreti e Salti Quantici',
+                hint: 'Scegli i livelli n_i e n_f oppure invia un fotone risonante per eccitare l\'atomo',
+                heading: 'Cosa succede? Quantizzazione dell\'Energia nell\'Atomo di Idrogeno',
+                body: `
+                    <p>Nel modello atomico di <strong>Niels Bohr (1913)</strong>, l'elettrone nell'atomo di idrogeno può percorrere soltanto orbite circolari stazionarie caratterizzate dal <strong>numero quantico principale n = 1, 2, 3, ...</strong> senza irradiare energia:</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        E<sub>n</sub> = &minus;13,60 eV / n&sup2; &nbsp;&nbsp;|&nbsp;&nbsp; &Delta;E = |E<sub>f</sub> &minus; E<sub>i</sub>| = h&middot;c / &lambda;
+                    </p>
+                    <p>L'elettrone compie un <strong>salto quantico</strong> verso un livello superiore (<strong>assorbimento</strong>) soltanto se investito da un fotone la cui energia coincide esattamente con la differenza &Delta;E tra due livelli. Diseccitandosi spontaneamente verso un livello inferiore, l'atomo emette un fotone monocromatico di lunghezza d'onda ben definita (&lambda;).</p>
+                `,
+                didYouKnow: 'Le transizioni che terminano sullo stato fondamentale (n = 1) generano la Serie di Lyman nell\'ultravioletto; quelle che terminano su n = 2 costituiscono la Serie di Balmer nello spettro visibile (Hα rosso a 656,3 nm, Hβ ciano a 486,1 nm), responsabile del colore rosato delle nebulose a emissione.'
+            },
+            kirchhoff: {
+                title: '3. Emissione e Assorbimento (Legge di Kirchhoff) — Banco Ottico Dispersivo',
+                hint: 'Confronta sorgente continua, gas freddo assorbente e gas caldo eccitato',
+                heading: 'Cosa succede? Le Tre Leggi Empiriche della Spettroscopia di Kirchhoff',
+                body: `
+                    <p>Nel 1859 <strong>Gustav Kirchhoff</strong> e <strong>Robert Bunsen</strong> formularono i tre principi fondamentali che governano la formazione degli spettri ottici attraverso un elemento dispersivo (prisma o reticolo di diffrazione):</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        1. Corpo denso caldo &rarr; Continuo &nbsp;|&nbsp; 2. Gas freddo &rarr; Assorbimento &nbsp;|&nbsp; 3. Gas caldo &rarr; Emissione
+                    </p>
+                    <p>Quando una luce bianca continua attraversa una nube di <strong>gas freddo</strong>, gli atomi assorbono selettivamente i fotoni alle proprie frequenze risonanti e li riemettono subito in <em>tutte le direzioni</em> (4&pi; steradianti): lungo la linea di vista osserviamo quindi <strong>righe scure di assorbimento</strong> esattamente nelle stesse posizioni delle <strong>righe brillanti di emissione</strong> del medesimo gas eccitato.</p>
+                `,
+                didYouKnow: 'Le sottili righe scure osservate nello spettro del Sole — catalogate da Joseph von Fraunhofer nel 1814 (righe di Fraunhofer) — sono righe di assorbimento prodotte dagli atomi presenti nella fotosfera e nella cromosfera solare che filtrano la luce continua proveniente dagli strati più profondi.'
+            },
+            spectra: {
+                title: '4. Spettri Atomici (Impronte Digitali) — Spettrometro 380–750 nm',
+                hint: 'Sposta il cursore sulle righe dello spettrometro o risolvi l\'analisi del gas incognito',
+                heading: 'Cosa succede? Identificazione Chimica tramite Spettrometria Ottica',
+                body: `
+                    <p>Poiché ogni elemento chimico possiede un diverso numero atomico <strong>Z</strong> e una configurazione elettronica unica, l'insieme delle sue transizioni energetiche produce uno <strong>spettro a righe inconfondibile</strong>, analogo a un'impronta digitale atomica:</p>
+                    <p class="font-mono text-xs bg-space-950/90 border border-space-700 rounded px-3 py-2 text-accent-cyan">
+                        E<sub>fotone</sub> [eV] = 1239,84 / &lambda; [nm] &nbsp;&nbsp;|&nbsp;&nbsp; f [THz] = 299792,5 / &lambda; [nm]
+                    </p>
+                    <p>Misurando con lo spettrometro la lunghezza d'onda &lambda; di ciascuna riga luminosa è possibile risalire istantaneamente all'energia dei fotoni emessi e determinare la composizione chimica di lampade a scarica, plasmi di laboratorio, stelle e galassie distanti.</p>
+                `,
+                didYouKnow: 'L\'Elio (dal greco Helios, Sole) fu scoperto nel 1868 da Pierre Janssen e Norman Lockyer osservando una riga gialla sconosciuta a 587,6 nm nello spettro della cromosfera solare durante un\'eclissi, ben 27 anni prima che il gas venisse isolato sulla Terra.'
+            }
+        };
+
+        // =========================================================================
+        // 4. STATO E LOGICA DEI QUATTRO MODULI DI SIMULAZIONE
+        // =========================================================================
+
+        // -------------------------------------------------------------------------
+        // MODULO 1: EFFETTO FOTOELETTRICO
+        // -------------------------------------------------------------------------
+        const METALS_DATA = {
+            cs: { name: 'Cesio (Cs)', workFn: 2.14, color: '#fbbf24' },
+            na: { name: 'Sodio (Na)', workFn: 2.36, color: '#38bdf8' },
+            zn: { name: 'Zinco (Zn)', workFn: 4.30, color: '#34d399' },
+            pt: { name: 'Platino (Pt)', workFn: 5.65, color: '#a78bfa' }
+        };
+
+        const simPhotoelectric = {
+            metalKey: 'na',          // 'cs' | 'na' | 'zn' | 'pt'
+            wavelengthNm: 420,       // [200 .. 800 nm]
+            intensityPct: 65,        // [10 .. 100%]
+            voltageV: 0.0,           // [-4.0 .. +4.0 V]
+            photons: [],
+            electrons: [],
+            spawnAcc: 0.0,
+
+            init() {
+                this.metalKey = 'na';
+                this.wavelengthNm = 420;
+                this.intensityPct = 65;
+                this.voltageV = 0.0;
+                this.photons = [];
+                this.electrons = [];
+                this.spawnAcc = 0.0;
+            },
+
+            getPhotonEnergyEv() {
+                return HC_EV_NM / this.wavelengthNm;
+            },
+
+            getFrequencyTHz() {
+                return (C_NM_S / this.wavelengthNm) / 1e12;
+            },
+
+            getWorkFunctionEv() {
+                return METALS_DATA[this.metalKey].workFn;
+            },
+
+            getThresholdWavelengthNm() {
+                return HC_EV_NM / this.getWorkFunctionEv();
+            },
+
+            getThresholdFrequencyTHz() {
+                return (this.getWorkFunctionEv() / H_EV_S) / 1e12;
+            },
+
+            // Energia cinetica massima K_max = max(0, h*f - W_0) [eV]
+            getKMaxEv() {
+                return Math.max(0.0, this.getPhotonEnergyEv() - this.getWorkFunctionEv());
+            },
+
+            // Potenziale d'arresto V_0 = K_max / e [V]
+            getStoppingVoltageV() {
+                return this.getKMaxEv();
+            },
+
+            // Fotocorrente normalizzata [0 .. 100 µA]
+            getPhotocurrentMicroA() {
+                const kMax = this.getKMaxEv();
+                if (kMax <= 0.0) return 0.0;
+                // Se V <= -V_0 nessun elettrone raggiunge l'anodo
+                if (this.voltageV <= -kMax) return 0.0;
+                // Se V >= 0 tutti i fotoelettroni estratti vengono raccolti dall'anodo (corrente di saturazione)
+                const collectionFactor = this.voltageV >= 0.0
+                    ? 1.0
+                    : Math.max(0.0, (kMax + this.voltageV) / kMax);
+                return (this.intensityPct / 100.0) * 48.0 * collectionFactor;
+            },
+
+            update(dt) {
+                // Generazione pacchetti d'onda fotonici dalla sorgente verso il catodo
+                const spawnRate = 2.2 + (this.intensityPct / 100.0) * 11.0;
+                this.spawnAcc += dt * spawnRate;
+                while (this.spawnAcc >= 1.0) {
+                    this.spawnAcc -= 1.0;
+                    this.photons.push({
+                        progress: 0.0, // 0 = lampada, 1 = superficie del catodo
+                        laneY: 0.24 + Math.random() * 0.52,
+                        phase: Math.random() * Math.PI * 2
+                    });
+                }
+
+                const ePhoton = this.getPhotonEnergyEv();
+                const w0 = this.getWorkFunctionEv();
+                const kMax = Math.max(0.0, ePhoton - w0);
+
+                // Aggiornamento fotoni incidenti
+                for (let i = this.photons.length - 1; i >= 0; i--) {
+                    const ph = this.photons[i];
+                    ph.progress += dt * 1.65;
+                    ph.phase += dt * 22.0;
+
+                    if (ph.progress >= 1.0) {
+                        // Impatto sul catodo metallico: emissione fotoelettrone solo se h*f >= W_0
+                        if (kMax > 0.001) {
+                            // Distribuzione realistica dell'energia cinetica tra 0.35 K_max e K_max
+                            const kInit = kMax * (0.35 + 0.65 * Math.random());
+                            const v0 = 0.24 + Math.sqrt(kInit) * 0.28;
+                            this.electrons.push({
+                                xNorm: 0.0, // 0 = catodo, 1 = anodo
+                                yNorm: ph.laneY,
+                                vxNorm: v0,
+                                vyNorm: (Math.random() - 0.5) * 0.04,
+                                kInit
+                            });
+                        }
+                        this.photons.splice(i, 1);
+                    }
+                }
+
+                // Moto dei fotoelettroni nel campo elettrico uniforme tra catodo e anodo
+                // Accelerazione proporzionale alla tensione applicata V (negativa se ritardante)
+                const accel = this.voltageV * 0.14;
+                for (let i = this.electrons.length - 1; i >= 0; i--) {
+                    const el = this.electrons[i];
+                    el.vxNorm += accel * dt;
+                    el.xNorm += el.vxNorm * dt;
+                    el.yNorm += el.vyNorm * dt;
+
+                    // Raggiunge l'anodo (xNorm >= 1) oppure viene respinto indietro sul catodo (xNorm < 0)
+                    if (el.xNorm >= 1.0 || el.xNorm < -0.02 || el.yNorm < 0.12 || el.yNorm > 0.88) {
+                        this.electrons.splice(i, 1);
+                    }
+                }
+            },
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const midX = w * 0.56;
+
+                const ePhoton = this.getPhotonEnergyEv();
+                const w0 = this.getWorkFunctionEv();
+                const kMax = this.getKMaxEv();
+                const current = this.getPhotocurrentMicroA();
+                const lightCol = wavelengthToColor(this.wavelengthNm, 1.0);
+
+                // --- LATO SINISTRO: TUBO A VUOTO FOTOELETTRICO ---
+                const boxX = 16;
+                const boxY = 16;
+                const boxW = midX - 24;
+                const boxH = h - 32;
+
+                ctx.fillStyle = '#090d16';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(boxX, boxY, boxW, boxH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                // Involucro del tubo a vuoto
+                const tubeX = boxX + 26;
+                const tubeY = boxY + 62;
+                const tubeW = boxW - 52;
+                const tubeH = boxH - 135;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.85)';
+                ctx.strokeStyle = '#33415c';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.roundRect(tubeX, tubeY, tubeW, tubeH, 18);
+                ctx.fill();
+                ctx.stroke();
+
+                // Lastra Catodica (Metallo selezionato a sinistra)
+                const catX = tubeX + 24;
+                const catTop = tubeY + 22;
+                const catH = tubeH - 44;
+                ctx.fillStyle = METALS_DATA[this.metalKey].color;
+                ctx.fillRect(catX - 5, catTop, 10, catH);
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('CATODO', catX + 4, catTop - 7);
+
+                // Lastra Anodica (Collettore a destra)
+                const anoX = tubeX + tubeW - 24;
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillRect(anoX - 4, catTop, 8, catH);
+                ctx.fillText('ANODO', anoX - 2, catTop - 7);
+
+                // Sorgente luminosa monocromatica in alto al centro
+                const lampX = tubeX + tubeW * 0.45;
+                const lampY = boxY + 30;
+                const lampGrad = ctx.createRadialGradient(lampX, lampY, 2, lampX, lampY, 26);
+                lampGrad.addColorStop(0.0, lightCol);
+                lampGrad.addColorStop(1.0, 'rgba(7, 9, 14, 0)');
+                ctx.fillStyle = lampGrad;
+                ctx.beginPath();
+                ctx.arc(lampX, lampY, 26, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = lightCol;
+                ctx.beginPath();
+                ctx.arc(lampX, lampY, 7, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(`λ = ${this.wavelengthNm} nm (${getSpectralBandLabel(this.wavelengthNm)})`, lampX + 14, lampY + 4);
+
+                // Pacchetti d'onda fotonici dalla sorgente al catodo
+                for (const ph of this.photons) {
+                    const targetY = tubeY + ph.laneY * tubeH;
+                    const px = lampX + ph.progress * (catX - lampX);
+                    const py = lampY + ph.progress * (targetY - lampY);
+                    const ang = Math.atan2(targetY - lampY, catX - lampX);
+                    const perpX = -Math.sin(ang);
+                    const perpY = Math.cos(ang);
+
+                    ctx.strokeStyle = lightCol;
+                    ctx.lineWidth = 1.8;
+                    ctx.beginPath();
+                    for (let s = -12; s <= 4; s += 2) {
+                        const wave = Math.sin(s * 0.65 + ph.phase) * 3.5;
+                        const wx = px + Math.cos(ang) * s + perpX * wave;
+                        const wy = py + Math.sin(ang) * s + perpY * wave;
+                        if (s === -12) ctx.moveTo(wx, wy);
+                        else ctx.lineTo(wx, wy);
+                    }
+                    ctx.stroke();
+                }
+
+                // Fotoelettroni estratti in moto tra catodo e anodo
+                for (const el of this.electrons) {
+                    const ex = catX + 6 + el.xNorm * (anoX - catX - 12);
+                    const ey = tubeY + el.yNorm * tubeH;
+
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.beginPath();
+                    ctx.arc(ex, ey, 3.6, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Segno - dell'elettrone
+                    ctx.strokeStyle = '#07090e';
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.moveTo(ex - 2, ey);
+                    ctx.lineTo(ex + 2, ey);
+                    ctx.stroke();
+                }
+
+                // Circuito esterno con Generatore di Tensione V e Amperometro µA
+                const circY = boxY + boxH - 34;
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(catX, catTop + catH);
+                ctx.lineTo(catX, circY);
+                ctx.lineTo(anoX, circY);
+                ctx.lineTo(anoX, catTop + catH);
+                ctx.stroke();
+
+                // Box Generatore V
+                const genX = tubeX + tubeW * 0.30;
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = this.voltageV < 0 ? '#fb7185' : '#34d399';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.roundRect(genX - 42, circY - 14, 84, 28, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = this.voltageV < 0 ? '#fb7185' : '#34d399';
+                ctx.font = '700 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                const vSign = this.voltageV > 0 ? '+' : '';
+                ctx.fillText(`V = ${vSign}${this.voltageV.toFixed(2)} V`, genX, circY + 4);
+
+                // Box Amperometro I
+                const ampX = tubeX + tubeW * 0.72;
+                ctx.fillStyle = '#151c2a';
+                ctx.strokeStyle = current > 0 ? '#fbbf24' : '#475569';
+                ctx.beginPath();
+                ctx.roundRect(ampX - 46, circY - 14, 92, 28, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = current > 0 ? '#fbbf24' : '#94a3b8';
+                ctx.fillText(`I = ${current.toFixed(1)} µA`, ampX, circY + 4);
+
+                // --- LATO DESTRO: GRAFICO K_max(f) E BILANCIO ENERGETICO ---
+                const gX = midX + 2;
+                const gY = 16;
+                const gW = w - gX - 16;
+                const gH = h - 32;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(gX, gY, gW, gH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Energia Cinetica Massima K_max vs Frequenza f', gX + 14, gY + 20);
+
+                const pL = gX + 42;
+                const pR = gX + gW - 18;
+                const pT = gY + 44;
+                const pB = gY + gH - 58;
+                const pW = pR - pL;
+                const pH = pB - pT;
+
+                // Intervallo grafico: f ∈ [350 .. 1550 THz], K_max ∈ [0 .. 4.5 eV]
+                const fMin = 350;
+                const fMax = 1550;
+                const kTop = 4.5;
+                const fToX = (f) => pL + ((f - fMin) / (fMax - fMin)) * pW;
+                const kToY = (k) => pB - Math.min(1.0, Math.max(0.0, k / kTop)) * pH;
+
+                // Assi
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.moveTo(pL, pT);
+                ctx.lineTo(pL, pB);
+                ctx.lineTo(pR, pB);
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                [0, 1, 2, 3, 4].forEach(kTick => {
+                    ctx.fillText(`${kTick}eV`, pL - 5, kToY(kTick) + 3);
+                });
+
+                ctx.textAlign = 'center';
+                [400, 800, 1200, 1500].forEach(fTick => {
+                    ctx.fillText(`${fTick}`, fToX(fTick), pB + 13);
+                });
+                ctx.fillText('Frequenza f [THz] →', pL + pW * 0.5, pB + 26);
+
+                // Retta teorica K_max(f) = h*f - W_0 per il metallo selezionato
+                const fThresh = this.getThresholdFrequencyTHz();
+                const startX = fToX(Math.max(fMin, fThresh));
+                const endF = Math.min(fMax, (kTop + w0) / (H_EV_S * 1e12));
+                const endX = fToX(endF);
+                const endY = kToY((endF * 1e12 * H_EV_S) - w0);
+
+                if (fThresh < fMax) {
+                    ctx.strokeStyle = METALS_DATA[this.metalKey].color;
+                    ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    ctx.moveTo(startX, pB);
+                    ctx.lineTo(endX, endY);
+                    ctx.stroke();
+
+                    // Punto di soglia f_0
+                    if (fThresh >= fMin) {
+                        ctx.fillStyle = '#fb7185';
+                        ctx.beginPath();
+                        ctx.arc(startX, pB, 4.5, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.font = '600 9px "JetBrains Mono", monospace';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(`f₀=${Math.round(fThresh)}`, startX, pB - 7);
+                    }
+                }
+
+                // Punto stato attuale (f, K_max)
+                const fCur = this.getFrequencyTHz();
+                const curPx = fToX(fCur);
+                const curPy = kToY(kMax);
+                ctx.fillStyle = lightCol;
+                ctx.strokeStyle = '#f8fafc';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.arc(curPx, curPy, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Box esito fisico in basso a destra
+                ctx.textAlign = 'left';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                if (kMax > 0) {
+                    ctx.fillStyle = '#34d399';
+                    ctx.fillText(`EMISSIONE ATTIVA: h·f (${ePhoton.toFixed(2)} eV) ≥ W₀ (${w0.toFixed(2)} eV)`, gX + 14, gY + gH - 22);
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.fillText(`K_max = ${kMax.toFixed(2)} eV  |  Potenziale d'arresto V₀ = ${kMax.toFixed(2)} V`, gX + 14, gY + gH - 8);
+                } else {
+                    ctx.fillStyle = '#fb7185';
+                    ctx.fillText(`NESSUN ELETTRONE: h·f (${ePhoton.toFixed(2)} eV) < W₀ (${w0.toFixed(2)} eV)`, gX + 14, gY + gH - 22);
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.fillText(`Riduci λ sotto la soglia λ₀ = ${Math.round(this.getThresholdWavelengthNm())} nm`, gX + 14, gY + gH - 8);
+                }
+            }
+        };
+
+        // -------------------------------------------------------------------------
+        // MODULO 2: LIVELLI ENERGETICI (ATOMO DI BOHR)
+        // -------------------------------------------------------------------------
+        const simBohr = {
+            currentN: 1,            // Livello quantico attuale dell'elettrone [1 .. 5]
+            targetN: 1,             // Livello destinazione dopo la transizione
+            electronAngle: 0.0,
+            transitionState: 'idle',// 'idle' | 'absorbing' | 'jumping' | 'emitting'
+            transProgress: 0.0,
+            lastDeltaE: 0.0,
+            lastLambdaNm: 0.0,
+            lastSeriesName: 'Nessuna transizione',
+            photonWave: null,       // { dir: 'in' | 'out', progress: float, lambdaNm: float }
+            autoRelaxTimer: 0.0,
+
+            init() {
+                this.currentN = 1;
+                this.targetN = 1;
+                this.electronAngle = 0.0;
+                this.transitionState = 'idle';
+                this.transProgress = 0.0;
+                this.lastDeltaE = 0.0;
+                this.lastLambdaNm = 0.0;
+                this.lastSeriesName = 'Stato fondamentale (n = 1)';
+                this.photonWave = null;
+                this.autoRelaxTimer = 0.0;
+            },
+
+            getEnergyN(n) {
+                return -13.60 / (n * n);
+            },
+
+            getSeriesLabel(nLow, nHigh) {
+                if (nLow === 1) return `Serie di Lyman (UV — n=${nHigh} ↔ n=1)`;
+                if (nLow === 2) {
+                    const names = { 3: 'Hα Rosso', 4: 'Hβ Ciano', 5: 'Hγ Blu-Violetto' };
+                    return `Serie di Balmer (${names[nHigh] || 'Visibile'} — n=${nHigh} ↔ n=2)`;
+                }
+                return `Serie di Paschen (Infrarosso — n=${nHigh} ↔ n=${nLow})`;
+            },
+
+            triggerTransition(newN) {
+                if (newN === this.currentN || newN < 1 || newN > 5) return;
+                const eInit = this.getEnergyN(this.currentN);
+                const eFinal = this.getEnergyN(newN);
+                const dE = Math.abs(eFinal - eInit);
+                const lambda = HC_EV_NM / dE;
+                const nLow = Math.min(this.currentN, newN);
+                const nHigh = Math.max(this.currentN, newN);
+
+                this.targetN = newN;
+                this.lastDeltaE = dE;
+                this.lastLambdaNm = lambda;
+                this.lastSeriesName = this.getSeriesLabel(nLow, nHigh);
+                this.transProgress = 0.0;
+                this.autoRelaxTimer = 0.0;
+
+                if (newN > this.currentN) {
+                    // Assorbimento: un fotone arriva dall'esterno e colpisce l'elettrone
+                    this.transitionState = 'absorbing';
+                    this.photonWave = { dir: 'in', progress: 0.0, lambdaNm: lambda };
+                } else {
+                    // Emissione: l'elettrone salta verso l'orbita più interna ed emette un fotone
+                    this.transitionState = 'emitting';
+                    this.currentN = newN;
+                    this.photonWave = { dir: 'out', progress: 0.0, lambdaNm: lambda };
+                }
+            },
+
+            update(dt) {
+                // Velocità angolare orbitale di Bohr: ω_n ∝ 1 / n³
+                const omega = 2.6 / Math.pow(this.currentN, 1.5);
+                this.electronAngle = (this.electronAngle + omega * dt) % (Math.PI * 2);
+
+                if (this.transitionState === 'absorbing') {
+                    this.transProgress += dt * 1.45;
+                    if (this.photonWave) this.photonWave.progress = Math.min(1.0, this.transProgress);
+                    if (this.transProgress >= 1.0) {
+                        this.currentN = this.targetN;
+                        this.transitionState = 'idle';
+                        this.photonWave = null;
+                        this.autoRelaxTimer = 2.6; // Dopo 2.6 s l'atomo eccitato decade spontaneamente
+                    }
+                } else if (this.transitionState === 'emitting') {
+                    this.transProgress += dt * 1.25;
+                    if (this.photonWave) this.photonWave.progress = Math.min(1.0, this.transProgress);
+                    if (this.transProgress >= 1.0) {
+                        this.transitionState = 'idle';
+                        this.photonWave = null;
+                        if (this.currentN > 1) {
+                            this.autoRelaxTimer = 2.2;
+                        }
+                    }
+                } else if (this.currentN > 1 && this.autoRelaxTimer > 0) {
+                    // Diseccitazione spontanea verso un livello inferiore (n - 1 o n = 1)
+                    this.autoRelaxTimer -= dt;
+                    if (this.autoRelaxTimer <= 0) {
+                        const nextLower = this.currentN > 2 ? 2 : 1;
+                        this.triggerTransition(nextLower);
+                    }
+                }
+            },
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+                const midX = w * 0.54;
+
+                // --- LATO SINISTRO: ORBITE CIRCOLARI QUANTIZZATE DI BOHR (n = 1..5) ---
+                const cx = midX * 0.50;
+                const cy = h * 0.50;
+                const maxR = Math.min(midX * 0.44, h * 0.43);
+
+                // Raggi visivi proporzionali didatticamente (r_n = n² r_1 compresso per visibilità)
+                const getOrbitRadius = (n) => maxR * (0.16 + Math.pow((n - 1) / 4, 1.35) * 0.80);
+
+                for (let n = 1; n <= 5; n++) {
+                    const r = getOrbitRadius(n);
+                    const isCur = n === this.currentN;
+                    ctx.strokeStyle = isCur ? '#38bdf8' : 'rgba(148, 163, 184, 0.25)';
+                    ctx.setLineDash(isCur ? [] : [4, 4]);
+                    ctx.lineWidth = isCur ? 2.0 : 1.1;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    ctx.fillStyle = isCur ? '#38bdf8' : '#64748b';
+                    ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`n=${n}`, cx, cy - r - 4);
+                }
+                ctx.setLineDash([]);
+
+                // Protone centrale
+                ctx.fillStyle = '#fb7185';
+                ctx.beginPath();
+                ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#07090e';
+                ctx.font = '700 9px "JetBrains Mono", monospace';
+                ctx.fillText('p⁺', cx, cy + 3);
+
+                // Elettrone sull'orbita corrente
+                const curR = getOrbitRadius(this.currentN);
+                const ex = cx + Math.cos(this.electronAngle) * curR;
+                const ey = cy + Math.sin(this.electronAngle) * curR;
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(ex, ey, 5.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Fotone assorbito (in entrata) o emesso (in uscita)
+                if (this.photonWave) {
+                    const pCol = wavelengthToColor(this.photonWave.lambdaNm, 1.0);
+                    const p = this.photonWave.progress;
+                    const startDist = this.photonWave.dir === 'in' ? maxR * 1.15 : curR;
+                    const endDist = this.photonWave.dir === 'in' ? curR : maxR * 1.18;
+                    const dist = startDist + p * (endDist - startDist);
+                    const ang = this.electronAngle;
+
+                    ctx.strokeStyle = pCol;
+                    ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    for (let s = -16; s <= 16; s += 2) {
+                        const rPt = dist + s;
+                        const perp = Math.sin(s * 0.55 + p * 18) * 5;
+                        const wx = cx + Math.cos(ang) * rPt - Math.sin(ang) * perp;
+                        const wy = cy + Math.sin(ang) * rPt + Math.cos(ang) * perp;
+                        if (s === -16) ctx.moveTo(wx, wy);
+                        else ctx.lineTo(wx, wy);
+                    }
+                    ctx.stroke();
+
+                    ctx.fillStyle = pCol;
+                    ctx.font = '700 10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(
+                        this.photonWave.dir === 'in' ? 'ASSORBIMENTO h·f' : 'EMISSIONE h·f',
+                        cx,
+                        h - 14
+                    );
+                }
+
+                // --- LATO DESTRO: DIAGRAMMA DEI LIVELLI ENERGETICI E_n = -13.6 / n² eV ---
+                const gX = midX + 2;
+                const gY = 16;
+                const gW = w - gX - 16;
+                const gH = h - 32;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(gX, gY, gW, gH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Diagramma Livelli Energetici Idrogeno (E_n = −13,6 / n²)', gX + 14, gY + 20);
+
+                const lLeft = gX + 44;
+                const lRight = gX + gW - 76;
+                const topY = gY + 46;
+                const botY = gY + gH - 58;
+                const spanY = botY - topY;
+
+                // Mappatura non-lineare leggibile dei livelli n=1..5 e soglia ionizzazione E=0
+                const levelYMap = {
+                    0: topY,                    // E = 0 eV (Ionizzazione)
+                    5: topY + spanY * 0.14,     // n=5 (-0.54 eV)
+                    4: topY + spanY * 0.25,     // n=4 (-0.85 eV)
+                    3: topY + spanY * 0.40,     // n=3 (-1.51 eV)
+                    2: topY + spanY * 0.64,     // n=2 (-3.40 eV)
+                    1: botY                     // n=1 (-13.60 eV)
+                };
+
+                // Linea di ionizzazione E = 0 eV
+                ctx.strokeStyle = 'rgba(251, 113, 133, 0.45)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(lLeft, levelYMap[0]);
+                ctx.lineTo(lRight, levelYMap[0]);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#fb7185';
+                ctx.font = '9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText('0,00 eV (Ionizz.)', lRight + 6, levelYMap[0] + 3);
+
+                // Livelli n = 1 .. 5
+                for (let n = 1; n <= 5; n++) {
+                    const ly = levelYMap[n];
+                    const isCur = n === this.currentN;
+                    ctx.strokeStyle = isCur ? '#38bdf8' : '#64748b';
+                    ctx.lineWidth = isCur ? 2.6 : 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(lLeft, ly);
+                    ctx.lineTo(lRight, ly);
+                    ctx.stroke();
+
+                    ctx.fillStyle = isCur ? '#38bdf8' : '#cbd5e1';
+                    ctx.textAlign = 'right';
+                    ctx.fillText(`n=${n}`, lLeft - 6, ly + 3);
+
+                    ctx.textAlign = 'left';
+                    ctx.fillText(`${this.getEnergyN(n).toFixed(2)} eV`, lRight + 6, ly + 3);
+
+                    if (isCur) {
+                        ctx.fillStyle = '#fbbf24';
+                        ctx.beginPath();
+                        ctx.arc((lLeft + lRight) * 0.5, ly, 4.8, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                // Riquadro telemetria transizione in basso a destra
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.fillText(this.lastSeriesName, gX + 14, gY + gH - 24);
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillText(
+                    this.lastDeltaE > 0
+                        ? `ΔE = ${this.lastDeltaE.toFixed(2)} eV  |  λ = ${this.lastLambdaNm.toFixed(1)} nm (${getSpectralBandLabel(this.lastLambdaNm)})`
+                        : 'Seleziona un livello energetico n per osservare assorbimento o emissione',
+                    gX + 14,
+                    gY + gH - 9
+                );
+            }
+        };
+
+        // -------------------------------------------------------------------------
+        // MODULO 3: EMISSIONE E ASSORBIMENTO (LEGGE DI KIRCHHOFF)
+        // -------------------------------------------------------------------------
+        const KIRCHHOFF_ELEMENTS = {
+            h:  { name: 'Idrogeno (H)', lines: [656.3, 486.1, 434.0, 410.2] },
+            na: { name: 'Sodio (Na)', lines: [589.0, 589.6, 568.8, 615.4] },
+            he: { name: 'Elio (He)', lines: [667.8, 587.6, 501.6, 447.1] }
+        };
+
+        const simKirchhoff = {
+            setupMode: 'absorption', // 'continuous' | 'absorption' | 'emission'
+            gasElement: 'h',         // 'h' | 'na' | 'he'
+            wavePhase: 0.0,
+            reemittedPhotons: [],
+
+            init() {
+                this.setupMode = 'absorption';
+                this.gasElement = 'h';
+                this.wavePhase = 0.0;
+                this.reemittedPhotons = [];
+            },
+
+            update(dt) {
+                this.wavePhase += dt * 5.0;
+
+                // Nel caso di gas freddo assorbente o gas caldo eccitato, genera fotoni riemessi isotropicamente
+                if ((this.setupMode === 'absorption' || this.setupMode === 'emission') && Math.random() < 0.45) {
+                    const lines = KIRCHHOFF_ELEMENTS[this.gasElement].lines;
+                    const chosenLambda = lines[Math.floor(Math.random() * lines.length)];
+                    const ang = Math.random() * Math.PI * 2;
+                    this.reemittedPhotons.push({
+                        r: 8,
+                        ang,
+                        vr: 42 + Math.random() * 32,
+                        lambda: chosenLambda,
+                        life: 1.0
+                    });
+                }
+
+                for (let i = this.reemittedPhotons.length - 1; i >= 0; i--) {
+                    const p = this.reemittedPhotons[i];
+                    p.r += p.vr * dt;
+                    p.life -= dt * 1.1;
+                    if (p.life <= 0) this.reemittedPhotons.splice(i, 1);
+                }
+            },
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                // --- PARTE SUPERIORE (56%): BANCO OTTICO (SORGENTE -> GAS -> FENDITURA -> PRISMA) ---
+                const topH = h * 0.56;
+                const bX = 16;
+                const bY = 14;
+                const bW = w - 32;
+                const bH = topH - 20;
+
+                ctx.fillStyle = '#090d16';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bX, bY, bW, bH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                const optY = bY + bH * 0.52;
+                const srcX = bX + bW * 0.12;
+                const gasX = bX + bW * 0.36;
+                const slitX = bX + bW * 0.56;
+                const prismX = bX + bW * 0.72;
+                const screenX = bX + bW * 0.92;
+
+                const lines = KIRCHHOFF_ELEMENTS[this.gasElement].lines;
+
+                // 1. Sorgente Continua (se mode !== 'emission')
+                if (this.setupMode !== 'emission') {
+                    const sGrad = ctx.createRadialGradient(srcX, optY, 3, srcX, optY, 26);
+                    sGrad.addColorStop(0.0, '#ffffff');
+                    sGrad.addColorStop(0.5, 'rgba(251, 191, 36, 0.55)');
+                    sGrad.addColorStop(1.0, 'rgba(7, 9, 14, 0)');
+                    ctx.fillStyle = sGrad;
+                    ctx.beginPath();
+                    ctx.arc(srcX, optY, 26, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.beginPath();
+                    ctx.arc(srcX, optY, 9, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Fascio bianco dalla sorgente verso il gas/fenditura
+                    ctx.strokeStyle = 'rgba(248, 250, 252, 0.75)';
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.moveTo(srcX + 10, optY);
+                    ctx.lineTo(slitX, optY);
+                    ctx.stroke();
+                }
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(this.setupMode === 'emission' ? 'Nessuna lampada' : 'Sorgente Continua', srcX, bY + bH - 12);
+
+                // 2. Nube di Gas (se mode === 'absorption' o 'emission')
+                if (this.setupMode !== 'continuous') {
+                    const isHot = this.setupMode === 'emission';
+                    const gGrad = ctx.createRadialGradient(gasX, optY, 4, gasX, optY, 38);
+                    gGrad.addColorStop(0.0, isHot ? 'rgba(251, 113, 133, 0.42)' : 'rgba(56, 189, 248, 0.30)');
+                    gGrad.addColorStop(1.0, 'rgba(7, 9, 14, 0)');
+                    ctx.fillStyle = gGrad;
+                    ctx.beginPath();
+                    ctx.arc(gasX, optY, 38, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.strokeStyle = isHot ? '#fb7185' : '#38bdf8';
+                    ctx.setLineDash([3, 3]);
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.arc(gasX, optY, 28, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // Fotoni riemessi in tutte le direzioni (4π)
+                    for (const p of this.reemittedPhotons) {
+                        const px = gasX + Math.cos(p.ang) * p.r;
+                        const py = optY + Math.sin(p.ang) * p.r;
+                        ctx.globalAlpha = Math.max(0, p.life);
+                        ctx.fillStyle = wavelengthToColor(p.lambda, 1.0);
+                        ctx.beginPath();
+                        ctx.arc(px, py, 2.3, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.globalAlpha = 1.0;
+
+                    if (isHot) {
+                        // Fascio collimato delle righe emesse dal gas caldo verso la fenditura
+                        lines.forEach((lam, idx) => {
+                            ctx.strokeStyle = wavelengthToColor(lam, 0.85);
+                            ctx.lineWidth = 1.8;
+                            ctx.beginPath();
+                            ctx.moveTo(gasX + 24, optY + (idx - 1.5) * 2.2);
+                            ctx.lineTo(slitX, optY + (idx - 1.5) * 2.2);
+                            ctx.stroke();
+                        });
+                    }
+
+                    ctx.fillStyle = isHot ? '#fb7185' : '#38bdf8';
+                    ctx.fillText(
+                        isHot ? `Gas Caldo (${KIRCHHOFF_ELEMENTS[this.gasElement].name})` : `Gas Freddo (${KIRCHHOFF_ELEMENTS[this.gasElement].name})`,
+                        gasX,
+                        bY + bH - 12
+                    );
+                } else {
+                    ctx.fillStyle = '#64748b';
+                    ctx.fillText('Vuoto (Nessun gas)', gasX, bY + bH - 12);
+                }
+
+                // 3. Fenditura ottica
+                ctx.fillStyle = '#475569';
+                ctx.fillRect(slitX - 3, optY - 46, 6, 38);
+                ctx.fillRect(slitX - 3, optY + 8, 6, 38);
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillText('Fenditura', slitX, bY + bH - 12);
+
+                // Fascio collimato fenditura -> prisma
+                if (this.setupMode !== 'emission') {
+                    ctx.strokeStyle = 'rgba(248, 250, 252, 0.85)';
+                    ctx.lineWidth = 2.6;
+                    ctx.beginPath();
+                    ctx.moveTo(slitX, optY);
+                    ctx.lineTo(prismX - 14, optY);
+                    ctx.stroke();
+                } else {
+                    lines.forEach((lam, idx) => {
+                        ctx.strokeStyle = wavelengthToColor(lam, 0.9);
+                        ctx.lineWidth = 1.6;
+                        ctx.beginPath();
+                        ctx.moveTo(slitX, optY + (idx - 1.5) * 1.4);
+                        ctx.lineTo(prismX - 14, optY + (idx - 1.5) * 1.4);
+                        ctx.stroke();
+                    });
+                }
+
+                // 4. Prisma dispersivo triangolare
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(prismX, optY - 34);
+                ctx.lineTo(prismX - 28, optY + 26);
+                ctx.lineTo(prismX + 28, optY + 26);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText('Prisma', prismX, bY + bH - 12);
+
+                // Dispersione cromatica dal prisma verso lo schermo rivelatore
+                const fanTop = optY - 46;
+                const fanBot = optY + 46;
+                if (this.setupMode === 'continuous' || this.setupMode === 'absorption') {
+                    for (let i = 0; i <= 36; i++) {
+                        const frac = i / 36;
+                        const lam = 740 - frac * (740 - 390);
+                        const sy = fanTop + frac * (fanBot - fanTop);
+                        const isAbsorbed = this.setupMode === 'absorption' && lines.some(l => Math.abs(l - lam) < 7.5);
+                        if (!isAbsorbed) {
+                            ctx.strokeStyle = wavelengthToColor(lam, 0.65);
+                            ctx.lineWidth = 2.2;
+                            ctx.beginPath();
+                            ctx.moveTo(prismX + 12, optY);
+                            ctx.lineTo(screenX, sy);
+                            ctx.stroke();
+                        }
+                    }
+                } else {
+                    // Solo le righe discrete di emissione vengono deviate verso lo schermo
+                    lines.forEach(lam => {
+                        const frac = (740 - lam) / (740 - 390);
+                        const sy = fanTop + frac * (fanBot - fanTop);
+                        ctx.strokeStyle = wavelengthToColor(lam, 0.95);
+                        ctx.lineWidth = 2.4;
+                        ctx.beginPath();
+                        ctx.moveTo(prismX + 12, optY);
+                        ctx.lineTo(screenX, sy);
+                        ctx.stroke();
+                    });
+                }
+
+                // Schermo rivelatore a destra
+                ctx.fillStyle = '#33415c';
+                ctx.fillRect(screenX, fanTop - 6, 6, (fanBot - fanTop) + 12);
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillText('Sensore', screenX, bY + bH - 12);
+
+                // --- PARTE INFERIORE (44%): SPETTRO OTTICO REGISTRATO (380 - 750 nm) ---
+                const sX = 16;
+                const sY = topH + 2;
+                const sW = w - 32;
+                const sH = h - sY - 14;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(sX, sY, sW, sH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                const titles = {
+                    continuous: 'Spettro Continuo (Corpo Nero / Filamento Incandescente)',
+                    absorption: `Spettro di Assorbimento — Righe di Fraunhofer di ${KIRCHHOFF_ELEMENTS[this.gasElement].name}`,
+                    emission: `Spettro di Emissione — Righe Brillanti di ${KIRCHHOFF_ELEMENTS[this.gasElement].name}`
+                };
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '700 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(titles[this.setupMode], sX + 14, sY + 20);
+
+                const barL = sX + 20;
+                const barR = sX + sW - 20;
+                const barW = barR - barL;
+                const barT = sY + 34;
+                const barH = sH - 64;
+
+                // Sfondo barra spettrografica
+                ctx.fillStyle = '#05070b';
+                ctx.fillRect(barL, barT, barW, barH);
+
+                const minNm = 380;
+                const maxNm = 750;
+                const nmToPx = (nm) => barL + ((nm - minNm) / (maxNm - minNm)) * barW;
+
+                if (this.setupMode === 'continuous' || this.setupMode === 'absorption') {
+                    // Banda continua 380..750 nm
+                    const steps = Math.floor(barW / 2);
+                    for (let i = 0; i < steps; i++) {
+                        const nm = minNm + (i / steps) * (maxNm - minNm);
+                        ctx.fillStyle = wavelengthToColor(nm, 0.92);
+                        ctx.fillRect(barL + i * 2, barT, 2.5, barH);
+                    }
+                    // Se assorbimento, sovrapponi righe scure esatte
+                    if (this.setupMode === 'absorption') {
+                        lines.forEach(lam => {
+                            const lx = nmToPx(lam);
+                            ctx.fillStyle = '#05070b';
+                            ctx.fillRect(lx - 2, barT, 4, barH);
+                        });
+                    }
+                } else {
+                    // Emissione: solo righe brillanti su sfondo nero
+                    lines.forEach(lam => {
+                        const lx = nmToPx(lam);
+                        ctx.fillStyle = wavelengthToColor(lam, 1.0);
+                        ctx.fillRect(lx - 2, barT, 4, barH);
+                    });
+                }
+
+                ctx.strokeStyle = '#475569';
+                ctx.strokeRect(barL, barT, barW, barH);
+
+                // Scala nanometrica sottostante
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                [400, 450, 500, 550, 600, 650, 700, 750].forEach(tk => {
+                    const tx = nmToPx(tk);
+                    ctx.fillText(`${tk} nm`, tx, barT + barH + 15);
+                });
+            }
+        };
+
+        // -------------------------------------------------------------------------
+        // MODULO 4: SPETTRI ATOMICI (IMPRONTE DIGITALI E ANALISI GAS INCOGNITO)
+        // -------------------------------------------------------------------------
+        const ATOMIC_SPECTRA_DB = {
+            h: {
+                name: 'Idrogeno (H)',
+                symbol: 'H',
+                lines: [
+                    { nm: 410.2, label: 'Hδ (410,2 nm)' },
+                    { nm: 434.0, label: 'Hγ (434,0 nm)' },
+                    { nm: 486.1, label: 'Hβ (486,1 nm)' },
+                    { nm: 656.3, label: 'Hα (656,3 nm)' }
+                ]
+            },
+            he: {
+                name: 'Elio (He)',
+                symbol: 'He',
+                lines: [
+                    { nm: 447.1, label: '447,1 nm' },
+                    { nm: 501.6, label: '501,6 nm' },
+                    { nm: 587.6, label: 'D3 (587,6 nm)' },
+                    { nm: 667.8, label: '667,8 nm' }
+                ]
+            },
+            na: {
+                name: 'Sodio (Na)',
+                symbol: 'Na',
+                lines: [
+                    { nm: 498.3, label: '498,3 nm' },
+                    { nm: 568.8, label: '568,8 nm' },
+                    { nm: 589.0, label: 'D2 (589,0 nm)' },
+                    { nm: 589.6, label: 'D1 (589,6 nm)' },
+                    { nm: 615.4, label: '615,4 nm' }
+                ]
+            },
+            hg: {
+                name: 'Mercurio (Hg)',
+                symbol: 'Hg',
+                lines: [
+                    { nm: 404.7, label: '404,7 nm' },
+                    { nm: 435.8, label: '435,8 nm' },
+                    { nm: 546.1, label: '546,1 nm' },
+                    { nm: 577.0, label: '577,0 nm' },
+                    { nm: 579.1, label: '579,1 nm' }
+                ]
+            },
+            ne: {
+                name: 'Neon (Ne)',
+                symbol: 'Ne',
+                lines: [
+                    { nm: 540.1, label: '540,1 nm' },
+                    { nm: 585.2, label: '585,2 nm' },
+                    { nm: 614.3, label: '614,3 nm' },
+                    { nm: 640.2, label: '640,2 nm' },
+                    { nm: 703.2, label: '703,2 nm' }
+                ]
+            }
+        };
+
+        const simSpectra = {
+            selectedElement: 'h',    // Elemento di riferimento selezionato
+            mysteryMode: false,      // Modalità sfida: Gas incognito da identificare
+            mysteryTargetKey: 'he',  // Elemento nascosto
+            mysteryFeedback: '',
+            mysterySolved: false,
+            cursorNm: 486.1,         // Posizione cursore spettrometro [380 .. 750 nm]
+
+            init() {
+                this.selectedElement = 'h';
+                this.mysteryMode = false;
+                this.mysteryTargetKey = 'he';
+                this.mysteryFeedback = '';
+                this.mysterySolved = false;
+                this.cursorNm = 486.1;
+            },
+
+            startMysteryChallenge() {
+                const keys = Object.keys(ATOMIC_SPECTRA_DB);
+                let nextKey = keys[Math.floor(Math.random() * keys.length)];
+                if (nextKey === this.mysteryTargetKey) {
+                    nextKey = keys[(keys.indexOf(nextKey) + 1) % keys.length];
+                }
+                this.mysteryMode = true;
+                this.mysteryTargetKey = nextKey;
+                this.mysterySolved = false;
+                this.mysteryFeedback = 'Confronta le righe dello spettro incognito con i riferimenti per identificare il gas.';
+            },
+
+            checkMysteryGuess(guessKey) {
+                if (guessKey === this.mysteryTargetKey) {
+                    this.mysterySolved = true;
+                    this.mysteryFeedback = `CORRETTO! Lo spettro incognito appartiene a ${ATOMIC_SPECTRA_DB[guessKey].name}.`;
+                } else {
+                    this.mysterySolved = false;
+                    this.mysteryFeedback = `Non corrisponde a ${ATOMIC_SPECTRA_DB[guessKey].name}: confronta le posizioni λ delle righe.`;
+                }
+            },
+
+            // Aggancia il cursore alla riga spettrale più vicina se entro ±6 nm
+            setCursorFromNm(rawNm) {
+                const clamped = Math.max(380, Math.min(750, rawNm));
+                const activeKey = this.mysteryMode ? this.mysteryTargetKey : this.selectedElement;
+                const lines = ATOMIC_SPECTRA_DB[activeKey].lines;
+
+                let closest = clamped;
+                let minDiff = 6.0;
+                for (const ln of lines) {
+                    const diff = Math.abs(ln.nm - clamped);
+                    if (diff < minDiff) {
+                        minDiff = diff;
+                        closest = ln.nm;
+                    }
+                }
+                this.cursorNm = Number(closest.toFixed(1));
+            },
+
+            update() {
+                // Spettrometro statico ad alta precisione; interattività tramite cursore e controlli
+            },
+
+            draw() {
+                const w = appState.width;
+                const h = appState.height;
+
+                const activeKey = this.mysteryMode ? this.mysteryTargetKey : this.selectedElement;
+                const activeEl = ATOMIC_SPECTRA_DB[activeKey];
+
+                // --- PARTE SUPERIORE (56%): SPETTROMETRO AD ALTA RISOLUZIONE ---
+                const topH = h * 0.56;
+                const sX = 16;
+                const sY = 14;
+                const sW = w - 32;
+                const sH = topH - 20;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.94)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(sX, sY, sW, sH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = this.mysteryMode ? '#fbbf24' : '#38bdf8';
+                ctx.font = '700 11.5px Inter, sans-serif';
+                ctx.fillText(
+                    this.mysteryMode
+                        ? (this.mysterySolved ? `Gas Identificato: ${activeEl.name}` : 'Spettroscopio — Campione di Gas Incognito (Identifica l\'elemento)')
+                        : `Spettro di Emissione di Riferimento: ${activeEl.name}`,
+                    sX + 14,
+                    sY + 21
+                );
+
+                const barL = sX + 24;
+                const barR = sX + sW - 24;
+                const barW = barR - barL;
+                const barT = sY + 38;
+                const barH = sH - 76;
+
+                const minNm = 380;
+                const maxNm = 750;
+                const nmToPx = (nm) => barL + ((nm - minNm) / (maxNm - minNm)) * barW;
+
+                // Fondo nero camera spettrografica
+                ctx.fillStyle = '#04060a';
+                ctx.fillRect(barL, barT, barW, barH);
+
+                // Griglia verticale ogni 50 nm
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+                ctx.lineWidth = 1;
+                for (let nm = 400; nm <= 750; nm += 50) {
+                    const gx = nmToPx(nm);
+                    ctx.beginPath();
+                    ctx.moveTo(gx, barT);
+                    ctx.lineTo(gx, barT + barH);
+                    ctx.stroke();
+                }
+
+                // Righe spettrali caratteristiche dell'elemento
+                activeEl.lines.forEach(ln => {
+                    const lx = nmToPx(ln.nm);
+                    const col = wavelengthToColor(ln.nm, 1.0);
+                    const glow = wavelengthToColor(ln.nm, 0.28);
+
+                    ctx.fillStyle = glow;
+                    ctx.fillRect(lx - 5, barT, 10, barH);
+
+                    ctx.fillStyle = col;
+                    ctx.fillRect(lx - 1.5, barT, 3, barH);
+
+                    // Etichetta lunghezza d'onda sopra la barra
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '600 8.5px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`${ln.nm}`, lx, barT - 4);
+                });
+
+                ctx.strokeStyle = '#475569';
+                ctx.strokeRect(barL, barT, barW, barH);
+
+                // Cursore interattivo di lettura precisione
+                const curX = nmToPx(this.cursorNm);
+                ctx.strokeStyle = '#f8fafc';
+                ctx.setLineDash([3, 3]);
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.moveTo(curX, barT - 8);
+                ctx.lineTo(curX, barT + barH + 8);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Scala nanometrica
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '9.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                [380, 400, 450, 500, 550, 600, 650, 700, 750].forEach(tk => {
+                    ctx.fillText(`${tk}`, nmToPx(tk), barT + barH + 21);
+                });
+
+                // --- PARTE INFERIORE (44%): CONFRONTO IMPRONTE DIGITALI / RIFERIMENTI ---
+                const bX = 16;
+                const bY = topH + 2;
+                const bW = w - 32;
+                const bH = h - bY - 14;
+
+                ctx.fillStyle = 'rgba(13, 17, 26, 0.92)';
+                ctx.strokeStyle = '#212b40';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bX, bY, bW, bH, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '600 10.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Atlante Spettrale Comparativo (380 – 750 nm)', bX + 14, bY + 19);
+
+                const keys = Object.keys(ATOMIC_SPECTRA_DB);
+                const rowAreaTop = bY + 28;
+                const rowH = (bH - 36) / keys.length;
+                const refL = bX + 86;
+                const refR = bX + bW - 18;
+                const refW = refR - refL;
+
+                keys.forEach((k, idx) => {
+                    const el = ATOMIC_SPECTRA_DB[k];
+                    const ry = rowAreaTop + idx * rowH;
+                    const isHighlighted = !this.mysteryMode && k === this.selectedElement;
+
+                    ctx.fillStyle = isHighlighted ? 'rgba(56, 189, 248, 0.14)' : 'rgba(5, 7, 11, 0.85)';
+                    ctx.fillRect(refL, ry + 2, refW, rowH - 5);
+                    ctx.strokeStyle = isHighlighted ? '#38bdf8' : '#212b40';
+                    ctx.strokeRect(refL, ry + 2, refW, rowH - 5);
+
+                    ctx.fillStyle = isHighlighted ? '#38bdf8' : '#cbd5e1';
+                    ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(el.name, bX + 14, ry + rowH * 0.62);
+
+                    el.lines.forEach(ln => {
+                        const lx = refL + ((ln.nm - minNm) / (maxNm - minNm)) * refW;
+                        ctx.fillStyle = wavelengthToColor(ln.nm, 1.0);
+                        ctx.fillRect(lx - 1.3, ry + 3, 2.6, rowH - 7);
+                    });
+                });
+            }
+        };
+
+        // =========================================================================
+        // 5. GESTIONE INTERFACCIA E CONTROLLI DINAMICI PER SCHEDA
+        // =========================================================================
+        function renderControlsForTab(tab) {
+            ui.controlsContainer.innerHTML = '';
+
+            if (tab === 'photoelectric') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Metallo Catodico (Lavoro di Estrazione W<sub>0</sub>)</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            ${Object.keys(METALS_DATA).map(k => {
+                                const m = METALS_DATA[k];
+                                const active = simPhotoelectric.metalKey === k;
+                                return `
+                                    <button data-metal="${k}" class="pe-metal-btn px-2.5 py-2 rounded-lg text-xs font-medium border transition text-left ${active ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300 hover:bg-space-700'}">
+                                        ${m.name} (${m.workFn.toFixed(2)} eV)
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="pe-lam-slider" class="font-medium text-slate-300">Lunghezza d'Onda (&lambda;)</label>
+                            <span id="pe-lam-val" class="font-mono text-accent-amber">${simPhotoelectric.wavelengthNm} nm (${simPhotoelectric.getPhotonEnergyEv().toFixed(2)} eV)</span>
+                        </div>
+                        <input id="pe-lam-slider" type="range" min="200" max="800" step="5" value="${simPhotoelectric.wavelengthNm}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="pe-int-slider" class="font-medium text-slate-300">Intensità Luminosa (Flusso Fotoni)</label>
+                            <span id="pe-int-val" class="font-mono text-accent-cyan">${simPhotoelectric.intensityPct}%</span>
+                        </div>
+                        <input id="pe-int-slider" type="range" min="10" max="100" step="5" value="${simPhotoelectric.intensityPct}" class="w-full">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="pe-volt-slider" class="font-medium text-slate-300">Tensione Applicata (V)</label>
+                            <span id="pe-volt-val" class="font-mono text-accent-emerald">${simPhotoelectric.voltageV >= 0 ? '+' : ''}${simPhotoelectric.voltageV.toFixed(2)} V</span>
+                        </div>
+                        <input id="pe-volt-slider" type="range" min="-4.0" max="4.0" step="0.05" value="${simPhotoelectric.voltageV}" class="w-full">
+                    </div>
+                `;
+
+                document.querySelectorAll('.pe-metal-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simPhotoelectric.metalKey = btn.dataset.metal;
+                        renderControlsForTab('photoelectric');
+                    });
+                });
+                document.getElementById('pe-lam-slider').addEventListener('input', (e) => {
+                    simPhotoelectric.wavelengthNm = Number(e.target.value);
+                    document.getElementById('pe-lam-val').textContent = `${simPhotoelectric.wavelengthNm} nm (${simPhotoelectric.getPhotonEnergyEv().toFixed(2)} eV)`;
+                });
+                document.getElementById('pe-int-slider').addEventListener('input', (e) => {
+                    simPhotoelectric.intensityPct = Number(e.target.value);
+                    document.getElementById('pe-int-val').textContent = `${simPhotoelectric.intensityPct}%`;
+                });
+                document.getElementById('pe-volt-slider').addEventListener('input', (e) => {
+                    simPhotoelectric.voltageV = Number(e.target.value);
+                    const s = simPhotoelectric.voltageV >= 0 ? '+' : '';
+                    document.getElementById('pe-volt-val').textContent = `${s}${simPhotoelectric.voltageV.toFixed(2)} V`;
+                });
+            }
+
+            if (tab === 'bohr') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Salto Quantico: Seleziona Livello Destinazione (n)</label>
+                        <div class="grid grid-cols-5 gap-1.5">
+                            ${[1, 2, 3, 4, 5].map(n => {
+                                const isCur = simBohr.currentN === n;
+                                return `
+                                    <button data-n="${n}" class="bh-n-btn py-2 rounded-lg text-xs font-mono font-semibold border transition ${isCur ? 'bg-sky-500/25 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300 hover:bg-space-700'}">
+                                        n = ${n}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Transizioni Spettrali Notevoli (Idrogeno)</label>
+                        <div class="grid grid-cols-1 gap-1.5">
+                            <button data-from="2" data-to="3" class="bh-preset-btn px-3 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-rose-200 border border-space-600 transition text-left">
+                                Riga H&alpha; (n=2 &harr; n=3) &mdash; 1,89 eV / 656,3 nm (Rosso)
+                            </button>
+                            <button data-from="2" data-to="4" class="bh-preset-btn px-3 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-sky-200 border border-space-600 transition text-left">
+                                Riga H&beta; (n=2 &harr; n=4) &mdash; 2,55 eV / 486,1 nm (Ciano)
+                            </button>
+                            <button data-from="1" data-to="2" class="bh-preset-btn px-3 py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-violet-200 border border-space-600 transition text-left">
+                                Lyman-&alpha; (n=1 &harr; n=2) &mdash; 10,20 eV / 121,6 nm (UV)
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                document.querySelectorAll('.bh-n-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simBohr.triggerTransition(Number(btn.dataset.n));
+                        renderControlsForTab('bohr');
+                    });
+                });
+
+                document.querySelectorAll('.bh-preset-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const nFrom = Number(btn.dataset.from);
+                        const nTo = Number(btn.dataset.to);
+                        simBohr.currentN = nFrom;
+                        simBohr.triggerTransition(nTo);
+                        renderControlsForTab('bohr');
+                    });
+                });
+            }
+
+            if (tab === 'kirchhoff') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Configurazione Spettroscopica</label>
+                        <div class="grid grid-cols-1 gap-1.5">
+                            <button data-setup="continuous" class="kh-setup-btn px-3 py-2 rounded-lg text-xs font-semibold border transition text-left ${simKirchhoff.setupMode === 'continuous' ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                1. Sorgente Calda Continua &rarr; Spettro Continuo
+                            </button>
+                            <button data-setup="absorption" class="kh-setup-btn px-3 py-2 rounded-lg text-xs font-semibold border transition text-left ${simKirchhoff.setupMode === 'absorption' ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                2. Gas Freddo + Luce Continua &rarr; Assorbimento
+                            </button>
+                            <button data-setup="emission" class="kh-setup-btn px-3 py-2 rounded-lg text-xs font-semibold border transition text-left ${simKirchhoff.setupMode === 'emission' ? 'bg-rose-500/20 border-accent-rose text-rose-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                3. Gas Caldo Eccitato &rarr; Spettro di Emissione
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Elemento nella Nube di Gas</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            ${Object.keys(KIRCHHOFF_ELEMENTS).map(k => {
+                                const active = simKirchhoff.gasElement === k;
+                                return `
+                                    <button data-el="${k}" class="kh-el-btn py-2 rounded-lg text-xs font-medium border transition ${active ? 'bg-violet-500/20 border-accent-violet text-violet-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                        ${KIRCHHOFF_ELEMENTS[k].name}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+
+                document.querySelectorAll('.kh-setup-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simKirchhoff.setupMode = btn.dataset.setup;
+                        simKirchhoff.reemittedPhotons = [];
+                        renderControlsForTab('kirchhoff');
+                    });
+                });
+                document.querySelectorAll('.kh-el-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        simKirchhoff.gasElement = btn.dataset.el;
+                        simKirchhoff.reemittedPhotons = [];
+                        renderControlsForTab('kirchhoff');
+                    });
+                });
+            }
+
+            if (tab === 'spectra') {
+                ui.controlsContainer.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-2">Modalità Spettrometro</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="sp-mode-ref" class="px-3 py-2 rounded-lg text-xs font-semibold border transition ${!simSpectra.mysteryMode ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Spettri di Riferimento
+                            </button>
+                            <button id="sp-mode-mys" class="px-3 py-2 rounded-lg text-xs font-semibold border transition ${simSpectra.mysteryMode ? 'bg-amber-500/20 border-accent-amber text-amber-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                Analisi Gas Incognito
+                            </button>
+                        </div>
+                    </div>
+
+                    ${!simSpectra.mysteryMode ? `
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-2">Seleziona Elemento Chimico</label>
+                            <div class="grid grid-cols-3 gap-1.5">
+                                ${Object.keys(ATOMIC_SPECTRA_DB).map(k => {
+                                    const active = simSpectra.selectedElement === k;
+                                    return `
+                                        <button data-el="${k}" class="sp-el-btn py-2 rounded-lg text-xs font-medium border transition ${active ? 'bg-sky-500/20 border-accent-cyan text-sky-200' : 'bg-space-800 border-space-600 text-slate-300'}">
+                                            ${ATOMIC_SPECTRA_DB[k].name}
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    ` : `
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-2">Identifica l'Elemento Incognito</label>
+                            <div class="grid grid-cols-3 gap-1.5">
+                                ${Object.keys(ATOMIC_SPECTRA_DB).map(k => `
+                                    <button data-guess="${k}" class="sp-guess-btn py-2 rounded-lg text-xs font-medium bg-space-800 hover:bg-space-700 text-slate-200 border border-space-600 transition">
+                                        ${ATOMIC_SPECTRA_DB[k].name}
+                                    </button>
+                                `).join('')}
+                            </div>
+                            <p class="text-xs font-mono mt-2 ${simSpectra.mysterySolved ? 'text-emerald-300' : 'text-amber-200'}">
+                                ${simSpectra.mysteryFeedback}
+                            </p>
+                        </div>
+                    `}
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <label for="sp-cur-slider" class="font-medium text-slate-300">Cursore Lettura (&lambda;)</label>
+                            <span id="sp-cur-val" class="font-mono text-accent-cyan">${simSpectra.cursorNm.toFixed(1)} nm (${(HC_EV_NM / simSpectra.cursorNm).toFixed(2)} eV)</span>
+                        </div>
+                        <input id="sp-cur-slider" type="range" min="380" max="750" step="0.5" value="${simSpectra.cursorNm}" class="w-full">
+                    </div>
+                `;
+
+                document.getElementById('sp-mode-ref').addEventListener('click', () => {
+                    simSpectra.mysteryMode = false;
+                    renderControlsForTab('spectra');
+                });
+                document.getElementById('sp-mode-mys').addEventListener('click', () => {
+                    simSpectra.startMysteryChallenge();
+                    renderControlsForTab('spectra');
+                });
+
+                if (!simSpectra.mysteryMode) {
+                    document.querySelectorAll('.sp-el-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            simSpectra.selectedElement = btn.dataset.el;
+                            simSpectra.cursorNm = ATOMIC_SPECTRA_DB[simSpectra.selectedElement].lines[0].nm;
+                            renderControlsForTab('spectra');
+                        });
+                    });
+                } else {
+                    document.querySelectorAll('.sp-guess-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            simSpectra.checkMysteryGuess(btn.dataset.guess);
+                            renderControlsForTab('spectra');
+                        });
+                    });
+                }
+
+                document.getElementById('sp-cur-slider').addEventListener('input', (e) => {
+                    simSpectra.setCursorFromNm(Number(e.target.value));
+                    document.getElementById('sp-cur-val').textContent = `${simSpectra.cursorNm.toFixed(1)} nm (${(HC_EV_NM / simSpectra.cursorNm).toFixed(2)} eV)`;
+                });
+            }
+        }
+
+        function updateTelemetry() {
+            const tab = appState.activeTab;
+            if (tab === 'photoelectric') {
+                const ePh = simPhotoelectric.getPhotonEnergyEv();
+                const kMax = simPhotoelectric.getKMaxEv();
+                const cur = simPhotoelectric.getPhotocurrentMicroA();
+                ui.telemetryBar.innerHTML = `
+                    <span>E<sub>fotone</sub> = <strong class="text-amber-300">${ePh.toFixed(2)} eV</strong> &nbsp;|&nbsp; W<sub>0</sub> = <strong class="text-violet-300">${simPhotoelectric.getWorkFunctionEv().toFixed(2)} eV</strong></span>
+                    <span>K<sub>max</sub> = <strong class="text-sky-300">${kMax.toFixed(2)} eV</strong> &nbsp;|&nbsp; Fotocorrente I = <strong class="text-emerald-300">${cur.toFixed(1)} &mu;A</strong></span>
+                `;
+            } else if (tab === 'bohr') {
+                const en = simBohr.getEnergyN(simBohr.currentN);
+                ui.telemetryBar.innerHTML = `
+                    <span>Stato Elettrone: <strong class="text-sky-300">n = ${simBohr.currentN} (E<sub>${simBohr.currentN}</sub> = ${en.toFixed(2)} eV)</strong></span>
+                    <span>Ultima transizione: <strong class="text-amber-300">${simBohr.lastDeltaE > 0 ? `ΔE = ${simBohr.lastDeltaE.toFixed(2)} eV (λ = ${simBohr.lastLambdaNm.toFixed(1)} nm)` : 'In attesa'}</strong></span>
+                `;
+            } else if (tab === 'kirchhoff') {
+                const elName = KIRCHHOFF_ELEMENTS[simKirchhoff.gasElement].name;
+                const modeLabel = simKirchhoff.setupMode === 'continuous'
+                    ? 'Continuo (Corpo denso)'
+                    : (simKirchhoff.setupMode === 'absorption' ? `Assorbimento (${elName})` : `Emissione (${elName})`);
+                ui.telemetryBar.innerHTML = `
+                    <span>Regime Spettroscopico: <strong class="text-sky-300">${modeLabel}</strong></span>
+                    <span>Righe caratteristiche &lambda;: <strong class="text-amber-300">${KIRCHHOFF_ELEMENTS[simKirchhoff.gasElement].lines.join(' / ')} nm</strong></span>
+                `;
+            } else if (tab === 'spectra') {
+                const eEv = HC_EV_NM / simSpectra.cursorNm;
+                const fTHz = (C_NM_S / simSpectra.cursorNm) / 1e12;
+                ui.telemetryBar.innerHTML = `
+                    <span>Lettura Cursore: <strong class="text-sky-300">&lambda; = ${simSpectra.cursorNm.toFixed(1)} nm</strong> (${getSpectralBandLabel(simSpectra.cursorNm)})</span>
+                    <span>Energia Fotone: <strong class="text-amber-300">${eEv.toFixed(2)} eV</strong> &nbsp;|&nbsp; Frequenza: <strong class="text-emerald-300">${fTHz.toFixed(1)} THz</strong></span>
+                `;
+            }
+        }
+
+        function switchTab(tabName) {
+            appState.activeTab = tabName;
+            appState.paused = false;
+            syncPauseButtons();
+
+            ui.tabs.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-sky-500/15 border-accent-cyan text-sky-200';
+                } else {
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition border bg-space-800/60 border-space-700 text-slate-400 hover:text-slate-200 hover:bg-space-800';
+                }
+            });
+
+            const content = MODULES_CONTENT[tabName];
+            ui.canvasTitle.textContent = content.title;
+            ui.canvasHint.textContent = content.hint;
+            ui.expHeading.textContent = content.heading;
+            ui.expBody.innerHTML = content.body;
+            ui.didYouKnowBody.textContent = content.didYouKnow;
+
+            renderControlsForTab(tabName);
+            updateTelemetry();
+        }
+
+        function resetActiveSimulation() {
+            appState.paused = false;
+            syncPauseButtons();
+            if (appState.activeTab === 'photoelectric') simPhotoelectric.init();
+            if (appState.activeTab === 'bohr') simBohr.init();
+            if (appState.activeTab === 'kirchhoff') simKirchhoff.init();
+            if (appState.activeTab === 'spectra') simSpectra.init();
+            renderControlsForTab(appState.activeTab);
+            updateTelemetry();
+        }
+
+        function syncPauseButtons() {
+            const label = appState.paused ? 'Riprendi' : 'Pausa';
+            ui.btnPause.textContent = label;
+            ui.btnPauseMobile.textContent = label;
+        }
+
+        // =========================================================================
+        // 6. INTERAZIONI DIRETTE MOUSE / TOUCH SUL CANVAS
+        // =========================================================================
+        function getCanvasCoords(evt) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function handleSpectraPointer(pos) {
+            const sX = 16;
+            const sW = appState.width - 32;
+            const barL = sX + 24;
+            const barR = sX + sW - 24;
+            if (pos.x >= barL - 10 && pos.x <= barR + 10) {
+                const frac = Math.max(0, Math.min(1, (pos.x - barL) / (barR - barL)));
+                const rawNm = 380 + frac * (750 - 380);
+                simSpectra.setCursorFromNm(rawNm);
+                const slider = document.getElementById('sp-cur-slider');
+                const valEl = document.getElementById('sp-cur-val');
+                if (slider) slider.value = simSpectra.cursorNm;
+                if (valEl) valEl.textContent = `${simSpectra.cursorNm.toFixed(1)} nm (${(HC_EV_NM / simSpectra.cursorNm).toFixed(2)} eV)`;
+            }
+        }
+
+        function onPointerDown(evt) {
+            const pos = getCanvasCoords(evt);
+            appState.pointer.isDown = true;
+
+            if (appState.activeTab === 'spectra') {
+                handleSpectraPointer(pos);
+            } else if (appState.activeTab === 'bohr') {
+                // Clic sulle orbite o sui livelli energetici seleziona il livello target
+                const midX = appState.width * 0.54;
+                if (pos.x > midX) {
+                    const gY = 16;
+                    const gH = appState.height - 32;
+                    const topY = gY + 46;
+                    const botY = gY + gH - 58;
+                    const spanY = botY - topY;
+                    const levelYMap = {
+                        5: topY + spanY * 0.14,
+                        4: topY + spanY * 0.25,
+                        3: topY + spanY * 0.40,
+                        2: topY + spanY * 0.64,
+                        1: botY
+                    };
+                    let bestN = 1;
+                    let bestDist = 26;
+                    for (let n = 1; n <= 5; n++) {
+                        const d = Math.abs(pos.y - levelYMap[n]);
+                        if (d < bestDist) {
+                            bestDist = d;
+                            bestN = n;
+                        }
+                    }
+                    simBohr.triggerTransition(bestN);
+                    renderControlsForTab('bohr');
+                }
+            }
+        }
+
+        function onPointerMove(evt) {
+            if (!appState.pointer.isDown) return;
+            const pos = getCanvasCoords(evt);
+            if (appState.activeTab === 'spectra') {
+                handleSpectraPointer(pos);
+            }
+        }
+
+        function onPointerUp() {
+            appState.pointer.isDown = false;
+        }
+
+        canvas.addEventListener('mousedown', onPointerDown);
+        window.addEventListener('mousemove', onPointerMove);
+        window.addEventListener('mouseup', onPointerUp);
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.target === canvas) e.preventDefault();
+            onPointerDown(e);
+        }, { passive: false });
+        window.addEventListener('touchmove', (e) => {
+            if (appState.pointer.isDown) onPointerMove(e);
+        }, { passive: false });
+        window.addEventListener('touchend', onPointerUp);
+
+        // =========================================================================
+        // 7. RIDIMENSIONAMENTO RESPONSIVE E CICLO DI ANIMAZIONE
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            appState.width = rect.width;
+            appState.height = rect.height;
+            appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(appState.width * appState.dpr);
+            canvas.height = Math.floor(appState.height * appState.dpr);
+            ctx.setTransform(appState.dpr, 0, 0, appState.dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        ui.tabs.forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        [ui.btnPause, ui.btnPauseMobile].forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.paused = !appState.paused;
+                syncPauseButtons();
+            });
+        });
+
+        [ui.btnReset, ui.btnResetMobile].forEach(btn => {
+            btn.addEventListener('click', resetActiveSimulation);
+        });
+
+        function drawLabBackground() {
+            ctx.fillStyle = '#07090e';
+            ctx.fillRect(0, 0, appState.width, appState.height);
+
+            // Griglia millimetrata tecnica discreta
+            ctx.strokeStyle = 'rgba(33, 43, 64, 0.28)';
+            ctx.lineWidth = 1;
+            const step = 36;
+            for (let x = step; x < appState.width; x += step) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, appState.height);
+                ctx.stroke();
+            }
+            for (let y = step; y < appState.height; y += step) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(appState.width, y);
+                ctx.stroke();
+            }
+        }
+
+        function animate(timestamp) {
+            if (!appState.lastTime) appState.lastTime = timestamp;
+            const rawDt = (timestamp - appState.lastTime) / 1000;
+            appState.lastTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            if (!appState.paused) {
+                if (appState.activeTab === 'photoelectric') simPhotoelectric.update(dt);
+                if (appState.activeTab === 'bohr') simBohr.update(dt);
+                if (appState.activeTab === 'kirchhoff') simKirchhoff.update(dt);
+                if (appState.activeTab === 'spectra') simSpectra.update(dt);
+            }
+
+            drawLabBackground();
+
+            if (appState.activeTab === 'photoelectric') simPhotoelectric.draw();
+            if (appState.activeTab === 'bohr') simBohr.draw();
+            if (appState.activeTab === 'kirchhoff') simKirchhoff.draw();
+            if (appState.activeTab === 'spectra') simSpectra.draw();
+
+            updateTelemetry();
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            simPhotoelectric.init();
+            simBohr.init();
+            simKirchhoff.init();
+            simSpectra.init();
+            switchTab('photoelectric');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+</body>
+</html>
